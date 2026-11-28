@@ -174,7 +174,7 @@ typedef struct PalSurfaceCapabilities {
  * @param[in] window Window to create the surface for.
  * @param[in] windowInstance Instance of the window.
  * @param[in] instanceType Instance type of the window.
- * @param[out] outSurface Output handle to receive the created surface.
+ * @param[out] surface Output handle to receive the created surface.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -193,7 +193,7 @@ PAL_API PalResult PAL_CALL palCreateSurface(
     void* window,
     void* windowInstance,
     PalWindowInstanceType instanceType,
-    PalSurface** outSurface);
+    PalSurface** surface);
 
 /**
  * @brief Destroys a presentation surface.

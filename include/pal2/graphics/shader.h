@@ -159,7 +159,7 @@ typedef struct PalShaderCreateInfo {
  *
  * @param[in] device Device that creates the shader.
  * @param[in] info Shader creation parameters.
- * @param[out] outShader Output handle to receive the created shader.
+ * @param[out] shader Output handle to receive the created shader.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -177,7 +177,7 @@ typedef struct PalShaderCreateInfo {
 PAL_API PalResult PAL_CALL palCreateShader(
     PalDevice* device,
     const PalShaderCreateInfo* info,
-    PalShader** outShader);
+    PalShader** shader);
 
 /**
  * @brief Destroys a shader.

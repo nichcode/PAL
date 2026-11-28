@@ -100,7 +100,7 @@ typedef struct PalCommandBufferSubmitInfo {
  *
  * @param[in] device Device that creates the command pool.
  * @param[in] queue Queue the command pool buffers will be submitted to.
- * @param[out] outPool Pointer to a PalCommandPool to receive the created command pool.
+ * @param[out] pool Pointer to a PalCommandPool to receive the created command pool.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -118,7 +118,7 @@ typedef struct PalCommandBufferSubmitInfo {
 PAL_API PalResult PAL_CALL palCreateCommandPool(
     PalDevice* device,
     PalQueue* queue,
-    PalCommandPool** outPool);
+    PalCommandPool** pool);
 
 /**
  * @brief Destroys a command pool.
@@ -161,7 +161,7 @@ PAL_API PalResult PAL_CALL palResetCommandPool(PalCommandPool* pool);
  * @param[in] device Device to allocate command buffer on.
  * @param[in] pool Command pool to allocate command buffer from.
  * @param[in] type Type of the command buffer (eg. PAL_COMMAND_BUFFER_TYPE_PRIMARY).
- * @param[out] outCmdBuffer Pointer to a PalCommandBuffer to receive the created command buffer.
+ * @param[out] cmdBuffer Pointer to a PalCommandBuffer to receive the created command buffer.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -180,7 +180,7 @@ PAL_API PalResult PAL_CALL palAllocateCommandBuffer(
     PalDevice* device,
     PalCommandPool* pool,
     PalCommandBufferType type,
-    PalCommandBuffer** outCmdBuffer);
+    PalCommandBuffer** cmdBuffer);
 
 /**
  * @brief Frees an allocated command buffer.

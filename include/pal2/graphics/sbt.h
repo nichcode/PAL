@@ -86,7 +86,7 @@ typedef struct PalShaderBindingTableCreateInfo {
  *
  * @param[in] device Device that creates the shader binding table.
  * @param[in] info Pointer to a PalShaderBindingTableCreateInfo struct that specifies parameters.
- * @param[out] outSbt Pointer to a PalShaderBindingTable to receive the created shader binding
+ * @param[out] sbt Pointer to a PalShaderBindingTable to receive the created shader binding
  * table.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
@@ -105,7 +105,7 @@ typedef struct PalShaderBindingTableCreateInfo {
 PAL_API PalResult PAL_CALL palCreateShaderBindingTable(
     PalDevice* device,
     const PalShaderBindingTableCreateInfo* info,
-    PalShaderBindingTable** outSbt);
+    PalShaderBindingTable** sbt);
 
 /**
  * @brief Destroys a shader binding table.

@@ -173,7 +173,7 @@ typedef struct PalBufferCreateInfo {
  *
  * @param[in] device Device that creates the buffer.
  * @param[in] info Pointer to a PalBufferCreateInfo struct that specifies parameters.
- * @param[out] outBuffer Pointer to a PalBuffer to receive the created buffer.
+ * @param[out] buffer Pointer to a PalBuffer to receive the created buffer.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -191,7 +191,7 @@ typedef struct PalBufferCreateInfo {
 PAL_API PalResult PAL_CALL palCreateBuffer(
     PalDevice* device,
     const PalBufferCreateInfo* info,
-    PalBuffer** outBuffer);
+    PalBuffer** buffer);
 
 /**
  * @brief Destroys a buffer.
@@ -263,7 +263,7 @@ PAL_API PalResult PAL_CALL palBindBufferMemory(
  * @param[in] offset Starting point within the buffer.
  * @param[in] size Number of bytes to map from the offset. `offset + size` must not be
  * greater than buffer size.
- * @param[out] outPtr Pointer to a void* to receive the mapped memory.
+ * @param[out] ptr Pointer to a void* to receive the mapped memory.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -282,7 +282,7 @@ PAL_API PalResult PAL_CALL palMapBuffer(
     PalBuffer* buffer,
     uint64_t offset,
     uint64_t size,
-    void** outPtr);
+    void** ptr);
 
 /**
  * @brief Unmaps buffer from CPU visible address space.

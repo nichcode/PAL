@@ -303,7 +303,7 @@ typedef struct PalDescriptorPoolCreateInfo {
  *
  * @param[in] device Device that creates the descriptor set layout.
  * @param[in] info Pointer to a PalDescriptorSetLayoutCreateInfo struct that specifies parameters.
- * @param[out] outLayout Pointer to a PalDescriptorSetLayout to receive the created layout.
+ * @param[out] layout Pointer to a PalDescriptorSetLayout to receive the created layout.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -321,7 +321,7 @@ typedef struct PalDescriptorPoolCreateInfo {
 PAL_API PalResult PAL_CALL palCreateDescriptorSetLayout(
     PalDevice* device,
     const PalDescriptorSetLayoutCreateInfo* info,
-    PalDescriptorSetLayout** outLayout);
+    PalDescriptorSetLayout** layout);
 
 /**
  * @brief Destroys a descriptor set layout.
@@ -344,7 +344,7 @@ PAL_API void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layo
  *
  * @param[in] device Device that creates the descriptor pool.
  * @param[in] info Pointer to a PalDescriptorPoolCreateInfo struct that specifies parameters.
- * @param[out] outPool Pointer to a PalDescriptorPool to receive the created descriptor pool.
+ * @param[out] pool Pointer to a PalDescriptorPool to receive the created descriptor pool.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -362,7 +362,7 @@ PAL_API void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layo
 PAL_API PalResult PAL_CALL palCreateDescriptorPool(
     PalDevice* device,
     const PalDescriptorPoolCreateInfo* info,
-    PalDescriptorPool** outPool);
+    PalDescriptorPool** pool);
 
 /**
  * @brief Destroys a descriptor pool.
@@ -408,7 +408,7 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  * @param[in] device Device to allocate descriptor set on.
  * @param[in] pool Descriptor pool to allocate descriptor set from.
  * @param[in] layout Descriptor set layout that defines the bindings.
- * @param[out] outSet Pointer to a PalDescriptorSet to receive the created descriptor set.
+ * @param[out] set Pointer to a PalDescriptorSet to receive the created descriptor set.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -425,7 +425,7 @@ PAL_API PalResult PAL_CALL palAllocateDescriptorSet(
     PalDevice* device,
     PalDescriptorPool* pool,
     PalDescriptorSetLayout* layout,
-    PalDescriptorSet** outSet);
+    PalDescriptorSet** set);
 
 /**
  * @brief Updates a descriptor set with descriptors (resources).

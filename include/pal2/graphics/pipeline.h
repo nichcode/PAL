@@ -785,7 +785,7 @@ typedef struct PalRayTracingPipelineCreateInfo {
  *
  * @param[in] device Device that creates the pipeline layout.
  * @param[in] info Pointer to a PalPipelineLayoutCreateInfo struct that specifies parameters.
- * @param[out] outLayout Pointer to a PalPipelineLayout to receive the created pipeline layout.
+ * @param[out] layout Pointer to a PalPipelineLayout to receive the created pipeline layout.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -803,7 +803,7 @@ typedef struct PalRayTracingPipelineCreateInfo {
 PAL_API PalResult PAL_CALL palCreatePipelineLayout(
     PalDevice* device,
     const PalPipelineLayoutCreateInfo* info,
-    PalPipelineLayout** outLayout);
+    PalPipelineLayout** layout);
 
 /**
  * @brief Destroys a pipeline layout.
@@ -826,7 +826,7 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  *
  * @param[in] device Device that creates the graphics pipeline.
  * @param[in] info Pointer to a PalGraphicsPipelineCreateInfo struct that specifies parameters.
- * @param[out] outPipeline Pointer to a PalPipeline to receive the created buffer.
+ * @param[out] pipeline Pointer to a PalPipeline to receive the created buffer.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -844,7 +844,7 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
 PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
     PalDevice* device,
     const PalGraphicsPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 /**
  * @brief Creates a compute pipeline.
@@ -853,7 +853,7 @@ PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
  *
  * @param[in] device Device that creates the compute pipeline.
  * @param[in] info Pointer to a PalComputePipelineCreateInfo struct that specifies parameters.
- * @param[out] outPipeline Pointer to a PalPipeline to receive the created buffer.
+ * @param[out] pipeline Pointer to a PalPipeline to receive the created buffer.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -873,7 +873,7 @@ PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
 PAL_API PalResult PAL_CALL palCreateComputePipeline(
     PalDevice* device,
     const PalComputePipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 /**
  * @brief Creates a ray tracing pipeline.
@@ -885,7 +885,7 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
  *
  * @param[in] device Device that creates the ray tracing pipeline.
  * @param[in] info Pointer to a PalRayTracingPipelineCreateInfo struct that specifies parameters.
- * @param[out] outPipeline Pointer to a PalPipeline to receive the created buffer.
+ * @param[out] pipeline Pointer to a PalPipeline to receive the created buffer.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -903,7 +903,7 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
 PAL_API PalResult PAL_CALL palCreateRayTracingPipeline(
     PalDevice* device,
     const PalRayTracingPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 /**
  * @brief Destroys a pipeline.

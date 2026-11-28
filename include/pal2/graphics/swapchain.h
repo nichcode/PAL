@@ -97,7 +97,7 @@ typedef struct PalSwapchainCreateInfo {
  * @param[in] queue Queue to create swapchain with. This must be a graphics queue.
  * @param[in] surface Surface to create swapchain with.
  * @param[in] info Swapchain creation parameters.
- * @param[out] outSwapchain Output handle to receive the created swapchain.
+ * @param[out] swapchain Output handle to receive the created swapchain.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -117,7 +117,7 @@ PAL_API PalResult PAL_CALL palCreateSwapchain(
     PalQueue* queue,
     PalSurface* surface,
     const PalSwapchainCreateInfo* info,
-    PalSwapchain** outSwapchain);
+    PalSwapchain** swapchain);
 
 /**
  * @brief Destroys a swapchain.

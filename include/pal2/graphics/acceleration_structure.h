@@ -325,7 +325,7 @@ typedef struct PalAccelerationStructureCreateInfo {
  *
  * @param[in] device Device that creates the acceleration structure.
  * @param[in] info Pointer to a PalAccelerationStructureCreateInfo struct that specifies parameters.
- * @param[out] outAs Pointer to a PalAccelerationStructure to receive the created acceleration
+ * @param[out] as Pointer to a PalAccelerationStructure to receive the created acceleration
  * structure.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
@@ -344,7 +344,7 @@ typedef struct PalAccelerationStructureCreateInfo {
 PAL_API PalResult PAL_CALL palCreateAccelerationstructure(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
-    PalAccelerationStructure** outAs);
+    PalAccelerationStructure** as);
 
 /**
  * @brief Destroys an acceleration structure.
@@ -394,7 +394,7 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances the instance buffer will hold.
- * @param[out] outSize Pointer to a uint64_t to receive the required size.
+ * @param[out] size Pointer to a uint64_t to receive the required size.
  *
  * @thread-safety Thread safe.
  *
@@ -406,7 +406,7 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
 PAL_API void PAL_CALL palComputeInstanceStagingSize(
     PalDevice* device,
     uint32_t instanceCount,
-    uint64_t* outSize);
+    uint64_t* size);
 
 /**
  * @brief Writes data to an instance staging buffer.

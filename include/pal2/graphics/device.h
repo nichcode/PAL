@@ -50,7 +50,7 @@ typedef struct PalDevice PalDevice;
  *
  * @param[in] adapter Adapter that creates the device.
  * @param[in] features Adapter features to enable.
- * @param[out] outDevice Output handle to receive the created device.
+ * @param[out] device Output handle to receive the created device.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -68,7 +68,7 @@ typedef struct PalDevice PalDevice;
 PAL_API PalResult PAL_CALL palCreateDevice(
     PalAdapter* adapter,
     PalAdapterFeatures features,
-    PalDevice** outDevice);
+    PalDevice** device);
 
 /**
  * @brief Destroys a device.
@@ -115,7 +115,7 @@ PAL_API uint32_t PAL_CALL palGetDeviceLostReason(PalDevice* device);
  * parameter and `PAL_PRESENT_MODE_IMMEDIATE` as the value parameter.
  *
  * @param[in] mask The supported mask.
- * @param[in, out] value The value to check in the supported mask.
+ * @param[in] value The value to check in the supported mask.
  *
  * @return `PAL_TRUE` on success otherwise `PAL_FALSE`.
  *

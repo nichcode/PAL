@@ -331,7 +331,7 @@ typedef struct PalImageViewCreateInfo {
  *
  * @param[in] device Device that creates the image.
  * @param[in] info Image creation parameters.
- * @param[out] outImage Output handle to receive the created image.
+ * @param[out] image Output handle to receive the created image.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -348,7 +348,7 @@ typedef struct PalImageViewCreateInfo {
 PAL_API PalResult PAL_CALL palCreateImage(
     PalDevice* device,
     const PalImageCreateInfo* info,
-    PalImage** outImage);
+    PalImage** image);
 
 /**
  * @brief Destroys an image.

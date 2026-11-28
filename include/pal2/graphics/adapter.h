@@ -372,8 +372,8 @@ typedef struct PalAdapterCapabilities {
  * @brief Enumerates available adapters.
  *
  * This function enumerates both PAL adapters and custom-backend adapters. This is a two-call function,
- * set `outAdapters` to `nullptr` and `count` to `0` to get the number of available adapters. Allocate the
- * array and call this function again with `outAdapters` set to the allocated array and `count` set to the
+ * set `adapters` to `nullptr` and `count` to `0` to get the number of available adapters. Allocate the
+ * array and call this function again with `adapters` set to the allocated array and `count` set to the
  * capacity of the array.
  *
  * If the specified count is less than the number of available adapters, only the adapters that fit in the
@@ -389,7 +389,7 @@ typedef struct PalAdapterCapabilities {
  * The graphics system must be initialized before this call.
  *
  * @param[in, out] count Capacity of the adapter array.
- * @param[out] outAdapters Output array to receive the adapters, or `nullptr` to get the number of adapters.
+ * @param[out] adapters Output array to receive the adapters, or `nullptr` to get the number of adapters.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -403,7 +403,7 @@ typedef struct PalAdapterCapabilities {
  */
 PAL_API PalResult PAL_CALL palEnumerateAdapters(
     uint32_t* count,
-    PalAdapter** outAdapters);
+    PalAdapter** adapters);
 
 /**
  * @brief Gets information about an adapter.
