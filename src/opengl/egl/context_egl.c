@@ -82,36 +82,36 @@ PalResult eglCreateGLContext(
     PalGLContext** context)
 {
     if (info->window->instance != g_Egl.instance) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (info->profile != PAL_GL_PROFILE_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->forward) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CREATE_CONTEXT)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->reset != PAL_GL_CONTEXT_RESET_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_ROBUSTNESS)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->noError) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_NO_ERROR)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->release != PAL_GL_RELEASE_BEHAVIOR_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_FLUSH_CONTROL)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
@@ -121,7 +121,7 @@ PalResult eglCreateGLContext(
     // clang-format on
 
     if (!valid) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     EGLint numConfigs = 0;
@@ -132,7 +132,7 @@ PalResult eglCreateGLContext(
     size_t configSize = sizeof(EGLConfig) * (size_t)numConfigs;
     EGLConfig* eglConfigs = palAllocate(g_Egl.allocator, configSize, 0);
     if (!eglConfigs) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     g_Egl.getConfigs(g_Egl.display, eglConfigs, numConfigs, &numConfigs);
@@ -141,7 +141,7 @@ PalResult eglCreateGLContext(
 
     ContextData* data = getFreeContextData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     EGLContext share = EGL_NO_CONTEXT;
@@ -290,7 +290,7 @@ PalResult eglMakeContextCurrent(
     if (context && glWindow) {
         ContextData* data = findContextData(context);
         if (!data) {
-            return PAL_RESULT_CODE_INVALID_HANDLE;
+            return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         EGLBoolean ret = g_Egl.makeCurrent(g_Egl.display, data->surface, data->surface, (EGLContext)context);
@@ -318,7 +318,7 @@ PalResult eglSwapBuffers(
 
     ContextData* data = findContextData(context);
     if (!data) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!g_Egl.swapBuffers(g_Egl.display, data->surface)) {

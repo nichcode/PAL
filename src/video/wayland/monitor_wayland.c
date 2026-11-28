@@ -125,7 +125,7 @@ PalResult wlSetMonitorMode(
 {
     (void)monitor;
     (void)mode;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult wlValidateMonitorMode(
@@ -134,7 +134,7 @@ PalResult wlValidateMonitorMode(
 {
     (void)monitor;
     (void)mode;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult wlSetMonitorOrientation(
@@ -143,7 +143,7 @@ PalResult wlSetMonitorOrientation(
 {
     (void)monitor;
     (void)orientation;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 #endif // PAL_HAS_WAYLAND_BACKEND

@@ -129,7 +129,7 @@ PalResult x11CreateWindow(
 
     WindowData* data = x11GetFreeWindowData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     Visual* visual = nullptr;
@@ -155,12 +155,12 @@ PalResult x11CreateWindow(
 
         } else {
             data->used = PAL_FALSE;
-            return PAL_RESULT_CODE_INVALID_ARGUMENT;
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         if (!visualInfo) {
             data->used = PAL_FALSE;
-            return PAL_RESULT_CODE_INVALID_ARGUMENT;
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         visual = visualInfo->visual;
@@ -172,7 +172,7 @@ PalResult x11CreateWindow(
 
         if (!colormap) {
             data->used = PAL_FALSE;
-            return PAL_RESULT_CODE_PLATFORM_FAILURE;
+            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         data->colormap = colormap;
@@ -268,7 +268,7 @@ PalResult x11CreateWindow(
     // check and set transparency
     if (info->style & PAL_WINDOW_STYLE_TRANSPARENT) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
         // we dont need to set any flag
     }
@@ -304,7 +304,7 @@ PalResult x11CreateWindow(
         &attrs);
 
     if (_window == None) {
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     // set pid property
@@ -360,7 +360,7 @@ PalResult x11CreateWindow(
     if (info->style & PAL_WINDOW_STYLE_BORDERLESS) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_BORDERLESS_WINDOW)) {
             g_X11.destroyWindow(g_X11.display, _window);
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         g_X11.changeProperty(
@@ -378,7 +378,7 @@ PalResult x11CreateWindow(
     if (info->style & PAL_WINDOW_STYLE_TOOL) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_TOOL_WINDOW)) {
             g_X11.destroyWindow(g_X11.display, _window);
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         g_X11.changeProperty(
@@ -440,7 +440,7 @@ PalResult x11CreateWindow(
     if (info->state == PAL_WINDOW_STATE_MAXIMIZED) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
             g_X11.destroyWindow(g_X11.display, _window);
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         // if the window is not mapped, we wait till its mapped
@@ -470,7 +470,7 @@ PalResult x11CreateWindow(
     if (info->state == PAL_WINDOW_STATE_MINIMIZED) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
             g_X11.destroyWindow(g_X11.display, _window);
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         // if the window is not mapped, we wait till its mapped
@@ -511,7 +511,7 @@ PalResult x11CreateWindow(
         nullptr);
 
     if (!data->ic) {
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     *window = TO_PAL_HANDLE(PalWindow, _window);
@@ -634,14 +634,14 @@ PalResult x11AttachWindow(
     Window xWin = FROM_PAL_HANDLE(Window, windowHandle);
     XWindowAttributes attr;
     if (!g_X11.getWindowAttributes(g_X11.display, xWin, &attr)) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     // get a free slot and set the window handle to it
     // we also set a flag to make sure we know this is an attached window
     WindowData* data = x11GetFreeWindowData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalWindow* _window = TO_PAL_HANDLE(PalWindow, xWin);
@@ -694,12 +694,12 @@ PalResult x11DetachWindow(
     WindowData* data = nullptr;
     g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data);
     if (!data) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (data->isAttached == PAL_FALSE) {
         // window was created by PAL
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     // detach the window

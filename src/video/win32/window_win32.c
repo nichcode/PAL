@@ -77,7 +77,7 @@ PalResult win32CreateWindow(
 {
     WindowData* data = getFreeWindowData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     HWND handle = nullptr;
@@ -298,7 +298,7 @@ PalResult win32AttachWindow(
 {
     WindowData* data = getFreeWindowData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalWindow* _window = (PalWindow*)windowHandle;
@@ -324,7 +324,7 @@ PalResult win32DetachWindow(
     }
 
     if (data->isAttached == PAL_FALSE) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     data->used = PAL_FALSE;

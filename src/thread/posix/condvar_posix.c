@@ -36,7 +36,7 @@ PalResult platformCreateCondVar(
 {
     PalCondVar* pcondVar = palAllocate(allocator, sizeof(PalCondVar), 0);
     if (!pcondVar) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     pthread_condattr_t attr;

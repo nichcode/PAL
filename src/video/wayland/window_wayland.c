@@ -115,26 +115,26 @@ PalResult wlCreateWindow(
     struct wl_egl_window* eglWindow = nullptr;
 
     if (info->style & PAL_WINDOW_STYLE_TOPMOST) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (info->style & PAL_WINDOW_STYLE_TRANSPARENT) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (info->style & PAL_WINDOW_STYLE_TOOL) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!(info->style & PAL_WINDOW_STYLE_BORDERLESS)) {
         if (!g_Wl.decorationManager) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     WindowData* data = wlGetFreeWindowData();
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     memset(data, 0, sizeof(WindowData));
@@ -372,7 +372,7 @@ PalResult wlAttachWindow(
     (void)windowHandle;
     (void)window;
 
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult wlDetachWindow(
@@ -382,7 +382,7 @@ PalResult wlDetachWindow(
     (void)window;
     (void)windowHandle;
 
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
     
 void wlGetWindowStyle(

@@ -32,7 +32,7 @@ PalResult platformCreateMutex(
 {
     PalMutex* pmutex = palAllocate(allocator, sizeof(PalMutex), 0);
     if (!pmutex) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     int ret = pthread_mutex_init(&pmutex->handle, nullptr);

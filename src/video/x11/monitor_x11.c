@@ -154,7 +154,7 @@ PalResult x11EnumerateMonitors(
     XRRScreenResources* resources = g_X11.getScreenResources(g_X11.display, g_X11.root);
     if (!resources) {
         *count = 0;
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     for (int i = 0; i < resources->noutput; ++i) {
@@ -291,13 +291,13 @@ PalResult x11SetMonitorMode(
 {
     MonitorContext ctx;
     if (!acquireMonitorContext(monitor, PAL_TRUE, &ctx)) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     RRMode displayMode = x11FindMode(ctx.resources, mode);
     if (displayMode == None) {
         releaseMonitorContext(&ctx);
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     int ret = g_X11.setCrtcConfig(
@@ -322,7 +322,7 @@ PalResult x11ValidateMonitorMode(
 {
     (void)monitor;
     (void)mode;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult x11SetMonitorOrientation(
@@ -344,17 +344,17 @@ PalResult x11SetMonitorOrientation(
         rotation = RR_Rotate_270;
         break;
     default:
-        return PAL_RESULT_CODE_INVALID_OPERATION;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     MonitorContext ctx;
     if (!acquireMonitorContext(monitor, PAL_TRUE, &ctx)) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!(ctx.crtc->rotations & rotation)) {
         releaseMonitorContext(&ctx);
-        return PAL_RESULT_CODE_INVALID_OPERATION;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     int ret = g_X11.setCrtcConfig(

@@ -33,31 +33,31 @@ PalResult wglCreateGLContext(
 {
     if (info->profile != PAL_GL_PROFILE_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->forward) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CREATE_CONTEXT)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->reset != PAL_GL_CONTEXT_RESET_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_ROBUSTNESS)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->noError) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_NO_ERROR)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     if (info->release != PAL_GL_RELEASE_BEHAVIOR_NONE) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_FLUSH_CONTROL)) {
-            return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
@@ -67,7 +67,7 @@ PalResult wglCreateGLContext(
     // clang-format on
 
     if (!valid) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     HWND hwnd = (HWND)info->window->window;

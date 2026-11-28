@@ -29,7 +29,7 @@ PalResult PAL_CALL palCreateImage(
     PalImage** image)
 {
     if (!device || !info || !image) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalImage* backendImage = nullptr;
@@ -117,7 +117,7 @@ PalResult PAL_CALL palCreateImageView(
     PalImageView** imageView)
 {
     if (!device || !image || !info || !imageView) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalImageView* backendImageView = nullptr;

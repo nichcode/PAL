@@ -6,7 +6,7 @@ PalResult PAL_CALL palCreateCondVar(
     PalCondVar** condVar)
 {
     if (!condVar) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformCreateCondVar(allocator, condVar);
@@ -24,7 +24,7 @@ PalResult PAL_CALL palWaitCondVar(
     PalMutex* mutex)
 {
     if (!condVar || !mutex) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformWaitCondVar(condVar, mutex);
@@ -36,7 +36,7 @@ PalResult PAL_CALL palWaitCondVarTimeout(
     uint64_t milliseconds)
 {
     if (!condVar || !mutex) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformWaitCondVarTimeout(condVar, mutex, milliseconds);

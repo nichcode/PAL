@@ -36,7 +36,7 @@ PalResult platformCreateCondVar(
 {
     PalCondVar* condVarImpl = palAllocate(allocator, sizeof(PalCondVar), 0);
     if (!condVarImpl) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     InitializeConditionVariable(&condVarImpl->handle);

@@ -36,7 +36,7 @@ PalResult platformCreateMutex(
 {
     PalMutex* mutexImpl = palAllocate(allocator, sizeof(PalMutex), 0);
     if (!mutexImpl) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     InitializeCriticalSection(&mutexImpl->handle);

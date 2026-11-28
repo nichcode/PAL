@@ -309,7 +309,7 @@ PalResult platformSetThreadAffinity(
 #else
     (void)thread;
     (void)mask;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 #endif // __linux__
 }
 
@@ -339,7 +339,7 @@ PalResult platformSetThreadName(
 #else
     (void)thread;
     (void)name;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 #endif // __linux__
 }
 

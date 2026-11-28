@@ -45,16 +45,16 @@ PalResult PAL_CALL palCreateEventDriver(
     PalEventDriver** eventDriver)
 {
     if (!info || !eventDriver) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (info->queue && (!info->queue->push || !info->queue->poll)) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalEventDriver* driver = palAllocate(info->allocator, sizeof(PalEventDriver), 0);
     if (!driver) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     memset(driver, 0, sizeof(PalEventDriver));
@@ -68,7 +68,7 @@ PalResult PAL_CALL palCreateEventDriver(
         PalEventQueue* queue = createDefaultQueue(info->allocator);
         if (!queue) {
             palFree(info->allocator, driver);
-            return PAL_RESULT_CODE_OUT_OF_MEMORY;
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         driver->queue = queue;

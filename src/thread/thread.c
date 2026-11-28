@@ -28,7 +28,7 @@ PalResult PAL_CALL palCreateThread(
     PalThread** thread)
 {
     if (!info || !thread || !info->entry) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformCreateThread(info, thread);
@@ -39,7 +39,7 @@ PalResult PAL_CALL palJoinThread(
     void** retval)
 {
     if (!thread) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformJoinThread(thread, retval);
@@ -104,11 +104,11 @@ PalResult PAL_CALL palSetThreadPriority(
     PalThreadPriority priority)
 {
     if (!thread) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (priority >= PAL_THREAD_PRIORITY_COUNT) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformSetThreadPriority(thread, priority);
@@ -119,11 +119,11 @@ PalResult PAL_CALL palSetThreadAffinity(
     uint64_t mask)
 {
     if (!thread) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (mask == 0) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformSetThreadAffinity(thread, mask);
@@ -134,11 +134,11 @@ PalResult PAL_CALL palSetThreadName(
     const char* name)
 {
     if (!thread) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!name) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return platformSetThreadName(thread, name);

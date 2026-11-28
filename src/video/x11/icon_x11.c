@@ -35,7 +35,7 @@ PalResult x11CreateIcon(
     uint64_t totalBytes = sizeof(unsigned long) * totalPixels;
     unsigned long* _icon = palAllocate(g_X11.allocator, totalBytes, 0);
     if (!_icon) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     // store width and height and populate data with icon pixels

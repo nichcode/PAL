@@ -31,7 +31,7 @@ PalResult wlCreateIcon(
 {
     (void)info;
     (void)icon;
-    return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 void wlDestroyIcon(PalIcon* icon)

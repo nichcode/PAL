@@ -34,7 +34,7 @@ PalResult x11CreateCursor(
 {
     XcursorImage* image = g_X11.cursorImageCreate((int)info->width, (int)info->height);
     if (!image) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     image->xhot = (XcursorDim)info->xHotspot;
@@ -60,7 +60,7 @@ PalResult x11CreateCursor(
     g_X11.cursorImageDestroy(image);
 
     if (!_cursor) {
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     *cursor = TO_PAL_HANDLE(PalCursor, _cursor);
@@ -102,7 +102,7 @@ PalResult x11CreateCursorFrom(
 
     Cursor _cursor = g_X11.createFontCursor(g_X11.display, shape);
     if (!_cursor) {
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     *cursor = TO_PAL_HANDLE(PalCursor, _cursor);

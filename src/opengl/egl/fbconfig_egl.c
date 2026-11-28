@@ -47,7 +47,7 @@ PalResult eglEnumerateGLFBConfigs(
     size_t configSize = sizeof(EGLConfig) * (size_t)numConfigs;
     EGLConfig* eglConfigs = palAllocate(g_Egl.allocator, configSize, 0);
     if (!eglConfigs) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     g_Egl.getConfigs(g_Egl.display, eglConfigs, numConfigs, &numConfigs);

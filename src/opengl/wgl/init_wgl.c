@@ -154,7 +154,7 @@ PalResult wglInitGL(
     HGLRC context = nullptr;
 
     if (api != PAL_GL_API_OPENGL) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     g_Gdi.gdi = palLoadLibrary("gdi32.dll");

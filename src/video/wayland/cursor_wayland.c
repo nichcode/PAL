@@ -64,13 +64,13 @@ PalResult wlCreateCursor(
 {
     WaylandCursor* cursorData = palAllocate(g_Wl.allocator, sizeof(WaylandCursor), 0);
     if (!cursorData) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     cursorData->surface = wlCompositorCreateSurface(g_Wl.compositor);
     if (!cursorData->surface) {
         palFree(g_Wl.allocator, cursorData);
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     cursorData->buffer = wlCreateShmBuffer((int)info->width, (int)info->height, info->pixels, PAL_TRUE);
@@ -138,7 +138,7 @@ PalResult wlCreateCursorFrom(
 
     WaylandCursor* cursorData = palAllocate(g_Wl.allocator, sizeof(WaylandCursor), 0);
     if (!cursorData) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     cursorData->surface = wlCompositorCreateSurface(g_Wl.compositor);

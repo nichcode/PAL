@@ -140,7 +140,7 @@ PalResult platformCreateThread(
 {
     ThreadData* data = palAllocate(info->allocator, sizeof(ThreadData), 0);
     if (!data) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     data->allocator = info->allocator;
@@ -353,7 +353,7 @@ PalResult platformSetThreadName(
 {
     PalLibrary* kernel32 = palLoadLibrary("kernel32.dll");
     if (!kernel32) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     SetThreadDescriptionFn setThreadDesc = (SetThreadDescriptionFn)palGetSymbol(
@@ -362,7 +362,7 @@ PalResult platformSetThreadName(
 
     if (!setThreadDesc) {
         palFreeLibrary(kernel32);
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     wchar_t buffer[128] = {0};
