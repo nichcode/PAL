@@ -63,3 +63,27 @@ void PAL_CALL palGetAccelerationStructureBuildSize(
 
     device->backend->vtbl1->getAccelerationStructureBuildSize(device, info, size);
 }
+
+void PAL_CALL palComputeInstanceStagingSize(
+    PalDevice* device,
+    uint32_t instanceCount,
+    uint64_t* size)
+{
+    ASSERT(device != nullptr, "device parameter is nullptr");
+    ASSERT(size != nullptr, "size parameter is nullptr");
+
+    device->backend->vtbl1->computeInstanceStagingSize(device, instanceCount, size);
+}
+
+void PAL_CALL palWriteInstanceStaging(
+    PalDevice* device,
+    uint32_t instanceCount,
+    PalAccelerationStructureInstance* instances,
+    void* ptr)
+{
+    ASSERT(device != nullptr, "device parameter is nullptr");
+    ASSERT(instances != nullptr, "instances parameter is nullptr");
+    ASSERT(ptr != nullptr, "ptr parameter is nullptr");
+
+    device->backend->vtbl1->writeInstanceStaging(device, instanceCount, instances, ptr);
+}
