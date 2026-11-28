@@ -50,6 +50,30 @@ typedef struct GraphicsBackend {
         GraphicsBackend* backend;                                                                                      \
     };
 
+GRAPHICS_HANDLE(PalAdapter)
+GRAPHICS_HANDLE(PalDevice)
+GRAPHICS_HANDLE(PalQueue)
+GRAPHICS_HANDLE(PalMemory)
+GRAPHICS_HANDLE(PalSwapchain)
+GRAPHICS_HANDLE(PalImage)
+GRAPHICS_HANDLE(PalImageView)
+GRAPHICS_HANDLE(PalShader)
+GRAPHICS_HANDLE(PalBuffer)
+
+GRAPHICS_HANDLE(PalFence)
+GRAPHICS_HANDLE(PalSemaphore)
+GRAPHICS_HANDLE(PalCommandPool)
+GRAPHICS_HANDLE(PalCommandBuffer)
+GRAPHICS_HANDLE(PalPipeline)
+GRAPHICS_HANDLE(PalAccelerationStructure)
+GRAPHICS_HANDLE(PalPipelineLayout)
+GRAPHICS_HANDLE(PalDescriptorSetLayout)
+GRAPHICS_HANDLE(PalDescriptorPool)
+GRAPHICS_HANDLE(PalDescriptorSet)
+GRAPHICS_HANDLE(PalSampler)
+GRAPHICS_HANDLE(PalSurface)
+GRAPHICS_HANDLE(PalShaderBindingTable)
+
 extern PalBool g_GraphicsInitialized;
 
 /** Gets all supported internal backends per platform. */

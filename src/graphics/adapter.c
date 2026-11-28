@@ -23,8 +23,6 @@
 #include "pal2/graphics/adapter.h"
 #include "platform.h"
 
-GRAPHICS_HANDLE(PalAdapter)
-
 PalResult PAL_CALL palEnumerateAdapters(
     uint32_t* count,
     PalAdapter** adapters)
