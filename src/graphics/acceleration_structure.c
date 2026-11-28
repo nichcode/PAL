@@ -29,7 +29,7 @@ PalResult PAL_CALL palCreateAccelerationstructure(
     PalAccelerationStructure** as)
 {
     if (!device || !info || !as) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalResult result;

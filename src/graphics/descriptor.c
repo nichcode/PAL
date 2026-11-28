@@ -29,7 +29,7 @@ PalResult PAL_CALL palCreateDescriptorSetLayout(
     PalDescriptorSetLayout** layout)
 {
     if (!device || !info || !layout) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalResult result;
@@ -58,7 +58,7 @@ PalResult PAL_CALL palCreateDescriptorPool(
     PalDescriptorPool** pool)
 {
     if (!device || !info || !pool) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalResult result;
@@ -97,7 +97,7 @@ PalResult PAL_CALL palAllocateDescriptorSet(
     PalDescriptorSet** set)
 {
     if (!device || !pool || !layout || !set) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalResult result;

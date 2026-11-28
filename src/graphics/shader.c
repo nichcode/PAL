@@ -29,7 +29,7 @@ PalResult PAL_CALL palCreateShader(
     PalShader** shader)
 {
     if (!device || !info || !shader) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalShader* backendShader = nullptr;
