@@ -1,0 +1,136 @@
+/**
+ * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty.  In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+#include "pal2/graphics/buffer.h"
+#include "platform.h"
+
+PalResult PAL_CALL palCreateDescriptorSetLayout(
+    PalDevice* device,
+    const PalDescriptorSetLayoutCreateInfo* info,
+    PalDescriptorSetLayout** layout)
+{
+    if (!device || !info || !layout) {
+        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+    }
+
+    PalResult result;
+    PalDescriptorSetLayout* backendLayout = nullptr;
+    result = device->backend->vtbl1->createDescriptorSetLayout(device, info, &backendLayout);
+    if (result != PAL_RESULT_SUCCESS) {
+        return result;
+    }
+
+    backendLayout->backend = device->backend;
+    *layout = backendLayout;
+
+    return PAL_RESULT_SUCCESS;
+}
+
+void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layout)
+{
+    ASSERT(layout != nullptr, "layout parameter is nullptr");
+
+    layout->backend->vtbl1->destroyDescriptorSetLayout(layout);
+}
+
+PalResult PAL_CALL palCreateDescriptorPool(
+    PalDevice* device,
+    const PalDescriptorPoolCreateInfo* info,
+    PalDescriptorPool** pool)
+{
+    if (!device || !info || !pool) {
+        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+    }
+
+    PalResult result;
+    PalDescriptorPool* backendPool = nullptr;
+    result = device->backend->vtbl1->createDescriptorPool(device, info, &backendPool);
+    if (result != PAL_RESULT_SUCCESS) {
+        return result;
+    }
+
+    backendPool->backend = device->backend;
+    *pool = backendPool;
+
+    return PAL_RESULT_SUCCESS;
+}
+
+void PAL_CALL palDestroyDescriptorPool(PalDescriptorPool* pool)
+{
+    ASSERT(pool != nullptr, "pool parameter is nullptr");
+
+    pool->backend->vtbl1->destroyDescriptorPool(pool);
+}
+
+PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool)
+{
+    if (!pool) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    return pool->backend->vtbl1->resetDescriptorPool(pool);
+}
+
+PalResult PAL_CALL palAllocateDescriptorSet(
+    PalDevice* device,
+    PalDescriptorPool* pool,
+    PalDescriptorSetLayout* layout,
+    PalDescriptorSet** set)
+{
+    if (!device || !pool || !layout || !set) {
+        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+    }
+
+    PalResult result;
+    PalDescriptorSet* backendSet = nullptr;
+    result = device->backend->vtbl1->allocateDescriptorSet(device, pool, layout, &backendSet);
+    if (result != PAL_RESULT_SUCCESS) {
+        return result;
+    }
+
+    backendSet->backend = device->backend;
+    *set = backendSet;
+
+    return PAL_RESULT_SUCCESS;
+}
+
+PalResult PAL_CALL palUpdateDescriptorSet(
+    PalDevice* device,
+    uint32_t count,
+    PalDescriptorSetWriteInfo* infos)
+{
+    if (!device || !infos) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    return device->backend->vtbl1->updateDescriptorSet(device, count, infos);
+}
+
+void PAL_CALL palQueryDescriptorIndexingCapabilities(
+    PalDevice* device,
+    PalDescriptorIndexingCapabilities* caps)
+{
+    ASSERT(device != nullptr, "device parameter is nullptr");
+    ASSERT(caps != nullptr, "caps parameter is nullptr");
+
+    device->backend->vtbl1->queryDescriptorIndexingCapabilities(device, caps);
+}
