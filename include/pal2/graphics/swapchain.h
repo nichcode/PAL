@@ -156,7 +156,7 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
  *
  * @param[in] swapchain Swapchain to get image index from.
  * @param[in] info Next image acquisition parameters.
- * @param[out] outIndex Output to receive the next image index.
+ * @param[out] index Output to receive the next image index.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -174,7 +174,7 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
 PAL_API PalResult PAL_CALL palGetNextSwapchainImage(
     PalSwapchain* swapchain,
     PalSwapchainNextImageInfo* info,
-    uint32_t* outIndex);
+    uint32_t* index);
 
 /**
  * @brief Presents a swapchain image.
