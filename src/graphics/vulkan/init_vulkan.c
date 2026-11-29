@@ -25,6 +25,8 @@
 
 #if PAL_HAS_VULKAN_BACKEND
 
+Vulkan g_Vk = {0};
+
 PalResult PAL_CALL initGraphicsVk(
     const PalGraphicsDebugger* debugger,
     const PalAllocator* allocator)
