@@ -20,25 +20,147 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "vulkan_helper.h"
 #include "pal2/graphics/descriptor.h"
+#include "vulkan_helper.h"
 
 #if PAL_HAS_VULKAN_BACKEND
+
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
+static VkDescriptorType descriptortypeToVk(PalDescriptorType type)
+{
+    switch (type) {
+    case PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER:
+        return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+
+    case PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
+        return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+
+    case PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
+        return VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+
+    case PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE:
+        return VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+
+    case PAL_DESCRIPTOR_TYPE_SAMPLER:
+        return VK_DESCRIPTOR_TYPE_SAMPLER;
+
+    case PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE:
+        return VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR;
+    }
+
+    return 0;
+}
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
 
 PalResult PAL_CALL createDescriptorSetLayoutVk(
     PalDevice* device,
     const PalDescriptorSetLayoutCreateInfo* info,
     PalDescriptorSetLayout** outLayout)
 {
-    (void)device;
-    (void)info;
-    (void)outLayout;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    VkDescriptorSetLayoutBinding* bindings = nullptr;
+    VkDescriptorBindingFlags* bindingFlags = nullptr;
+
+    uint32_t count = info->bindingCount;
+    VkDescriptorSetLayoutBindingFlagsCreateInfoEXT flagsCreateInfo = {0};
+    flagsCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO_EXT;
+
+    DescriptorSetLayoutVk* layout = palAllocate(g_Vk.allocator, sizeof(DescriptorSetLayoutVk), 0);
+    if (!layout) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
+    if (count > 0) {
+        bindings = palAllocate(g_Vk.allocator, sizeof(VkDescriptorSetLayoutBinding) * (size_t)count, 0);
+        if (!bindings) {
+            palFree(g_Vk.allocator, layout);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
+
+        if (info->flags != 0) {
+            bindingFlags = palAllocate(g_Vk.allocator, sizeof(VkDescriptorBindingFlags) * (size_t)count, 0);
+            if (!bindingFlags) {
+                palFree(g_Vk.allocator, bindings);
+                palFree(g_Vk.allocator, layout);
+                return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+            }
+            memset(bindingFlags, 0, sizeof(VkDescriptorBindingFlags) * (size_t)count);
+        }
+    }
+
+    VkDescriptorSetLayoutCreateInfo createInfo = {0};
+    createInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    createInfo.bindingCount = count;
+    createInfo.pBindings = bindings;
+
+    uint32_t bindingIndex = 0;
+    for (uint32_t i = 0; i < count; i++) {
+        VkDescriptorSetLayoutBinding* binding = &bindings[i];
+        binding->binding = bindingIndex++;
+        binding->descriptorCount = info->bindings[i].descriptorCount;
+        binding->descriptorType = descriptortypeToVk(info->bindings[i].descriptorType);
+
+        binding->pImmutableSamplers = nullptr;
+        binding->stageFlags = deviceVk->shaderStages;
+
+        if (bindingFlags) {
+            if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND) {
+                bindingFlags[i] |= VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT_EXT;
+                bindingFlags[i] |= VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT_EXT;
+            }
+
+            if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND) {
+                bindingFlags[i] |= VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT_EXT;
+            }
+        }
+    }
+
+    if (info->flags != 0) {
+        if (bindingFlags) {
+            flagsCreateInfo.bindingCount = count;
+            flagsCreateInfo.pBindingFlags = bindingFlags;
+            createInfo.pNext = &flagsCreateInfo;
+        }
+
+        if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND) {
+            createInfo.flags |= VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT_EXT;
+        }
+    }
+
+    result = g_Vk.createDescriptorSetLayout(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &layout->handle);
+
+    if (bindingFlags) {
+        palFree(g_Vk.allocator, bindingFlags);
+    }
+    if (bindings) {
+        palFree(g_Vk.allocator, bindings);
+    }
+
+    if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, layout);
+        return makeResultVk(result);
+    }
+
+    layout->device = deviceVk;
+    layout->flags = info->flags;
+    *outLayout = (PalDescriptorSetLayout*)layout;
+
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyDescriptorSetLayoutVk(PalDescriptorSetLayout* layout)
 {
-    (void)layout;
+    DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
+    g_Vk.destroyDescriptorSetLayout(layoutVk->device->handle, layoutVk->handle, &g_Vk.allocatorVk);
+
+    palFree(g_Vk.allocator, layoutVk);
 }
 
 PalResult PAL_CALL createDescriptorPoolVk(
@@ -46,21 +168,62 @@ PalResult PAL_CALL createDescriptorPoolVk(
     const PalDescriptorPoolCreateInfo* info,
     PalDescriptorPool** outPool)
 {
-    (void)device;
-    (void)info;
-    (void)outPool;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    DescriptorPoolVk* pool = nullptr;
+    VkDescriptorPoolSize* poolSizes = nullptr;
+
+    uint32_t bindingSizeCount = info->bindingSizeCount;
+    VkDescriptorPoolCreateInfo createInfo = {0};
+    createInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+
+    if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND) {
+        createInfo.flags = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT_EXT;
+    }
+
+    pool = palAllocate(g_Vk.allocator, sizeof(DescriptorPoolVk), 0);
+    poolSizes = palAllocate(g_Vk.allocator, sizeof(VkDescriptorPoolSize) * bindingSizeCount, 0);
+    if (!pool || !poolSizes) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    for (int i = 0; i < bindingSizeCount; i++) {
+        VkDescriptorPoolSize* poolSize = &poolSizes[i];
+        poolSize->descriptorCount = info->bindingSizes[i].bindingCount;
+        poolSize->type = descriptortypeToVk(info->bindingSizes[i].descriptorType);
+    }
+
+    createInfo.maxSets = info->maxDescriptorSets;
+    createInfo.poolSizeCount = bindingSizeCount;
+    createInfo.pPoolSizes = poolSizes;
+
+    result = g_Vk.createDescriptorPool(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &pool->handle);
+    palFree(g_Vk.allocator, poolSizes);
+
+    if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, pool);
+        return makeResultVk(result);
+    }
+
+    pool->device = deviceVk;
+    pool->flags = info->flags;
+    *outPool = (PalDescriptorPool*)pool;
+
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyDescriptorPoolVk(PalDescriptorPool* pool)
 {
-    (void)pool;
+    DescriptorPoolVk* poolVk = (DescriptorPoolVk*)pool;
+    g_Vk.destroyDescriptorPool(poolVk->device->handle, poolVk->handle, &g_Vk.allocatorVk);
+    palFree(g_Vk.allocator, pool);
 }
 
 PalResult PAL_CALL resetDescriptorPoolVk(PalDescriptorPool* pool)
 {
-    (void)pool;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    DescriptorPoolVk* poolVk = (DescriptorPoolVk*)pool;
+    g_Vk.resetDescriptorPool(poolVk->device->handle, poolVk->handle, 0);
+    return PAL_RESULT_SUCCESS;
 }
 
 PalResult PAL_CALL allocateDescriptorSetVk(
@@ -69,11 +232,34 @@ PalResult PAL_CALL allocateDescriptorSetVk(
     PalDescriptorSetLayout* layout,
     PalDescriptorSet** outSet)
 {
-    (void)device;
-    (void)pool;
-    (void)layout;
-    (void)outSet;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    DescriptorPoolVk* poolVk = (DescriptorPoolVk*)pool;
+    DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
+    DescriptorSetVk* set = nullptr;
+
+    set = palAllocate(g_Vk.allocator, sizeof(DescriptorSetVk), 0);
+    if (!set) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    VkDescriptorSetAllocateInfo allocateInfo = {0};
+    allocateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+    allocateInfo.descriptorPool = poolVk->handle;
+    allocateInfo.descriptorSetCount = 1;
+    allocateInfo.pSetLayouts = &layoutVk->handle;
+
+    result = g_Vk.allocateDescriptorSet(deviceVk->handle, &allocateInfo, &set->handle);
+    if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, set);
+        return makeResultVk(result);
+    }
+
+    set->pool = poolVk;
+    set->device = deviceVk;
+    *outSet = (PalDescriptorSet*)set;
+
+    return PAL_RESULT_SUCCESS;
 }
 
 PalResult PAL_CALL updateDescriptorSetVk(
@@ -81,18 +267,241 @@ PalResult PAL_CALL updateDescriptorSetVk(
     uint32_t count,
     const PalDescriptorSetWriteInfo* infos)
 {
-    (void)device;
-    (void)count;
-    (void)infos;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    if (count == 0) {
+        return PAL_RESULT_SUCCESS;
+    }
+
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    VkWriteDescriptorSet* writes = nullptr;
+    VkDescriptorBufferInfo* bufferInfos = nullptr;
+    VkDescriptorImageInfo* imageInfos = nullptr;
+
+    VkAccelerationStructureKHR* tlas = nullptr;
+    VkWriteDescriptorSetAccelerationStructureKHR* tlasInfos = nullptr;
+
+    uint32_t bufferCount = 0;
+    uint32_t imageCount = 0;
+    uint32_t tlasCount = 0;
+    uint32_t tlasInfoCount = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        if (infos[i].descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER ||
+            infos[i].descriptorType == PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
+            bufferCount += infos[i].descriptorCount;
+
+        } else if (infos[i].descriptorType == PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE) {
+            tlasCount += infos[i].descriptorCount;
+            tlasInfoCount++;
+
+        } else {
+            imageCount += infos[i].descriptorCount;
+        }
+    }
+
+    writes = palAllocate(g_Vk.allocator, sizeof(VkWriteDescriptorSet) * (size_t)count, 0);
+    if (!writes) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+    memset(writes, 0, sizeof(VkWriteDescriptorSet) * (size_t)count);
+
+    if (bufferCount) {
+        bufferInfos = palAllocate(g_Vk.allocator, sizeof(VkDescriptorBufferInfo) * (size_t)bufferCount, 0);
+        if (!bufferInfos) {
+            palFree(g_Vk.allocator, writes);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
+        memset(bufferInfos, 0, sizeof(VkDescriptorBufferInfo) * (size_t)bufferCount);
+    }
+
+    if (imageCount) {
+        imageInfos = palAllocate(g_Vk.allocator, sizeof(VkDescriptorImageInfo) * (size_t)imageCount, 0);
+        if (!imageInfos) {
+            palFree(g_Vk.allocator, bufferInfos);
+            palFree(g_Vk.allocator, writes);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
+        memset(imageInfos, 0, sizeof(VkDescriptorImageInfo) * (size_t)imageCount);
+    }
+
+    if (tlasCount) {
+        size_t tlasInfoSize = sizeof(VkWriteDescriptorSetAccelerationStructureKHR) * (size_t)tlasInfoCount;
+        size_t tlasHandleSize = sizeof(VkAccelerationStructureKHR) * (size_t)tlasCount;
+        tlasInfos = palAllocate(g_Vk.allocator, tlasInfoSize, 0);
+        tlas = palAllocate(g_Vk.allocator, tlasHandleSize, 0);
+        if (!tlasInfos || !tlas) {
+            palFree(g_Vk.allocator, tlas);
+            palFree(g_Vk.allocator, tlasInfos);
+            palFree(g_Vk.allocator, imageInfos);
+            palFree(g_Vk.allocator, bufferInfos);
+            palFree(g_Vk.allocator, writes);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
+
+        memset(tlasInfos, 0, tlasInfoSize);
+        memset(tlas, 0, tlasHandleSize);
+    }
+
+    // reset and reuse
+    bufferCount = 0;
+    imageCount = 0;
+    tlasCount = 0;
+    tlasInfoCount = 0;
+
+    for (uint32_t i = 0; i < count; i++) {
+        VkWriteDescriptorSet* write = &writes[i];
+        const PalDescriptorSetWriteInfo* info = &infos[i];
+
+        write->sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        write->dstArrayElement = info->arrayElement;
+        write->dstBinding = info->layoutBindingIndex;
+        write->descriptorCount = info->descriptorCount;
+        write->descriptorType = descriptortypeToVk(info->descriptorType);
+
+        DescriptorSetVk* set = (DescriptorSetVk*)info->descriptorSet;
+        write->dstSet = set->handle;
+
+        for (uint32_t j = 0; j < write->descriptorCount; j++) {
+            if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER ||
+                info->descriptorType == PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
+                VkDescriptorBufferInfo* bufferInfo = &bufferInfos[bufferCount + j];
+
+                if (info->bufferInfos) {
+                    const PalDescriptorBufferInfo* tmp = &info->bufferInfos[j];
+                    BufferVk* bufferImpl = (BufferVk*)tmp->buffer;
+
+                    bufferInfo->buffer = bufferImpl ? bufferImpl->handle : VK_NULL_HANDLE;
+                    bufferInfo->offset = tmp->offset;
+                    bufferInfo->range = tmp->size;
+                }
+
+            } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE) {
+                if (info->tlasInfos) {
+                    const PalDescriptorTLASInfo* tmp = &info->tlasInfos[j];
+                    AccelerationStructureVk* as = (AccelerationStructureVk*)tmp->tlas;
+                    tlas[tlasCount + j] = as ? as->handle : VK_NULL_HANDLE;
+                }
+
+            } else {
+                VkDescriptorImageInfo* imageInfo = &imageInfos[imageCount + j];
+
+                if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLER) {
+                    if (info->samplerInfos) {
+                        const PalDescriptorSamplerInfo* tmp = &info->samplerInfos[j];
+                        SamplerVk* samplerImpl = (SamplerVk*)tmp->sampler;
+                        imageInfo->sampler = samplerImpl ? samplerImpl->handle : VK_NULL_HANDLE;
+                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+                    }
+
+                } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE) {
+                    if (info->imageViewInfos) {
+                        const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
+                        ImageViewVk* imageViewImpl = (ImageViewVk*)tmp->imageView;
+
+                        imageInfo->sampler = VK_NULL_HANDLE;
+                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+                        imageInfo->imageView = imageViewImpl ? imageViewImpl->handle : VK_NULL_HANDLE;
+                    }
+
+                } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE) {
+                    if (info->imageViewInfos) {
+                        const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
+                        ImageViewVk* imageViewImpl = (ImageViewVk*)tmp->imageView;
+
+                        imageInfo->sampler = VK_NULL_HANDLE;
+                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+                        imageInfo->imageView = imageViewImpl ? imageViewImpl->handle : VK_NULL_HANDLE;
+                    }
+                }
+            }
+        }
+
+        if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER ||
+            info->descriptorType == PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
+            write->pBufferInfo = &bufferInfos[bufferCount];
+            bufferCount += write->descriptorCount;
+
+        } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE) {
+            VkWriteDescriptorSetAccelerationStructureKHR* tlasInfo = &tlasInfos[tlasInfoCount];
+            tlasInfo->sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
+            tlasInfo->accelerationStructureCount = info->descriptorCount;
+            tlasInfo->pAccelerationStructures = &tlas[tlasCount];
+
+            write->pNext = &tlasInfos[tlasInfoCount++];
+            tlasCount += write->descriptorCount;
+
+        } else {
+            write->pImageInfo = &imageInfos[imageCount];
+            imageCount += write->descriptorCount;
+        }
+    }
+
+    g_Vk.updateDescriptorSet(deviceVk->handle, count, writes, 0, nullptr);
+    palFree(g_Vk.allocator, writes);
+    palFree(g_Vk.allocator, bufferInfos);
+    palFree(g_Vk.allocator, imageInfos);
+    palFree(g_Vk.allocator, tlasInfos);
+    palFree(g_Vk.allocator, tlas);
+
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL queryDescriptorIndexingCapabilitiesVk(
     PalDevice* device,
     PalDescriptorIndexingCapabilities* caps)
 {
-    (void)device;
-    (void)caps;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    VkPhysicalDeviceDescriptorIndexingFeaturesEXT desc = {0};
+    desc.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES_EXT;
+
+    VkPhysicalDeviceProperties2 properties2 = {0};
+    properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+    VkPhysicalDeviceDescriptorIndexingPropertiesEXT props = {0};
+    props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES_EXT;
+
+    VkPhysicalDeviceFeatures2 features;
+    features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    VkPhysicalDeviceAccelerationStructurePropertiesKHR accProps = {0};
+    accProps.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR;
+
+    features.pNext = &desc;
+    props.pNext = &accProps;
+    properties2.pNext = &props;
+    g_Vk.getPhysicalDeviceFeatures2(deviceVk->phyDevice, &features);
+    g_Vk.getPhysicalDeviceProperties2(deviceVk->phyDevice, &properties2);
+
+    caps->flags = 0;
+    if (desc.descriptorBindingPartiallyBound) {
+        caps->flags |= PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND;
+    }
+
+    if (desc.descriptorBindingUpdateUnusedWhilePending && desc.descriptorBindingSampledImageUpdateAfterBind &&
+        desc.descriptorBindingStorageImageUpdateAfterBind && desc.descriptorBindingStorageBufferUpdateAfterBind &&
+        desc.descriptorBindingUniformBufferUpdateAfterBind) {
+        caps->flags |= PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND;
+    }
+
+    if (desc.shaderSampledImageArrayNonUniformIndexing && desc.shaderStorageImageArrayNonUniformIndexing &&
+        desc.shaderStorageBufferArrayNonUniformIndexing && desc.shaderUniformBufferArrayNonUniformIndexing) {
+        caps->flags |= PAL_DESCRIPTOR_INDEXING_FLAG_NON_UNIFORM_INDEXING;
+    }
+
+    caps->maxPerStageSampledImages = props.maxPerStageDescriptorUpdateAfterBindSampledImages;
+    caps->maxPerSetSampledImages = props.maxDescriptorSetUpdateAfterBindSampledImages;
+    caps->maxPerStageStorageImages = props.maxPerStageDescriptorUpdateAfterBindStorageImages;
+    caps->maxPerSetStorageImages = props.maxDescriptorSetUpdateAfterBindStorageImages;
+
+    caps->maxPerStageSamplers = props.maxPerStageDescriptorUpdateAfterBindSamplers;
+    caps->maxPerSetSamplers = props.maxDescriptorSetUpdateAfterBindSamplers;
+    caps->maxPerStageStorageBuffers = props.maxPerStageDescriptorUpdateAfterBindStorageBuffers;
+    caps->maxPerSetStorageBuffers = props.maxDescriptorSetUpdateAfterBindStorageBuffers;
+
+    caps->maxPerStageUniformBuffers = props.maxPerStageDescriptorUpdateAfterBindUniformBuffers;
+    caps->maxPerSetUniformBuffers = props.maxDescriptorSetUpdateAfterBindUniformBuffers;
+
+    uint32_t tmp = accProps.maxPerStageDescriptorUpdateAfterBindAccelerationStructures;
+    uint32_t tmp2 = accProps.maxDescriptorSetUpdateAfterBindAccelerationStructures;
+    caps->maxPerStageAccelerationStructure = tmp;
+    caps->maxPerSetAccelerationStructure = tmp2;
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND
