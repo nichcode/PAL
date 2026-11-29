@@ -28,9 +28,10 @@ PalResult PAL_CALL palCreateGLContext(
     PalGLContext** context)
 {
     ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
-    ASSERT(info != nullptr, "info parameter is nullptr");
-    ASSERT(info->fbConfig != nullptr, "info->fbconfig parameter is nullptr");
-    ASSERT(info->window != nullptr, "info->window parameter is nullptr");
+
+    if (!info || !info->fbConfig || !info->window || !context) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return g_GLBackend->createContext(info, context);
 }
@@ -46,7 +47,9 @@ PalResult PAL_CALL palMakeContextCurrent(
     const PalGLWindow* window,
     PalGLContext* context)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!window) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return g_GLBackend->makeContextCurrent(window, context);
 }
@@ -55,13 +58,16 @@ PalResult PAL_CALL palSwapBuffers(
     const PalGLWindow* window,
     PalGLContext* context)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
-    ASSERT(context != nullptr, "context parameter is nullptr");
+    if (!window || !context) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return g_GLBackend->swapBuffers(window, context);
 }
 
 void PAL_CALL palSetSwapInterval(int32_t interval)
 {
+    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
+
     g_GLBackend->setSwapInterval(interval);
 }

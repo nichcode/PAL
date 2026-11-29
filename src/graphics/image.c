@@ -41,7 +41,7 @@ PalResult PAL_CALL palCreateImage(
 
     backendImage->backend = device->backend;
     *image = backendImage;
-    
+
     return PAL_RESULT_SUCCESS;
 }
 
@@ -57,6 +57,7 @@ void PAL_CALL palGetImageInfo(
     PalImageInfo* info)
 {
     ASSERT(image != nullptr, "image parameter is nullptr");
+    ASSERT(info != nullptr, "info parameter is nullptr");
 
     image->backend->vtbl1->getImageInfo(image, info);
 }
@@ -76,8 +77,9 @@ PalResult PAL_CALL palBindImageMemory(
     PalMemory* memory,
     uint64_t offset)
 {
-    ASSERT(image != nullptr, "image parameter is nullptr");
-    ASSERT(memory != nullptr, "memory parameter is nullptr");
+    if (!image || !memory) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return image->backend->vtbl1->bindImageMemory(image, memory, offset);
 }
@@ -98,8 +100,8 @@ void PAL_CALL palComputeImageStagingRequirements(
 void PAL_CALL palWriteImageStaging(
     PalDevice* device,
     PalFormat imageFormat,
-    PalBufferImageCopyInfo* copyInfo,
-    void* srcData,
+    const PalBufferImageCopyInfo* copyInfo,
+    const void* srcData,
     void* ptr)
 {
     ASSERT(device != nullptr, "device parameter is nullptr");

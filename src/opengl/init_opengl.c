@@ -46,7 +46,9 @@ PalResult PAL_CALL palInitGL(
         return PAL_RESULT_SUCCESS;
     }
 
-    ASSERT(instance != nullptr, "instance parameter is nullptr");
+    if (!instance) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     uint32_t backendCount = 0;
     const GLBackend* const* backends = platformGetGLBackends(&backendCount);
@@ -100,8 +102,6 @@ void PAL_CALL palShutdownGL(void)
 
 const PalGLInfo* PAL_CALL palGetGLInfo(void)
 {
-    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
-
     if (g_GLInitialized) {
         return &g_GLInfo;
     }
@@ -110,14 +110,14 @@ const PalGLInfo* PAL_CALL palGetGLInfo(void)
 
 PalLibrarySymbol PAL_CALL palGetGLProcAddress(const char* name)
 {
-    if (g_GLInitialized) {
-        GLSymbol sym;
-        sym.raw = g_GLBackend->getProcAddress(name);
-        if (sym.raw) {
-            return sym.symbol;
-        }
-
+    if (!g_GLInitialized || !name) {
         return nullptr;
+    }
+
+    GLSymbol sym;
+    sym.raw = g_GLBackend->getProcAddress(name);
+    if (sym.raw) {
+        return sym.symbol;
     }
 
     return nullptr;
@@ -125,9 +125,15 @@ PalLibrarySymbol PAL_CALL palGetGLProcAddress(const char* name)
 
 const PalBool* PAL_CALL palGetSupportedGLAPIs(const void* instance)
 {
+    if (!instance) {
+        return nullptr;
+    }
+
 #if PLATFORM_EGL
     return eglGetSupportedGLAPIs(instance);
 #elif defined(_WIN32)
     return wglGetSupportedGLAPIs(instance);
+#else
+    return nullptr;
 #endif // PLATFORM_EGL
 }

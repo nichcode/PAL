@@ -86,7 +86,7 @@ PalResult PAL_CALL palEnumerateMonitors(
             0);
     }
 
-    if (!count || (!monitors && *count > 0)) {
+    if (!count || (monitors && *count == 0)) {
         return palMakeResult(
             PAL_RESULT_CODE_INVALID_ARGUMENT,
             PAL_RESULT_SOURCE_NONE,

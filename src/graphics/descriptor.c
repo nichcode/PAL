@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/buffer.h"
+#include "pal2/graphics/descriptor.h"
 #include "platform.h"
 
 PalResult PAL_CALL palCreateDescriptorSetLayout(
@@ -118,8 +118,12 @@ PalResult PAL_CALL palUpdateDescriptorSet(
     uint32_t count,
     PalDescriptorSetWriteInfo* infos)
 {
-    if (!device || !infos) {
+    if (!device || (!infos && count > 0)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (count == 0) {
+        return PAL_RESULT_SUCCESS;
     }
 
     return device->backend->vtbl1->updateDescriptorSet(device, count, infos);

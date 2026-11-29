@@ -40,11 +40,15 @@ const PalGLFBConfig* PAL_CALL palGetClosestGLFBConfig(
     uint32_t count,
     const PalGLFBConfig* desired)
 {
+    if (!configs || !desired) {
+        return nullptr;
+    }
+
     int32_t score = 0;
     int32_t bestScore = 0x7FFFFFFF;
-    PalGLFBConfig* best = nullptr;
+    const PalGLFBConfig* best = nullptr;
     for (uint32_t i = 0; i < count; i++) {
-        PalGLFBConfig* tmp = &configs[i];
+        const PalGLFBConfig* tmp = &configs[i];
 
         // filter out hard constraints
         if (desired->doubleBuffer && !tmp->doubleBuffer) {

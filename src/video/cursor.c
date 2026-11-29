@@ -74,6 +74,8 @@ void PAL_CALL palDestroyCursor(PalCursor* cursor)
 
 void PAL_CALL palShowCursor(PalBool show)
 {
+    ASSERT(g_VideoInitialized != PAL_FALSE, "Video system not initialized");
+
     g_VideoBackend->showCursor(show);
 }
 
@@ -92,6 +94,7 @@ void PAL_CALL palGetCursorPos(
     int32_t* y)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");
+    ASSERT(x != nullptr || y != nullptr, "Both x and y cannot be nullptr");
 
     g_VideoBackend->getCursorPos(window, x, y);
 }

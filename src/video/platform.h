@@ -53,7 +53,7 @@
 /** Gets the video driver of a video backend. 
  * 
  * Additional rules:
- * - The fucntion must exist before the backend is initialized
+ * - The function must exist before the backend is initialized
 */
 typedef PalVideoDriver* (*GetVideoDriverFn)(void);
 
@@ -144,7 +144,7 @@ typedef PalResult (*SetMonitorOrientationFn)(
 /** This function has the same semantics and rules as palCreateWindow(). 
  * 
  * Additional rules:
- * - `info->title` may be nullptr, a empty string must be used.
+ * - `info->title` may be nullptr, an empty string must be used.
 */
 typedef PalResult (*CreateWindowFn)(
     const PalWindowCreateInfo* info, 

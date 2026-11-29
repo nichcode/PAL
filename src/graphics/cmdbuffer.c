@@ -93,7 +93,7 @@ PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer)
 
 PalResult PAL_CALL palSubmitCommandBuffer(
     PalQueue* queue,
-    PalCommandBufferSubmitInfo* info)
+    const PalCommandBufferSubmitInfo* info)
 {
     if (!queue || !info || !info->cmdBuffer) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);

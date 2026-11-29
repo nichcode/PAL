@@ -167,6 +167,7 @@ void PAL_CALL palGetWindowTitle(
     char* buffer)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");
+    ASSERT(size != nullptr || buffer != nullptr, "Both size and buffer cannot be nullptr");
     ASSERT(buffer == nullptr || bufferSize > 0, "buffer is not nullptr but bufferSize is 0");
 
     g_VideoBackend->getWindowTitle(window, bufferSize, size, buffer);
@@ -178,6 +179,7 @@ void PAL_CALL palGetWindowPos(
     int32_t* y)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");
+    ASSERT(x != nullptr || y != nullptr, "Both x and y cannot be nullptr");
 
     g_VideoBackend->getWindowPos(window, x, y);
 }
@@ -188,6 +190,7 @@ void PAL_CALL palGetWindowSize(
     uint32_t* height)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");
+    ASSERT(width != nullptr || height != nullptr, "Both width and height cannot be nullptr");
 
     g_VideoBackend->getWindowSize(window, width, height);
 }

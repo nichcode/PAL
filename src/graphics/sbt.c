@@ -55,10 +55,14 @@ void PAL_CALL palDestroyShaderBindingTable(PalShaderBindingTable* sbt)
 void PAL_CALL palUpdateShaderBindingTable(
     PalShaderBindingTable* sbt,
     uint32_t count,
-    PalShaderBindingTableRecordInfo* infos)
+    const PalShaderBindingTableRecordInfo* infos)
 {
     ASSERT(sbt != nullptr, "sbt parameter is nullptr");
     ASSERT(infos != nullptr, "infos parameter is nullptr");
+
+    if (count == 0) {
+        return;
+    }
 
     sbt->backend->vtbl1->updateShaderBindingTable(sbt, count, infos);
 }

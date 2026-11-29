@@ -31,7 +31,7 @@ PalResult PAL_CALL palEnumerateAdapters(
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (!count || (!adapters && *count > 0)) {
+    if (!count || (adapters && *count == 0)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -72,11 +72,11 @@ PalResult PAL_CALL palEnumerateAdapters(
             backendAdapterCount = remaining;
         }
 
-        PalAdapter** adapters = &adapters[offset];
-        result = backend->vtbl1->enumerateAdapters(&backendAdapterCount, adapters);
+        PalAdapter** dstAdapters = &adapters[offset];
+        result = backend->vtbl1->enumerateAdapters(&backendAdapterCount, dstAdapters);
         if (result == PAL_RESULT_SUCCESS) {
             for (uint32_t j = 0; j < backendAdapterCount; j++) {
-                adapters[j]->backend = backend;
+                dstAdapters[j]->backend = backend;
             }
             offset += backendAdapterCount;
         }

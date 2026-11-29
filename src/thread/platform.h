@@ -168,7 +168,7 @@ void platformSetTLS(
  * This function has the same semantics and rules as palCreateMutex().
  * 
  * Additional rules:
- * - The native mutex type may be resursive or not, the caller assumes non-resursive.
+ * - The native mutex type may be recursive or not, the caller assumes non-recursive.
  * - The mutex and the condition variable must work together. The native
  *   mutex must be usable by `platformWaitCondVar()`.
  */

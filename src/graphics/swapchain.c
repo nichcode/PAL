@@ -70,7 +70,7 @@ PalImage* PAL_CALL palGetSwapchainImage(
 
 PalResult PAL_CALL palGetNextSwapchainImage(
     PalSwapchain* swapchain,
-    PalSwapchainNextImageInfo* info,
+    const PalSwapchainNextImageInfo* info,
     uint32_t* index)
 {
     if (!swapchain || !info || !index) {

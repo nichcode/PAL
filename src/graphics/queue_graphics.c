@@ -57,6 +57,7 @@ PalBool PAL_CALL palCanQueuePresent(
     PalSurface* surface)
 {
     ASSERT(queue != nullptr, "queue parameter is nullptr");
+    ASSERT(surface != nullptr, "surface parameter is nullptr");
 
     return queue->backend->vtbl1->canQueuePresent(queue, surface);
 }
@@ -67,6 +68,7 @@ PalBool PAL_CALL palCanQueueShareOwnership(
 {
     ASSERT(a != nullptr, "a parameter is nullptr");
     ASSERT(b != nullptr, "b parameter is nullptr");
+    ASSERT(a->backend->vtbl2 != nullptr, "PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 is not supported");
 
     return a->backend->vtbl2->canQueueShareOwnership(a, b);
 }
@@ -76,6 +78,7 @@ PalBool PAL_CALL palCanQueueUseUsageState(
     PalUsageState state)
 {
     ASSERT(queue != nullptr, "queue parameter is nullptr");
+    ASSERT(queue->backend->vtbl2 != nullptr, "PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 is not supported");
 
     return queue->backend->vtbl2->canQueueUseUsageState(queue, state);
 }
@@ -85,13 +88,16 @@ PalBool PAL_CALL palCanQueueUsePipelineStages(
     PalPipelineStages stages)
 {
     ASSERT(queue != nullptr, "queue parameter is nullptr");
+    ASSERT(queue->backend->vtbl2 != nullptr, "PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 is not supported");
 
     return queue->backend->vtbl2->canQueueUsePipelineStages(queue, stages);
 }
 
 PalResult PAL_CALL palWaitQueue(PalQueue* queue)
 {
-    ASSERT(queue != nullptr, "queue parameter is nullptr");
+    if (!queue) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return queue->backend->vtbl1->waitQueue(queue);
 }

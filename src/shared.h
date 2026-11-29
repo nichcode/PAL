@@ -29,7 +29,7 @@
 #define PLATFORM_POSIX 0
 #endif // POSIX detection
 
-#if defined(PAL_HAS_WAYLAND_BACKEND) || defined(PAL_HAS_X11_BACKEND)
+#if PAL_HAS_WAYLAND_BACKEND || PAL_HAS_X11_BACKEND
 #define PLATFORM_EGL 1
 #else
 #define PLATFORM_EGL 0
@@ -43,6 +43,8 @@
     #define ATTR_NORETURN [[noreturn]]
 #elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
     #define ATTR_NORETURN _Noreturn
+#elif defined(_MSC_VER)
+    #define ATTR_NORETURN __declspec(noreturn)
 #elif defined(__GNUC__) || defined(__clang__)
     #define ATTR_NORETURN __attribute__((noreturn))
 #else
