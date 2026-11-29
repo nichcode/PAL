@@ -85,12 +85,12 @@ typedef void (*DestroyGLContextFn)(PalGLContext* context);
 
 /** This function has the same semantics and rules as palMakeContextCurrent(). */
 typedef PalResult (*MakeContextCurrentFn)(
-    PalGLWindow* window, 
+    const PalGLWindow* window, 
     PalGLContext* context);
 
 /** This function has the same semantics and rules as palSwapBuffers(). */
 typedef PalResult (*SwapBuffersFn)(
-    PalGLWindow* window, 
+    const PalGLWindow* window, 
     PalGLContext* context);
 
 /** This function has the same semantics and rules as palSetSwapInterval(). */

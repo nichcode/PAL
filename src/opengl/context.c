@@ -43,7 +43,7 @@ void PAL_CALL palDestroyGLContext(PalGLContext* context)
 }
 
 PalResult PAL_CALL palMakeContextCurrent(
-    PalGLWindow* window,
+    const PalGLWindow* window,
     PalGLContext* context)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");
@@ -52,7 +52,7 @@ PalResult PAL_CALL palMakeContextCurrent(
 }
 
 PalResult PAL_CALL palSwapBuffers(
-    PalGLWindow* window,
+    const PalGLWindow* window,
     PalGLContext* context)
 {
     ASSERT(window != nullptr, "window parameter is nullptr");

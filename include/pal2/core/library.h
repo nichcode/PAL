@@ -104,7 +104,7 @@ PAL_API PalLibrarySymbol PAL_CALL palGetSymbol(
  * This function retrieves a global from the specified library. `library` must be
  * loaded into address space before this call.
  *
- * Exported globals are returned as @ref `void*`; a cast is required to use
+ * Exported globals are returned as `void*`; a cast is required to use
  * the global as its declared type.
  *
  * @param[in] library Library to retrieve the global from.

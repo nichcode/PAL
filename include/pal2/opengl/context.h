@@ -267,7 +267,7 @@ PAL_API void PAL_CALL palDestroyGLContext(PalGLContext* context);
  * @ingroup pal_opengl
  */
 PAL_API PalResult PAL_CALL palMakeContextCurrent(
-    PalGLWindow* window,
+    const PalGLWindow* window,
     PalGLContext* context);
 
 /**
@@ -294,7 +294,7 @@ PAL_API PalResult PAL_CALL palMakeContextCurrent(
  * @sa palMakeContextCurrent
  */
 PAL_API PalResult PAL_CALL palSwapBuffers(
-    PalGLWindow* window,
+    const PalGLWindow* window,
     PalGLContext* context);
 
 /**

@@ -28,25 +28,25 @@ PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor)
     return platformCreateTLS(destructor);
 }
 
-void PAL_CALL palDestroyTLS(PalTLSId Tls)
+void PAL_CALL palDestroyTLS(PalTLSId tls)
 {
-    ASSERT(Tls != 0, "The specified TLS is invalid");
+    ASSERT(tls != 0, "The specified TLS is invalid");
 
-    platformDestroyTLS(Tls);
+    platformDestroyTLS(tls);
 }
 
-void* PAL_CALL palGetTLS(PalTLSId Tls)
+void* PAL_CALL palGetTLS(PalTLSId tls)
 {
-    ASSERT(Tls != 0, "The specified TLS is invalid");
+    ASSERT(tls != 0, "The specified TLS is invalid");
 
-    return platformGetTLS(Tls);
+    return platformGetTLS(tls);
 }
 
 void PAL_CALL palSetTLS(
-    PalTLSId Tls,
+    PalTLSId tls,
     void* data)
 {
-    ASSERT(Tls != 0, "The specified TLS is invalid");
+    ASSERT(tls != 0, "The specified TLS is invalid");
 
-    platformSetTLS(Tls, data);
+    platformSetTLS(tls, data);
 }

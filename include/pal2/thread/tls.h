@@ -86,21 +86,21 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
  * The destructor passed to @ref palCreateTLS() is called if the TLS has a non-`nullptr`
  * value associated with it.
  *
- * @param[in] Tls TLS to destroy.
+ * @param[in] tls TLS to destroy.
  *
- * @thread-safety `Tls` must be externally synchronized.
+ * @thread-safety `tls` must be externally synchronized.
  *
  * @since Added in version 2.0
  * @ingroup pal_thread
  *
  * @sa palCreateTLS
  */
-PAL_API void PAL_CALL palDestroyTLS(PalTLSId Tls);
+PAL_API void PAL_CALL palDestroyTLS(PalTLSId tls);
 
 /**
  * @brief Gets the value associated with the TLS on the calling thread.
  *
- * @param[in] Tls TLS to get the value of.
+ * @param[in] tls TLS to get the value of.
  * @return Pointer to the value on success or `nullptr` if no value was set or
  *         on failure.
  *
@@ -111,15 +111,15 @@ PAL_API void PAL_CALL palDestroyTLS(PalTLSId Tls);
  *
  * @sa palSetTLS
  */
-PAL_API void* PAL_CALL palGetTLS(PalTLSId Tls);
+PAL_API void* PAL_CALL palGetTLS(PalTLSId tls);
 
 /**
  * @brief Sets the TLS value on the calling thread.
  *
- * @param[in] Tls TLS to set the value of.
+ * @param[in] tls TLS to set the value of.
  * @param[in] data Pointer to the value to set, or `nullptr` for no value.
  *
- * @thread-safety `Tls` must be externally synchronized.
+ * @thread-safety `tls` must be externally synchronized.
  *
  * @since Added in version 2.0
  * @ingroup pal_thread
@@ -127,7 +127,7 @@ PAL_API void* PAL_CALL palGetTLS(PalTLSId Tls);
  * @sa palGetTLS
  */
 PAL_API void PAL_CALL palSetTLS(
-    PalTLSId Tls,
+    PalTLSId tls,
     void* data);
 
 #endif // PAL_THREAD_TLS_H

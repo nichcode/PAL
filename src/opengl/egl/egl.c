@@ -33,8 +33,8 @@ const PalBool* eglGetSupportedGLAPIs(const void*);
 PalResult eglEnumerateGLFBConfigs(uint32_t*, PalGLFBConfig*);
 PalResult eglCreateGLContext(const PalGLContextCreateInfo*, PalGLContext**);
 void eglDestroyGLContext(PalGLContext*);
-PalResult eglMakeContextCurrent(PalGLWindow*, PalGLContext*);
-PalResult eglSwapBuffers(PalGLWindow*, PalGLContext*);
+PalResult eglMakeContextCurrent(const PalGLWindow*, PalGLContext*);
+PalResult eglSwapBuffers(const PalGLWindow*, PalGLContext*);
 void eglSetSwapInterval(int32_t);
 
 const GLBackend g_EglBackend = {

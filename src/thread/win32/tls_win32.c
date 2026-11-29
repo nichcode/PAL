@@ -42,18 +42,18 @@ PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
     return (PalTLSId)(tlsid + 1);
 }
 
-void platformDestroyTLS(PalTLSId Tls)
+void platformDestroyTLS(PalTLSId tls)
 {
-    FlsFree((DWORD)(Tls - 1));
+    FlsFree((DWORD)(tls - 1));
 }
 
-void* platformGetTLS(PalTLSId Tls)
+void* platformGetTLS(PalTLSId tls)
 {
-    return FlsGetValue((DWORD)(Tls - 1));
+    return FlsGetValue((DWORD)(tls - 1));
 }
 
 void platformSetTLS(
-    PalTLSId Tls,
+    PalTLSId tls,
     void* data)
 {
     FlsSetValue((DWORD)(Tls - 1), data);

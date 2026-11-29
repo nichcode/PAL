@@ -32,8 +32,8 @@ const PalBool* wglGetSupportedGLAPIs(void*);
 PalResult wglEnumerateGLFBConfigs(uint32_t*, PalGLFBConfig*);
 PalResult wglCreateGLContext(const PalGLContextCreateInfo*, PalGLContext**);
 void wglDestroyGLContext(PalGLContext*);
-PalResult wglMakeContextCurrent(PalGLWindow*, PalGLContext*);
-PalResult wglSwapBuffers(PalGLWindow*, PalGLContext*);
+PalResult wglMakeContextCurrent(const PalGLWindow*, PalGLContext*);
+PalResult wglSwapBuffers(const PalGLWindow*, PalGLContext*);
 void wglSetSwapInterval(int32_t);
 
 const GLBackend g_WglBackend = {

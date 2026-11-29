@@ -36,7 +36,7 @@ PalResult PAL_CALL palEnumerateGLFBConfigs(
 }
 
 const PalGLFBConfig* PAL_CALL palGetClosestGLFBConfig(
-    PalGLFBConfig* configs,
+    const PalGLFBConfig* configs,
     uint32_t count,
     const PalGLFBConfig* desired)
 {

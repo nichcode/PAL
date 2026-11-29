@@ -189,7 +189,7 @@ void wglDestroyGLContext(PalGLContext* context)
 }
 
 PalResult wglMakeContextCurrent(
-    PalGLWindow* glWindow,
+    const PalGLWindow* glWindow,
     PalGLContext* context)
 {
     if (context && glWindow) {
@@ -227,7 +227,7 @@ PalResult wglMakeContextCurrent(
 }
 
 PalResult wglSwapBuffers(
-    PalGLWindow* glWindow,
+    const PalGLWindow* glWindow,
     PalGLContext* context)
 {
     (void)context;

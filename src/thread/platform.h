@@ -149,14 +149,14 @@ PalResult platformSetThreadName(
 PalTLSId platformCreateTLS(PaTlsDestructorFn destructor);
 
 /** This function has the same semantics and rules as palDestroyTLS(). */
-void platformDestroyTLS(PalTLSId Tls);
+void platformDestroyTLS(PalTLSId tls);
 
 /** This function has the same semantics and rules as palGetTLS(). */
-void* platformGetTLS(PalTLSId Tls);
+void* platformGetTLS(PalTLSId tls);
 
 /** This function has the same semantics and rules as palSetTLS(). */
 void platformSetTLS(
-    PalTLSId Tls,
+    PalTLSId tls,
     void* data);
 
 

@@ -49,7 +49,7 @@ typedef uint32_t PalBool;
  * @ingroup pal_core
  */
 #define PAL_EXTERN_C
-#if !defined(__STDC_VERSION__) || __STDC_VERSION__ <= 201710L
+#if (!defined(__STDC_VERSION__) || __STDC_VERSION__ <= 201710L) && !defined(nullptr)
 /**
  * @brief A value representing `NULL`.
  * @ingroup pal_core

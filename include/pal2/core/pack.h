@@ -46,7 +46,7 @@ static inline uint64_t PAL_CALL palPackUint32(
     uint32_t low,
     uint32_t high)
 {
-    return (uint64_t)(((uint64_t)high << 32) | (uint64_t)low);
+    return ((uint64_t)high << 32) | (uint64_t)low;
 }
 
 /**

@@ -37,21 +37,21 @@ PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
     return (PalTLSId)(key + 1);
 }
 
-void platformDestroyTLS(PalTLSId Tls)
+void platformDestroyTLS(PalTLSId tls)
 {
-    pthread_key_delete((pthread_key_t)(Tls - 1));
+    pthread_key_delete((pthread_key_t)(tls - 1));
 }
 
-void* platformGetTLS(PalTLSId Tls)
+void* platformGetTLS(PalTLSId tls)
 {
-    return pthread_getspecific((pthread_key_t)(Tls - 1));
+    return pthread_getspecific((pthread_key_t)(tls - 1));
 }
 
 void platformSetTLS(
-    PalTLSId Tls,
+    PalTLSId tls,
     void* data)
 {
-    pthread_setspecific((pthread_key_t)(Tls - 1), data);
+    pthread_setspecific((pthread_key_t)(tls - 1), data);
 }
 
 #endif // PLATFORM_POSIX
