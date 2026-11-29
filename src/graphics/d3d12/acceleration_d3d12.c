@@ -25,7 +25,7 @@
 
 #if PAL_HAS_D3D12_BACKEND
 
-PalResult PAL_CALL createAccelerationstructureD3D12(
+PalResult PAL_CALL createAccelerationStructureD3D12(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
     PalAccelerationStructure** outAs)
@@ -36,7 +36,7 @@ PalResult PAL_CALL createAccelerationstructureD3D12(
     return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
-void PAL_CALL destroyAccelerationstructureD3D12(PalAccelerationStructure* as)
+void PAL_CALL destroyAccelerationStructureD3D12(PalAccelerationStructure* as)
 {
     (void)as;
 }

@@ -504,12 +504,12 @@ void PAL_CALL cmdSetStencilOpD3D12(
     PalStencilOp depthFailOp,
     PalCompareOp compareOp);
 
-PalResult PAL_CALL createAccelerationstructureD3D12(
+PalResult PAL_CALL createAccelerationStructureD3D12(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
     PalAccelerationStructure** outAs);
 
-void PAL_CALL destroyAccelerationstructureD3D12(PalAccelerationStructure* as);
+void PAL_CALL destroyAccelerationStructureD3D12(PalAccelerationStructure* as);
 
 void PAL_CALL getAccelerationStructureBuildSizeD3D12(
     PalDevice* device,
@@ -770,8 +770,8 @@ static const PalGraphicsBackendVtable1 s_D3D12Backend1 = {
     .cmdSetDepthTestEnable = cmdSetDepthTestEnableD3D12,
     .cmdSetDepthWriteEnable = cmdSetDepthWriteEnableD3D12,
     .cmdSetStencilOp = cmdSetStencilOpD3D12,
-    .createAccelerationstructure = createAccelerationstructureD3D12,
-    .destroyAccelerationstructure = destroyAccelerationstructureD3D12,
+    .createAccelerationstructure = createAccelerationStructureD3D12,
+    .destroyAccelerationstructure = destroyAccelerationStructureD3D12,
     .getAccelerationStructureBuildSize = getAccelerationStructureBuildSizeD3D12,
     .createBuffer = createBufferD3D12,
     .destroyBuffer = destroyBufferD3D12,

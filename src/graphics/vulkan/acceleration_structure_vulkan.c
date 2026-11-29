@@ -20,25 +20,62 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "vulkan_helper.h"
 #include "pal2/graphics/acceleration_structure.h"
+#include "vulkan_helper.h"
+#include <string.h>
 
 #if PAL_HAS_VULKAN_BACKEND
 
-PalResult PAL_CALL createAccelerationstructureVk(
+PalResult PAL_CALL createAccelerationStructureVk(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
-    PalAccelerationStructure** outAs)
+    PalAccelerationStructure** as)
 {
-    (void)device;
-    (void)info;
-    (void)outAs;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    BufferVk* bufferVk = (BufferVk*)info->buffer;
+
+    AccelerationStructureVk* asVk = palAllocate(g_Vk.allocator, sizeof(AccelerationStructureVk), 0);
+    if (!asVk) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
+    VkAccelerationStructureCreateInfoKHR createInfo = {0};
+    createInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;
+    createInfo.offset = (VkDeviceSize)info->offset;
+    createInfo.size = (VkDeviceSize)info->size;
+    createInfo.buffer = bufferVk->handle;
+    createInfo.type = (info->type == PAL_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL)
+                          ? VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR
+                          : VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
+
+    VkResult result = deviceVk->createAccelerationStructure(
+        deviceVk->handle,
+        &createInfo,
+        &g_Vk.allocatorVk,
+        &asVk->handle);
+
+    if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, asVk);
+        return makeResultVk(result);
+    }
+
+    VkAccelerationStructureDeviceAddressInfoKHR addressInfo = {0};
+    addressInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_DEVICE_ADDRESS_INFO_KHR;
+    addressInfo.accelerationStructure = asVk->handle;
+    asVk->address = deviceVk->getAccelerationDeviceAddress(deviceVk->handle, &addressInfo);
+
+    asVk->device = deviceVk;
+    *as = (PalAccelerationStructure*)asVk;
+
+    return PAL_RESULT_SUCCESS;
 }
 
-void PAL_CALL destroyAccelerationstructureVk(PalAccelerationStructure* as)
+void PAL_CALL destroyAccelerationStructureVk(PalAccelerationStructure* as)
 {
-    (void)as;
+    AccelerationStructureVk* asVk = (AccelerationStructureVk*)as;
+    asVk->device->destroyAccelerationStructure(asVk->device->handle, asVk->handle, &g_Vk.allocatorVk);
+
+    palFree(g_Vk.allocator, asVk);
 }
 
 void PAL_CALL getAccelerationStructureBuildSizeVk(
@@ -46,9 +83,57 @@ void PAL_CALL getAccelerationStructureBuildSizeVk(
     const PalAccelerationStructureBuildInfo* info,
     PalAccelerationStructureBuildSize* size)
 {
-    (void)device;
-    (void)info;
-    (void)size;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    uint32_t count = (info->type == PAL_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL) ? 1 : info->count;
+
+    VkAccelerationStructureGeometryKHR stackGeometries[16];
+    uint32_t stackPrimitives[16];
+
+    VkAccelerationStructureGeometryKHR* geometries = stackGeometries;
+    uint32_t* maxPrimitives = stackPrimitives;
+    PalBool heapAllocated = PAL_FALSE;
+
+    if (count > 16) {
+        size_t geometriesSize = sizeof(VkAccelerationStructureGeometryKHR) * (size_t)count;
+        size_t primitivesSize = sizeof(uint32_t) * (size_t)count;
+
+        geometries = palAllocate(g_Vk.allocator, geometriesSize, 0);
+        maxPrimitives = palAllocate(g_Vk.allocator, primitivesSize, 0);
+        if (!geometries || !maxPrimitives) {
+            if (geometries) {
+                palFree(g_Vk.allocator, geometries);
+            }
+            if (maxPrimitives) {
+                palFree(g_Vk.allocator, maxPrimitives);
+            }
+            return;
+        }
+        heapAllocated = PAL_TRUE;
+    }
+
+    memset(geometries, 0, sizeof(VkAccelerationStructureGeometryKHR) * (size_t)count);
+    memset(maxPrimitives, 0, sizeof(uint32_t) * (size_t)count);
+
+    VkAccelerationStructureBuildGeometryInfoKHR buildInfo = {0};
+    fillBuildInfoVk(PAL_TRUE, info, geometries, &buildInfo, maxPrimitives);
+
+    VkAccelerationStructureBuildSizesInfoKHR sizeInfo = {0};
+    sizeInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
+    deviceVk->getAccelerationBuildsize(
+        deviceVk->handle,
+        VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR,
+        &buildInfo,
+        maxPrimitives,
+        &sizeInfo);
+
+    size->accelerationStructureSize = sizeInfo.accelerationStructureSize;
+    size->scratchBufferSize = sizeInfo.buildScratchSize;
+    size->updateScratchBufferSize = sizeInfo.updateScratchSize;
+
+    if (heapAllocated) {
+        palFree(g_Vk.allocator, geometries);
+        palFree(g_Vk.allocator, maxPrimitives);
+    }
 }
 
 void PAL_CALL computeInstanceStagingSizeVk(
@@ -57,8 +142,8 @@ void PAL_CALL computeInstanceStagingSizeVk(
     size_t* size)
 {
     (void)device;
-    (void)instanceCount;
-    (void)size;
+
+    *size = sizeof(VkAccelerationStructureInstanceKHR) * (size_t)instanceCount;
 }
 
 void PAL_CALL writeInstanceStagingVk(
@@ -68,9 +153,20 @@ void PAL_CALL writeInstanceStagingVk(
     void* ptr)
 {
     (void)device;
-    (void)instanceCount;
-    (void)instances;
-    (void)ptr;
+
+    VkAccelerationStructureInstanceKHR* data = ptr;
+    for (uint32_t i = 0; i < instanceCount; i++) {
+        const PalAccelerationStructureInstance* src = &instances[i];
+        VkAccelerationStructureInstanceKHR* dst = &data[i];
+        AccelerationStructureVk* as = (AccelerationStructureVk*)src->blas;
+
+        dst->mask = src->mask & 0xFF;
+        dst->instanceCustomIndex = src->instanceId & 0xFFFFFF;
+        dst->accelerationStructureReference = as ? as->address : 0;
+        dst->instanceShaderBindingTableRecordOffset = src->hitGroupOffset & 0xFFFFFF;
+        dst->flags = instanceFlagsToVk(src->flags);
+        memcpy(dst->transform.matrix, src->transform, sizeof(float) * 12);
+    }
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND

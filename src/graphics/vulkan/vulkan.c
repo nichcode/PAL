@@ -504,12 +504,12 @@ void PAL_CALL cmdSetStencilOpVk(
     PalStencilOp depthFailOp,
     PalCompareOp compareOp);
 
-PalResult PAL_CALL createAccelerationstructureVk(
+PalResult PAL_CALL createAccelerationStructureVk(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
     PalAccelerationStructure** outAs);
 
-void PAL_CALL destroyAccelerationstructureVk(PalAccelerationStructure* as);
+void PAL_CALL destroyAccelerationStructureVk(PalAccelerationStructure* as);
 
 void PAL_CALL getAccelerationStructureBuildSizeVk(
     PalDevice* device,
@@ -770,8 +770,8 @@ static const PalGraphicsBackendVtable1 s_VkBackend1 = {
     .cmdSetDepthTestEnable = cmdSetDepthTestEnableVk,
     .cmdSetDepthWriteEnable = cmdSetDepthWriteEnableVk,
     .cmdSetStencilOp = cmdSetStencilOpVk,
-    .createAccelerationstructure = createAccelerationstructureVk,
-    .destroyAccelerationstructure = destroyAccelerationstructureVk,
+    .createAccelerationstructure = createAccelerationStructureVk,
+    .destroyAccelerationstructure = destroyAccelerationStructureVk,
     .getAccelerationStructureBuildSize = getAccelerationStructureBuildSizeVk,
     .createBuffer = createBufferVk,
     .destroyBuffer = destroyBufferVk,
