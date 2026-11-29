@@ -54,7 +54,7 @@ void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* as)
 
 void PAL_CALL palGetAccelerationStructureBuildSize(
     PalDevice* device,
-    PalAccelerationStructureBuildInfo* info,
+    const PalAccelerationStructureBuildInfo* info,
     PalAccelerationStructureBuildSize* size)
 {
     ASSERT(device != nullptr, "device parameter is nullptr");

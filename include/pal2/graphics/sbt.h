@@ -140,6 +140,6 @@ PAL_API void PAL_CALL palDestroyShaderBindingTable(PalShaderBindingTable* sbt);
 PAL_API void PAL_CALL palUpdateShaderBindingTable(
     PalShaderBindingTable* sbt,
     uint32_t count,
-    PalShaderBindingTableRecordInfo* infos);
+    const PalShaderBindingTableRecordInfo* infos);
 
 #endif // PAL_GRAPHICS_SBT_H

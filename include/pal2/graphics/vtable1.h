@@ -49,7 +49,6 @@
 #include "swapchain.h"
 #include "sync.h"
 
-//clang-format off
 /** This function has the same semantics and rules as palEnumerateAdapters().
  *
  * Additional rules:
@@ -294,7 +293,7 @@ typedef PalImage*(PAL_CALL* GetSwapchainImageFn)(
 /** This function has the same semantics and rules as palGetNextSwapchainImage(). */
 typedef PalResult(PAL_CALL* GetNextSwapchainImageFn)(
     PalSwapchain*,
-    PalSwapchainNextImageInfo*,
+    const PalSwapchainNextImageInfo*,
     uint32_t*);
 
 /** This function has the same semantics and rules as palPresentSwapchain(). */
@@ -389,12 +388,12 @@ typedef PalResult(PAL_CALL* ResetCommandBufferFn)(PalCommandBuffer*);
 /** This function has the same semantics and rules as palSubmitCommandBuffer(). */
 typedef PalResult(PAL_CALL* SubmitCommandBufferFn)(
     PalQueue*,
-    PalCommandBufferSubmitInfo*);
+    const PalCommandBufferSubmitInfo*);
 
 /** This function has the same semantics and rules as palCmdBegin(). */
 typedef PalResult(PAL_CALL* CmdBeginFn)(
     PalCommandBuffer*,
-    PalRenderingLayoutInfo*);
+    const PalRenderingLayoutInfo*);
 
 /** This function has the same semantics and rules as palCmdEnd(). */
 typedef PalResult(PAL_CALL* CmdEndFn)(PalCommandBuffer*);
@@ -407,7 +406,7 @@ typedef void(PAL_CALL* CmdExecuteCommandBufferFn)(
 /** This function has the same semantics and rules as palCmdSetFragmentShadingRate(). */
 typedef void(PAL_CALL* CmdSetFragmentShadingRateFn)(
     PalCommandBuffer*,
-    PalFragmentShadingRateState*);
+    const PalFragmentShadingRateState*);
 
 /** This function has the same semantics and rules as palCmdDrawMeshTasks(). */
 typedef void(PAL_CALL* CmdDrawMeshTasksFn)(
@@ -432,12 +431,12 @@ typedef void(PAL_CALL* CmdDrawMeshTasksIndirectCountFn)(
 /** This function has the same semantics and rules as palCmdBuildAccelerationStructure(). */
 typedef void(PAL_CALL* CmdBuildAccelerationStructureFn)(
     PalCommandBuffer*,
-    PalAccelerationStructureBuildInfo*);
+    const PalAccelerationStructureBuildInfo*);
 
 /** This function has the same semantics and rules as palCmdBeginRendering(). */
 typedef void(PAL_CALL* CmdBeginRenderingFn)(
     PalCommandBuffer*,
-    PalRenderingInfo*);
+    const PalRenderingInfo*);
 
 /** This function has the same semantics and rules as palCmdEndRendering(). */
 typedef void(PAL_CALL* CmdEndRenderingFn)(PalCommandBuffer*);
@@ -447,28 +446,28 @@ typedef void(PAL_CALL* CmdCopyBufferFn)(
     PalCommandBuffer*,
     PalBuffer*,
     PalBuffer*,
-    PalBufferCopyInfo*);
+    const PalBufferCopyInfo*);
 
 /** This function has the same semantics and rules as palCmdCopyBufferToImage(). */
 typedef void(PAL_CALL* CmdCopyBufferToImageFn)(
     PalCommandBuffer*,
     PalImage*,
     PalBuffer*,
-    PalBufferImageCopyInfo*);
+    const PalBufferImageCopyInfo*);
 
 /** This function has the same semantics and rules as palCmdCopyImage(). */
 typedef void(PAL_CALL* CmdCopyImageFn)(
     PalCommandBuffer*,
     PalImage*,
     PalImage*,
-    PalImageCopyInfo*);
+    const PalImageCopyInfo*);
 
 /** This function has the same semantics and rules as palCmdCopyImageToBuffer(). */
 typedef void(PAL_CALL* CmdCopyImageToBufferFn)(
     PalCommandBuffer*,
     PalBuffer*,
     PalImage*,
-    PalBufferImageCopyInfo*);
+    const PalBufferImageCopyInfo*);
 
 /** This function has the same semantics and rules as palCmdBindPipeline(). */
 typedef void(PAL_CALL* CmdBindPipelineFn)(
@@ -479,21 +478,21 @@ typedef void(PAL_CALL* CmdBindPipelineFn)(
 typedef void(PAL_CALL* CmdSetViewportFn)(
     PalCommandBuffer*,
     uint32_t,
-    PalViewport*);
+    const PalViewport*);
 
 /** This function has the same semantics and rules as palCmdSetScissors(). */
 typedef void(PAL_CALL* CmdSetScissorsFn)(
     PalCommandBuffer*,
     uint32_t,
-    PalRect2D*);
+    const PalRect2D*);
 
 /** This function has the same semantics and rules as palCmdBindVertexBuffers(). */
 typedef void(PAL_CALL* CmdBindVertexBuffersFn)(
     PalCommandBuffer*,
     uint32_t,
     uint32_t,
-    PalBuffer**,
-    uint64_t*);
+    PalBuffer* const*,
+    const uint64_t*);
 
 /** This function has the same semantics and rules as palCmdBindIndexBuffer(). */
 typedef void(PAL_CALL* CmdBindIndexBufferFn)(
@@ -549,20 +548,20 @@ typedef void(PAL_CALL* CmdDrawIndexedIndirectCountFn)(
 typedef void(PAL_CALL* CmdAccelerationStructureBarrierFn)(
     PalCommandBuffer*,
     PalAccelerationStructure*,
-    PalBarrierInfo*);
+    const PalBarrierInfo*);
 
 /** This function has the same semantics and rules as palCmdImageBarrier(). */
 typedef void(PAL_CALL* CmdImageBarrierFn)(
     PalCommandBuffer*,
     PalImage*,
-    PalImageSubresourceRange*,
-    PalBarrierInfo*);
+    const PalImageSubresourceRange*,
+    const PalBarrierInfo*);
 
 /** This function has the same semantics and rules as palCmdBufferBarrier(). */
 typedef void(PAL_CALL* CmdBufferBarrierFn)(
     PalCommandBuffer*,
     PalBuffer*,
-    PalBarrierInfo*);
+    const PalBarrierInfo*);
 
 /** This function has the same semantics and rules as palCmdDispatch(). */
 typedef void(PAL_CALL* CmdDispatchFn)(
@@ -661,7 +660,7 @@ typedef void(PAL_CALL* DestroyAccelerationstructureFn)(PalAccelerationStructure*
 /** This function has the same semantics and rules as palGetAccelerationStructureBuildSize(). */
 typedef void(PAL_CALL* GetAccelerationStructureBuildSizeFn)(
     PalDevice*,
-    PalAccelerationStructureBuildInfo*,
+    const PalAccelerationStructureBuildInfo*,
     PalAccelerationStructureBuildSize*);
 
 /** This function has the same semantics and rules as palCreateBuffer(). */
@@ -682,7 +681,7 @@ typedef void(PAL_CALL* GetBufferMemoryRequirementsFn)(
 typedef void(PAL_CALL* ComputeInstanceStagingSizeFn)(
     PalDevice*,
     uint32_t,
-    uint64_t*);
+    size_t*);
 
 /** This function has the same semantics and rules as palComputeImageStagingRequirements(). */
 typedef void(PAL_CALL* ComputeImageStagingRequirementsFn)(
@@ -695,15 +694,15 @@ typedef void(PAL_CALL* ComputeImageStagingRequirementsFn)(
 typedef void(PAL_CALL* WriteInstanceStagingFn)(
     PalDevice*,
     uint32_t,
-    PalAccelerationStructureInstance*,
+    const PalAccelerationStructureInstance*,
     void*);
 
 /** This function has the same semantics and rules as palWriteImageStaging(). */
 typedef void(PAL_CALL* WriteImageStagingFn)(
     PalDevice*,
     PalFormat,
-    PalBufferImageCopyInfo*,
-    void*,
+    const PalBufferImageCopyInfo*,
+    const void*,
     void*);
 
 /** This function has the same semantics and rules as palBindBufferMemory(). */
@@ -757,7 +756,7 @@ typedef PalResult(PAL_CALL* AllocateDescriptorSetFn)(
 typedef PalResult(PAL_CALL* UpdateDescriptorSetFn)(
     PalDevice*,
     uint32_t,
-    PalDescriptorSetWriteInfo*);
+    const PalDescriptorSetWriteInfo*);
 
 /** This function has the same semantics and rules as palCreatePipelineLayout(). */
 typedef PalResult(PAL_CALL* CreatePipelineLayoutFn)(
@@ -802,8 +801,7 @@ typedef void(PAL_CALL* DestroyShaderBindingTableFn)(PalShaderBindingTable*);
 typedef void(PAL_CALL* UpdateShaderBindingTableFn)(
     PalShaderBindingTable*,
     uint32_t,
-    PalShaderBindingTableRecordInfo*);
-//clang-format on
+    const PalShaderBindingTableRecordInfo*);
 
 /**
  * @struct PalGraphicsBackendVtable1

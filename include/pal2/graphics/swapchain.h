@@ -173,7 +173,7 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
  */
 PAL_API PalResult PAL_CALL palGetNextSwapchainImage(
     PalSwapchain* swapchain,
-    PalSwapchainNextImageInfo* info,
+    const PalSwapchainNextImageInfo* info,
     uint32_t* index);
 
 /**

@@ -142,7 +142,7 @@ typedef struct PalShaderEntryInfo {
  * @ingroup pal_graphics
  */
 typedef struct PalShaderCreateInfo {
-    void* code;                  /**< Shader code or bytecode. */
+    const void* code;                  /**< Shader code or bytecode. */
     PalShaderEntryInfo* entries; /**< Shader entries. */
     uint32_t codeSize;           /**< Size of shader code or bytecode in bytes. */
     uint32_t entryCount;         /**< Number of shader entries. */

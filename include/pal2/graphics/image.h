@@ -458,7 +458,7 @@ PAL_API void PAL_CALL palComputeImageStagingRequirements(
  * @param[in] device The device to use.
  * @param[in] imageFormat Destination image format.
  * @param[in] copyInfo Pointer to a PalBufferImageCopyInfo struct that specifies parameters.
- * @param[out] srcData Pointer to the CPU visible memory with the data.
+ * @param[in] srcData Pointer to the CPU visible memory with the data.
  * @param[out] ptr Pointer to the CPU visible memory. Must be mapped.
  *
  * @thread-safety Thread safe.
@@ -471,8 +471,8 @@ PAL_API void PAL_CALL palComputeImageStagingRequirements(
 PAL_API void PAL_CALL palWriteImageStaging(
     PalDevice* device,
     PalFormat imageFormat,
-    PalBufferImageCopyInfo* copyInfo,
-    void* srcData,
+    const PalBufferImageCopyInfo* copyInfo,
+    const void* srcData,
     void* ptr);
 
 /**

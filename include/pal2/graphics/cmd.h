@@ -32,7 +32,6 @@
 #include "image.h"
 
 #include "buffer.h"
-#include "buffer.h"
 #include "pipeline.h"
 #include "queue.h"
 #include "vertex.h"
@@ -306,7 +305,7 @@ typedef struct PalWorkGroupInfo {
  */
 PAL_API PalResult PAL_CALL palCmdBegin(
     PalCommandBuffer* cmdBuffer,
-    PalRenderingLayoutInfo* info);
+    const PalRenderingLayoutInfo* info);
 
 /**
  * @brief Ends recording commands to the provided command buffer.
@@ -361,7 +360,7 @@ PAL_API void PAL_CALL palCmdExecuteCommandBuffer(
  */
 PAL_API void PAL_CALL palCmdSetFragmentShadingRate(
     PalCommandBuffer* cmdBuffer,
-    PalFragmentShadingRateState* state);
+    const PalFragmentShadingRateState* state);
 
 /**
  * @brief Dispatches mesh shader workgroups.
@@ -457,7 +456,7 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirectCount(
  */
 PAL_API void PAL_CALL palCmdBuildAccelerationStructure(
     PalCommandBuffer* cmdBuffer,
-    PalAccelerationStructureBuildInfo* info);
+    const PalAccelerationStructureBuildInfo* info);
 
 /**
  * @brief Begins a rendering pass.
@@ -472,7 +471,7 @@ PAL_API void PAL_CALL palCmdBuildAccelerationStructure(
  */
 PAL_API void PAL_CALL palCmdBeginRendering(
     PalCommandBuffer* cmdBuffer,
-    PalRenderingInfo* info);
+    const PalRenderingInfo* info);
 
 /**
  * @brief Ends a rendering pass.
@@ -503,7 +502,7 @@ PAL_API void PAL_CALL palCmdCopyBuffer(
     PalCommandBuffer* cmdBuffer,
     PalBuffer* dst,
     PalBuffer* src,
-    PalBufferCopyInfo* copyInfo);
+    const PalBufferCopyInfo* copyInfo);
 
 /**
  * @brief Copies data from a buffer to an image.
@@ -522,7 +521,7 @@ PAL_API void PAL_CALL palCmdCopyBufferToImage(
     PalCommandBuffer* cmdBuffer,
     PalImage* dstImage,
     PalBuffer* srcBuffer,
-    PalBufferImageCopyInfo* copyInfo);
+    const PalBufferImageCopyInfo* copyInfo);
 
 /**
  * @brief Copies data from one image to the other.
@@ -541,7 +540,7 @@ PAL_API void PAL_CALL palCmdCopyImage(
     PalCommandBuffer* cmdBuffer,
     PalImage* dst,
     PalImage* src,
-    PalImageCopyInfo* copyInfo);
+    const PalImageCopyInfo* copyInfo);
 
 /**
  * @brief Copies data from an image to a buffer.
@@ -560,7 +559,7 @@ PAL_API void PAL_CALL palCmdCopyImageToBuffer(
     PalCommandBuffer* cmdBuffer,
     PalBuffer* dstBuffer,
     PalImage* srcImage,
-    PalBufferImageCopyInfo* copyInfo);
+    const PalBufferImageCopyInfo* copyInfo);
 
 /**
  * @brief Binds a pipeline.
@@ -598,7 +597,7 @@ PAL_API void PAL_CALL palCmdBindPipeline(
 PAL_API void PAL_CALL palCmdSetViewport(
     PalCommandBuffer* cmdBuffer,
     uint32_t count,
-    PalViewport* viewports);
+    const PalViewport* viewports);
 
 /**
  * @brief Sets the scissor(s) used in draw commands.
@@ -618,7 +617,7 @@ PAL_API void PAL_CALL palCmdSetViewport(
 PAL_API void PAL_CALL palCmdSetScissors(
     PalCommandBuffer* cmdBuffer,
     uint32_t count,
-    PalRect2D* scissors);
+    const PalRect2D* scissors);
 
 /**
  * @brief Binds vertex buffer(s) used in draw commands.
@@ -640,8 +639,8 @@ PAL_API void PAL_CALL palCmdBindVertexBuffers(
     PalCommandBuffer* cmdBuffer,
     uint32_t firstSlot,
     uint32_t count,
-    PalBuffer** buffers,
-    uint64_t* offsets);
+    PalBuffer* const* buffers,
+    const uint64_t* offsets);
 
 /**
  * @brief Binds index buffer used in draw commands.
@@ -866,7 +865,7 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirectCount(
 PAL_API void PAL_CALL palCmdAccelerationStructureBarrier(
     PalCommandBuffer* cmdBuffer,
     PalAccelerationStructure* as,
-    PalBarrierInfo* info);
+    const PalBarrierInfo* info);
 
 /**
  * @brief Transitions an image from one usage state to another.
@@ -908,8 +907,8 @@ PAL_API void PAL_CALL palCmdAccelerationStructureBarrier(
 PAL_API void PAL_CALL palCmdImageBarrier(
     PalCommandBuffer* cmdBuffer,
     PalImage* image,
-    PalImageSubresourceRange* subresourceRange,
-    PalBarrierInfo* info);
+    const PalImageSubresourceRange* subresourceRange,
+    const PalBarrierInfo* info);
 
 /**
  * @brief Transitions an image from one usage state to another across queues,
@@ -948,7 +947,7 @@ PAL_API void PAL_CALL palCmdImageOwnershipTransfer(
     PalCommandBuffer* srcCmdBuffer,
     PalCommandBuffer* dstCmdBuffer,
     PalImage* image,
-    PalImageSubresourceRange* subresourceRange,
+    const PalImageSubresourceRange* subresourceRange,
     PalUsageState srcUsageState,
     PalPipelineStages srcPipelineStages);
 
@@ -991,7 +990,7 @@ PAL_API void PAL_CALL palCmdImageOwnershipTransfer(
 PAL_API void PAL_CALL palCmdBufferBarrier(
     PalCommandBuffer* cmdBuffer,
     PalBuffer* buffer,
-    PalBarrierInfo* info);
+    const PalBarrierInfo* info);
 
 /**
  * @brief Transitions a buffer from one usage state to another across queues,

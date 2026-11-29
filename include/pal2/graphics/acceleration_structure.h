@@ -380,7 +380,7 @@ PAL_API void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* 
  */
 PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
     PalDevice* device,
-    PalAccelerationStructureBuildInfo* info,
+    const PalAccelerationStructureBuildInfo* info,
     PalAccelerationStructureBuildSize* size);
 
 /**
@@ -394,7 +394,7 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances the instance buffer will hold.
- * @param[out] size Pointer to a uint64_t to receive the required size.
+ * @param[out] size Pointer to a size_t to receive the required size.
  *
  * @thread-safety Thread safe.
  *
@@ -406,7 +406,7 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
 PAL_API void PAL_CALL palComputeInstanceStagingSize(
     PalDevice* device,
     uint32_t instanceCount,
-    uint64_t* size);
+    size_t* size);
 
 /**
  * @brief Writes data to an instance staging buffer.
@@ -429,7 +429,7 @@ PAL_API void PAL_CALL palComputeInstanceStagingSize(
 PAL_API void PAL_CALL palWriteInstanceStaging(
     PalDevice* device,
     uint32_t instanceCount,
-    PalAccelerationStructureInstance* instances,
+    const PalAccelerationStructureInstance* instances,
     void* ptr);
 
 #endif // PAL_GRAPHICS_ACCELERATION_STRUCTURE_H

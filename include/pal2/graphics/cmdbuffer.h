@@ -235,6 +235,6 @@ PAL_API PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer);
  */
 PAL_API PalResult PAL_CALL palSubmitCommandBuffer(
     PalQueue* queue,
-    PalCommandBufferSubmitInfo* info);
+    const PalCommandBufferSubmitInfo* info);
 
 #endif // PAL_GRAPHICS_CMDBUFFER_H

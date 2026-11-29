@@ -47,7 +47,7 @@ typedef void(PAL_CALL* CmdImageOwnershipTransferFn)(
     PalCommandBuffer*,
     PalCommandBuffer*,
     PalImage*,
-    PalImageSubresourceRange*,
+    const PalImageSubresourceRange*,
     PalUsageState,
     PalPipelineStages);
 

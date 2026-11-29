@@ -451,7 +451,7 @@ PAL_API PalResult PAL_CALL palAllocateDescriptorSet(
 PAL_API PalResult PAL_CALL palUpdateDescriptorSet(
     PalDevice* device,
     uint32_t count,
-    PalDescriptorSetWriteInfo* infos);
+    const PalDescriptorSetWriteInfo* infos);
 
 /**
  * @brief Gets bindless/descriptor indexing feature capabilities of a device.
