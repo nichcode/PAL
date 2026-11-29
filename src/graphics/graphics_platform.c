@@ -22,28 +22,25 @@
 
 #include "platform.h"
 
-// #if PAL_HAS_VULKAN_BACKEND
-// extern const GraphicsBackend g_VkBackend;
-// #endif // PAL_HAS_VULKAN_BACKEND
-// #if PAL_HAS_D3D12_BACKEND
-// extern const GraphicsBackend g_D3D12Backend;
-// #endif // PAL_HAS_D3D12_BACKEND
+#if PAL_HAS_VULKAN_BACKEND
+extern const GraphicsBackend g_VkBackend;
+#endif // PAL_HAS_VULKAN_BACKEND
+#if PAL_HAS_D3D12_BACKEND
+extern const GraphicsBackend g_D3D12Backend;
+#endif // PAL_HAS_D3D12_BACKEND
 
-// static const GraphicsBackend* backends[] = {
-// #if PAL_HAS_VULKAN_BACKEND
-//     &g_VkBackend,
-// #endif // PAL_HAS_VULKAN_BACKEND
-// #if PAL_HAS_D3D12_BACKEND
-//     &g_D3D12Backend,
-// #endif // PAL_HAS_D3D12_BACKEND
-//     nullptr
-// };
+static const GraphicsBackend* backends[] = {
+#if PAL_HAS_VULKAN_BACKEND
+    &g_VkBackend,
+#endif // PAL_HAS_VULKAN_BACKEND
+#if PAL_HAS_D3D12_BACKEND
+    &g_D3D12Backend,
+#endif // PAL_HAS_D3D12_BACKEND
+    nullptr
+};
 
 const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count)
 {
-    // *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
-    // return backends;
-
-    *count = 0;
-    return nullptr;
+    *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
+    return backends;
 }
