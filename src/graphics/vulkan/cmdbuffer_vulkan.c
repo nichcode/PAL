@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "vulkan_helper.h"
 #include "pal2/graphics/cmdbuffer.h"
+#include "vulkan_helper.h"
 
 #if PAL_HAS_VULKAN_BACKEND
 
@@ -30,48 +30,205 @@ PalResult PAL_CALL createCommandPoolVk(
     PalQueue* queue,
     PalCommandPool** outPool)
 {
-    (void)device;
-    (void)queue;
-    (void)outPool;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    CommandPoolVk* poolVk = nullptr;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    QueueVk* queueVk = (QueueVk*)queue;
+    PhysicalQueue* phyQueue = queueVk->phyQueue;
+
+    poolVk = palAllocate(g_Vk.allocator, sizeof(CommandPoolVk), 0);
+    if (!poolVk) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    VkCommandPoolCreateInfo cInfo = {0};
+    cInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    cInfo.queueFamilyIndex = phyQueue->familyIndex;
+    cInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+
+    result = g_Vk.createCommandPool(deviceVk->handle, &cInfo, &g_Vk.allocatorVk, &poolVk->handle);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    poolVk->device = deviceVk;
+    poolVk->queue = queueVk;
+    *outPool = (PalCommandPool*)poolVk;
+
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyCommandPoolVk(PalCommandPool* pool)
 {
-    (void)pool;
+    CommandPoolVk* cmdPoolVk = (CommandPoolVk*)pool;
+    g_Vk.destroyCommandPool(cmdPoolVk->device->handle, cmdPoolVk->handle, &g_Vk.allocatorVk);
+    palFree(g_Vk.allocator, cmdPoolVk);
 }
 
 PalResult PAL_CALL allocateCommandBufferVk(
     PalDevice* device,
     PalCommandPool* pool,
     PalCommandBufferType type,
-    PalCommandBuffer** outCmdBuffer)
+    PalCommandBuffer** cmdBuffer)
 {
-    (void)device;
-    (void)pool;
-    (void)type;
-    (void)outCmdBuffer;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    CommandBufferVk* cmdBufferVk = nullptr;
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    CommandPoolVk* cmdPoolVk = (CommandPoolVk*)pool;
+
+    cmdBufferVk = palAllocate(g_Vk.allocator, sizeof(CommandBufferVk), 0);
+    if (!cmdBufferVk) {
+        PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    cmdBufferVk->allocator.memory = (uint8_t*)palAllocate(g_Vk.allocator, 4096, 0);
+    if (!cmdBufferVk->allocator.memory) {
+        PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    cmdBufferVk->allocator.size = 4096;
+    palLinearReset(&cmdBufferVk->allocator);
+
+    VkCommandBufferAllocateInfo allocateInfo = {0};
+    allocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocateInfo.commandBufferCount = 1;
+    allocateInfo.commandPool = cmdPoolVk->handle;
+    allocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+
+    cmdBufferVk->primary = PAL_TRUE;
+    if (type == PAL_COMMAND_BUFFER_TYPE_SECONDARY) {
+        allocateInfo.level = VK_COMMAND_BUFFER_LEVEL_SECONDARY;
+        cmdBufferVk->primary = PAL_FALSE;
+    }
+
+    result = g_Vk.allocateCommandBuffer(deviceVk->handle, &allocateInfo, &cmdBufferVk->handle);
+    if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, (void*)cmdBufferVk->allocator.memory);
+        palFree(g_Vk.allocator, cmdBufferVk);
+        return makeResultVk(result);
+    }
+
+    VkBufferCreateInfo bufCreateInfo = {0};
+    bufCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bufCreateInfo.size = sizeof(VkTraceRaysIndirectCommandKHR);
+    bufCreateInfo.usage = VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
+    bufCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, &g_Vk.allocatorVk, &cmdBufferVk->buffer);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    VkMemoryRequirements memReq = {0};
+    g_Vk.getBufferMemoryRequirements(deviceVk->handle, cmdBufferVk->buffer, &memReq);
+
+    VkMemoryAllocateInfo bufferAllocateInfo = {0};
+    bufferAllocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    bufferAllocateInfo.allocationSize = memReq.size;
+
+    uint32_t mask = deviceVk->memoryClassMask[PAL_MEMORY_TYPE_GPU_ONLY] & memReq.memoryTypeBits;
+    uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, mask);
+    bufferAllocateInfo.memoryTypeIndex = memoryIndex;
+
+    result = g_Vk.allocateMemory(deviceVk->handle, &bufferAllocateInfo, &g_Vk.allocatorVk, &cmdBufferVk->bufferMemory);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    g_Vk.bindBufferMemory(deviceVk->handle, cmdBufferVk->buffer, cmdBufferVk->bufferMemory, 0);
+
+    cmdBufferVk->device = deviceVk;
+    cmdBufferVk->pool = cmdPoolVk;
+    *cmdBuffer = (PalCommandBuffer*)cmdBufferVk;
+
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL freeCommandBufferVk(PalCommandBuffer* cmdBuffer)
 {
-    (void)cmdBuffer;
+    CommandBufferVk* cmdBufferVk = (CommandBufferVk*)cmdBuffer;
+    g_Vk.freeCommandBuffer(cmdBufferVk->device->handle, cmdBufferVk->pool->handle, 1, &cmdBufferVk->handle);
+    g_Vk.destroyBuffer(cmdBufferVk->device->handle, cmdBufferVk->buffer, &g_Vk.allocatorVk);
+    g_Vk.freeMemory(cmdBufferVk->device->handle, cmdBufferVk->bufferMemory, &g_Vk.allocatorVk);
+
+    palLinearDestroy(&cmdBufferVk->allocator);
+    palFree(g_Vk.allocator, cmdBufferVk);
 }
 
 PalResult PAL_CALL resetCommandBufferVk(PalCommandBuffer* cmdBuffer)
 {
-    (void)cmdBuffer;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    CommandBufferVk* cmdBufferVk = (CommandBufferVk*)cmdBuffer;
+    VkResult result = g_Vk.resetCommandBuffer(cmdBufferVk->handle, 0);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 PalResult PAL_CALL submitCommandBufferVk(
     PalQueue* queue,
     const PalCommandBufferSubmitInfo* info)
 {
-    (void)queue;
-    (void)info;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    VkResult result;
+    uint32_t waitSemaphoreCount = 0;
+    uint32_t signalSemaphoreCount = 0;
+    VkFence fenceHandle = nullptr;
+    VkSemaphore waitSemaphoreHandle = nullptr;
+
+    VkSemaphore signalSemaphoreHandle = nullptr;
+    QueueVk* queueVk = (QueueVk*)queue;
+    CommandBufferVk* cmdBufferVk = (CommandBufferVk*)info->cmdBuffer;
+    PhysicalQueue* phyQueue = queueVk->phyQueue;
+
+    if (info->waitSemaphore) {
+        SemaphoreVk* tmp = (SemaphoreVk*)info->waitSemaphore;
+        waitSemaphoreHandle = tmp->handle;
+        waitSemaphoreCount = 1;
+    }
+
+    if (info->signalSemaphore) {
+        SemaphoreVk* tmp = (SemaphoreVk*)info->signalSemaphore;
+        signalSemaphoreHandle = tmp->handle;
+        signalSemaphoreCount = 1;
+    }
+
+    if (info->fence) {
+        FenceVk* tmp = (FenceVk*)info->fence;
+        fenceHandle = tmp->handle;
+    }
+
+    VkCommandBufferSubmitInfoKHR cmdBufferSubmitInfo = {0};
+    cmdBufferSubmitInfo.commandBuffer = cmdBufferVk->handle;
+    cmdBufferSubmitInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO_KHR;
+
+    VkSemaphoreSubmitInfoKHR waitSubmitInfo = {0};
+    waitSubmitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO_KHR;
+    waitSubmitInfo.semaphore = waitSemaphoreHandle;
+    waitSubmitInfo.stageMask = pipelineStagesToVk(info->waitStages);
+    waitSubmitInfo.value = info->waitValue;
+
+    VkSemaphoreSubmitInfoKHR signalSubmitInfo = {0};
+    signalSubmitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO_KHR;
+    signalSubmitInfo.semaphore = signalSemaphoreHandle;
+    signalSubmitInfo.stageMask = pipelineStagesToVk(info->signalStages);
+    signalSubmitInfo.value = info->signalValue;
+
+    VkSubmitInfo2KHR submitInfo = {0};
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2_KHR;
+    submitInfo.commandBufferInfoCount = 1;
+    submitInfo.pCommandBufferInfos = &cmdBufferSubmitInfo;
+    submitInfo.pSignalSemaphoreInfos = &signalSubmitInfo;
+    submitInfo.pWaitSemaphoreInfos = &waitSubmitInfo;
+    submitInfo.waitSemaphoreInfoCount = waitSemaphoreCount;
+    submitInfo.signalSemaphoreInfoCount = signalSemaphoreCount;
+
+    result = cmdBufferVk->device->queueSubmit(phyQueue->handle, 1, &submitInfo, fenceHandle);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND
