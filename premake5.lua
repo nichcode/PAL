@@ -24,8 +24,9 @@ objDir = "%{wks.location}/build"
 workspaceName = "PALWorkspace"
 compilerPath = ""
 intellisenseMode = ""
-gccBasePath = ""
 mingwFlags = {}
+
+local gccBasePath = ""
 
 -- Windows binaries can be installed in custom locations on a user's system.
 local function getCommandOutput(cmd)
@@ -37,6 +38,19 @@ local function getCommandOutput(cmd)
         end
     end
     return nil
+end
+
+if _OPTIONS["override"] then
+    PAL_BUILD_STATIC = false
+    PAL_BUILD_TESTS = true
+    PAL_GENERATE_COMPILE_COMMANDS = true
+    PAL_BUILD_ABI_DUMP = true
+    PAL_BUILD_EVENT_MODULE = true
+    PAL_BUILD_SYSTEM_MODULE = true
+    PAL_BUILD_THREAD_MODULE = true
+    PAL_BUILD_VIDEO_MODULE = true
+    PAL_BUILD_OPENGL_MODULE = true
+    PAL_BUILD_GRAPHICS_MODULE = true
 end
 
 premake.override(premake.action, "call", function(base, action)
@@ -162,10 +176,19 @@ workspace(workspaceName)
         }
     end
 
-    include "pal.lua"
-
+    filter {}
     staticruntime(PAL_BUILD_STATIC and "on" or "off")
-    defines(getDefines())
+
+    defines {
+        "PAL_HAS_EVENT_MODULE=" .. (PAL_BUILD_EVENT_MODULE and "1" or "0"),
+        "PAL_HAS_SYSTEM_MODULE=" .. (PAL_BUILD_SYSTEM_MODULE and "1" or "0"),
+        "PAL_HAS_THREAD_MODULE=" .. (PAL_BUILD_THREAD_MODULE and "1" or "0"),
+        "PAL_HAS_VIDEO_MODULE=" .. (PAL_BUILD_VIDEO_MODULE and "1" or "0"),
+        "PAL_HAS_OPENGL_MODULE=" .. (PAL_BUILD_OPENGL_MODULE and "1" or "0"),
+        "PAL_HAS_GRAPHICS_MODULE=" .. (PAL_BUILD_GRAPHICS_MODULE and "1" or "0")
+    }
+
+    include "pal.lua"
 
     if PAL_BUILD_TESTS then
         include "tests/tests.lua"

@@ -2,39 +2,19 @@ if PAL_BUILD_STATIC == nil then
     dofile("pal_config.lua")
 end
 
-function applyOverrides()
-    PAL_BUILD_STATIC = false
-    PAL_BUILD_TESTS = true
-    PAL_GENERATE_COMPILE_COMMANDS = true
-    PAL_BUILD_ABI_DUMP = true
-    PAL_BUILD_EVENT_MODULE = true
-    PAL_BUILD_SYSTEM_MODULE = true
-    PAL_BUILD_THREAD_MODULE = true
-    PAL_BUILD_VIDEO_MODULE = true
-    PAL_BUILD_OPENGL_MODULE = true
-    PAL_BUILD_GRAPHICS_MODULE = true
-end
-
-if _OPTIONS and _OPTIONS["override"] then
-    applyOverrides()
-end
-
-function getDefines()
-    local defs = {
-        "PAL_HAS_EVENT_MODULE=" .. (PAL_BUILD_EVENT_MODULE and "1" or "0"),
-        "PAL_HAS_SYSTEM_MODULE=" .. (PAL_BUILD_SYSTEM_MODULE and "1" or "0"),
-        "PAL_HAS_THREAD_MODULE=" .. (PAL_BUILD_THREAD_MODULE and "1" or "0"),
-        "PAL_HAS_VIDEO_MODULE=" .. (PAL_BUILD_VIDEO_MODULE and "1" or "0"),
-        "PAL_HAS_OPENGL_MODULE=" .. (PAL_BUILD_OPENGL_MODULE and "1" or "0"),
-        "PAL_HAS_GRAPHICS_MODULE=" .. (PAL_BUILD_GRAPHICS_MODULE and "1" or "0")
-    }
-
-    if not PAL_BUILD_STATIC then
-        table.insert(defs, "PAL_EXPORT")
+-- Windows binaries can be installed in custom locations on a user's system.
+local function getCommandOutput(cmd)
+    local result, _ = os.outputof(cmd)
+    if result then
+        result = result:gsub("[\r\n%s]+$", "")
+        if result ~= "" then
+            return result:gsub("\\", "/")
+        end
     end
-
-    return defs
+    return nil
 end
+
+local gccBasePath = ""
 
 project "PAL2"
     language "C"
@@ -44,10 +24,27 @@ project "PAL2"
         kind "StaticLib"
     else
         kind "SharedLib"
-        defines { "PAL_BUILD_DLL" }
+        defines { "PAL_BUILD_DLL", "PAL_EXPORT" }
     end
 
-    defines(getDefines())
+    if _ACTION == "gmake" then
+        if os.target() == "windows" then
+            local gccPath = getCommandOutput("where gcc.exe 2>nul")
+            if gccPath then
+                local gccBinPath = path.getdirectory(gccPath)
+                gccBasePath = path.getdirectory(gccBinPath)
+            end
+        end
+    end
+
+    defines {
+        "PAL_HAS_EVENT_MODULE=" .. (PAL_BUILD_EVENT_MODULE and "1" or "0"),
+        "PAL_HAS_SYSTEM_MODULE=" .. (PAL_BUILD_SYSTEM_MODULE and "1" or "0"),
+        "PAL_HAS_THREAD_MODULE=" .. (PAL_BUILD_THREAD_MODULE and "1" or "0"),
+        "PAL_HAS_VIDEO_MODULE=" .. (PAL_BUILD_VIDEO_MODULE and "1" or "0"),
+        "PAL_HAS_OPENGL_MODULE=" .. (PAL_BUILD_OPENGL_MODULE and "1" or "0"),
+        "PAL_HAS_GRAPHICS_MODULE=" .. (PAL_BUILD_GRAPHICS_MODULE and "1" or "0")
+    }
 
     targetdir(targetDir or "%{wks.location}/bin/%{cfg.buildcfg}")
     objdir(objDir or "%{wks.location}/build/%{prj.name}")
@@ -165,7 +162,7 @@ project "PAL2"
             includedirs {
                 path.join(vulkanSdk, "include")
             }
-            
+
         elseif os.isfile("/usr/include/vulkan/vulkan.h") or os.isfile("/usr/local/include/vulkan/vulkan.h") then
             hasVulkan = true
         end
@@ -191,11 +188,11 @@ project "PAL2"
                     break
                 end
             end
-        else
+        elseif gccBasePath ~= "" then
             d3d12Include = path.join(gccBasePath, "include")
         end
 
-        if (os.isfile(path.join(d3d12Include, "d3d12.h"))) then
+        if d3d12Include ~= "" and os.isfile(path.join(d3d12Include, "d3d12.h")) then
             hasD3D12 = true
         end
 
@@ -210,3 +207,5 @@ project "PAL2"
             defines { "PAL_HAS_D3D12_BACKEND=0" }
         end
     end
+
+    filter {}

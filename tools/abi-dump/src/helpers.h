@@ -3,6 +3,7 @@
 #define ABI_DUMP_HELPERS_H
 
 #include "pal2/core/base.h"
+#include "pal2/core/log.h"
 #include <stddef.h>
 
 #ifdef _MSC_VER
@@ -50,9 +51,9 @@ typedef struct StructInfo {
 } StructInfo;
 
 #define ARRAY_SIZE(array) (sizeof(array) / sizeof((array)[0]))
-#define PADDING(type) (((ALIGNOF(type) - sizeof(type)) % ALIGNOF(type)))
-#define FIELD(type, field) ((FieldBase){offsetof(type, field), sizeof(((type*)0)->field)})
-#define STRUCT(type) ((StructBase){ALIGNOF(type), sizeof(type), PADDING(type)})
+#define PADDING(type) ((uint32_t)((ALIGNOF(type) - (sizeof(type) % ALIGNOF(type))) % ALIGNOF(type)))
+#define FIELD(type, field) ((FieldBase){(uint32_t)offsetof(type, field), (uint32_t)sizeof(*&(((type*)0)->field))})
+#define STRUCT(type) ((StructBase){(uint32_t)ALIGNOF(type), (uint32_t)sizeof(type), PADDING(type)})
 
 PalBool dumpStruct(const StructInfo* info);
 

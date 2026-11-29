@@ -4,99 +4,99 @@
 
 #include "helpers.h"
 
-PalBool adapterInfoStruct();
-PalBool imageCapabilitiesStruct();
-PalBool resourceCapabilitiesStruct();
-PalBool computeCapabilitiesStruct();
-PalBool viewportCapabilitiesStruct();
+PalBool adapterInfoStruct(void);
+PalBool imageCapabilitiesStruct(void);
+PalBool resourceCapabilitiesStruct(void);
+PalBool computeCapabilitiesStruct(void);
+PalBool viewportCapabilitiesStruct(void);
 
-PalBool adapterCapabilitiesStruct();
-PalBool formatInfoStruct();
-PalBool samplerAnisotropyCapabilitiesStruct();
-PalBool multiViewCapabilitiesStruct();
-PalBool multiViewportCapabilitiesStruct();
+PalBool adapterCapabilitiesStruct(void);
+PalBool formatInfoStruct(void);
+PalBool samplerAnisotropyCapabilitiesStruct(void);
+PalBool multiViewCapabilitiesStruct(void);
+PalBool multiViewportCapabilitiesStruct(void);
 
-PalBool depthStencilCapabilitiesStruct();
-PalBool fragmentShadingRateCapabilitiesStruct();
-PalBool meshCapabilitiesStruct();
-PalBool rayTracingCapabilitiesStruct();
-PalBool descriptorIndexingCapabilitiesStruct();
+PalBool depthStencilCapabilitiesStruct(void);
+PalBool fragmentShadingRateCapabilitiesStruct(void);
+PalBool meshCapabilitiesStruct(void);
+PalBool rayTracingCapabilitiesStruct(void);
+PalBool descriptorIndexingCapabilitiesStruct(void);
 
-PalBool memoryRequirementsStruct();
-PalBool shaderEntryInfoStruct();
-PalBool shaderCreateInfoStruct();
-PalBool surfaceCapabilitiesStruct();
-PalBool swapchainNextImageInfoStruct();
+PalBool memoryRequirementsStruct(void);
+PalBool shaderEntryInfoStruct(void);
+PalBool shaderCreateInfoStruct(void);
+PalBool surfaceCapabilitiesStruct(void);
+PalBool swapchainNextImageInfoStruct(void);
 
-PalBool swapchainCreateInfoStruct();
-PalBool imageInfoStruct();
-PalBool imageSubresourceRangeStruct();
-PalBool bufferImageCopyInfoStruct();
-PalBool imageCopyInfoStruct();
+PalBool swapchainCreateInfoStruct(void);
+PalBool imageInfoStruct(void);
+PalBool imageSubresourceRangeStruct(void);
+PalBool bufferImageCopyInfoStruct(void);
+PalBool imageCopyInfoStruct(void);
 
-PalBool imageCreateInfoStruct();
-PalBool imageViewCreateInfoStruct();
-PalBool samplerCreateInfoStruct();
-PalBool imageStagingRequirementsStruct();
-PalBool bufferCopyInfoStruct();
+PalBool imageCreateInfoStruct(void);
+PalBool imageViewCreateInfoStruct(void);
+PalBool samplerCreateInfoStruct(void);
+PalBool imageStagingRequirementsStruct(void);
+PalBool bufferCopyInfoStruct(void);
 
-PalBool drawIndirectDataStruct();
-PalBool drawIndexedIndirectDataStruct();
-PalBool dispatchIndirectDataStruct();
-PalBool accelerationStructureInstanceStruct();
-PalBool accelerationStructureBuildSizeStruct();
+PalBool drawIndirectDataStruct(void);
+PalBool drawIndexedIndirectDataStruct(void);
+PalBool dispatchIndirectDataStruct(void);
+PalBool accelerationStructureInstanceStruct(void);
+PalBool accelerationStructureBuildSizeStruct(void);
 
-PalBool geometryDataTriangleStruct();
-PalBool geometryDataAABBSStruct();
-PalBool geometryStruct();
-PalBool accelerationStructureBuildInfoStruct();
-PalBool accelerationStructureCreateInfoStruct();
+PalBool geometryDataTriangleStruct(void);
+PalBool geometryDataAABBSStruct(void);
+PalBool geometryStruct(void);
+PalBool accelerationStructureBuildInfoStruct(void);
+PalBool accelerationStructureCreateInfoStruct(void);
 
-PalBool vertexAttributeStruct();
-PalBool vertexLayoutStruct();
-PalBool rasterizerStateStruct();
-PalBool multisampleStateStruct();
-PalBool stencilOpStateStruct();
+PalBool vertexAttributeStruct(void);
+PalBool vertexLayoutStruct(void);
+PalBool rasterizerStateStruct(void);
+PalBool multisampleStateStruct(void);
+PalBool stencilOpStateStruct(void);
 
-PalBool depthStencilStateStruct();
-PalBool colorBlendAttachmentStruct();
-PalBool fragmentShadingRateStateStruct();
-PalBool pushConstantInfoStruct();
-PalBool pipelineLayoutCreateInfoStruct();
+PalBool depthStencilStateStruct(void);
+PalBool colorBlendAttachmentStruct(void);
+PalBool fragmentShadingRateStateStruct(void);
+PalBool pushConstantInfoStruct(void);
+PalBool pipelineLayoutCreateInfoStruct(void);
 
-PalBool graphicsPipelineCreateInfoStruct();
-PalBool computePipelineCreateInfoStruct();
-PalBool rayTracingShaderGroupCreateInfoStruct();
-PalBool rayTracingPipelineCreateInfoStruct();
-PalBool descriptorSetLayoutBindingStruct();
+PalBool graphicsPipelineCreateInfoStruct(void);
+PalBool computePipelineCreateInfoStruct(void);
+PalBool rayTracingShaderGroupCreateInfoStruct(void);
+PalBool rayTracingPipelineCreateInfoStruct(void);
+PalBool descriptorSetLayoutBindingStruct(void);
 
-PalBool descriptorPoolBindingSizeStruct();
-PalBool descriptorBufferInfoStruct();
-PalBool descriptorImageViewInfoStruct();
-PalBool descriptorSamplerInfoStruct();
-PalBool descriptorTLASInfoStruct();
+PalBool descriptorPoolBindingSizeStruct(void);
+PalBool descriptorBufferInfoStruct(void);
+PalBool descriptorImageViewInfoStruct(void);
+PalBool descriptorSamplerInfoStruct(void);
+PalBool descriptorTLASInfoStruct(void);
 
-PalBool descriptorSetWriteInfoStruct();
-PalBool descriptorSetLayoutCreateInfoStruct();
-PalBool descriptorPoolCreateInfoStruct();
-PalBool shaderBindingTableRecordInfoStruct();
-PalBool shaderBindingTableCreateInfoStruct();
+PalBool descriptorSetWriteInfoStruct(void);
+PalBool descriptorSetLayoutCreateInfoStruct(void);
+PalBool descriptorPoolCreateInfoStruct(void);
+PalBool shaderBindingTableRecordInfoStruct(void);
+PalBool shaderBindingTableCreateInfoStruct(void);
 
-PalBool commandBufferSubmitInfoStruct();
-PalBool clearValueStruct();
-PalBool attachmentDescStruct();
-PalBool viewportStruct();
-PalBool rect2DStruct();
+PalBool commandBufferSubmitInfoStruct(void);
+PalBool clearValueStruct(void);
+PalBool attachmentDescStruct(void);
+PalBool viewportStruct(void);
+PalBool rect2DStruct(void);
 
-PalBool renderingInfoStruct();
-PalBool renderingLayoutInfoStruct();
-PalBool workGroupBuildDataStruct();
-PalBool workGroupInfoStruct();
-PalBool barrierInfoStruct();
+PalBool renderingInfoStruct(void);
+PalBool renderingLayoutInfoStruct(void);
+PalBool workGroupBuildDataStruct(void);
+PalBool workGroupInfoStruct(void);
+PalBool barrierInfoStruct(void);
 
-PalBool graphicsBackendVtable1Struct();
-PalBool graphicsBackendVtable2Struct();
-PalBool graphicsDebuggerStruct();
-PalBool graphicsBackendInfoStruct();
+PalBool graphicsBackendVtable1Struct(void);
+PalBool graphicsBackendVtable2Struct(void);
+PalBool graphicsDebuggerStruct(void);
+PalBool graphicsBackendInfoStruct(void);
 
 #endif // ABI_DUMP_GRAPHICS_H

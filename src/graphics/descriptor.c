@@ -116,7 +116,7 @@ PalResult PAL_CALL palAllocateDescriptorSet(
 PalResult PAL_CALL palUpdateDescriptorSet(
     PalDevice* device,
     uint32_t count,
-    PalDescriptorSetWriteInfo* infos)
+    const PalDescriptorSetWriteInfo* infos)
 {
     if (!device || (!infos && count > 0)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);

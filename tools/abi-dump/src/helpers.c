@@ -1,5 +1,6 @@
 
 #include "helpers.h"
+#include <string.h>
 
 uint32_t g_DumpFlags = 0;
 static const char* s_FailedString = "FAILED";
@@ -10,7 +11,7 @@ PalBool dumpStruct(const StructInfo* info)
     uint32_t fieldSize = 0;
     const uint32_t expectedSize = 14;
     const uint32_t actualSize = 8;
-    char seperator[256];
+    char separator[256];
     PalBool passed = PAL_TRUE;
     const char* result = s_PassedString;
 
@@ -22,7 +23,7 @@ PalBool dumpStruct(const StructInfo* info)
     }
 
     for (uint32_t i = 0; i < info->fieldCount; i++) {
-        FieldInfo* field = &info->fields[i];
+        const FieldInfo* field = &info->fields[i];
         uint32_t size = (uint32_t)strlen(field->name);
         if (size > fieldSize) {
             fieldSize = size;
@@ -30,12 +31,15 @@ PalBool dumpStruct(const StructInfo* info)
     }
 
     fieldSize += 2;
-    uint32_t seperatorSize = fieldSize + expectedSize + actualSize + 4; // add 4 spaces
-    for (uint32_t i = 0; i < seperatorSize; i++) {
-        seperator[i] = '=';
+    uint32_t separatorSize = fieldSize + expectedSize + actualSize + 4; // add 4 spaces
+    if (separatorSize >= sizeof(separator)) {
+        separatorSize = (uint32_t)(sizeof(separator) - 1);
     }
-    
-    seperator[seperatorSize] = '\0';
+
+    for (uint32_t i = 0; i < separatorSize; i++) {
+        separator[i] = '=';
+    }
+    separator[separatorSize] = '\0';
 
     if (!(g_DumpFlags & ABI_DUMP_QUICK)) {
         palLog(nullptr, "Struct: %s", info->name);
@@ -50,23 +54,23 @@ PalBool dumpStruct(const StructInfo* info)
         palLog(nullptr, "Size:      (%04u, %04u)", info->expected.size, info->actual.size);
         palLog(nullptr, "Alignment: (%u, %u)", info->expected.align, info->actual.align);
         palLog(nullptr, "Padding:   (%02u, %02u)", info->expected.padding, info->actual.padding);
-        palLog(nullptr, seperator);
+        palLog(nullptr, "%s", separator);
 
         palLog(
             nullptr,
             "%-*s %-*s %-*s",
-            fieldSize,
+            (int)fieldSize,
             "Field",
-            expectedSize,
+            (int)expectedSize,
             "Expected",
-            actualSize,
+            (int)actualSize,
             "Actual");
 
-        palLog(nullptr, seperator);
+        palLog(nullptr, "%s", separator);
     }
 
     for (uint32_t i = 0; i < info->fieldCount; i++) {
-        FieldInfo* field = &info->fields[i];
+        const FieldInfo* field = &info->fields[i];
 
         if (field->expected.offset != field->actual.offset ||
             field->expected.size != field->actual.size) {
@@ -78,7 +82,7 @@ PalBool dumpStruct(const StructInfo* info)
             palLog(
                 nullptr,
                 "%-*s (%04u, %03u)    (%04u, %03u)",
-                fieldSize,
+                (int)fieldSize,
                 field->name,
                 field->expected.offset,
                 field->expected.size,
@@ -87,7 +91,7 @@ PalBool dumpStruct(const StructInfo* info)
         }
     }
     if (g_DumpFlags & ABI_DUMP_VERBOSE) {
-        palLog(nullptr, seperator);
+        palLog(nullptr, "%s", separator);
     }
 
     if (!(g_DumpFlags & ABI_DUMP_QUICK)) {

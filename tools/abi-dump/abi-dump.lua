@@ -4,7 +4,7 @@ project "abi-dump"
     targetdir(targetDir)
     objdir(objDir)
 
-    files { "src/*.c" }
+    files { "src/*.c", "src/core/*.c" }
 
     if PAL_BUILD_EVENT_MODULE then
         files { "src/event/*.c" }

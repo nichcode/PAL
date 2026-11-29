@@ -1,4 +1,5 @@
 
+#include "helpers.h"
 #include "system.h"
 
 PalBool systemStructs(void)

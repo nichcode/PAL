@@ -1,4 +1,5 @@
 
+#include "helpers.h"
 #include "video.h"
 
 PalBool videoStructs(void)

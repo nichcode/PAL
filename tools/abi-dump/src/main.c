@@ -1,6 +1,8 @@
 
 #include "dumps.h"
 #include "pal2/core/version.h"
+#include "pal2/core/log.h"
+#include <string.h>
 
 #define VERSION "1.0"
 #define LOG_NAME "PAL ABI Dump"

@@ -28,29 +28,6 @@
 
 PalResult PAL_CALL palCmdBegin(
     PalCommandBuffer* cmdBuffer,
-    PalRenderingLayoutInfo* info)
-{
-    if (!cmdBuffer || !info) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
-    return cmdBuffer->backend->vtbl1->cmdBegin(cmdBuffer, info);
-}
-
-PalResult PAL_CALL palCmdEnd(PalCommandBuffer* cmdBuffer)
-{
-    if (!cmdBuffer) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
-    return cmdBuffer->backend->vtbl1->cmdEnd(cmdBuffer);
-}
-
-#define DIV_CEIL(a, b) (((a) + (b) - 1) / (b))
-#define MIN_VAL(a, b) (((a) < (b)) ? (a) : (b))
-
-PalResult PAL_CALL palCmdBegin(
-    PalCommandBuffer* cmdBuffer,
     const PalRenderingLayoutInfo* info)
 {
     if (!cmdBuffer || !info) {
@@ -587,18 +564,25 @@ void PAL_CALL palBuildWorkGroupInfo(
     uint32_t groupInfoCount[3] = {0};
 
     for (int i = 0; i < 3; i++) {
+        ASSERT(data->workGroupSize[i] > 0, "workGroupSize must be greater than 0");
+        ASSERT(data->workGroupCount[i] > 0, "workGroupCount must be greater than 0");
+
         uint32_t tmp = DIV_CEIL(data->workCount[i], data->workGroupSize[i]);
         workGroupCount[i] = tmp;
         groupInfoCount[i] = DIV_CEIL(tmp, data->workGroupCount[i]);
     }
 
+    uint32_t totalCount = groupInfoCount[0] * groupInfoCount[1] * groupInfoCount[2];
     if (!infos) {
-        // total number of group build info on all axis
-        *count = groupInfoCount[0] * groupInfoCount[1] * groupInfoCount[2];
+        *count = totalCount;
         return;
     }
 
-    for (uint32_t i = 0; i < count; i++) {
+    if (*count > totalCount) {
+        *count = totalCount;
+    }
+
+    for (uint32_t i = 0; i < *count; i++) {
         PalWorkGroupInfo* buildInfo = &infos[i];
         uint32_t index[3] = {0};
         index[0] = i % groupInfoCount[0];

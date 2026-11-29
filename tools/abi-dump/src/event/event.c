@@ -1,4 +1,5 @@
 
+#include "helpers.h"
 #include "event.h"
 
 PalBool eventStructs(void)
