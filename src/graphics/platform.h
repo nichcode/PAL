@@ -47,7 +47,7 @@ typedef struct GraphicsBackend {
 
 #define GRAPHICS_HANDLE(name)                                                                                          \
     struct name {                                                                                                      \
-        GraphicsBackend* backend;                                                                                      \
+        const GraphicsBackend* backend;                                                                                   \
     };
 
 GRAPHICS_HANDLE(PalAdapter)

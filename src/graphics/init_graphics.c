@@ -22,6 +22,7 @@
 
 #include "pal2/graphics/init.h"
 #include "platform.h"
+#include <string.h>
 
 #define MAX_BACKENDS (PAL_MAX_CUSTOM_BACKENDS + 2)
 

@@ -431,7 +431,7 @@ void PAL_CALL palBuildWorkGroupInfo(
         return;
     }
 
-    for (int i = 0; i < *count; i++) {
+    for (uint32_t i = 0; i < *count; i++) {
         PalWorkGroupInfo* buildInfo = &infos[i];
         uint32_t index[3] = {0};
         index[0] = i % groupInfoCount[0];

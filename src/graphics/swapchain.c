@@ -41,7 +41,7 @@ PalResult PAL_CALL palCreateSwapchain(
         return result;
     }
 
-    for (int i = 0; i < info->imageCount; i++) {
+    for (uint32_t i = 0; i < info->imageCount; i++) {
         PalImage* image = device->backend->vtbl1->getSwapchainImage(backendSwapchain, i);
         image->backend = device->backend;
     }
