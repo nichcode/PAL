@@ -23,6 +23,9 @@
 #include "pal2/graphics/cmd.h"
 #include "platform.h"
 
+#define ceil(a, b) (a + b - 1) / b
+#define min(a, b) (a < b) ? a : b
+
 PalResult PAL_CALL palCmdBegin(
     PalCommandBuffer* cmdBuffer,
     PalRenderingLayoutInfo* info)
@@ -406,4 +409,42 @@ void PAL_CALL palCmdSetStencilOp(
     PalCompareOp compareOp)
 {
     cmdBuffer->backend->vtbl1->cmdSetStencilOp(cmdBuffer, faceMask, failOp, passOp, depthFailOp, compareOp);
+}
+
+void PAL_CALL palBuildWorkGroupInfo(
+    const PalWorkGroupBuildData* data,
+    uint32_t* count,
+    PalWorkGroupInfo* infos)
+{
+    uint32_t workGroupCount[3] = {0};
+    uint32_t groupInfoCount[3] = {0};
+
+    for (int i = 0; i < 3; i++) {
+        uint32_t tmp = ceil(data->workCount[i], data->workGroupSize[i]);
+        workGroupCount[i] = tmp;
+        groupInfoCount[i] = ceil(tmp, data->workGroupCount[i]);
+    }
+
+    if (!infos) {
+        // total number of group build info on all axis
+        *count = groupInfoCount[0] * groupInfoCount[1] * groupInfoCount[2];
+        return;
+    }
+
+    for (int i = 0; i < *count; i++) {
+        PalWorkGroupInfo* buildInfo = &infos[i];
+        uint32_t index[3] = {0};
+        index[0] = i % groupInfoCount[0];
+        index[1] = (i / groupInfoCount[0]) % groupInfoCount[1];
+        index[2] = i / (groupInfoCount[0] * groupInfoCount[1]);
+
+        for (int j = 0; j < 3; j++) {
+            buildInfo->workGroupBase[j] = index[j] * data->workGroupCount[j];
+            buildInfo->workGroupBase[j] = index[j] * data->workGroupCount[j];
+            buildInfo->workGroupBase[j] = index[j] * data->workGroupCount[j];
+
+            uint32_t tmp = workGroupCount[j] - buildInfo->workGroupBase[j];
+            buildInfo->workGroupCount[j] = min(data->workGroupCount[j], tmp);
+        }
+    }
 }
