@@ -27,10 +27,10 @@
 
 PalResult PAL_CALL enumerateAdaptersVk(
     uint32_t* count,
-    PalAdapter** outAdapters)
+    PalAdapter** adapters)
 {
     if (!g_Vk.instance) {
-        if (!outAdapters) {
+        if (!adapters) {
             *count = 0;
         }
         return PAL_RESULT_SUCCESS;
@@ -53,7 +53,6 @@ PalResult PAL_CALL enumerateAdaptersVk(
     }
 
     VkPhysicalDevice* devices = palAllocate(g_Vk.allocator, sizeof(VkPhysicalDevice) * (size_t)deviceCount, 0);
-
     g_Vk.adapters = palAllocate(g_Vk.allocator, sizeof(AdapterVk) * (size_t)deviceCount, 0);
 
     if (!devices || !g_Vk.adapters) {
@@ -127,11 +126,11 @@ PalResult PAL_CALL enumerateAdaptersVk(
             continue;
         }
 
-        if (outAdapters) {
+        if (adapters) {
             if (adapterCount < *count) {
                 AdapterVk* tmp = &g_Vk.adapters[adapterCount];
                 tmp->handle = phyDevice;
-                outAdapters[adapterCount] = (PalAdapter*)tmp;
+                adapters[adapterCount] = (PalAdapter*)tmp;
                 adapterCount++;
             }
         } else {

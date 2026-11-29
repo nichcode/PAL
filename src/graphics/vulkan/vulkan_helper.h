@@ -285,6 +285,7 @@ typedef struct BufferVk {
     void* reserved;
     PalBool isMemoryManaged;
     PalBufferUsages usages;
+    uint64_t memoryOffset;
     MemoryVk* memory;
     DeviceVk* device;
     VkBuffer handle;
