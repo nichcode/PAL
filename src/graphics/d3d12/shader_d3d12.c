@@ -41,4 +41,11 @@ void PAL_CALL destroyShaderD3D12(PalShader* shader)
     (void)shader;
 }
 
+void PAL_CALL queryMeshShaderCapabilitiesD3D12(
+    PalDevice* device,
+    PalMeshShaderCapabilities* caps)
+{
+
+}
+
 #endif // PAL_HAS_D3D12_BACKEND
