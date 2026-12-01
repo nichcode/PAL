@@ -235,10 +235,12 @@ typedef struct SurfaceVk {
 typedef struct SwapchainVk {
     void* reserved;
     uint32_t imageCount;
+    PalFormat imageFormat;
     DeviceVk* device;
     QueueVk* queue;
     VkSwapchainKHR handle;
     ImageVk* images;
+    VkSwapchainCreateInfoKHR createInfo;
 } SwapchainVk;
 
 typedef struct ShaderVk {
