@@ -367,9 +367,9 @@ PalResult PAL_CALL updateDescriptorSetVk(
 
                 if (info->bufferInfos) {
                     const PalDescriptorBufferInfo* tmp = &info->bufferInfos[j];
-                    BufferVk* bufferImpl = (BufferVk*)tmp->buffer;
+                    BufferVk* bufferVk = (BufferVk*)tmp->buffer;
 
-                    bufferInfo->buffer = bufferImpl ? bufferImpl->handle : VK_NULL_HANDLE;
+                    bufferInfo->buffer = bufferVk ? bufferVk->handle : VK_NULL_HANDLE;
                     bufferInfo->offset = tmp->offset;
                     bufferInfo->range = tmp->size;
                 }
@@ -387,29 +387,29 @@ PalResult PAL_CALL updateDescriptorSetVk(
                 if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLER) {
                     if (info->samplerInfos) {
                         const PalDescriptorSamplerInfo* tmp = &info->samplerInfos[j];
-                        SamplerVk* samplerImpl = (SamplerVk*)tmp->sampler;
-                        imageInfo->sampler = samplerImpl ? samplerImpl->handle : VK_NULL_HANDLE;
+                        SamplerVk* samplerVk = (SamplerVk*)tmp->sampler;
+                        imageInfo->sampler = samplerVk ? samplerVk->handle : VK_NULL_HANDLE;
                         imageInfo->imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
                     }
 
                 } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE) {
                     if (info->imageViewInfos) {
                         const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
-                        ImageViewVk* imageViewImpl = (ImageViewVk*)tmp->imageView;
+                        ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
 
                         imageInfo->sampler = VK_NULL_HANDLE;
                         imageInfo->imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-                        imageInfo->imageView = imageViewImpl ? imageViewImpl->handle : VK_NULL_HANDLE;
+                        imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
                     }
 
                 } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE) {
                     if (info->imageViewInfos) {
                         const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
-                        ImageViewVk* imageViewImpl = (ImageViewVk*)tmp->imageView;
+                        ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
 
                         imageInfo->sampler = VK_NULL_HANDLE;
                         imageInfo->imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-                        imageInfo->imageView = imageViewImpl ? imageViewImpl->handle : VK_NULL_HANDLE;
+                        imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
                     }
                 }
             }
