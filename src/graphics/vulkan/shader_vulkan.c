@@ -25,6 +25,63 @@
 
 #if PAL_HAS_VULKAN_BACKEND
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
+static VkShaderStageFlags shaderStageToVK(PalShaderStage stage)
+{
+    switch (stage) {
+    case PAL_SHADER_STAGE_VERTEX:
+        return VK_SHADER_STAGE_VERTEX_BIT;
+
+    case PAL_SHADER_STAGE_FRAGMENT:
+        return VK_SHADER_STAGE_FRAGMENT_BIT;
+
+    case PAL_SHADER_STAGE_COMPUTE:
+        return VK_SHADER_STAGE_COMPUTE_BIT;
+
+    case PAL_SHADER_STAGE_GEOMETRY:
+        return VK_SHADER_STAGE_GEOMETRY_BIT;
+
+    case PAL_SHADER_STAGE_MESH:
+        return VK_SHADER_STAGE_MESH_BIT_EXT;
+
+    case PAL_SHADER_STAGE_TASK:
+        return VK_SHADER_STAGE_TASK_BIT_EXT;
+
+    case PAL_SHADER_STAGE_TESSELLATION_CONTROL:
+        return VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
+
+    case PAL_SHADER_STAGE_TESSELLATION_EVALUATION:
+        return VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
+
+    case PAL_SHADER_STAGE_RAYGEN:
+        return VK_SHADER_STAGE_RAYGEN_BIT_KHR;
+
+    case PAL_SHADER_STAGE_CLOSEST_HIT:
+        return VK_SHADER_STAGE_CLOSEST_HIT_BIT_KHR;
+
+    case PAL_SHADER_STAGE_ANY_HIT:
+        return VK_SHADER_STAGE_ANY_HIT_BIT_KHR;
+
+    case PAL_SHADER_STAGE_MISS:
+        return VK_SHADER_STAGE_MISS_BIT_KHR;
+
+    case PAL_SHADER_STAGE_INTERSECTION:
+        return VK_SHADER_STAGE_INTERSECTION_BIT_KHR;
+
+    case PAL_SHADER_STAGE_CALLABLE:
+        return VK_SHADER_STAGE_CALLABLE_BIT_KHR;
+    }
+
+    return 0;
+}
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
+
 PalResult PAL_CALL createShaderVk(
     PalDevice* device,
     const PalShaderCreateInfo* info,

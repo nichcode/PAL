@@ -119,12 +119,4 @@ void PAL_CALL queryFragmentShadingRateCapabilitiesD3D12(
     (void)caps;
 }
 
-void PAL_CALL queryMeshShaderCapabilitiesD3D12(
-    PalDevice* device,
-    PalMeshShaderCapabilities* caps)
-{
-    (void)device;
-    (void)caps;
-}
-
 #endif // PAL_HAS_D3D12_BACKEND
