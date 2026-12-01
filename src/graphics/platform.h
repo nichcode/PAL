@@ -28,6 +28,19 @@
 #include "pal2/graphics/vtable2.h"
 #include "shared.h"
 
+/**
+ * Platform contract for the graphics module.
+ *
+ * Every platform must implement every function declared here. A function
+ * that says it has the same semantics and rules as a public `pal*` function
+ * has only the platform requirements. A function with no public counterpart
+ * is documented in full. These rules apply to all of them:
+ *
+ * - Arguments are validated by the caller. A platform function can assume
+ *   every pointer it receives is valid and must not validate it again.
+ *   Any exception will be documented by the function.
+ */
+
 /** Initializes the graphics backend. */
 typedef PalResult (*InitGraphicsFn)(
     const PalGraphicsDebugger* debugger,
