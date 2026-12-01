@@ -20,51 +20,210 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "vulkan_helper.h"
 #include "pal2/graphics/queue.h"
+#include "vulkan_helper.h"
 
 #if PAL_HAS_VULKAN_BACKEND
 
 PalResult PAL_CALL createQueueVk(
     PalDevice* device,
     PalQueueType type,
-    PalQueue** outQueue)
+    PalQueue** queue)
 {
-    (void)device;
-    (void)type;
-    (void)outQueue;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    DeviceVk* deviceVk = (DeviceVk*)device;
+    if (deviceVk->phyQueueCount == 0) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    VkQueueFlags queueFlag = 0;
+    PalPipelineStages stages = 0;
+
+    switch (type) {
+    case PAL_QUEUE_TYPE_COMPUTE: {
+        queueFlag = VK_QUEUE_COMPUTE_BIT;
+        stages = PAL_PIPELINE_STAGE_TRANSFER;
+        stages |= PAL_PIPELINE_STAGE_COMPUTE_SHADER;
+        stages |= PAL_PIPELINE_STAGE_INDIRECT_INPUT;
+
+        stages |= PAL_PIPELINE_STAGE_HOST;
+        stages |= PAL_PIPELINE_STAGE_RAY_TRACING_SHADER;
+        stages |= PAL_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD;
+        break;
+    }
+
+    case PAL_QUEUE_TYPE_GRAPHICS: {
+        queueFlag = VK_QUEUE_GRAPHICS_BIT;
+        stages = PAL_PIPELINE_STAGE_TRANSFER;
+        stages |= PAL_PIPELINE_STAGE_VERTEX_SHADER;
+        stages |= PAL_PIPELINE_STAGE_FRAGMENT_SHADER;
+
+        stages |= PAL_PIPELINE_STAGE_GEOMETRY_SHADER;
+        stages |= PAL_PIPELINE_STAGE_TESSELLATION_CONTROL_SHADER;
+        stages |= PAL_PIPELINE_STAGE_TESSELLATION_EVALUATION_SHADER;
+        stages |= PAL_PIPELINE_STAGE_TASK_SHADER;
+
+        stages |= PAL_PIPELINE_STAGE_MESH_SHADER;
+        stages |= PAL_PIPELINE_STAGE_VERTEX_INPUT;
+        stages |= PAL_PIPELINE_STAGE_INDEX_INPUT;
+        stages |= PAL_PIPELINE_STAGE_EARLY_DEPTH_STENCIL;
+
+        stages |= PAL_PIPELINE_STAGE_LATE_DEPTH_STENCIL;
+        stages |= PAL_PIPELINE_STAGE_COLOR_ATTACHMENT;
+        stages |= PAL_PIPELINE_STAGE_FRAGMENT_SHADING_RATE_ATTACHMENT;
+        stages |= PAL_PIPELINE_STAGE_INDIRECT_INPUT;
+
+        stages |= PAL_PIPELINE_STAGE_HOST;
+        stages |= PAL_PIPELINE_STAGE_COMPUTE_SHADER;
+        stages |= PAL_PIPELINE_STAGE_RAY_TRACING_SHADER;
+        stages |= PAL_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD;
+        break;
+    }
+
+    case PAL_QUEUE_TYPE_COPY: {
+        queueFlag = VK_QUEUE_TRANSFER_BIT;
+        stages = PAL_PIPELINE_STAGE_TRANSFER;
+        break;
+    }
+    }
+
+    PhysicalQueue* phyQueue = nullptr;
+    uint32_t count = deviceVk->phyQueueCount;
+    uint32_t start = deviceVk->phyQueueIndex;
+
+    for (uint32_t offset = 0; offset < count; offset++) {
+        uint32_t idx = (start + offset) % count;
+        PhysicalQueue* pq = &deviceVk->phyQueues[idx];
+
+        if ((pq->usages & queueFlag) && !(pq->usedUsages & queueFlag)) {
+            phyQueue = pq;
+            deviceVk->phyQueueIndex = (idx + 1) % count;
+            break;
+        }
+    }
+
+    if (!phyQueue) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    QueueVk* queueVk = palAllocate(g_Vk.allocator, sizeof(QueueVk), 0);
+    if (!queueVk) {
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    }
+
+    phyQueue->usedUsages |= queueFlag;
+    queueVk->phyQueue = phyQueue;
+    queueVk->usage = queueFlag;
+    queueVk->device = deviceVk;
+    queueVk->supportedStages = stages;
+
+    *queue = (PalQueue*)queueVk;
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyQueueVk(PalQueue* queue)
 {
-    (void)queue;
+    QueueVk* queueVk = (QueueVk*)queue;
+    PhysicalQueue* phyQueue = queueVk->phyQueue;
+    phyQueue->usedUsages &= ~queueVk->usage;
+    palFree(g_Vk.allocator, queueVk);
 }
 
 PalBool PAL_CALL canQueuePresentVk(
     PalQueue* queue,
     PalSurface* surface)
 {
-    (void)queue;
-    (void)surface;
-    return PAL_FALSE;
+    QueueVk* queueVk = (QueueVk*)queue;
+    PhysicalQueue* phyQueue = queueVk->phyQueue;
+    SurfaceVk* surfaceVk = (SurfaceVk*)surface;
+
+    if (queueVk->usage != VK_QUEUE_GRAPHICS_BIT) {
+        return PAL_FALSE;
+    }
+
+    VkBool32 supported = VK_FALSE;
+    VkResult result = g_Vk.checkSurfaceSupport(
+        phyQueue->phyDevice,
+        phyQueue->familyIndex,
+        surfaceVk->handle,
+        &supported);
+
+    return (result == VK_SUCCESS && supported) ? PAL_TRUE : PAL_FALSE;
 }
 
 PalBool PAL_CALL canQueueShareOwnershipVk(
     PalQueue* a,
     PalQueue* b)
 {
-    (void)a;
-    (void)b;
-    return PAL_FALSE;
+    QueueVk* queueImplA = (QueueVk*)a;
+    QueueVk* queueImplB = (QueueVk*)b;
+    return queueImplA->phyQueue->familyIndex == queueImplB->phyQueue->familyIndex;
 }
 
 PalBool PAL_CALL canQueueUseUsageStateVk(
     PalQueue* queue,
     PalUsageState state)
 {
-    (void)queue;
-    (void)state;
+    QueueVk* queueVk = (QueueVk*)queue;
+    if (queueVk->usage == VK_QUEUE_TRANSFER_BIT) {
+        switch (state) {
+        case PAL_USAGE_STATE_TRANSFER_READ:
+        case PAL_USAGE_STATE_TRANSFER_WRITE: {
+            return PAL_TRUE;
+        }
+        }
+
+        return PAL_FALSE;
+
+    } else if (queueVk->usage == VK_QUEUE_COMPUTE_BIT) {
+        switch (state) {
+        case PAL_USAGE_STATE_TRANSFER_READ:
+        case PAL_USAGE_STATE_TRANSFER_WRITE:
+        case PAL_USAGE_STATE_HOST_READ:
+        case PAL_USAGE_STATE_HOST_WRITE:
+        case PAL_USAGE_STATE_INDIRECT_READ:
+        case PAL_USAGE_STATE_UNIFORM_READ:
+        case PAL_USAGE_STATE_SHADER_READ:
+        case PAL_USAGE_STATE_SHADER_WRITE:
+        case PAL_USAGE_STATE_STORAGE_READ:
+        case PAL_USAGE_STATE_STORAGE_WRITE:
+        case PAL_USAGE_STATE_ACCELERATION_STRUCTURE_READ:
+        case PAL_USAGE_STATE_ACCELERATION_STRUCTURE_WRITE: {
+            return PAL_TRUE;
+        }
+        }
+
+        return PAL_FALSE;
+
+    } else if (queueVk->usage == VK_QUEUE_GRAPHICS_BIT) {
+        switch (state) {
+        case PAL_USAGE_STATE_TRANSFER_READ:
+        case PAL_USAGE_STATE_TRANSFER_WRITE:
+        case PAL_USAGE_STATE_HOST_READ:
+        case PAL_USAGE_STATE_HOST_WRITE:
+        case PAL_USAGE_STATE_INDIRECT_READ:
+        case PAL_USAGE_STATE_UNIFORM_READ:
+        case PAL_USAGE_STATE_SHADER_READ:
+        case PAL_USAGE_STATE_SHADER_WRITE:
+        case PAL_USAGE_STATE_STORAGE_READ:
+        case PAL_USAGE_STATE_STORAGE_WRITE:
+        case PAL_USAGE_STATE_ACCELERATION_STRUCTURE_READ:
+        case PAL_USAGE_STATE_ACCELERATION_STRUCTURE_WRITE:
+        case PAL_USAGE_STATE_PRESENT:
+        case PAL_USAGE_STATE_COLOR_ATTACHMENT_WRITE:
+        case PAL_USAGE_STATE_DEPTH_ATTACHMENT_READ:
+        case PAL_USAGE_STATE_DEPTH_ATTACHMENT_WRITE:
+        case PAL_USAGE_STATE_STENCIL_ATTACHMENT_READ:
+        case PAL_USAGE_STATE_STENCIL_ATTACHMENT_WRITE:
+        case PAL_USAGE_STATE_FRAGMENT_SHADING_RATE_ATTACHMENT_READ:
+        case PAL_USAGE_STATE_VERTEX_READ:
+        case PAL_USAGE_STATE_INDEX_READ: {
+            return PAL_TRUE;
+        }
+        }
+
+        return PAL_FALSE;
+    }
+
     return PAL_FALSE;
 }
 
@@ -72,15 +231,19 @@ PalBool PAL_CALL canQueueUsePipelineStagesVk(
     PalQueue* queue,
     PalPipelineStages stages)
 {
-    (void)queue;
-    (void)stages;
-    return PAL_FALSE;
+    QueueVk* queueVk = (QueueVk*)queue;
+    return (queueVk->supportedStages & stages) == stages;
 }
 
 PalResult PAL_CALL waitQueueVk(PalQueue* queue)
 {
-    (void)queue;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    QueueVk* queueVk = (QueueVk*)queue;
+    VkResult result = g_Vk.waitQueue(queueVk->phyQueue->handle);
+    if (result != VK_SUCCESS) {
+        return makeResultVk(result);
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND
