@@ -498,5 +498,19 @@ void fillBuildInfoVk(
 
 VkPipelineStageFlags2 pipelineStagesToVk(PalPipelineStages stages);
 
+static inline uint64_t toNanoseconds(uint64_t timeout)
+{
+    if (timeout == 0) {
+        return 0;
+    }
+
+    if (timeout == PAL_INFINITE || timeout > (UINT64_MAX / 1000000ULL)) {
+        return UINT64_MAX;
+    }
+
+    return timeout * 1000000ULL;
+}
+
+
 #endif // PAL_HAS_VULKAN_BACKEND
 #endif // VULKAN_HELPER_H
