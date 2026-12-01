@@ -6,14 +6,36 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
+
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def worker(info) -> None:
     """Worker that runs clang tidy for a file"""
 
     file, buildpath = info
-    cmd = ["clang-tidy", "--quiet", file, "-p", buildpath]
-    subprocess.run(cmd, shell=False)
+    cmd = ["clang-tidy", "--quiet", "--use-color", file, "-p", buildpath]
+    if sys.platform == "win32":
+        cmd.append("--extra-arg=--target=x86_64-w64-mingw32")
+
+    result = subprocess.run(cmd, shell=False, capture_output=True, text=True)
+
+    skip = False
+    output = []
+    for line in result.stdout.splitlines():
+        clean = ANSI_ESCAPE.sub("", line)
+        if ": note: " in clean:
+            skip = True
+        elif ": warning: " in clean or ": error: " in clean:
+            skip = False
+        if not skip:
+            output.append(line)
+
+    if output:
+        print("\n".join(output), flush=True)
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr, flush=True)
 
 
 def main() -> None:
