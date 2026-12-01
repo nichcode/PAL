@@ -42,7 +42,7 @@ Vulkan g_Vk = {0};
  * Helper
  * ========================================================================= */
 
-static void loadProcs()
+static void loadProcs(void)
 {
     // clang-format off
 

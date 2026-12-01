@@ -115,18 +115,6 @@ PalBool PAL_CALL canQueuePresentVk(
     PalQueue* queue,
     PalSurface* surface);
 
-PalBool PAL_CALL canQueueShareOwnershipVk(
-    PalQueue* a,
-    PalQueue* b);
-
-PalBool PAL_CALL canQueueUseUsageStateVk(
-    PalQueue* queue,
-    PalUsageState state);
-
-PalBool PAL_CALL canQueueUsePipelineStagesVk(
-    PalQueue* queue,
-    PalPipelineStages stages);
-
 PalResult PAL_CALL waitQueueVk(PalQueue* queue);
 
 void PAL_CALL enumerateFormatsVk(
