@@ -56,7 +56,7 @@ void platformSetTLS(
     PalTLSId tls,
     void* data)
 {
-    FlsSetValue((DWORD)(Tls - 1), data);
+    FlsSetValue((DWORD)(tls - 1), data);
 }
 
 #endif // _WIN32

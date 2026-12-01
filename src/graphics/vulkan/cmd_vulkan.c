@@ -572,7 +572,7 @@ void PAL_CALL cmdBeginRenderingVk(
     if (info->viewCount == 1) {
         rendering.viewMask = 0;
     } else {
-        rendering.viewMask = (1 << info->viewCount) - 1;
+        rendering.viewMask = (uint32_t)(1 << info->viewCount) - 1;
     }
 
     rendering.flags = renderingFlagToVk(info->flags);
@@ -901,6 +901,8 @@ void PAL_CALL cmdAccelerationStructureBarrierVk(
     PalAccelerationStructure* as,
     const PalBarrierInfo* info)
 {
+    (void)as;
+
     CommandBufferVk* cmdBufferVk = (CommandBufferVk*)cmdBuffer;
     VkMemoryBarrier2KHR barrier = {0};
     barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2_KHR;
@@ -971,8 +973,8 @@ void PAL_CALL cmdImageOwnershipTransferVk(
     ImageVk* imageImpl = (ImageVk*)image;
     CommandBufferVk* srcCmdBufferVk = (CommandBufferVk*)srcCmdBuffer;
     CommandBufferVk* dstCmdBufferVk = (CommandBufferVk*)dstCmdBuffer;
-    uint32_t srcQueueFamily = srcCmdBufferVk->pool->queue->phyQueue->familyIndex;
-    uint32_t dstQueueFamily = dstCmdBufferVk->pool->queue->phyQueue->familyIndex;
+    uint32_t srcQueueFamily = (uint32_t)srcCmdBufferVk->pool->queue->phyQueue->familyIndex;
+    uint32_t dstQueueFamily = (uint32_t)dstCmdBufferVk->pool->queue->phyQueue->familyIndex;
 
     if (srcQueueFamily == dstQueueFamily) {
         PalBarrierInfo info = {0};
@@ -1071,8 +1073,8 @@ void PAL_CALL cmdBufferOwnershipTransferVk(
     BufferVk* bufferVk = (BufferVk*)buffer;
     CommandBufferVk* srcCmdBufferVk = (CommandBufferVk*)srcCmdBuffer;
     CommandBufferVk* dstCmdBufferVk = (CommandBufferVk*)dstCmdBuffer;
-    uint32_t srcQueueFamily = srcCmdBufferVk->pool->queue->phyQueue->familyIndex;
-    uint32_t dstQueueFamily = dstCmdBufferVk->pool->queue->phyQueue->familyIndex;
+    uint32_t srcQueueFamily = (uint32_t)srcCmdBufferVk->pool->queue->phyQueue->familyIndex;
+    uint32_t dstQueueFamily = (uint32_t)dstCmdBufferVk->pool->queue->phyQueue->familyIndex;
 
     if (srcQueueFamily == dstQueueFamily) {
         PalBarrierInfo info = {0};

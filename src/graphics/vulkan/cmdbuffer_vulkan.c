@@ -78,12 +78,12 @@ PalResult PAL_CALL allocateCommandBufferVk(
 
     cmdBufferVk = palAllocate(g_Vk.allocator, sizeof(CommandBufferVk), 0);
     if (!cmdBufferVk) {
-        PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
     }
 
     cmdBufferVk->allocator.memory = (uint8_t*)palAllocate(g_Vk.allocator, 4096, 0);
     if (!cmdBufferVk->allocator.memory) {
-        PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return PAL_RESULT_CODE_OUT_OF_MEMORY;
     }
 
     cmdBufferVk->allocator.size = 4096;

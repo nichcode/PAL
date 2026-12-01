@@ -187,7 +187,7 @@ PalResult PAL_CALL createDescriptorPoolVk(
         return PAL_RESULT_CODE_OUT_OF_MEMORY;
     }
 
-    for (int i = 0; i < bindingSizeCount; i++) {
+    for (uint32_t i = 0; i < bindingSizeCount; i++) {
         VkDescriptorPoolSize* poolSize = &poolSizes[i];
         poolSize->descriptorCount = info->bindingSizes[i].bindingCount;
         poolSize->type = descriptortypeToVk(info->bindingSizes[i].descriptorType);

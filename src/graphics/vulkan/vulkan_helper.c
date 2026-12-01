@@ -611,7 +611,7 @@ VkFormat vertexTypeToVk(PalVertexType type)
 
 void fillBuildInfoVk(
     PalBool getBuildSize,
-    PalAccelerationStructureBuildInfo* info,
+    const PalAccelerationStructureBuildInfo* info,
     VkAccelerationStructureGeometryKHR* geometries,
     VkAccelerationStructureBuildGeometryInfoKHR* outBuildInfo,
     void* outData)
@@ -659,10 +659,10 @@ void fillBuildInfoVk(
 
             if (getBuildSize) {
                 uint32_t* maxPrimitives = outData;
-                maxPrimitives[i] = info->geometries[i].primitiveCount;
+                maxPrimitives[i] = (uint32_t)info->geometries[i].primitiveCount;
             } else {
                 VkAccelerationStructureBuildRangeInfoKHR* ranges = outData;
-                ranges[i].primitiveCount = info->geometries[i].primitiveCount;
+                ranges[i].primitiveCount = (uint32_t)info->geometries[i].primitiveCount;
                 ranges[i].firstVertex = 0;
                 ranges[i].primitiveOffset = 0;
                 ranges[i].transformOffset = 0;

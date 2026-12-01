@@ -136,10 +136,10 @@ PalResult PAL_CALL createShaderBindingTableVk(
     uint32_t groupHandleAlignment = rayProps.shaderGroupHandleAlignment;
     uint32_t groupBaseAlignment = rayProps.shaderGroupBaseAlignment;
 
-    uint32_t raygenStride = alignUp(groupHandleSize + sbtInfo->raygenDataSize, groupBaseAlignment);
-    uint32_t missStride = alignUp(groupHandleSize + sbtInfo->missDataSize, groupHandleAlignment);
-    uint32_t hitStride = alignUp(groupHandleSize + sbtInfo->hitDataSize, groupHandleAlignment);
-    uint32_t callableStride = alignUp(groupHandleSize + sbtInfo->callableDataSize, groupHandleAlignment);
+    uint32_t raygenStride = (uint32_t)alignUp(groupHandleSize + sbtInfo->raygenDataSize, groupBaseAlignment);
+    uint32_t missStride = (uint32_t)alignUp(groupHandleSize + sbtInfo->missDataSize, groupHandleAlignment);
+    uint32_t hitStride = (uint32_t)alignUp(groupHandleSize + sbtInfo->hitDataSize, groupHandleAlignment);
+    uint32_t callableStride = (uint32_t)alignUp(groupHandleSize + sbtInfo->callableDataSize, groupHandleAlignment);
 
     uint32_t raygenRegionSize = raygenStride * sbtInfo->raygenCount;
     uint32_t missRegionSize = missStride * sbtInfo->missCount;
@@ -147,19 +147,19 @@ PalResult PAL_CALL createShaderBindingTableVk(
     uint32_t callableRegionSize = callableStride * sbtInfo->callableCount;
 
     uint32_t offset = 0;
-    uint32_t raygenOffset = alignUp(offset, groupBaseAlignment);
+    uint32_t raygenOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = raygenOffset + raygenRegionSize;
 
-    uint32_t missOffset = alignUp(offset, groupBaseAlignment);
+    uint32_t missOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = missOffset + missRegionSize;
 
-    uint32_t hitOffset = alignUp(offset, groupBaseAlignment);
+    uint32_t hitOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = hitOffset + hitRegionSize;
     
-    uint32_t callableOffset = alignUp(offset, groupBaseAlignment);
+    uint32_t callableOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = callableOffset + callableRegionSize;
 
-    uint32_t bufferSize = alignUp(offset, groupBaseAlignment);
+    uint32_t bufferSize = (uint32_t)alignUp(offset, groupBaseAlignment);
 
     VkBufferCreateInfo bufCreateInfo = {0};
     bufCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;

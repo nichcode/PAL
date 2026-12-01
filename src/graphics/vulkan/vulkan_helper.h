@@ -104,7 +104,7 @@ typedef VkResult(VKAPI_PTR* PFN_vkCreateWin32SurfaceKHR)(
     VkSurfaceKHR*);
 
 typedef struct PhysicalQueue {
-    int32_t familyIndex;
+    uint32_t familyIndex;
     VkPhysicalDevice phyDevice;
     VkQueue handle;
     VkQueueFlags usages;
@@ -145,9 +145,9 @@ typedef struct AdapterVk {
 
 typedef struct DeviceVk {
     void* reserved;
-    int32_t phyQueueCount;
-    int32_t phyQueueIndex;
-    int32_t queueFamilyCount;
+    uint32_t phyQueueCount;
+    uint32_t phyQueueIndex;
+    uint32_t queueFamilyCount;
     PalAdapterFeatures features;
     uint32_t memoryClassMask[3];
     VkPhysicalDevice phyDevice;
@@ -493,7 +493,7 @@ VkFormat vertexTypeToVk(PalVertexType type);
 
 void fillBuildInfoVk(
     PalBool getBuildSize,
-    PalAccelerationStructureBuildInfo* info,
+    const PalAccelerationStructureBuildInfo* info,
     VkAccelerationStructureGeometryKHR* geometries,
     VkAccelerationStructureBuildGeometryInfoKHR* outBuildInfo,
     void* outData);

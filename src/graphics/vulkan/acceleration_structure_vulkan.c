@@ -194,7 +194,7 @@ void PAL_CALL writeInstanceStagingVk(
         dst->instanceCustomIndex = src->instanceId & 0xFFFFFF;
         dst->accelerationStructureReference = as ? as->address : 0;
         dst->instanceShaderBindingTableRecordOffset = src->hitGroupOffset & 0xFFFFFF;
-        dst->flags = instanceFlagsToVk(src->flags);
+        dst->flags = (uint8_t)instanceFlagsToVk(src->flags);
         memcpy(dst->transform.matrix, src->transform, sizeof(float) * 12);
     }
 }

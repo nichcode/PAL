@@ -167,6 +167,14 @@ static PalBool formatHasStencilVk(VkFormat format)
     }
 }
 
+static inline uint32_t findMax(
+    uint32_t a, 
+    uint32_t b) 
+{
+    return (a > b) ? a : b;
+}
+
+
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -804,19 +812,19 @@ PalResult PAL_CALL createRayTracingPipelineVk(
             switch (entry->stage) {
             case VK_SHADER_STAGE_RAYGEN_BIT_KHR: {
                 sbtInfo->raygenCount++;
-                sbtInfo->raygenDataSize = max(sbtInfo->raygenDataSize, tmp->maxDataSize);
+                sbtInfo->raygenDataSize = findMax(sbtInfo->raygenDataSize, tmp->maxDataSize);
                 break;
             }
 
             case VK_SHADER_STAGE_MISS_BIT_KHR: {
                 sbtInfo->missCount++;
-                sbtInfo->missDataSize = max(sbtInfo->missDataSize, tmp->maxDataSize);
+                sbtInfo->missDataSize = findMax(sbtInfo->missDataSize, tmp->maxDataSize);
                 break;
             }
 
             case VK_SHADER_STAGE_CALLABLE_BIT_KHR: {
                 sbtInfo->callableCount++;
-                sbtInfo->callableDataSize = max(sbtInfo->callableDataSize, tmp->maxDataSize);
+                sbtInfo->callableDataSize = findMax(sbtInfo->callableDataSize, tmp->maxDataSize);
                 break;
             }
             }
@@ -829,7 +837,7 @@ PalResult PAL_CALL createRayTracingPipelineVk(
 
         } else {
             sbtInfo->hitCount++;
-            sbtInfo->hitDataSize = max(sbtInfo->hitDataSize, tmp->maxDataSize);
+            sbtInfo->hitDataSize = findMax(sbtInfo->hitDataSize, tmp->maxDataSize);
 
             group->generalShader = VK_SHADER_UNUSED_KHR;
             if (tmp->anyHitShaderIndex != PAL_UNUSED_SHADER_INDEX) {
@@ -960,9 +968,9 @@ void PAL_CALL queryRayTracingCapabilitiesVk(
 
     caps->maxRecursionDepth = props.maxRayRecursionDepth;
     caps->maxHitAttributeSize = props.maxRayHitAttributeSize;
-    caps->maxInstanceCount = accProps.maxInstanceCount;
-    caps->maxPrimitiveCount = accProps.maxPrimitiveCount;
-    caps->maxGeometryCount = accProps.maxGeometryCount;
+    caps->maxInstanceCount = (uint32_t)accProps.maxInstanceCount;
+    caps->maxPrimitiveCount = (uint32_t)accProps.maxPrimitiveCount;
+    caps->maxGeometryCount = (uint32_t)accProps.maxGeometryCount;
 
     caps->maxPayloadSize = 64; // safe
     caps->maxDispatchInvocations = props.maxRayDispatchInvocationCount;

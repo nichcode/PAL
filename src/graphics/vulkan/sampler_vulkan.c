@@ -171,7 +171,7 @@ void PAL_CALL querySamplerAnisotropyCapabilitiesVk(
     DeviceVk* deviceVk = (DeviceVk*)device;
     VkPhysicalDeviceProperties props = {0};
     g_Vk.getPhysicalDeviceProperties(deviceVk->phyDevice, &props);
-    caps->maxAnisotropy = props.limits.maxSamplerAnisotropy;
+    caps->maxAnisotropy = (uint32_t)props.limits.maxSamplerAnisotropy;
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND

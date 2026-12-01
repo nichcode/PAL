@@ -168,7 +168,7 @@ void PAL_CALL getAdapterInfoVk(
 
     info->vram = 0;
     info->sharedMemory = 0;
-    for (int i = 0; i < memProps.memoryHeapCount; i++) {
+    for (uint32_t i = 0; i < memProps.memoryHeapCount; i++) {
         if (memProps.memoryHeaps[i].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
             info->vram += memProps.memoryHeaps[i].size;
         } else {

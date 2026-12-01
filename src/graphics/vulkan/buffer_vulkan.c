@@ -20,6 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
+#include "pal2/core/pack.h"
 #include "pal2/graphics/buffer.h"
 #include "vulkan_helper.h"
 #include <string.h>
