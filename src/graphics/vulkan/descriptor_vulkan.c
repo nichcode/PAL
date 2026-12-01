@@ -363,9 +363,8 @@ PalResult PAL_CALL updateDescriptorSetVk(
         for (uint32_t j = 0; j < write->descriptorCount; j++) {
             if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER ||
                 info->descriptorType == PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER) {
-                VkDescriptorBufferInfo* bufferInfo = &bufferInfos[bufferCount + j];
-
-                if (info->bufferInfos) {
+                if (bufferInfos && info->bufferInfos) {
+                    VkDescriptorBufferInfo* bufferInfo = &bufferInfos[bufferCount + j];
                     const PalDescriptorBufferInfo* tmp = &info->bufferInfos[j];
                     BufferVk* bufferVk = (BufferVk*)tmp->buffer;
 
@@ -375,41 +374,43 @@ PalResult PAL_CALL updateDescriptorSetVk(
                 }
 
             } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE) {
-                if (info->tlasInfos) {
+                if (tlas && info->tlasInfos) {
                     const PalDescriptorTLASInfo* tmp = &info->tlasInfos[j];
                     AccelerationStructureVk* as = (AccelerationStructureVk*)tmp->tlas;
                     tlas[tlasCount + j] = as ? as->handle : VK_NULL_HANDLE;
                 }
 
             } else {
-                VkDescriptorImageInfo* imageInfo = &imageInfos[imageCount + j];
+                if (imageInfos) {
+                    VkDescriptorImageInfo* imageInfo = &imageInfos[imageCount + j];
 
-                if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLER) {
-                    if (info->samplerInfos) {
-                        const PalDescriptorSamplerInfo* tmp = &info->samplerInfos[j];
-                        SamplerVk* samplerVk = (SamplerVk*)tmp->sampler;
-                        imageInfo->sampler = samplerVk ? samplerVk->handle : VK_NULL_HANDLE;
-                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-                    }
+                    if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLER) {
+                        if (info->samplerInfos) {
+                            const PalDescriptorSamplerInfo* tmp = &info->samplerInfos[j];
+                            SamplerVk* samplerVk = (SamplerVk*)tmp->sampler;
+                            imageInfo->sampler = samplerVk ? samplerVk->handle : VK_NULL_HANDLE;
+                            imageInfo->imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+                        }
 
-                } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE) {
-                    if (info->imageViewInfos) {
-                        const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
-                        ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
+                    } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE) {
+                        if (info->imageViewInfos) {
+                            const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
+                            ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
 
-                        imageInfo->sampler = VK_NULL_HANDLE;
-                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_GENERAL;
-                        imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
-                    }
+                            imageInfo->sampler = VK_NULL_HANDLE;
+                            imageInfo->imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+                            imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
+                        }
 
-                } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE) {
-                    if (info->imageViewInfos) {
-                        const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
-                        ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
+                    } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE) {
+                        if (info->imageViewInfos) {
+                            const PalDescriptorImageViewInfo* tmp = &info->imageViewInfos[j];
+                            ImageViewVk* imageViewVk = (ImageViewVk*)tmp->imageView;
 
-                        imageInfo->sampler = VK_NULL_HANDLE;
-                        imageInfo->imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-                        imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
+                            imageInfo->sampler = VK_NULL_HANDLE;
+                            imageInfo->imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+                            imageInfo->imageView = imageViewVk ? imageViewVk->handle : VK_NULL_HANDLE;
+                        }
                     }
                 }
             }
@@ -421,12 +422,14 @@ PalResult PAL_CALL updateDescriptorSetVk(
             bufferCount += write->descriptorCount;
 
         } else if (info->descriptorType == PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE) {
-            VkWriteDescriptorSetAccelerationStructureKHR* tlasInfo = &tlasInfos[tlasInfoCount];
-            tlasInfo->sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
-            tlasInfo->accelerationStructureCount = info->descriptorCount;
-            tlasInfo->pAccelerationStructures = &tlas[tlasCount];
+            if (tlasInfos) {
+                VkWriteDescriptorSetAccelerationStructureKHR* tlasInfo = &tlasInfos[tlasInfoCount];
+                tlasInfo->sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR;
+                tlasInfo->accelerationStructureCount = info->descriptorCount;
+                tlasInfo->pAccelerationStructures = &tlas[tlasCount];
 
-            write->pNext = &tlasInfos[tlasInfoCount++];
+                write->pNext = &tlasInfos[tlasInfoCount++];
+            }
             tlasCount += write->descriptorCount;
 
         } else {

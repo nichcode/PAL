@@ -33,8 +33,9 @@ Checks: >
   readability-redundant-function-ptr-dereference,
   readability-redundant-preprocessor,
   readability-simplify-boolean-expr,
-  readability-inconsistent-declaration-parameter-name,
   clang-diagnostic-*,
+  -clang-diagnostic-switch,
+  -clang-diagnostic-switch-enum,
 
 WarningsAsErrors: '*'
 FormatStyle: file

@@ -33,9 +33,10 @@ def worker(info) -> None:
             output.append(line)
 
     if output:
-        print("\n".join(output), flush=True)
+        print("\n".join(output) + "\x1b[0m", flush=True)
+
     if result.stderr:
-        print(result.stderr, end="", file=sys.stderr, flush=True)
+        print(result.stderr + "\x1b[0m", end="", file=sys.stderr, flush=True)
 
 
 def main() -> None:

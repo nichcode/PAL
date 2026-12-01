@@ -115,18 +115,6 @@ PalBool PAL_CALL canQueuePresentD3D12(
     PalQueue* queue,
     PalSurface* surface);
 
-PalBool PAL_CALL canQueueShareOwnershipD3D12(
-    PalQueue* a,
-    PalQueue* b);
-
-PalBool PAL_CALL canQueueUseUsageStateD3D12(
-    PalQueue* queue,
-    PalUsageState state);
-
-PalBool PAL_CALL canQueueUsePipelineStagesD3D12(
-    PalQueue* queue,
-    PalPipelineStages stages);
-
 PalResult PAL_CALL waitQueueD3D12(PalQueue* queue);
 
 void PAL_CALL enumerateFormatsD3D12(
