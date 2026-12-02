@@ -32,7 +32,7 @@ static PalBool PAL_CALL eventPoll(
     return PAL_TRUE;
 }
 
-PalBool defaultQueue(void)
+static PalBool defaultQueue(void)
 {
     PalEventDriverCreateInfo createInfo = {0};
 
@@ -47,7 +47,7 @@ PalBool defaultQueue(void)
     return PAL_TRUE;
 }
 
-PalBool customQueue(void)
+static PalBool customQueue(void)
 {
     PalEventQueue* queue = palAllocate(nullptr, sizeof(PalEventQueue), 0);
     if (!queue) {
@@ -79,6 +79,11 @@ PalBool customQueue(void)
         return PAL_FALSE;
     }
 
+    PalEvent ignored = {0};
+    ignored.type = PAL_EVENT_TYPE_USER;
+    ignored.data = 1;
+    palPushEvent(eventDriver, &ignored);
+
     palSetEventDispatchMode(eventDriver, PAL_EVENT_TYPE_USER, PAL_DISPATCH_MODE_POLL);
 
     PalEvent pushed = {0};
@@ -88,6 +93,9 @@ PalBool customQueue(void)
 
     PalEvent polled = {0};
     PalBool ok = palPollEvent(eventDriver, &polled) && (polled.data == 42);
+    if (!ok) {
+        palLog(nullptr, "Failed to poll expected event from custom queue");
+    }
 
     palDestroyEventDriver(eventDriver);
     palFree(nullptr, queueData);
