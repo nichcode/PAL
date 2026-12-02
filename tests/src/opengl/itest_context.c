@@ -1,12 +1,12 @@
-#include "pal2/opengl/init.h"
-#include "pal2/opengl/context.h"
 #include "pal2/core/log.h"
+#include "pal2/opengl/context.h"
+#include "pal2/opengl/init.h"
 #include "pal2/video/init.h"
 
 #include "pal2/core/pack.h"
-#include "pal2/video/window.h"
-#include "pal2/video/keyboard.h"
 #include "pal2/event/driver.h"
+#include "pal2/video/keyboard.h"
+#include "pal2/video/window.h"
 
 typedef void(PAL_GL_APIENTRY* PFNGLCLEARCOLORPROC)(
     float red,
@@ -24,6 +24,7 @@ int main(void)
     PalWindow* window = nullptr;
     PalGLContext* context = nullptr;
     PalGLFBConfig* fbConfigs = nullptr;
+    PalBool contextCurrent = PAL_FALSE;
 
     PalResult result = PAL_RESULT_SUCCESS;
     int ret = 0;
@@ -49,10 +50,13 @@ int main(void)
     if (supportedAPIs) {
         if (supportedAPIs[PAL_GL_API_OPENGL]) {
             openglAPI = PAL_GL_API_OPENGL;
-        } else {
+        } else if (supportedAPIs[PAL_GL_API_OPENGL_ES]) {
             openglAPI = PAL_GL_API_OPENGL_ES;
+        } else {
+            palLog(nullptr, "No supported OpenGL APIs found");
+            ret = -1;
+            goto cleanup;
         }
-
     } else {
         palLog(nullptr, "Failed to get supported opengl apis");
         ret = -1;
@@ -103,17 +107,19 @@ int main(void)
     desired.greenBits = 8;
     desired.blueBits = 8;
     desired.alphaBits = 8;
-    desired.alphaBits = 8;
     desired.depthBits = 24;
     desired.stencilBits = 8;
     desired.samples = 2;
-
     desired.stereo = PAL_FALSE;
     desired.sRGB = PAL_TRUE;
     desired.doubleBuffer = PAL_TRUE;
 
-    const PalGLFBConfig* closest = nullptr;
-    closest = palGetClosestGLFBConfig(fbConfigs, fbCount, &desired);
+    const PalGLFBConfig* closest = palGetClosestGLFBConfig(fbConfigs, fbCount, &desired);
+    if (!closest) {
+        palLog(nullptr, "Failed to find closest GL FBConfig");
+        ret = -1;
+        goto cleanup;
+    }
 
     PalWindowCreateInfo windowCreateInfo = {0};
     windowCreateInfo.monitor = nullptr;
@@ -121,7 +127,6 @@ int main(void)
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
     windowCreateInfo.title = "Context Window";
-
     windowCreateInfo.fbConfigBackend = PAL_FBCONFIG_BACKEND_PAL_OPENGL;
     windowCreateInfo.fbConfigIndex = closest->index;
 
@@ -151,6 +156,11 @@ int main(void)
     }
 
     const PalGLInfo* info = palGetGLInfo();
+    if (!info) {
+        palLog(nullptr, "Failed to get opengl info");
+        ret = -1;
+        goto cleanup;
+    }
 
     PalGLContextCreateInfo contextCreateInfo = {0};
     contextCreateInfo.fbConfig = closest;
@@ -171,15 +181,19 @@ int main(void)
         ret = -1;
         goto cleanup;
     }
+    contextCurrent = PAL_TRUE;
 
     if (info->extensions & PAL_GL_EXTENSION_SWAP_CONTROL) {
         palSetSwapInterval(1);
     }
 
-    PFNGLCLEARCOLORPROC glClearColor = nullptr;
-    PFNGLCLEARPROC glClear = nullptr;
-    glClearColor = (PFNGLCLEARCOLORPROC)palGetGLProcAddress("glClearColor");
-    glClear = (PFNGLCLEARPROC)palGetGLProcAddress("glClear");
+    PFNGLCLEARCOLORPROC glClearColor = (PFNGLCLEARCOLORPROC)palGetGLProcAddress("glClearColor");
+    PFNGLCLEARPROC glClear = (PFNGLCLEARPROC)palGetGLProcAddress("glClear");
+    if (!glClearColor || !glClear) {
+        palLog(nullptr, "Failed to load OpenGL clear functions");
+        ret = -1;
+        goto cleanup;
+    }
 
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
 
@@ -190,19 +204,19 @@ int main(void)
         PalEvent event;
         while (palPollEvent(eventDriver, &event)) {
             switch (event.type) {
-                case PAL_EVENT_TYPE_WINDOW_CLOSE: {
-                    running = PAL_FALSE;
-                    break;
-                }
+            case PAL_EVENT_TYPE_WINDOW_CLOSE: {
+                running = PAL_FALSE;
+                break;
+            }
 
-                case PAL_EVENT_TYPE_KEYDOWN: {
-                    PalKeycode keycode = 0;
-                    palUnpackUint32(event.data, &keycode, nullptr);
-                    if (keycode == PAL_KEYCODE_ESCAPE) {
-                        running = PAL_FALSE;
-                    }
-                    break;
+            case PAL_EVENT_TYPE_KEYDOWN: {
+                PalKeycode keycode = 0;
+                palUnpackUint32(event.data, &keycode, nullptr);
+                if (keycode == PAL_KEYCODE_ESCAPE) {
+                    running = PAL_FALSE;
                 }
+                break;
+            }
             }
         }
 
@@ -217,12 +231,16 @@ int main(void)
     }
 
 cleanup:
-    if (window) {
-        palDestroyWindow(window);
+    if (contextCurrent) {
+        palMakeContextCurrent(nullptr, nullptr);
     }
 
     if (context) {
         palDestroyGLContext(context);
+    }
+
+    if (window) {
+        palDestroyWindow(window);
     }
 
     palShutdownGL();
@@ -235,6 +253,6 @@ cleanup:
     if (fbConfigs) {
         palFree(nullptr, fbConfigs);
     }
-    
+
     return ret;
 }
