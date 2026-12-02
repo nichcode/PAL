@@ -1,19 +1,17 @@
-
-#include "pal2/thread/thread.h"
-#include "pal2/thread/condvar.h"
 #include "pal2/core/log.h"
+#include "pal2/thread/condvar.h"
+#include "pal2/thread/thread.h"
 
 #define THREAD_COUNT 4
 
-typedef struct SharedData
-{
+typedef struct SharedData {
     PalMutex* mutex;
     PalCondVar* condVar;
+    uint32_t allowedToFinish;
+    uint32_t finishedCount;
 } SharedData;
 
-typedef struct ThreadData
-{
-    PalBool ready;
+typedef struct ThreadData {
     PalBool finished;
     SharedData* sharedData;
 } ThreadData;
@@ -24,43 +22,48 @@ static void* PAL_CALL worker(void* arg)
     SharedData* sharedData = data->sharedData;
 
     palLockMutex(sharedData->mutex);
-    while (!data->ready) {
+    while (sharedData->finishedCount >= sharedData->allowedToFinish) {
         palWaitCondVar(sharedData->condVar, sharedData->mutex);
     }
 
-    palUnlockMutex(sharedData->mutex);
-
+    sharedData->finishedCount++;
     data->finished = PAL_TRUE;
+    palUnlockMutex(sharedData->mutex);
 
     return nullptr;
 }
 
-int main(void)
+static PalBool testSignalAndBroadcast(void)
 {
-    palLog(nullptr, "Running condvar test...");
-
-    PalThread* threads[THREAD_COUNT];
-    ThreadData* threadData = nullptr;
-    SharedData* sharedData = nullptr;
-
-    threadData = palAllocate(nullptr, sizeof(ThreadData) * THREAD_COUNT, 0);
-    sharedData = palAllocate(nullptr, sizeof(SharedData), 0);
+    PalThread* threads[THREAD_COUNT] = {0};
+    ThreadData* threadData = palAllocate(nullptr, sizeof(ThreadData) * THREAD_COUNT, 0);
+    SharedData* sharedData = palAllocate(nullptr, sizeof(SharedData), 0);
 
     if (!threadData || !sharedData) {
+        palFree(nullptr, threadData);
+        palFree(nullptr, sharedData);
         palLog(nullptr, "Failed to allocate memory");
-        return -1;
+        return PAL_FALSE;
     }
 
-    PalResult result = palCreateMutex(nullptr, &sharedData->mutex);
-    if (result != PAL_RESULT_SUCCESS) {
+    sharedData->mutex = nullptr;
+    sharedData->condVar = nullptr;
+    sharedData->allowedToFinish = 0;
+    sharedData->finishedCount = 0;
+
+    if (palCreateMutex(nullptr, &sharedData->mutex) != PAL_RESULT_SUCCESS) {
+        palFree(nullptr, threadData);
+        palFree(nullptr, sharedData);
         palLog(nullptr, "Failed to create mutex");
-        return -1;
+        return PAL_FALSE;
     }
 
-    result = palCreateCondVar(nullptr, &sharedData->condVar);
-    if (result != PAL_RESULT_SUCCESS) {
+    if (palCreateCondVar(nullptr, &sharedData->condVar) != PAL_RESULT_SUCCESS) {
+        palDestroyMutex(sharedData->mutex);
+        palFree(nullptr, threadData);
+        palFree(nullptr, sharedData);
         palLog(nullptr, "Failed to create condition variable");
-        return -1;
+        return PAL_FALSE;
     }
 
     PalThreadCreateInfo createInfo = {0};
@@ -68,66 +71,100 @@ int main(void)
 
     for (int32_t i = 0; i < THREAD_COUNT; i++) {
         threadData[i].finished = PAL_FALSE;
-        threadData[i].ready = PAL_FALSE;
         threadData[i].sharedData = sharedData;
+        createInfo.arg = &threadData[i];
 
-        createInfo.arg = (void*)&threadData[i];
-
-        result = palCreateThread(&createInfo, &threads[i]);
-        if (result != PAL_RESULT_SUCCESS) {
+        if (palCreateThread(&createInfo, &threads[i]) != PAL_RESULT_SUCCESS) {
             palLog(nullptr, "Failed to create thread");
-            return -1;
-        }
-
-        // since thread priority is not supported on all platforms
-        // the first thread might not be the one to lock the mutex
-        // so we wait a while for the first thread to lock the mutex
-        if (i == 0) {
-            palSleep(200);
+            return PAL_FALSE;
         }
     }
 
-    palSleep(1000);
+    palSleep(100);
 
+    // Signal one arbitrary waiter to finish
     palLockMutex(sharedData->mutex);
-    threadData[0].ready = PAL_TRUE;
+    sharedData->allowedToFinish = 1;
     palSignalCondVar(sharedData->condVar);
     palUnlockMutex(sharedData->mutex);
 
-    result = palJoinThread(threads[0], nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to join thread");
-        return -1;
-    }
+    palSleep(50);
 
     palLockMutex(sharedData->mutex);
-    for (int32_t i = 1; i < THREAD_COUNT; i++) {
-        threadData[i].ready = PAL_TRUE;
-    }
-
+    uint32_t finishedAfterSignal = sharedData->finishedCount;
+    sharedData->allowedToFinish = THREAD_COUNT;
     palBroadcastCondVar(sharedData->condVar);
     palUnlockMutex(sharedData->mutex);
 
-    for (int32_t i = 1; i < THREAD_COUNT; i++) {
-        result = palJoinThread(threads[i], nullptr);
-        if (result != PAL_RESULT_SUCCESS) {
+    if (finishedAfterSignal != 1) {
+        palLog(nullptr, "Signal woke unexpected number of threads");
+        return PAL_FALSE;
+    }
+
+    for (int32_t i = 0; i < THREAD_COUNT; i++) {
+        if (palJoinThread(threads[i], nullptr) != PAL_RESULT_SUCCESS) {
             palLog(nullptr, "Failed to join thread");
-            return -1;
+            return PAL_FALSE;
         }
     }
 
     for (int32_t i = 0; i < THREAD_COUNT; i++) {
         if (!threadData[i].finished) {
             palLog(nullptr, "Thread was not signaled");
-            return -1;
+            return PAL_FALSE;
         }
     }
 
     palDestroyMutex(sharedData->mutex);
     palDestroyCondVar(sharedData->condVar);
-
     palFree(nullptr, sharedData);
     palFree(nullptr, threadData);
+
+    return PAL_TRUE;
+}
+
+static PalBool testWaitTimeout(void)
+{
+    PalMutex* mutex = nullptr;
+    PalCondVar* condVar = nullptr;
+
+    if (palCreateMutex(nullptr, &mutex) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create mutex");
+        return PAL_FALSE;
+    }
+
+    if (palCreateCondVar(nullptr, &condVar) != PAL_RESULT_SUCCESS) {
+        palDestroyMutex(mutex);
+        palLog(nullptr, "Failed to create condition variable");
+        return PAL_FALSE;
+    }
+
+    palLockMutex(mutex);
+    PalResult result = palWaitCondVarTimeout(condVar, mutex, 30);
+    palUnlockMutex(mutex);
+
+    palDestroyCondVar(condVar);
+    palDestroyMutex(mutex);
+
+    if (palGetResultCode(result) != PAL_RESULT_CODE_TIMEOUT) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_TIMEOUT from timed wait");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
+int main(void)
+{
+    palLog(nullptr, "Running condvar test...");
+
+    if (!testSignalAndBroadcast()) {
+        return -1;
+    }
+
+    if (!testWaitTimeout()) {
+        return -1;
+    }
 
     return 0;
 }
