@@ -18,11 +18,9 @@ newoption {
     description = "Override the build options with the default"
 }
 
-local root = _MAIN_SCRIPT_DIR
-
-targetDir   = root .. "/bin/%{cfg.buildcfg}"
-objDir      = root .. "/build"
-genLocation = root .. "/build/project"
+targetDir   = _MAIN_SCRIPT_DIR .. "/bin/%{cfg.buildcfg}"
+objDir      = _MAIN_SCRIPT_DIR .. "/build"
+genLocation = _MAIN_SCRIPT_DIR .. "/build/project"
 
 workspaceName = "PALWorkspace"
 compilerPath = ""

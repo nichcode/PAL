@@ -63,16 +63,18 @@ function generateCompileCommands()
 
         local cmdBase = table.concat(flags, "")
         for _, f in ipairs(prj.files) do
-            local command = string.format('%s %s', cmdBase, f)
-            local entry = table.concat({
-                '    {',
-                string.format('        "directory": "%s",', escape(workspace.location)),
-                string.format('        "file": "%s",', escape(f)),
-                string.format('        "command": "%s"', escape(command)),
-                '    }'
-            }, "\n")
-            
-            table.insert(entries, entry)
+            if f:match("%.c$") then
+                local command = string.format('%s %s', cmdBase, f)
+                local entry = table.concat({
+                    '    {',
+                    string.format('        "directory": "%s",', escape(_MAIN_SCRIPT_DIR)),
+                    string.format('        "file": "%s",', escape(f)),
+                    string.format('        "command": "%s"', escape(command)),
+                    '    }'
+                }, "\n")
+
+                table.insert(entries, entry)
+            end
         end
     end
 
