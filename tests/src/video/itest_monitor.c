@@ -1,17 +1,17 @@
-
-#include "pal2/core/memory.h"
 #include "pal2/core/log.h"
+#include "pal2/core/memory.h"
 #include "pal2/video/init.h"
 #include "pal2/video/monitor.h"
 
-static void logMonitorMode(PalMonitorMode* mode, uint32_t index)
+static void logMonitorMode(
+    const PalMonitorMode* mode,
+    uint32_t index)
 {
     if (index == UINT32_MAX) {
         palLog(nullptr, " Current Mode:");
         palLog(nullptr, "  Size: (%u, %u)", mode->width, mode->height);
         palLog(nullptr, "  RefreshRate: %u", mode->refreshRate);
         palLog(nullptr, "  Bits Per Pixel: %u", mode->bpp);
-
     } else {
         palLog(nullptr, "  Mode Index: %u", index);
         palLog(nullptr, "   Size: (%u, %u)", mode->width, mode->height);
@@ -25,15 +25,11 @@ static void logMonitorMode(PalMonitorMode* mode, uint32_t index)
 static void logMonitorInfo(const PalMonitorInfo* info)
 {
     palLog(nullptr, "Monitor Name: %s", info->name);
-    palLog(nullptr, " Size: (%d, %d)", info->width, info->height);
-    palLog(nullptr, " DPI: %d", info->dpi);
-    palLog(nullptr, " RefreshRate: %d", info->refreshRate);
-
-    const char* boolToString = "False";
-    if (info->primary) {
-        boolToString = "True";
-    }
-    palLog(nullptr, " Primary: %s", boolToString);
+    palLog(nullptr, " Position: (%d, %d)", info->x, info->y);
+    palLog(nullptr, " Size: (%u, %u)", info->width, info->height);
+    palLog(nullptr, " DPI: %u", info->dpi);
+    palLog(nullptr, " RefreshRate: %u", info->refreshRate);
+    palLog(nullptr, " Primary: %s", info->primary ? "True" : "False");
 
     const char* orientationToString = "Landscape";
     switch (info->orientation) {
@@ -66,6 +62,8 @@ int main(void)
         palLog(nullptr, "Failed to initialize video system");
         return -1;
     }
+
+    PalVideoFeatures features = palGetVideoFeatures();
 
     result = palEnumerateMonitors(&count, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
@@ -106,26 +104,28 @@ int main(void)
         palEnumerateMonitorModes(monitor, &modeCount, nullptr);
         palLog(nullptr, " Mode Count: %u", modeCount);
 
-        PalMonitorMode* modes = nullptr;
-        modes = palAllocate(nullptr, sizeof(PalMonitorMode) * modeCount, 0);
-        if (!modes) {
-            palLog(nullptr, "Failed to allocate memory");
-            ret = -1;
-            goto cleanup;
+        if (modeCount > 0) {
+            PalMonitorMode* modes = palAllocate(nullptr, sizeof(PalMonitorMode) * modeCount, 0);
+            if (!modes) {
+                palLog(nullptr, "Failed to allocate memory");
+                ret = -1;
+                goto cleanup;
+            }
+
+            palEnumerateMonitorModes(monitor, &modeCount, modes);
+
+            for (uint32_t j = 0; j < modeCount; j++) {
+                logMonitorMode(&modes[j], j);
+            }
+
+            palFree(nullptr, modes);
         }
 
-        palEnumerateMonitorModes(monitor, &modeCount, modes);
-
-        for (uint32_t j = 0; j < modeCount; j++) {
-            PalMonitorMode* mode = &modes[j];
-            logMonitorMode(mode, j);
+        if (features & PAL_VIDEO_FEATURE_MONITOR_GET_MODE) {
+            PalMonitorMode current = {0};
+            palGetCurrentMonitorMode(monitor, &current);
+            logMonitorMode(&current, UINT32_MAX);
         }
-
-        palFree(nullptr, modes);
-
-        PalMonitorMode current;
-        palGetCurrentMonitorMode(monitor, &current);
-        logMonitorMode(&current, UINT32_MAX);
     }
 
 cleanup:

@@ -1,13 +1,18 @@
-
-#include "pal2/video/init.h"
 #include "pal2/core/log.h"
 #include "pal2/core/memory.h"
+#include "pal2/video/init.h"
 
-PalBool defaultVideoDriver(void)
+static PalBool defaultVideoDriver(void)
 {
     PalResult result = palInitVideo(nullptr, nullptr, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to initialize video system");
+        return PAL_FALSE;
+    }
+
+    if (palGetInstance() == nullptr) {
+        palLog(nullptr, "Video instance is nullptr");
+        palShutdownVideo();
         return PAL_FALSE;
     }
 
@@ -15,28 +20,29 @@ PalBool defaultVideoDriver(void)
     return PAL_TRUE;
 }
 
-PalBool videoDriver(void)
+static PalBool videoDriver(void)
 {
-    PalVideoDriver* drivers = nullptr;
     uint32_t driverCount = 0;
     palEnumerateVideoDrivers(&driverCount, nullptr);
+    if (driverCount == 0) {
+        palLog(nullptr, "No video drivers enumerated");
+        return PAL_FALSE;
+    }
 
-    drivers = palAllocate(nullptr, sizeof(PalVideoDriver) * driverCount, 0);
+    PalVideoDriver* drivers = palAllocate(nullptr, sizeof(PalVideoDriver) * driverCount, 0);
     if (!drivers) {
         palLog(nullptr, "Failed to allocate memory");
         return PAL_FALSE;
     }
 
-    PalVideoDriver selectedDriver = {0};
-    PalVideoDriver usedDriver = {0};
-
     palEnumerateVideoDrivers(&driverCount, drivers);
-    PalVideoDriver* driver = &drivers[driverCount -1]; // select the last one
-    selectedDriver = *driver;
+    PalVideoDriver selectedDriver = drivers[driverCount - 1]; // select the last one
+    PalVideoDriver usedDriver = {0};
 
     palSetVideoDriver(&selectedDriver);
     PalResult result = palInitVideo(nullptr, nullptr, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
+        palFree(nullptr, drivers);
         palLog(nullptr, "Failed to initialize video system");
         return PAL_FALSE;
     }
@@ -44,14 +50,15 @@ PalBool videoDriver(void)
     palGetVideoDriver(&usedDriver);
     palShutdownVideo();
     palFree(nullptr, drivers);
-    
+
+    // clang-format off
     if (usedDriver.features == selectedDriver.features && 
         usedDriver.id == selectedDriver.id &&
-        usedDriver.type == selectedDriver.type
-    ) {
+        usedDriver.type == selectedDriver.type) {
         return PAL_TRUE;
     }
-    
+    // clang-format on
+
     palLog(nullptr, "Video driver used was not the requested");
     return PAL_FALSE;
 }
@@ -60,13 +67,11 @@ int main(void)
 {
     palLog(nullptr, "Running video driver test...");
 
-    PalBool ret = defaultVideoDriver();
-    if (!ret) {
+    if (!defaultVideoDriver()) {
         return -1;
     }
 
-    ret = videoDriver();
-    if (!ret) {
+    if (!videoDriver()) {
         return -1;
     }
 

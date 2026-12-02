@@ -1,13 +1,12 @@
-
-#include "pal2/core/memory.h"
 #include "pal2/core/log.h"
+#include "pal2/core/memory.h"
 #include "pal2/core/pack.h"
 #include "pal2/event/driver.h"
 #include "pal2/video/init.h"
 
-#include "pal2/video/window.h"
-#include "pal2/video/keyboard.h"
 #include "pal2/video/icon.h"
+#include "pal2/video/keyboard.h"
+#include "pal2/video/window.h"
 
 int main(void)
 {
@@ -37,11 +36,12 @@ int main(void)
 
     PalVideoFeatures features = palGetVideoFeatures();
     if (!(features & PAL_VIDEO_FEATURE_WINDOW_SET_ICON)) {
+        palLog(nullptr, "Window set icon feature is not supported");
         goto cleanup;
     }
 
     // Simple checkerboard RGBA pixel buffer. Every block contains 64 pixels.
-    uint8_t pixels[32 * 32 * 4]; // size is 32 and we have 4 channles
+    uint8_t pixels[32 * 32 * 4]; // size is 32 and we have 4 channels
     for (int32_t y = 0; y < 32; ++y) {
         for (int32_t x = 0; x < 32; ++x) {
             int32_t i = (y * 32 + x) * 4;
@@ -51,9 +51,8 @@ int main(void)
                 pixels[i + 1] = 0;
                 pixels[i + 2] = 0;
                 pixels[i + 3] = 255;
-
             } else {
-                pixels[i + 0] = 0;  
+                pixels[i + 0] = 0;
                 pixels[i + 1] = 255;
                 pixels[i + 2] = 0;
                 pixels[i + 3] = 255;
@@ -102,25 +101,26 @@ int main(void)
         PalEvent event;
         while (palPollEvent(eventDriver, &event)) {
             switch (event.type) {
-                case PAL_EVENT_TYPE_WINDOW_CLOSE: {
-                    running = PAL_FALSE;
-                    break;
-                }
+            case PAL_EVENT_TYPE_WINDOW_CLOSE: {
+                running = PAL_FALSE;
+                break;
+            }
 
-                case PAL_EVENT_TYPE_KEYDOWN: {
-                    PalKeycode keycode = 0;
-                    palUnpackUint32(event.data, &keycode, nullptr);
-                    if (keycode == PAL_KEYCODE_ESCAPE) {
-                        running = PAL_FALSE;
-                    }
-                    break;
+            case PAL_EVENT_TYPE_KEYDOWN: {
+                PalKeycode keycode = 0;
+                palUnpackUint32(event.data, &keycode, nullptr);
+                if (keycode == PAL_KEYCODE_ESCAPE) {
+                    running = PAL_FALSE;
                 }
+                break;
+            }
             }
         }
     }
 
 cleanup:
     if (window) {
+        palSetWindowIcon(window, nullptr);
         palDestroyWindow(window);
     }
 

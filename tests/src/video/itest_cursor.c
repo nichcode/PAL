@@ -1,21 +1,19 @@
-
-#include "pal2/core/time.h"
-#include "pal2/core/memory.h"
 #include "pal2/core/log.h"
+#include "pal2/core/memory.h"
 #include "pal2/core/pack.h"
+#include "pal2/core/time.h"
 #include "pal2/event/driver.h"
 
-#include "pal2/video/init.h"
-#include "pal2/video/window.h"
-#include "pal2/video/keyboard.h"
 #include "pal2/video/cursor.h"
+#include "pal2/video/init.h"
+#include "pal2/video/keyboard.h"
+#include "pal2/video/window.h"
 
 #define CURSOR_SIZE 24
 #define INTERVAL 1.0
 #define CURSOR_COUNT (PAL_CURSOR_TYPE_COUNT + 1)
 
-typedef struct Timer
-{
+typedef struct Timer {
     uint64_t frequency;
     uint64_t startTime;
 } Timer;
@@ -59,10 +57,11 @@ int main(void)
 
     PalVideoFeatures features = palGetVideoFeatures();
     if (!(features & PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR)) {
+        palLog(nullptr, "Window set cursor feature is not supported");
         goto cleanup;
     }
 
-    // Simple checkerboard RGBA pixel buffer. Every block contains 64 pixels.
+    // Simple checkerboard RGBA pixel buffer. Every block contains 16 pixels.
     uint8_t pixels[CURSOR_SIZE * CURSOR_SIZE * 4];
     for (int32_t y = 0; y < CURSOR_SIZE; ++y) {
         for (int32_t x = 0; x < CURSOR_SIZE; ++x) {
@@ -73,7 +72,6 @@ int main(void)
                 pixels[i + 1] = 0;
                 pixels[i + 2] = 0;
                 pixels[i + 3] = 255;
-
             } else {
                 pixels[i + 0] = 0;
                 pixels[i + 1] = 0;
@@ -108,7 +106,7 @@ int main(void)
     for (uint32_t i = 0; i < PAL_CURSOR_TYPE_COUNT; i++) {
         result = palCreateCursorFrom(cursorTypes[i], &cursors[i + 1]);
         if (result != PAL_RESULT_SUCCESS) {
-            palLog(nullptr, "Failed to create cursor");
+            palLog(nullptr, "Failed to create system cursor");
             ret = -1;
             goto cleanup;
         }
@@ -134,7 +132,7 @@ int main(void)
 
     palSetEventDispatchMode(eventDriver, PAL_EVENT_TYPE_WINDOW_CLOSE, PAL_DISPATCH_MODE_POLL);
     palSetEventDispatchMode(eventDriver, PAL_EVENT_TYPE_KEYDOWN, PAL_DISPATCH_MODE_POLL);
-    
+
     uint32_t cursorIndex = 0;
     palSetWindowCursor(window, cursors[cursorIndex]);
 
@@ -145,19 +143,19 @@ int main(void)
         PalEvent event;
         while (palPollEvent(eventDriver, &event)) {
             switch (event.type) {
-                case PAL_EVENT_TYPE_WINDOW_CLOSE: {
-                    running = PAL_FALSE;
-                    break;
-                }
+            case PAL_EVENT_TYPE_WINDOW_CLOSE: {
+                running = PAL_FALSE;
+                break;
+            }
 
-                case PAL_EVENT_TYPE_KEYDOWN: {
-                    PalKeycode keycode = 0;
-                    palUnpackUint32(event.data, &keycode, nullptr);
-                    if (keycode == PAL_KEYCODE_ESCAPE) {
-                        running = PAL_FALSE;
-                    }
-                    break;
+            case PAL_EVENT_TYPE_KEYDOWN: {
+                PalKeycode keycode = 0;
+                palUnpackUint32(event.data, &keycode, nullptr);
+                if (keycode == PAL_KEYCODE_ESCAPE) {
+                    running = PAL_FALSE;
                 }
+                break;
+            }
             }
         }
 
@@ -171,6 +169,7 @@ int main(void)
 
 cleanup:
     if (window) {
+        palSetWindowCursor(window, nullptr);
         palDestroyWindow(window);
     }
 
