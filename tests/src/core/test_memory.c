@@ -1,15 +1,14 @@
-#include "pal2/core/memory.h"
 #include "pal2/core/log.h"
+#include "pal2/core/memory.h"
 
-typedef struct AllocatorContext
-{
+typedef struct AllocatorContext {
     uint32_t allocations;
     uint32_t deallocations;
 } AllocatorContext;
 
 static void* PAL_CALL allocateFunction(
-    void* userData, 
-    size_t size, 
+    void* userData,
+    size_t size,
     size_t alignment)
 {
     void* block = palAllocate(nullptr, size, alignment);
@@ -22,7 +21,9 @@ static void* PAL_CALL allocateFunction(
     return block;
 }
 
-static void PAL_CALL freeFunction(void* userData, void* ptr)
+static void PAL_CALL freeFunction(
+    void* userData,
+    void* ptr)
 {
     palFree(nullptr, ptr);
 
@@ -30,13 +31,22 @@ static void PAL_CALL freeFunction(void* userData, void* ptr)
     context->deallocations++;
 }
 
-static PalBool defaultAllocator(void)
+static PalBool testDefaultAllocator(void)
 {
     uint32_t* ptr1 = palAllocate(nullptr, sizeof(uint32_t), 0);
     uint64_t* ptr2 = palAllocate(nullptr, sizeof(uint64_t), 8);
 
     if (!ptr1 || !ptr2) {
         palLog(nullptr, "Failed to allocate memory with default allocator");
+        palFree(nullptr, ptr1);
+        palFree(nullptr, ptr2);
+        return PAL_FALSE;
+    }
+
+    if (((uintptr_t)ptr2 % 8) != 0) {
+        palLog(nullptr, "Default allocator failed 8-byte alignment");
+        palFree(nullptr, ptr1);
+        palFree(nullptr, ptr2);
         return PAL_FALSE;
     }
 
@@ -49,7 +59,27 @@ static PalBool defaultAllocator(void)
     return PAL_TRUE;
 }
 
-static PalBool nullFree(void)
+static PalBool testOverAlignedAllocation(void)
+{
+    const size_t alignment = 64;
+    void* ptr = palAllocate(nullptr, 256, alignment);
+
+    if (!ptr) {
+        palLog(nullptr, "Failed to allocate 64-byte aligned memory");
+        return PAL_FALSE;
+    }
+
+    if (((uintptr_t)ptr % alignment) != 0) {
+        palLog(nullptr, "Allocated pointer does not meet 64-byte alignment");
+        palFree(nullptr, ptr);
+        return PAL_FALSE;
+    }
+
+    palFree(nullptr, ptr);
+    return PAL_TRUE;
+}
+
+static PalBool testNullFree(void)
 {
     uint32_t* ptr1 = palAllocate(nullptr, sizeof(uint32_t), 0);
     if (!ptr1) {
@@ -64,7 +94,7 @@ static PalBool nullFree(void)
     return PAL_TRUE;
 }
 
-static PalBool customAllocator(void)
+static PalBool testCustomAllocator(void)
 {
     AllocatorContext context = {0};
 
@@ -78,6 +108,8 @@ static PalBool customAllocator(void)
 
     if (!ptr1 || !ptr2) {
         palLog(nullptr, "Failed to allocate memory with custom allocator");
+        palFree(&allocator, ptr1);
+        palFree(&allocator, ptr2);
         return PAL_FALSE;
     }
 
@@ -86,6 +118,7 @@ static PalBool customAllocator(void)
 
     palFree(&allocator, ptr1);
     palFree(&allocator, ptr2);
+    palFree(&allocator, nullptr);
 
     if (context.allocations != 2 || context.deallocations != 2) {
         palLog(nullptr, "Custom allocator counts do not match");
@@ -97,17 +130,21 @@ static PalBool customAllocator(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running allocator test...");
+    palLog(nullptr, "Running memory test...");
 
-    if (!defaultAllocator()) {
+    if (!testDefaultAllocator()) {
         return -1;
     }
 
-    if (!nullFree()) {
+    if (!testOverAlignedAllocation()) {
         return -1;
     }
 
-    if (!customAllocator()) {
+    if (!testNullFree()) {
+        return -1;
+    }
+
+    if (!testCustomAllocator()) {
         return -1;
     }
 
