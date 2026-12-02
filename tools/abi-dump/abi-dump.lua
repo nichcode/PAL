@@ -1,5 +1,6 @@
 project "abi-dump"
     kind "ConsoleApp"
+    location(genLocation)
 
     targetdir(targetDir)
     objdir(objDir)
@@ -31,7 +32,7 @@ project "abi-dump"
     end
 
     includedirs {
-        "../../include",
+        _MAIN_SCRIPT_DIR .. "/include",
         "src"
     }
 

@@ -19,6 +19,7 @@ local gccBasePath = ""
 project "PAL2"
     language "C"
     cdialect "C99"
+    location(genLocation or "%{wks.location}/build")
 
     if PAL_BUILD_STATIC then
         kind "StaticLib"
@@ -159,9 +160,7 @@ project "PAL2"
 
         if vulkanSdk and os.isfile(path.join(vulkanSdk, "include/vulkan/vulkan.h")) then
             hasVulkan = true
-            includedirs {
-                path.join(vulkanSdk, "include")
-            }
+            includedirs { path.join(vulkanSdk, "include") }
 
         elseif os.isfile("/usr/include/vulkan/vulkan.h") or os.isfile("/usr/local/include/vulkan/vulkan.h") then
             hasVulkan = true

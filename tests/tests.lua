@@ -6,12 +6,13 @@ local function addTest(file)
 
     project(name)
         kind "ConsoleApp"
+        location(genLocation)
 
         targetdir(targetDir)
         objdir(objDir)
         files(file)
 
-        includedirs { "%{wks.location}/include" }
+        includedirs { _MAIN_SCRIPT_DIR .. "/include" }
         links { "PAL2" }
 end
 

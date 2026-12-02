@@ -18,8 +18,11 @@ newoption {
     description = "Override the build options with the default"
 }
 
-targetDir = "%{wks.location}/bin/%{cfg.buildcfg}"
-objDir = "%{wks.location}/build"
+local root = _MAIN_SCRIPT_DIR
+
+targetDir   = root .. "/bin/%{cfg.buildcfg}"
+objDir      = root .. "/build"
+genLocation = root .. "/build/project"
 
 workspaceName = "PALWorkspace"
 compilerPath = ""
@@ -75,6 +78,7 @@ workspace(workspaceName)
     architecture "x64"
     language "C"
 
+    location(genLocation)
     configurations { "debug", "release" }
 
     filter { "system:windows", "configurations:*" }

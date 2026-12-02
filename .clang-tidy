@@ -39,4 +39,5 @@ Checks: >
 
 WarningsAsErrors: '*'
 FormatStyle: file
-HeaderFilterRegex: '.*/(include|src|tools|tests)/.*'
+HeaderFilterRegex: '.*/(include/pal2|src|tools|tests)/.*'
+SystemHeaders: false

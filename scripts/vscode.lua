@@ -23,6 +23,24 @@ local function removeDuplicates(list)
     return out
 end
 
+local function write(lines, fmt, ...)
+    if select("#", ...) > 0 then
+        table.insert(lines, string.format(fmt, ...))
+    else
+        table.insert(lines, fmt)
+    end
+end
+
+local function flush(filepath, lines)
+    local file = io.open(filepath, "w")
+    if not file then
+        print("Failed to write to " .. filepath)
+        return
+    end
+    file:write(table.concat(lines, "\n") .. "\n")
+    file:close()
+end
+
 function generateProperties()
     print("\n=======================================================")
     print("Generating .vscode/c_cpp_properties.json")
@@ -44,93 +62,92 @@ function generateProperties()
     prjIncludes = removeDuplicates(prjIncludes)
     prjDefines = removeDuplicates(prjDefines)
 
-    local file = io.open(".vscode/c_cpp_properties.json", "w")
-    if not file then
-        print("Failed to write to .vscode/c_cpp_properties.json")
-        return
-    end
+    local lines = {}
+    write(lines, '{')
+    write(lines, '    "configurations": [')
+    write(lines, '        {')
+    write(lines, '            "name": "%s",', workspaceName)
 
-    file:write('{\n')
-    file:write('    "configurations": [\n')
-    file:write('        {\n')
-    file:write(string.format('            "name": "%s",\n', workspaceName))
-
-    file:write('            "includePath": [\n')
+    write(lines, '            "includePath": [')
     for i, dir in ipairs(prjIncludes) do
-        file:write(string.format('                "%s"%s\n', dir, i < #prjIncludes and "," or ""))
+        write(lines, '                "%s"%s', dir, i < #prjIncludes and "," or "")
     end
-    file:write('            ],\n')
+    write(lines, '            ],')
 
-    file:write('            "defines": [\n')
+    write(lines, '            "defines": [')
     for i, define in ipairs(prjDefines) do
-        file:write(string.format('                "%s"%s\n', define, i < #prjDefines and "," or ""))
+        write(lines, '                "%s"%s', define, i < #prjDefines and "," or "")
     end
-    file:write('            ],\n')
+    write(lines, '            ],')
 
-    file:write(string.format('            "compilerPath": "%s",\n', compilerPath))
-    file:write(string.format('            "intelliSenseMode": "%s",\n', intellisenseMode))
-    file:write('            "cStandard": "c99"\n')
+    write(lines, '            "compilerPath": "%s",', compilerPath)
+    write(lines, '            "intelliSenseMode": "%s",', intellisenseMode)
+    write(lines, '            "cStandard": "c99"')
+    write(lines, '        }')
+    write(lines, '    ],')
+    write(lines, '    "version": 4')
+    write(lines, '}')
 
-    file:write('        }\n')
-    file:write('    ],\n')
-    file:write('    "version": 4\n')
-    file:write('}\n')
-    file:close()
+    flush(".vscode/c_cpp_properties.json", lines)
 end
 
 function generateTasks()
     print("\n=======================================================")
     print("Generating .vscode/tasks.json")
 
-    local file = io.open(".vscode/tasks.json", "w")
-    if not file then
-        print("Failed to write to .vscode/tasks.json")
-        return
-    end
+    local lines = {}
+    write(lines, '{')
+    write(lines, '    "version": "2.0.0",')
+    write(lines, '    "inputs": [')
+    write(lines, '        {')
+    write(lines, '            "id": "action",')
+    write(lines, '            "type": "pickString",')
+    write(lines, '            "description": "Select an action",')
+    write(lines, '            "options": [')
+    write(lines, '                {')
+    write(lines, '                    "label": "Build Debug",')
+    write(lines, '                    "value": "config=debug"')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "label": "Build Release",')
+    write(lines, '                    "value": "config=release"')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "label": "Clean Debug",')
+    write(lines, '                    "value": "config=debug clean"')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "label": "Clean Release",')
+    write(lines, '                    "value": "config=release clean"')
+    write(lines, '                }')
+    write(lines, '            ],')
+    write(lines, '            "default": "config=debug"')
+    write(lines, '        }')
+    write(lines, '    ],')
+    write(lines, '    "tasks": [')
+    write(lines, '        {')
+    write(lines, '            "type": "shell",')
+    write(lines, '            "label": "%s",', workspaceName)
+    write(lines, '            "command": "make -C build/project -j ${input:action}",')
+    
+    write(lines, '            "problemMatcher": [')
+    write(lines, '                "$gcc"')
+    write(lines, '            ],')
 
-    local cmd = "make -j config="
+    write(lines, '            "group": {')
+    write(lines, '                "kind": "build",')
+    write(lines, '                "isDefault": true')
+    write(lines, '            }')
+    write(lines, '        }')
+    write(lines, '    ]')
+    write(lines, '}')
 
-    file:write('{\n')
-    file:write('    "inputs": [\n')
-    file:write('        {\n')
-    file:write('            "id": "option",\n')
-    file:write('            "type": "pickString",\n')
-    file:write('            "description": "select option",\n')
-    file:write('            "options": [\n')
-    file:write('                "debug",\n')
-    file:write('                "release"\n')
-    file:write('            ]\n')
-    file:write('        }\n')
-    file:write('    ],\n')
-
-    file:write('    "tasks": [\n')
-    file:write('        {\n')
-    file:write('            "type": "shell",\n')
-    file:write(string.format('            "label": "%s",\n', workspaceName))
-    file:write(string.format('            "command": "%s%s",\n', cmd, "${input:option}"))
-    file:write('            "problemMatcher": [\n')
-    file:write('                "$gcc"\n')
-    file:write('            ],\n')
-    file:write('            "group": {\n')
-    file:write('                "kind": "build",\n')
-    file:write('                "isDefault": true\n')
-    file:write('            }\n')
-    file:write('        }\n')
-    file:write('    ],\n')
-    file:write('    "version": "2.0.0"\n')
-    file:write('}\n')
-    file:close()
+    flush(".vscode/tasks.json", lines)
 end
 
 function generateLaunch()
     print("\n=======================================================")
     print("Generating .vscode/launch.json")
-
-    local file = io.open(".vscode/launch.json", "w")
-    if not file then
-        print("Failed to write to .vscode/launch.json")
-        return
-    end
 
     local projects = {}
     local workspace = premake.global.getWorkspace(workspaceName)
@@ -147,84 +164,81 @@ function generateLaunch()
         gdbPath = getCommandOutput("where gdb.exe 2>nul") or "gdb.exe"
     end
 
-    file:write('{\n')
-    file:write('    "inputs": [\n')
-    file:write('        {\n')
-    file:write('            "id": "program",\n')
-    file:write('            "type": "pickString",\n')
-    file:write('            "description": "select program",\n')
-    file:write('            "options": [\n')
-
-    for prjI, prj in ipairs(projects) do
-        file:write(string.format('                "%s"%s\n', prj.name, prjI < #projects and "," or ""))
+    local lines = {}
+    write(lines, '{')
+    write(lines, '    "inputs": [')
+    write(lines, '        {')
+    write(lines, '            "id": "program",')
+    write(lines, '            "type": "pickString",')
+    write(lines, '            "description": "select program",')
+    write(lines, '            "options": [')
+    for i, prj in ipairs(projects) do
+        write(lines, '                "%s"%s', prj.name, i < #projects and "," or "")
     end
+    write(lines, '            ]')
+    write(lines, '        },')
 
-    file:write('            ]\n')
-    file:write('        },\n')
-    file:write('        {\n')
-    file:write('            "id": "config",\n')
-    file:write('            "type": "pickString",\n')
-    file:write('            "description": "select configuration",\n')
-    file:write('            "options": [\n')
-    file:write('                "debug",\n')
-    file:write('                "release"\n')
-    file:write('            ]\n')
-    file:write('        }\n')
-    file:write('    ],\n')
+    write(lines, '        {')
+    write(lines, '            "id": "config",')
+    write(lines, '            "type": "pickString",')
+    write(lines, '            "description": "select configuration",')
+    write(lines, '            "options": [')
+    write(lines, '                "debug",')
+    write(lines, '                "release"')
+    write(lines, '            ]')
+    write(lines, '        }')
+    write(lines, '    ],')
 
-    file:write('    "configurations": [\n')
-    file:write('        {\n')
-    file:write('            "name": "${input:program}",\n')
-    file:write('            "type": "cppdbg",\n')
-    file:write('            "request": "launch",\n')
-    file:write('            "stopAtEntry": false,\n')
-    file:write('            "cwd": "${workspaceFolder}",\n')
-    file:write('            "environment": [],\n')
-    file:write('            "externalConsole": false,\n')
-    file:write(string.format('            "program": "${workspaceFolder}/bin/${input:config}/${input:program}%s",\n', extension))
-    file:write('            "MIMode": "gdb",\n')
-    file:write(string.format('            "miDebuggerPath": "%s",\n', gdbPath))
-    file:write('            "setupCommands": [\n')
-    file:write('                {\n')
-    file:write('                    "description": "Let gdb load our script",\n')
-    file:write('                    "text": "source ${workspaceFolder}/build/gdb-format.py",\n')
-    file:write('                    "ignoreFailures": true\n')
-    file:write('                },\n')
-    file:write('                {\n')
-    file:write('                    "description": "Enable pretty printing for gdb",\n')
-    file:write('                    "text": "-enable-pretty-printing",\n')
-    file:write('                    "ignoreFailures": false\n')
-    file:write('                },\n')
-    file:write('                {\n')
-    file:write('                    "description": "Set disassembly flavor to intel",\n')
-    file:write('                    "text": "-gdb-set disassembly-flavor intel",\n')
-    file:write('                    "ignoreFailures": false\n')
-    file:write('                }\n')
-    file:write('            ]\n')
-    file:write('        }\n')
-    file:write('    ],\n')
-    file:write('    "version": "0.2.0"\n')
-    file:write('}\n')
-    file:close()
+    write(lines, '    "configurations": [')
+    write(lines, '        {')
+    write(lines, '            "name": "${input:program}",')
+    write(lines, '            "type": "cppdbg",')
+    write(lines, '            "request": "launch",')
+    write(lines, '            "stopAtEntry": false,')
+    write(lines, '            "cwd": "${workspaceFolder}",')
+    write(lines, '            "environment": [],')
+    write(lines, '            "externalConsole": false,')
+    write(lines, '            "program": "${workspaceFolder}/bin/${input:config}/${input:program}%s",', extension)
+    write(lines, '            "MIMode": "gdb",')
+    write(lines, '            "miDebuggerPath": "%s",', gdbPath)
+    write(lines, '            "setupCommands": [')
+    write(lines, '                {')
+    write(lines, '                    "description": "Let gdb load our script",')
+    write(lines, '                    "text": "source ${workspaceFolder}/build/gdb-format.py",')
+    write(lines, '                    "ignoreFailures": true')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "description": "Enable pretty printing for gdb",')
+    write(lines, '                    "text": "-enable-pretty-printing",')
+    write(lines, '                    "ignoreFailures": false')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "description": "Set disassembly flavor to intel",')
+    write(lines, '                    "text": "-gdb-set disassembly-flavor intel",')
+    write(lines, '                    "ignoreFailures": false')
+    write(lines, '                }')
+    write(lines, '            ]')
+    write(lines, '        }')
+    write(lines, '    ],')
+    write(lines, '    "version": "0.2.0"')
+    write(lines, '}')
+
+    flush(".vscode/launch.json", lines)
 end
 
 function generateSettings()
     print("\n=======================================================")
     print("Generating .vscode/settings.json")
 
-    local file = io.open(".vscode/settings.json", "w")
-    if not file then
-        print("Failed to write to .vscode/settings.json")
-        return
-    end
+    local lines = {}
+    write(lines, '{')
+    write(lines, '    "files.associations": {')
+    write(lines, '        ".clang-tidy": "yaml",')
+    write(lines, '        ".clang-format": "yaml"')
+    write(lines, '    }')
+    write(lines, '}')
 
-    file:write('{\n')
-    file:write('    "files.associations": {\n')
-    file:write('        ".clang-tidy": "yaml",\n')
-    file:write('        ".clang-format": "yaml"\n')
-    file:write('    }\n')
-    file:write('}\n')
-    file:close()
+    flush(".vscode/settings.json", lines)
 end
 
 function generateGdbFormatter()
@@ -232,14 +246,12 @@ function generateGdbFormatter()
     print("Generating GDB formatter")
 
     local nullDev = os.ishost("windows") and "NUL" or "/dev/null"
-    local candidates = { "python", "python3", "py -3" }
+    local candidates = {"python", "python3", "py -3"}
 
     for _, py in ipairs(candidates) do
-        local cmd = string.format(
-            '%s scripts/gen-formatdb.py >%s 2>&1 && %s scripts/gen-format.py gdb >%s 2>&1',
-            py, nullDev, py, nullDev
-        )
-        
+        local cmd = string.format('%s scripts/gen-formatdb.py >%s 2>&1 && %s scripts/gen-format.py gdb >%s 2>&1', py,
+            nullDev, py, nullDev)
+
         if os.execute(cmd) then
             return
         end
@@ -248,10 +260,9 @@ function generateGdbFormatter()
     print("Python not found. Skipping GDB formatter generation.")
 end
 
-
 function generateVSCode()
     os.mkdir(".vscode")
-    
+
     generateProperties()
     generateTasks()
     generateLaunch()
