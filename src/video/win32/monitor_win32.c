@@ -22,8 +22,8 @@
 
 #ifdef _WIN32
 
-#include "win32_helper.h"
 #include "pal2/video/monitor.h"
+#include "win32_helper.h"
 #include <string.h>
 
 #define MONITOR_DPI 0
@@ -167,7 +167,6 @@ static void addMonitorMode(
     *count += 1;
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -264,18 +263,18 @@ void win32EnumerateMonitorModes(
     }
 
     DEVMODEW dm = {0};
-    dm.dmSize = sizeof(DEVMODE);
+    dm.dmSize = sizeof(DEVMODEW);
     for (DWORD i = 0; EnumDisplaySettingsW(mi.szDevice, i, &dm); i++) {
-        if (modeCount > maxModes) {
+        if (modeCount >= maxModes) {
             break;
         }
 
-        PalMonitorMode* mode = &monitorModes[modeCount];
-        mode->refreshRate = dm.dmDisplayFrequency;
-        mode->width = dm.dmPelsWidth;
-        mode->height = dm.dmPelsHeight;
-        mode->bpp = dm.dmBitsPerPel;
-        addMonitorMode(monitorModes, mode, &modeCount);
+        PalMonitorMode mode = {0};
+        mode.refreshRate = dm.dmDisplayFrequency;
+        mode.width = dm.dmPelsWidth;
+        mode.height = dm.dmPelsHeight;
+        mode.bpp = dm.dmBitsPerPel;
+        addMonitorMode(monitorModes, &mode, &modeCount);
     }
 
     if (!modes) {

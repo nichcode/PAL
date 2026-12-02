@@ -32,6 +32,60 @@ static void* PAL_CALL worker(void* arg)
     return context->expectedRetval;
 }
 
+static void* PAL_CALL featureWorker(void* arg)
+{
+    PalBool* passed = arg;
+    PalThreadFeatures features = palGetThreadFeatures();
+    PalThread* current = palGetCurrentThread();
+    if (!current) {
+        palLog(nullptr, "Failed to get current thread");
+        return nullptr;
+    }
+
+    if (features & PAL_THREAD_FEATURE_PRIORITY) {
+        if (palSetThreadPriority(current, PAL_THREAD_PRIORITY_LOW) != PAL_RESULT_SUCCESS ||
+            palGetThreadPriority(current) != PAL_THREAD_PRIORITY_LOW) {
+            palLog(nullptr, "Failed to set or get thread priority");
+            return nullptr;
+        }
+
+        palSetThreadPriority(current, PAL_THREAD_PRIORITY_NORMAL);
+    }
+
+    if (features & PAL_THREAD_FEATURE_AFFINITY) {
+        if (palSetThreadAffinity(current, 1ULL << 0) != PAL_RESULT_SUCCESS ||
+            (palGetThreadAffinity(current) & (1ULL << 0)) == 0) {
+            palLog(nullptr, "Failed to set or get thread affinity");
+            return nullptr;
+        }
+    }
+
+    if (features & PAL_THREAD_FEATURE_NAME) {
+        const char* expectedName = "PalWorker";
+        if (palSetThreadName(current, expectedName) != PAL_RESULT_SUCCESS) {
+            palLog(nullptr, "Failed to set thread name");
+            return nullptr;
+        }
+
+        size_t nameSize = 0;
+        palGetThreadName(current, 0, &nameSize, nullptr);
+        if (nameSize != strlen(expectedName) + 1) {
+            palLog(nullptr, "Thread name size query mismatch");
+            return nullptr;
+        }
+
+        char buffer[32] = {0};
+        palGetThreadName(current, sizeof(buffer), nullptr, buffer);
+        if (strcmp(buffer, expectedName) != 0) {
+            palLog(nullptr, "Retrieved thread name mismatch");
+            return nullptr;
+        }
+    }
+
+    *passed = PAL_TRUE;
+    return nullptr;
+}
+
 static PalBool threadCreationAndJoin(void)
 {
     PalThread* threads[THREAD_COUNT] = {0};
@@ -107,7 +161,6 @@ static PalBool threadDetach(void)
     }
     palUnlockMutex(context.mutex);
 
-    // give the worker a brief moment to return from its entry function
     palSleep(20);
     palDetachThread(thread);
 
@@ -180,11 +233,6 @@ static PalBool sleepAndYield(void)
 static PalBool threadFeatures(void)
 {
     PalThreadFeatures features = palGetThreadFeatures();
-    PalThread* current = palGetCurrentThread();
-    if (!current) {
-        palLog(nullptr, "Failed to get current thread");
-        return PAL_FALSE;
-    }
 
     if (features & PAL_THREAD_FEATURE_STACK_SIZE) {
         ThreadContext context = {0};
@@ -206,47 +254,23 @@ static PalBool threadFeatures(void)
         }
     }
 
-    if (features & PAL_THREAD_FEATURE_PRIORITY) {
-        if (palSetThreadPriority(current, PAL_THREAD_PRIORITY_LOW) != PAL_RESULT_SUCCESS ||
-            palGetThreadPriority(current) != PAL_THREAD_PRIORITY_LOW) {
-            palLog(nullptr, "Failed to set or get thread priority");
-            return PAL_FALSE;
-        }
+    PalBool passed = PAL_FALSE;
+    PalThreadCreateInfo createInfo = {0};
+    createInfo.entry = featureWorker;
+    createInfo.arg = &passed;
 
-        palSetThreadPriority(current, PAL_THREAD_PRIORITY_NORMAL);
+    PalThread* thread = nullptr;
+    if (palCreateThread(&createInfo, &thread) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create thread for feature checks");
+        return PAL_FALSE;
     }
 
-    if (features & PAL_THREAD_FEATURE_AFFINITY) {
-        if (palSetThreadAffinity(current, 1ULL << 0) != PAL_RESULT_SUCCESS ||
-            (palGetThreadAffinity(current) & (1ULL << 0)) == 0) {
-            palLog(nullptr, "Failed to set or get thread affinity");
-            return PAL_FALSE;
-        }
+    if (palJoinThread(thread, nullptr) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to join feature worker thread");
+        return PAL_FALSE;
     }
 
-    if (features & PAL_THREAD_FEATURE_NAME) {
-        const char* expectedName = "PalWorker";
-        if (palSetThreadName(current, expectedName) != PAL_RESULT_SUCCESS) {
-            palLog(nullptr, "Failed to set thread name");
-            return PAL_FALSE;
-        }
-
-        size_t nameSize = 0;
-        palGetThreadName(current, 0, &nameSize, nullptr);
-        if (nameSize != strlen(expectedName) + 1) {
-            palLog(nullptr, "Thread name size query mismatch");
-            return PAL_FALSE;
-        }
-
-        char buffer[32] = {0};
-        palGetThreadName(current, sizeof(buffer), nullptr, buffer);
-        if (strcmp(buffer, expectedName) != 0) {
-            palLog(nullptr, "Retrieved thread name mismatch");
-            return PAL_FALSE;
-        }
-    }
-
-    return PAL_TRUE;
+    return passed;
 }
 
 int main(void)

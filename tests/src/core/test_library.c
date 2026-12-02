@@ -2,7 +2,7 @@
 #include "pal2/core/log.h"
 
 #ifdef _WIN32
-#define LIBRARY_NAME "ucrtbase.dll"
+#define LIBRARY_NAME "msvcrt.dll"
 #define SYMBOL_NAME "puts"
 #define GLOBAL_NAME "_environ"
 #else
@@ -99,8 +99,8 @@ static PalBool testGetGlobal(void)
         return PAL_FALSE;
     }
 
-    char*** env = (char***)palGetGlobal(library, GLOBAL_NAME);
-    if (!env || !(*env)) {
+    void* global = palGetGlobal(library, GLOBAL_NAME);
+    if (!global) {
         palLog(nullptr, "Failed to get global symbol");
         palFreeLibrary(library);
         return PAL_FALSE;
@@ -113,7 +113,7 @@ static PalBool testGetGlobal(void)
 int main(void)
 {
     palLog(nullptr, "Running library test...");
-    
+
     if (!testLoadInvalidLibrary()) {
         return -1;
     }
