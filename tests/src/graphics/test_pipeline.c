@@ -1,40 +1,5 @@
 #include "helper.h"
 
-static PalBool createTestShaderFromFile(
-    PalDevice* device,
-    const char* path,
-    const char* entryName,
-    PalShaderStage stage,
-    PalShader** shader)
-{
-    uint32_t codeSize = 0;
-    void* code = loadTestShaderFile(path, &codeSize);
-    if (!code) {
-        return PAL_FALSE;
-    }
-
-    PalShaderEntryInfo entry = {0};
-    entry.entryName = entryName;
-    entry.stage = stage;
-    entry.patchControlPoints = 0;
-
-    PalShaderCreateInfo createInfo = {0};
-    createInfo.code = code;
-    createInfo.entries = &entry;
-    createInfo.codeSize = codeSize;
-    createInfo.entryCount = 1;
-
-    PalResult result = palCreateShader(device, &createInfo, shader);
-    palFree(nullptr, code);
-
-    if (result != PAL_RESULT_SUCCESS || !*shader) {
-        logResultError("Failed to create shader from file", result);
-        return PAL_FALSE;
-    }
-
-    return PAL_TRUE;
-}
-
 static PalBool testPipelineLayoutLifecycle(GraphicsTestEnv* env)
 {
     PalPipelineLayoutCreateInfo emptyInfo = {0};
