@@ -16,6 +16,7 @@
 #include "pal2/graphics/sync.h"
 
 #include <string.h>
+#include <stdio.h>
 
 #define MAX_TEST_ADAPTERS 16
 
@@ -296,5 +297,51 @@ static inline PalBool createTestBuffer(
 
     return PAL_TRUE;
 }
+
+static inline void* loadTestShaderFile(const char* path, uint32_t* outSize)
+{
+    if (!path || !outSize) {
+        return nullptr;
+    }
+
+    *outSize = 0;
+
+    FILE* file = fopen(path, "rb");
+    if (!file) {
+        palLog(nullptr, "Failed to open shader file: %s", path);
+        return nullptr;
+    }
+
+    if (fseek(file, 0, SEEK_END) != 0) {
+        fclose(file);
+        return nullptr;
+    }
+
+    long fileSize = ftell(file);
+    if (fileSize <= 0) {
+        fclose(file);
+        return nullptr;
+    }
+
+    rewind(file);
+
+    void* buffer = palAllocate(nullptr, (size_t)fileSize, 0);
+    if (!buffer) {
+        fclose(file);
+        return nullptr;
+    }
+
+    size_t bytesRead = fread(buffer, 1, (size_t)fileSize, file);
+    fclose(file);
+
+    if (bytesRead != (size_t)fileSize) {
+        palFree(nullptr, buffer);
+        return nullptr;
+    }
+
+    *outSize = (uint32_t)fileSize;
+    return buffer;
+}
+
 
 #endif // GRAPHICS_TEST_HELPERS_H
