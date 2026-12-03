@@ -285,16 +285,32 @@ typedef struct PalWorkGroupInfo {
 /**
  * @brief Begins recording commands to the provided command buffer.
  *
- * This function must be called before any other `palCmd**` function is used.
+ * This function must be called before any other `palCmd**` function is used on
+ * `cmdBuffer`. The command buffer must be in the initial or reset state and
+ * not currently recording or pending execution.
+ *
+ * When beginning a primary command buffer, `info` is ignored and should be
+ * `nullptr`.
+ *
+ * When beginning a secondary command buffer:
+ * - If the secondary command buffer will be executed inside an active
+ *   rendering pass (`palCmdBeginRendering`), `info` must be valid and
+ *   its attachment formats, sample count, view count, and flags must match the
+ *   active rendering pass.
+ * - If the secondary command buffer will be executed outside a rendering
+ *   pass (e.g., for compute, transfer, or standalone rendering commands),
+ *   `info` must be `nullptr`.
  *
  * @param[in] cmdBuffer Command buffer to begin recording.
- * @param[in] info Rendering layout information for the command buffer.
+ * @param[in] info Optional rendering layout information for secondary
+ *                 command buffers executed inside a rendering pass, or `nullptr`.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
  *
@@ -302,6 +318,8 @@ typedef struct PalWorkGroupInfo {
  * @ingroup pal_graphics
  *
  * @sa palCmdEnd
+ * @sa palCmdBeginRendering
+ * @sa palCmdExecuteCommandBuffer
  */
 PAL_API PalResult PAL_CALL palCmdBegin(
     PalCommandBuffer* cmdBuffer,

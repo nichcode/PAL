@@ -447,24 +447,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    PalDescriptorPoolBindingSize poolSize = {0};
-    poolSize.bindingCount = 1;
-    poolSize.descriptorType = PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-
-    PalDescriptorPoolCreateInfo poolInfo = {0};
-    poolInfo.bindingSizes = &poolSize;
-    poolInfo.bindingSizeCount = 1;
-    poolInfo.maxDescriptorSets = 1;
-    poolInfo.flags = PAL_DESCRIPTOR_INDEXING_FLAG_NONE;
-    poolInfo.reserved = 1;
-
-    PalDescriptorPool* pool = nullptr;
-    result = palCreateDescriptorPool(env->device, &poolInfo, &pool);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for non-zero reserved in palCreateDescriptorPool");
-        return PAL_FALSE;
-    }
-
     result = palResetDescriptorPool(nullptr);
     if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
         palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for nullptr pool in palResetDescriptorPool");

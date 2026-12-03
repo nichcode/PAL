@@ -389,10 +389,7 @@ static PalBool testSecondaryCommandBufferAndDynamicStates(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    PalRenderingLayoutInfo layoutInfo = {0};
-    layoutInfo.sampleCount = PAL_SAMPLE_COUNT_1;
-
-    result = palCmdBegin(secondary, &layoutInfo);
+    result = palCmdBegin(secondary, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to begin secondary command buffer", result);
         palFreeCommandBuffer(secondary);

@@ -254,49 +254,57 @@ PalResult PAL_CALL cmdBeginVk(
 
     VkCommandBufferInheritanceInfo inheritanceInfo = {0};
     inheritanceInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
+
     VkCommandBufferInheritanceRenderingInfoKHR layout = {0};
     layout.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDERING_INFO_KHR;
 
+    VkRenderingFragmentShadingRateAttachmentInfoKHR fsrInfo = {0};
+    fsrInfo.sType = VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR;
+
     palLinearReset(&cmdBufferVk->allocator);
 
-    VkFormat format = VK_FORMAT_UNDEFINED;
     VkFormat* colorAttachments = nullptr;
+    if (!cmdBufferVk->primary) {
+        beginInfo.pInheritanceInfo = &inheritanceInfo;
 
-    if (!cmdBufferVk->primary && info) {
-        beginInfo.flags |= VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+        if (info) {
+            if (info->colorAttachentCount > 0) {
+                colorAttachments = palLinearAlloc(
+                    &cmdBufferVk->allocator,
+                    sizeof(VkFormat) * (size_t)info->colorAttachentCount,
+                    0);
+                    
+                if (!colorAttachments) {
+                    return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+                }
 
-        if (info->colorAttachentCount > 0) {
-            colorAttachments = palLinearAlloc(
-                &cmdBufferVk->allocator,
-                sizeof(VkFormat) * (size_t)info->colorAttachentCount,
-                0);
-            if (!colorAttachments) {
-                return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+                for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
+                    colorAttachments[i] = formatToVk(info->colorAttachmentsFormat[i]);
+                }
             }
 
-            for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
-                format = formatToVk(info->colorAttachmentsFormat[i]);
-                colorAttachments[i] = format;
+            layout.colorAttachmentCount = info->colorAttachentCount;
+            layout.pColorAttachmentFormats = colorAttachments;
+
+            layout.depthAttachmentFormat = formatToVk(info->depthStencilAttachmentFormat);
+            layout.stencilAttachmentFormat = formatToVk(info->depthStencilAttachmentFormat);
+
+            layout.rasterizationSamples = samplesToVk(info->sampleCount);
+            layout.flags = renderingFlagToVk(info->flags);
+            if (info->viewCount <= 1) {
+                layout.viewMask = 0;
+            } else {
+                layout.viewMask = (1u << info->viewCount) - 1;
             }
+
+            if (info->fragmentShadingRateAttachmentFormat != PAL_FORMAT_UNDEFINED) {
+                fsrInfo.imageLayout = VK_IMAGE_LAYOUT_FRAGMENT_SHADING_RATE_ATTACHMENT_OPTIMAL_KHR;
+                layout.pNext = &fsrInfo;
+            }
+
+            beginInfo.flags |= VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+            inheritanceInfo.pNext = &layout;
         }
-
-        layout.colorAttachmentCount = info->colorAttachentCount;
-        layout.pColorAttachmentFormats = colorAttachments;
-
-        format = formatToVk(info->depthStencilAttachmentFormat);
-        layout.depthAttachmentFormat = format;
-        layout.stencilAttachmentFormat = format;
-
-        layout.rasterizationSamples = samplesToVk(info->sampleCount);
-        layout.flags = renderingFlagToVk(info->flags);
-        if (info->viewCount <= 1) {
-            layout.viewMask = 0;
-        } else {
-            layout.viewMask = (1u << info->viewCount) - 1;
-        }
-
-        inheritanceInfo.pNext = &layout;
-        beginInfo.pNext = &inheritanceInfo;
     }
 
     VkResult result = g_Vk.cmdBegin(cmdBufferVk->handle, &beginInfo);

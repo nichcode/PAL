@@ -48,6 +48,7 @@ PalResult PAL_CALL createCommandPoolVk(
 
     result = g_Vk.createCommandPool(deviceVk->handle, &cInfo, &g_Vk.allocatorVk, &poolVk->handle);
     if (result != VK_SUCCESS) {
+        palFree(g_Vk.allocator, poolVk);
         return makeResultVk(result);
     }
 

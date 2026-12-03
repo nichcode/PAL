@@ -799,7 +799,7 @@ cleanup:
     }
 
     memset(&g_Vk, 0, sizeof(Vulkan));
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL shutdownGraphicsVk(void)
