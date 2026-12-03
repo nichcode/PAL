@@ -309,7 +309,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
     pipelineVk = palAllocate(g_Vk.allocator, sizeof(PipelineVk), 0);
     shaderStages = palAllocate(g_Vk.allocator, sizeof(VkPipelineShaderStageCreateInfo) * (size_t)stageCount, 0);
     if (!pipelineVk || !shaderStages) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -329,7 +329,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
                 createInfo.pTessellationState = &tessellationState;
 
                 if (info->topology != PAL_PRIMITIVE_TOPOLOGY_PATCH) {
-                    palResult = PAL_RESULT_CODE_INVALID_OPERATION;
+                    palResult = palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
                     goto cleanup;
                 }
             }
@@ -356,7 +356,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
         bindingDescs = palAllocate(g_Vk.allocator, tmpBindingSize, 0);
         attribDescs = palAllocate(g_Vk.allocator, tmpAttribSize, 0);
         if (!bindingDescs || !attribDescs) {
-            palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+            palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -568,7 +568,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
         uint32_t count = info->colorBlendAttachmentCount;
         blendAttachments = palAllocate(g_Vk.allocator, sizeof(VkPipelineColorBlendAttachmentState) * (size_t)count, 0);
         if (!blendAttachments) {
-            palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+            palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -628,7 +628,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
     if (renderingLayout->colorAttachentCount > 0) {
         colorAttachments = palAllocate(g_Vk.allocator, sizeof(VkFormat) * (size_t)renderingLayout->colorAttachentCount, 0);
         if (!colorAttachments) {
-            palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+            palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -697,7 +697,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 PalResult PAL_CALL createComputePipelineVk(
@@ -773,7 +773,7 @@ PalResult PAL_CALL createRayTracingPipelineVk(
     shaderStageOffsets = palAllocate(g_Vk.allocator, sizeof(uint32_t) * (size_t)info->shaderCount, 0);
 
     if (!pipelineVk || !groups || !shaderStages || !shaderStageOffsets) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -912,7 +912,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroyPipelineVk(PalPipeline* pipeline)

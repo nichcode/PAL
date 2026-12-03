@@ -44,12 +44,12 @@ PalResult PAL_CALL createSurfaceVk(
 
 #ifdef _WIN32
     if (instanceType != PAL_WINDOW_INSTANCE_TYPE_WIN32) {
-        palResult = PAL_RESULT_CODE_INVALID_ARGUMENT;
+        palResult = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
     if (!g_Vk.createWin32Surface) {
-        palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -62,7 +62,7 @@ PalResult PAL_CALL createSurfaceVk(
 #else
     if (instanceType == PAL_WINDOW_INSTANCE_TYPE_WAYLAND) {
         if (!g_Vk.createWaylandSurface) {
-            palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -74,7 +74,7 @@ PalResult PAL_CALL createSurfaceVk(
 
     } else if (instanceType == PAL_WINDOW_INSTANCE_TYPE_X11) {
         if (!g_Vk.createXlibSurface) {
-            palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -86,7 +86,7 @@ PalResult PAL_CALL createSurfaceVk(
 
     } else if (instanceType == PAL_WINDOW_INSTANCE_TYPE_XCB) {
         if (!g_Vk.createXcbSurface) {
-            palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -97,7 +97,7 @@ PalResult PAL_CALL createSurfaceVk(
         result = g_Vk.createXcbSurface(g_Vk.instance, &cInfo, &g_Vk.allocatorVk, &tmp);
 
     } else {
-        palResult = PAL_RESULT_CODE_INVALID_ARGUMENT;
+        palResult = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 #endif // _WIN32
@@ -114,7 +114,7 @@ PalResult PAL_CALL createSurfaceVk(
 
 cleanup:
     palFree(g_Vk.allocator, surfaceVk);
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroySurfaceVk(PalSurface* surface)

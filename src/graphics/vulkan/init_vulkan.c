@@ -527,13 +527,13 @@ PalResult PAL_CALL initGraphicsVk(
     g_Vk.libvulkan = palLoadLibrary(VK_LIB_NAME);
     if (!g_Vk.libvulkan) {
         reportInitError(debugger, "Failed to load Vulkan");
-        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     loadProcs();
     if (!g_Vk.createInstance || !g_Vk.enumerateInstanceExtensionProperties) {
         reportInitError(debugger, "Failed to load core Vulkan entry points");
-        palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -558,7 +558,7 @@ PalResult PAL_CALL initGraphicsVk(
             VkLayerProperties* props = palAllocate(g_Vk.allocator, sizeof(VkLayerProperties) * (size_t)layerCount, 0);
             if (!props) {
                 reportInitError(debugger, "Out of memory");
-                palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+                palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
                 goto cleanup;
             }
 
@@ -615,7 +615,7 @@ PalResult PAL_CALL initGraphicsVk(
 
     if (!extensionProps) {
         reportInitError(debugger, "Out of memory");
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -799,7 +799,7 @@ cleanup:
     }
 
     memset(&g_Vk, 0, sizeof(Vulkan));
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL shutdownGraphicsVk(void)

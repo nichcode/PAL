@@ -482,7 +482,7 @@ PalResult PAL_CALL createDeviceVk(
     float* queuePriorities = nullptr;
 
     if (!queueFamilyProps || !queueCreateInfos || !deviceVk) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -501,7 +501,7 @@ PalResult PAL_CALL createDeviceVk(
     queuePriorities = palAllocate(g_Vk.allocator, sizeof(float) * (size_t)maxQueuesInFamily, 0);
     deviceVk->phyQueues = palAllocate(g_Vk.allocator, sizeof(PhysicalQueue) * (size_t)phyQueueCount, 0);
     if (!queuePriorities || !deviceVk->phyQueues) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -637,7 +637,7 @@ cleanup:
         palFree(g_Vk.allocator, deviceVk);
     }
 
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroyDeviceVk(PalDevice* device)

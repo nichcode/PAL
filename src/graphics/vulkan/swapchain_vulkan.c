@@ -106,14 +106,14 @@ PalResult PAL_CALL createSwapchainVk(
     VkImage* images = nullptr;
     swapchainVk->images = palAllocate(g_Vk.allocator, sizeof(ImageVk) * (size_t)count, 0);
     if (!swapchainVk->images) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
     memset(swapchainVk->images, 0, sizeof(ImageVk) * (size_t)count);
 
     images = palAllocate(g_Vk.allocator, sizeof(VkImage) * (size_t)count, 0);
     if (!images) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -158,7 +158,7 @@ cleanup:
     deviceVk->destroySwapchain(deviceVk->handle, swapchainVk->handle, &g_Vk.allocatorVk);
 
     palFree(g_Vk.allocator, swapchainVk);
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroySwapchainVk(PalSwapchain* swapchain)

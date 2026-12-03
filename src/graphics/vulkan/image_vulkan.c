@@ -219,7 +219,7 @@ PalResult PAL_CALL createImageVk(
     if (info->memoryUsage != PAL_IMAGE_MEMORY_USAGE_MANUAL) {
         memory = palAllocate(g_Vk.allocator, sizeof(MemoryVk), 0);
         if (!memory) {
-            palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+            palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
         memset(memory, 0, sizeof(MemoryVk));
@@ -262,7 +262,7 @@ PalResult PAL_CALL createImageVk(
         uint32_t memoryMask = deviceVk->memoryClassMask[memoryType] & memReq.memoryTypeBits;
         uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, memoryMask);
         if (!(memoryMask & (1u << memoryIndex))) {
-            palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
@@ -319,7 +319,7 @@ cleanup:
         palFree(g_Vk.allocator, imageVk);
     }
 
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroyImageVk(PalImage* image)

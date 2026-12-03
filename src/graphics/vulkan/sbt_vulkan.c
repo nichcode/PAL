@@ -189,7 +189,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
     uint32_t mask = deviceVk->memoryClassMask[PAL_MEMORY_TYPE_GPU_ONLY] & memReq.memoryTypeBits;
     uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, mask);
     if (mask == 0 || memoryIndex >= 32 || !(mask & (1u << memoryIndex))) {
-        palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -214,7 +214,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
 
     memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, mask);
     if (mask == 0 || memoryIndex >= 32 || !(mask & (1u << memoryIndex))) {
-        palResult = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -243,7 +243,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
     uint32_t handlesSize = totalGroups * groupHandleSize;
     handles = palAllocate(g_Vk.allocator, handlesSize, 0);
     if (!handles) {
-        palResult = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         goto cleanup;
     }
 
@@ -355,7 +355,7 @@ cleanup:
     }
 
     palFree(g_Vk.allocator, sbtVk);
-    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
+   return palResult;
 }
 
 void PAL_CALL destroyShaderBindingTableVk(PalShaderBindingTable* sbt)
