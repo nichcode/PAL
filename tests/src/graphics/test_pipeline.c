@@ -67,14 +67,14 @@ static PalBool testCreateComputeAndGraphicsPipelines(GraphicsTestEnv* env)
     const char* fragPath = nullptr;
 
     if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV) {
-        computePath = "shaders/compute.spv";
-        vertPath = "shaders/triangle.vert.spv";
-        fragPath = "shaders/triangle.frag.spv";
+        computePath = "shaders/spirv/compute.spv";
+        vertPath = "shaders/spirv/triangle.vert.spv";
+        fragPath = "shaders/spirv/triangle.frag.spv";
 
     } else if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_DXIL) {
-        computePath = "shaders/compute.dxil";
-        vertPath = "shaders/triangle.vert.dxil";
-        fragPath = "shaders/triangle.frag.dxil";
+        computePath = "shaders/dxil/compute.dxil";
+        vertPath = "shaders/dxil/triangle.vert.dxil";
+        fragPath = "shaders/dxil/triangle.frag.dxil";
 
     } else {
         return PAL_TRUE;

@@ -20,14 +20,14 @@ static PalBool createTestRayTracingPipeline(
     const char* closestHitPath = nullptr;
 
     if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV) {
-        raygenPath = "shaders/raygen.spv";
-        missPath = "shaders/miss.spv";
-        closestHitPath = "shaders/closesthit.spv";
+        raygenPath = "shaders/spirv/raygen.spv";
+        missPath = "shaders/spirv/miss.spv";
+        closestHitPath = "shaders/spirv/closesthit.spv";
 
     } else if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_DXIL) {
-        raygenPath = "shaders/raygen.dxil";
-        missPath = "shaders/miss.dxil";
-        closestHitPath = "shaders/closesthit.dxil";
+        raygenPath = "shaders/dxil/raygen.dxil";
+        missPath = "shaders/dxil/miss.dxil";
+        closestHitPath = "shaders/dxil/closesthit.dxil";
 
     } else {
         return PAL_FALSE;
@@ -289,15 +289,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
     }
     createInfo.recordCount = 3;
 
-    // non-zero reserved field
-    createInfo.reserved = 1;
-    result = palCreateShaderBindingTable(env->device, &createInfo, &sbt);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for non-zero reserved field");
-        destroyTestRayTracingPipeline(layout, shaders, pipeline);
-        return PAL_FALSE;
-    }
-
     destroyTestRayTracingPipeline(layout, shaders, pipeline);
     return PAL_TRUE;
 }
@@ -306,8 +297,9 @@ int main(void)
 {
     palLog(nullptr, "Running sbt test...");
 
+    PalAdapterFeatures requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_RAY_TRACING, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(requiredFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 

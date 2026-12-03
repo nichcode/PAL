@@ -28,7 +28,7 @@ PalResult PAL_CALL palCreateShaderBindingTable(
     const PalShaderBindingTableCreateInfo* info,
     PalShaderBindingTable** sbt)
 {
-    if (!device || !info || !sbt) {
+    if (!device || !info || !sbt || !info->rayTracingPipeline || info->recordCount == 0 || !info->records) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

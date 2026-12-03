@@ -19,6 +19,7 @@ def worker(info: tuple) -> tuple:
 def main() -> None:
     root_dir = Path(__file__).resolve().parents[1]
     path = root_dir / "build/tests.json"
+    os.chdir(root_dir)
 
     if not os.path.exists(path):
         print(f"Failed to find tests.json: {path}")
