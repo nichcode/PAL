@@ -36,7 +36,9 @@ PalResult PAL_CALL palCreateMutex(
 
 void PAL_CALL palDestroyMutex(PalMutex* mutex)
 {
-    ASSERT(mutex != nullptr, "The specified mutex is null");
+    if (!mutex) {
+        return;
+    }
 
     platformDestroyMutex(mutex);
 }

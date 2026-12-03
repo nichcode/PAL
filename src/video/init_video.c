@@ -159,7 +159,9 @@ PalResult PAL_CALL palInitVideo(
 
 void PAL_CALL palShutdownVideo(void)
 {
-    ASSERT(g_VideoInitialized != PAL_FALSE, "Video system not initialized");
+    if (g_VideoInitialized == PAL_FALSE) {
+        return;
+    }
 
     g_VideoBackend->shutdown();
     g_VideoBackend = nullptr;

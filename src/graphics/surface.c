@@ -49,7 +49,9 @@ PalResult PAL_CALL palCreateSurface(
 
 void PAL_CALL palDestroySurface(PalSurface* surface)
 {
-    ASSERT(surface != nullptr, "surface parameter is nullptr");
+    if (!surface) {
+        return;
+    }
 
     surface->backend->vtbl1->destroySurface(surface);
 }

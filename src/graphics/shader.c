@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateShader(
 
 void PAL_CALL palDestroyShader(PalShader* shader)
 {
-    ASSERT(shader != nullptr, "shader parameter is nullptr");
+    if (!shader) {
+        return;
+    }
 
     shader->backend->vtbl1->destroyShader(shader);
 }

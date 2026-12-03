@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateFence(
 
 void PAL_CALL palDestroyFence(PalFence* fence)
 {
-    ASSERT(fence != nullptr, "fence parameter is nullptr");
+    if (!fence) {
+        return;
+    }
 
     fence->backend->vtbl1->destroyFence(fence);
 }
@@ -103,7 +105,9 @@ PalResult PAL_CALL palCreateSemaphore(
 
 void PAL_CALL palDestroySemaphore(PalSemaphore* semaphore)
 {
-    ASSERT(semaphore != nullptr, "semaphore parameter is nullptr");
+    if (!semaphore) {
+        return;
+    }
 
     semaphore->backend->vtbl1->destroySemaphore(semaphore);
 }

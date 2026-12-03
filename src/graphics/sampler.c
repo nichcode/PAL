@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateSampler(
 
 void PAL_CALL palDestroySampler(PalSampler* sampler)
 {
-    ASSERT(sampler != nullptr, "sampler parameter is nullptr");
+    if (!sampler) {
+        return;
+    }
 
     sampler->backend->vtbl1->destroySampler(sampler);
 }

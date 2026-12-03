@@ -67,7 +67,9 @@ PalResult PAL_CALL palCreateCursorFrom(
 
 void PAL_CALL palDestroyCursor(PalCursor* cursor)
 {
-    ASSERT(cursor != nullptr, "cursor parameter is nullptr");
+    if (!cursor) {
+        return;
+    }
 
     g_VideoBackend->destroyCursor(cursor);
 }

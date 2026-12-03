@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateCommandPool(
 
 void PAL_CALL palDestroyCommandPool(PalCommandPool* pool)
 {
-    ASSERT(pool != nullptr, "pool parameter is nullptr");
+    if (!pool) {
+        return;
+    }
 
     pool->backend->vtbl1->destroyCommandPool(pool);
 }

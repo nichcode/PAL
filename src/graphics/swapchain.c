@@ -54,7 +54,9 @@ PalResult PAL_CALL palCreateSwapchain(
 
 void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain)
 {
-    ASSERT(swapchain != nullptr, "swapchain parameter is nullptr");
+    if (!swapchain) {
+        return;
+    }
 
     swapchain->backend->vtbl1->destroySwapchain(swapchain);
 }

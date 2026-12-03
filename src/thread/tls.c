@@ -30,7 +30,9 @@ PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor)
 
 void PAL_CALL palDestroyTLS(PalTLSId tls)
 {
-    ASSERT(tls != 0, "The specified TLS is invalid");
+    if (!tls) {
+        return;
+    }
 
     platformDestroyTLS(tls);
 }

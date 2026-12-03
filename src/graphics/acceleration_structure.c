@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateAccelerationstructure(
 
 void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* as)
 {
-    ASSERT(as != nullptr, "as parameter is nullptr");
+    if (!as) {
+        return;
+    }
 
     as->backend->vtbl1->destroyAccelerationstructure(as);
 }

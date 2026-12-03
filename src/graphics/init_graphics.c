@@ -276,7 +276,10 @@ PalResult PAL_CALL palInitGraphics(
 
 void PAL_CALL palShutdownGraphics(void)
 {
-    ASSERT(g_GraphicsInitialized != PAL_FALSE, "Graphics system not initialized");
+    if (g_GraphicsInitialized == PAL_FALSE) {
+        return;
+    }
+
     shutdownCoreBackends();
     memset(&s_Graphics, 0, sizeof(s_Graphics));
     g_GraphicsInitialized = PAL_FALSE;

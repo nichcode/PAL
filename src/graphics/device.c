@@ -46,7 +46,9 @@ PalResult PAL_CALL palCreateDevice(
 
 void PAL_CALL palDestroyDevice(PalDevice* device)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
+    if (!device) {
+        return;
+    }
 
     device->backend->vtbl1->destroyDevice(device);
 }

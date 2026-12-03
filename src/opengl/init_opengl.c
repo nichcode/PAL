@@ -92,7 +92,9 @@ PalResult PAL_CALL palInitGL(
 
 void PAL_CALL palShutdownGL(void)
 {
-    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
+    if (g_GLInitialized == PAL_FALSE) {
+        return;
+    }
 
     g_GLBackend->shutdown();
     g_GLBackend = nullptr;

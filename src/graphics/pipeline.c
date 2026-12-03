@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreatePipelineLayout(
 
 void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout)
 {
-    ASSERT(layout != nullptr, "layout parameter is nullptr");
+    if (!layout) {
+        return;
+    }
 
     layout->backend->vtbl1->destroyPipelineLayout(layout);
 }
@@ -120,7 +122,9 @@ PalResult PAL_CALL palCreateRayTracingPipeline(
 
 void PAL_CALL palDestroyPipeline(PalPipeline* pipeline)
 {
-    ASSERT(pipeline != nullptr, "pipeline parameter is nullptr");
+    if (!pipeline) {
+        return;
+    }
 
     pipeline->backend->vtbl1->destroyPipeline(pipeline);
 }

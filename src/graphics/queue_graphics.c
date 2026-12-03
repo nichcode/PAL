@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateQueue(
 
 void PAL_CALL palDestroyQueue(PalQueue* queue)
 {
-    ASSERT(queue != nullptr, "queue parameter is nullptr");
+    if (!queue) {
+        return;
+    }
 
     queue->backend->vtbl1->destroyQueue(queue);
 }

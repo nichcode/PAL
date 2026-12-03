@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateBuffer(
 
 void PAL_CALL palDestroyBuffer(PalBuffer* buffer)
 {
-    ASSERT(buffer != nullptr, "buffer parameter is nullptr");
+    if (!buffer) {
+        return;
+    }
 
     buffer->backend->vtbl1->destroyBuffer(buffer);
 }

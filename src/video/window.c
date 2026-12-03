@@ -48,7 +48,9 @@ PalResult PAL_CALL palCreateWindow(
 
 void PAL_CALL palDestroyWindow(PalWindow* window)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!window) {
+        return;
+    }
 
     g_VideoBackend->destroyWindow(window);
 }

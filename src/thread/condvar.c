@@ -36,7 +36,9 @@ PalResult PAL_CALL palCreateCondVar(
 
 void PAL_CALL palDestroyCondVar(PalCondVar* condVar)
 {
-    ASSERT(condVar != nullptr, "The specified condvar is null");
+    if (!condVar) {
+        return;
+    }
 
     platformDestroyCondVar(condVar);
 }

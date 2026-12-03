@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateDescriptorSetLayout(
 
 void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layout)
 {
-    ASSERT(layout != nullptr, "layout parameter is nullptr");
+    if (!layout) {
+        return;
+    }
 
     layout->backend->vtbl1->destroyDescriptorSetLayout(layout);
 }
@@ -76,7 +78,9 @@ PalResult PAL_CALL palCreateDescriptorPool(
 
 void PAL_CALL palDestroyDescriptorPool(PalDescriptorPool* pool)
 {
-    ASSERT(pool != nullptr, "pool parameter is nullptr");
+    if (!pool) {
+        return;
+    }
 
     pool->backend->vtbl1->destroyDescriptorPool(pool);
 }

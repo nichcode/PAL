@@ -46,7 +46,9 @@ PalResult PAL_CALL palCreateIcon(
 
 void PAL_CALL palDestroyIcon(PalIcon* icon)
 {
-    ASSERT(icon != nullptr, "icon parameter is nullptr");
+    if (!icon) {
+        return;
+    }
 
     g_VideoBackend->destroyIcon(icon);
 }

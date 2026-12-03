@@ -84,7 +84,9 @@ PalResult PAL_CALL palCreateEventDriver(
 
 void PAL_CALL palDestroyEventDriver(PalEventDriver* eventDriver)
 {
-    ASSERT(eventDriver != nullptr, "The specified event driver is null");
+    if (!eventDriver) {
+        return;
+    }
 
     const PalAllocator* allocator = eventDriver->allocator;
     if (eventDriver->freeQueue) {

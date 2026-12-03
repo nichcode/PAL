@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateImage(
 
 void PAL_CALL palDestroyImage(PalImage* image)
 {
-    ASSERT(image != nullptr, "image parameter is nullptr");
+    if (!image) {
+        return;
+    }
 
     image->backend->vtbl1->destroyImage(image);
 }
@@ -136,7 +138,9 @@ PalResult PAL_CALL palCreateImageView(
 
 void PAL_CALL palDestroyImageView(PalImageView* imageView)
 {
-    ASSERT(imageView != nullptr, "imageView parameter is nullptr");
+    if (!imageView) {
+        return;
+    }
 
     imageView->backend->vtbl1->destroyImageView(imageView);
 }

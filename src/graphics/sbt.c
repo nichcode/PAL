@@ -47,7 +47,9 @@ PalResult PAL_CALL palCreateShaderBindingTable(
 
 void PAL_CALL palDestroyShaderBindingTable(PalShaderBindingTable* sbt)
 {
-    ASSERT(sbt != nullptr, "sbt parameter is nullptr");
+    if (!sbt) {
+        return;
+    }
 
     sbt->backend->vtbl1->destroyShaderBindingTable(sbt);
 }

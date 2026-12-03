@@ -38,7 +38,9 @@ PalResult PAL_CALL palCreateGLContext(
 
 void PAL_CALL palDestroyGLContext(PalGLContext* context)
 {
-    ASSERT(context != nullptr, "context parameter is nullptr");
+    if (!context) {
+        return;
+    }
 
     g_GLBackend->destroyContext(context);
 }
