@@ -223,7 +223,7 @@ int main(void)
 
     GraphicsTestEnv env;
     PalAdapterFeatures requireFeatures = PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
-    if (!createGraphicsTestEnv(requireFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(requireFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 

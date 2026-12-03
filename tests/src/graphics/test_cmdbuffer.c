@@ -213,7 +213,7 @@ int main(void)
     palLog(nullptr, "Running command buffer test...");
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, &env)) {
+    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
         return -1;
     }
 

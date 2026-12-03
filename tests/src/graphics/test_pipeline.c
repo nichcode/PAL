@@ -460,7 +460,7 @@ int main(void)
                                                PAL_ADAPTER_FEATURE_RAY_TRACING;
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 
@@ -471,7 +471,7 @@ int main(void)
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(env.adapter) & desiredFeatures;
     destroyGraphicsTestEnv(&env);
 
-    if (!createGraphicsTestEnv(supportedFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(supportedFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 

@@ -307,7 +307,7 @@ int main(void)
     palLog(nullptr, "Running sbt test...");
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_RAY_TRACING, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_RAY_TRACING, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 

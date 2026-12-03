@@ -515,7 +515,7 @@ int main(void)
     palShutdownGraphics();
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(supportedOptional, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, &env)) {
+    if (!createGraphicsTestEnv(supportedOptional, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
         return -1;
     }
 

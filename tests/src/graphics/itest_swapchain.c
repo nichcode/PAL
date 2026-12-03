@@ -159,7 +159,7 @@ int main(void)
     PalBool videoInitialized = PAL_FALSE;
 
     GraphicsTestEnv env = {0};
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, &env)) {
+    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
         return -1;
     }
 

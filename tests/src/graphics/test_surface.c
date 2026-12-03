@@ -181,7 +181,7 @@ int main(void)
     palLog(nullptr, "Running surface test...");
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, &env)) {
+    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
         return -1;
     }
 

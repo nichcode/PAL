@@ -434,27 +434,35 @@ cleanup:
     if (tlas) {
         palDestroyAccelerationStructure(tlas);
     }
+
     if (blas) {
         palDestroyAccelerationStructure(blas);
     }
+
     if (tlasScratchBuffer) {
         palDestroyBuffer(tlasScratchBuffer);
     }
+
     if (tlasBuffer) {
         palDestroyBuffer(tlasBuffer);
     }
+
     if (instanceBuffer) {
         palDestroyBuffer(instanceBuffer);
     }
+
     if (blasScratchBuffer) {
         palDestroyBuffer(blasScratchBuffer);
     }
+
     if (blasBuffer) {
         palDestroyBuffer(blasBuffer);
     }
+
     if (indexBuffer) {
         palDestroyBuffer(indexBuffer);
     }
+
     if (vertexBuffer) {
         palDestroyBuffer(vertexBuffer);
     }
@@ -543,7 +551,7 @@ int main(void)
                                                 PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(requiredFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, &env)) {
+    if (!createGraphicsTestEnv(requiredFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
         return -1;
     }
 

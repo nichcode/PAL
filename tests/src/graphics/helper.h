@@ -39,6 +39,19 @@ static inline void logResultError(
     palLog(nullptr, "%s: %s", message, formatted);
 }
 
+static inline void PAL_CALL onGraphicsDebug(
+    void* userData,
+    PalDebugMessageSeverity severity,
+    PalDebugMessageType type,
+    const char* msg)
+{
+    (void)userData;
+    (void)severity;
+    (void)type;
+
+    palLog(nullptr, msg);
+}
+
 static inline uint32_t findSupportedMemoryTypeMask(
     uint32_t supportedTypesMask,
     PalMemoryType desiredType)
@@ -86,11 +99,21 @@ static inline PalBool createGraphicsTestEnv(
     PalAdapterFeatures requiredFeatures,
     PalQueueType preferredQueueType,
     PalBool createCommandResources,
+    PalBool enableDebugging,
     GraphicsTestEnv* env)
 {
     memset(env, 0, sizeof(*env));
+    PalGraphicsDebugger debugger = {0};
+    debugger.callback = onGraphicsDebug;
+    debugger.enableGPUValidation = PAL_TRUE;
 
-    PalResult result = palInitGraphics(nullptr, nullptr, 0, nullptr);
+    PalResult result = PAL_RESULT_SUCCESS;
+    if (enableDebugging) {
+        result = palInitGraphics(&debugger, nullptr, 0, nullptr);
+    } else {
+        result = palInitGraphics(nullptr, nullptr, 0, nullptr);
+    }
+
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to initialize graphics system", result);
         return PAL_FALSE;
@@ -116,12 +139,26 @@ static inline PalBool createGraphicsTestEnv(
         return PAL_FALSE;
     }
 
+    PalAdapter* firstAdapter = nullptr;
     for (uint32_t i = 0; i < adapterCount; i++) {
         PalAdapterFeatures features = palGetAdapterFeatures(adapters[i]);
         if ((features & requiredFeatures) == requiredFeatures) {
-            env->adapter = adapters[i];
-            break;
+            if (!firstAdapter) {
+                firstAdapter = adapters[i];
+                continue;
+            } else {
+                PalAdapterInfo adapterInfo = {0};
+                palGetAdapterInfo(adapters[i], &adapterInfo);
+                if (adapterInfo.type != PAL_ADAPTER_TYPE_CPU) {
+                    env->adapter = adapters[i];
+                    break;
+                }
+            }
         }
+    }
+
+    if (!env->adapter) {
+        env->adapter = firstAdapter;
     }
 
     if (!env->adapter) {

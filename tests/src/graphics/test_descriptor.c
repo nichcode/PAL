@@ -468,12 +468,12 @@ int main(void)
 
     PalAdapterFeatures optionalFeatures = PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING;
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(optionalFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(optionalFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
         return -1;
     }
 
     if (!env.supported) {
-        if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+        if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
             return -1;
         }
         if (!env.supported) {
