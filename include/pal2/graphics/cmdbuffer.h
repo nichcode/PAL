@@ -138,24 +138,6 @@ PAL_API PalResult PAL_CALL palCreateCommandPool(
 PAL_API void PAL_CALL palDestroyCommandPool(PalCommandPool* pool);
 
 /**
- * @brief Resets all command buffers allocated from the provided command pool.
- *
- * @param[in] pool Command pool to reset its command buffers.
- * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
- *         Call @ref palFormatResult() for more information.
- *
- * @thread-safety `pool` must be externally synchronized.
- *
- * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
- * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
- * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
- *
- * @since Added in version 2.0
- * @ingroup pal_graphics
- */
-PAL_API PalResult PAL_CALL palResetCommandPool(PalCommandPool* pool);
-
-/**
  * @brief Allocates a command buffer from the provided command pool.
  *
  * @param[in] device Device to allocate command buffer on.

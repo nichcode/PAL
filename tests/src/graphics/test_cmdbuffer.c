@@ -26,15 +26,6 @@ static PalBool testCreateResetDestroyCommandPool(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    result = palResetCommandPool(pool);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to reset command pool", result);
-        palFreeCommandBuffer(secondary);
-        palFreeCommandBuffer(primary);
-        palDestroyCommandPool(pool);
-        return PAL_FALSE;
-    }
-
     // All command buffers allocated from the pool must be freed before palDestroyCommandPool
     palFreeCommandBuffer(secondary);
     palFreeCommandBuffer(primary);
@@ -171,12 +162,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
     result = palCreateCommandPool(env->device, env->queue, nullptr);
     if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
         palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for nullptr pool output");
-        return PAL_FALSE;
-    }
-
-    result = palResetCommandPool(nullptr);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for nullptr pool in palResetCommandPool");
         return PAL_FALSE;
     }
 

@@ -84,3 +84,10 @@ if PAL_BUILD_OPENGL_MODULE and PAL_BUILD_VIDEO_MODULE and PAL_BUILD_EVENT_MODULE
         addTest(file)
     end
 end
+
+if PAL_BUILD_VIDEO_MODULE and PAL_BUILD_GRAPHICS_MODULE and PAL_BUILD_SYSTEM_MODULE then
+    local graphicsFiles = os.matchfiles("src/graphics/*.c")
+    for _, file in ipairs(graphicsFiles) do
+        addTest(file)
+    end
+end
