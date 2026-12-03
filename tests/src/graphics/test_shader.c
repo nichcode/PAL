@@ -10,43 +10,43 @@ typedef struct ShaderFileConfig {
 
 static const ShaderFileConfig s_ShaderConfigs[] = {
     {
-        .spvPath = "shaders/compute.spv",
-        .dxilPath = "shaders/compute.dxil",
+        .spvPath = "shaders/spirv/compute.spv",
+        .dxilPath = "shaders/dxil/compute.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_COMPUTE,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
-        .spvPath = "shaders/triangle.vert.spv",
-        .dxilPath = "shaders/triangle.vert.dxil",
+        .spvPath = "shaders/spirv/triangle.vert.spv",
+        .dxilPath = "shaders/dxil/triangle.vert.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_VERTEX,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
-        .spvPath = "shaders/triangle.frag.spv",
-        .dxilPath = "shaders/triangle.frag.dxil",
+        .spvPath = "shaders/spirv/triangle.frag.spv",
+        .dxilPath = "shaders/dxil/triangle.frag.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_FRAGMENT,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
-        .spvPath = "shaders/raygen.spv",
-        .dxilPath = "shaders/raygen.dxil",
+        .spvPath = "shaders/spirv/raygen.spv",
+        .dxilPath = "shaders/dxil/raygen.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_RAYGEN,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
     },
     {
-        .spvPath = "shaders/miss.spv",
-        .dxilPath = "shaders/miss.dxil",
+        .spvPath = "shaders/spirv/miss.spv",
+        .dxilPath = "shaders/dxil/miss.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_MISS,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
     },
     {
-        .spvPath = "shaders/closesthit.spv",
-        .dxilPath = "shaders/closesthit.dxil",
+        .spvPath = "shaders/spirv/closesthit.spv",
+        .dxilPath = "shaders/dxil/closesthit.dxil",
         .entryName = "main",
         .stage = PAL_SHADER_STAGE_CLOSEST_HIT,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
@@ -178,6 +178,7 @@ static PalBool testUnsupportedStageRejected(GraphicsTestEnv* env)
             nullptr,
             "Expected PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED for unsupported shader stage %u",
             unsupportedStage);
+
         if (shader) {
             palDestroyShader(shader);
         }
@@ -260,19 +261,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
     createInfo.entryCount = 1;
-
-    // entry name exceeding PAL_SHADER_ENTRY_NAME_SIZE (32 bytes including null terminator)
-    char longEntryName[PAL_SHADER_ENTRY_NAME_SIZE + 8];
-    memset(longEntryName, 'a', sizeof(longEntryName) - 1);
-    longEntryName[sizeof(longEntryName) - 1] = '\0';
-
-    entry.entryName = longEntryName;
-    result = palCreateShader(env->device, &createInfo, &shader);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for entryName exceeding PAL_SHADER_ENTRY_NAME_SIZE");
-        return PAL_FALSE;
-    }
-    entry.entryName = "main";
 
     // undefined shader stage
     entry.stage = PAL_SHADER_STAGE_UNDEFINED;

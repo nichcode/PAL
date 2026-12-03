@@ -296,10 +296,10 @@ static inline PalBool createTestBuffer(
     PalBufferUsages usages,
     PalBufferMemoryUsage memoryUsage,
     const void* initialData,
-    PalBuffer** outBuffer,
+    PalBuffer** buffer,
     PalDeviceAddress* outAddress)
 {
-    *outBuffer = nullptr;
+    *buffer = nullptr;
     if (outAddress) {
         *outAddress = 0;
     }
@@ -309,26 +309,26 @@ static inline PalBool createTestBuffer(
     createInfo.usages = usages;
     createInfo.memoryUsage = memoryUsage;
 
-    PalResult result = palCreateBuffer(device, &createInfo, outBuffer);
+    PalResult result = palCreateBuffer(device, &createInfo, buffer);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to create buffer", result);
         return PAL_FALSE;
     }
 
     if (initialData) {
-        if (!uploadToTestBuffer(*outBuffer, 0, size, initialData)) {
-            palDestroyBuffer(*outBuffer);
-            *outBuffer = nullptr;
+        if (!uploadToTestBuffer(*buffer, 0, size, initialData)) {
+            palDestroyBuffer(*buffer);
+            *buffer = nullptr;
             return PAL_FALSE;
         }
     }
 
     if (outAddress) {
-        *outAddress = palGetBufferDeviceAddress(*outBuffer);
+        *outAddress = palGetBufferDeviceAddress(*buffer);
         if (*outAddress == 0) {
             palLog(nullptr, "palGetBufferDeviceAddress returned 0");
-            palDestroyBuffer(*outBuffer);
-            *outBuffer = nullptr;
+            palDestroyBuffer(*buffer);
+            *buffer = nullptr;
             return PAL_FALSE;
         }
     }
@@ -336,17 +336,21 @@ static inline PalBool createTestBuffer(
     return PAL_TRUE;
 }
 
-static inline void* loadTestShaderFile(const char* path, uint32_t* outSize)
+static inline void* loadTestShaderFile(const char* path, uint32_t* size)
 {
-    if (!path || !outSize) {
+    if (!path || !size) {
         return nullptr;
     }
 
-    *outSize = 0;
+    *size = 0;
+    char fullpath[128] = {0};
+    const char* basepath = "tests/src/graphics/";
+    strcpy(fullpath, basepath);
+    strncat(fullpath, path, 100);
 
-    FILE* file = fopen(path, "rb");
+    FILE* file = fopen(fullpath, "rb");
     if (!file) {
-        palLog(nullptr, "Failed to open shader file: %s", path);
+        palLog(nullptr, "Failed to open shader file: %s", fullpath);
         return nullptr;
     }
 
@@ -377,7 +381,7 @@ static inline void* loadTestShaderFile(const char* path, uint32_t* outSize)
         return nullptr;
     }
 
-    *outSize = (uint32_t)fileSize;
+    *size = (uint32_t)fileSize;
     return buffer;
 }
 

@@ -28,8 +28,14 @@ PalResult PAL_CALL palCreateShader(
     const PalShaderCreateInfo* info,
     PalShader** shader)
 {
-    if (!device || !info || !shader) {
+    if (!device || !info || !shader || !info->code || info->codeSize == 0 || info->entryCount == 0 || !info->entries) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    for (uint32_t i = 0; i < info->entryCount; i++) {
+        if (info->entries[i].stage == PAL_SHADER_STAGE_UNDEFINED) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        }
     }
 
     PalShader* backendShader = nullptr;
