@@ -122,7 +122,7 @@ PalResult PAL_CALL createSamplerVk(
 
     samplerVk = palAllocate(g_Vk.allocator, sizeof(SamplerVk), 0);
     if (!samplerVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkSamplerCreateInfo createInfo = {0};

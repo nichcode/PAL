@@ -159,18 +159,17 @@ void PAL_CALL destroyDescriptorSetLayoutVk(PalDescriptorSetLayout* layout)
 {
     DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
     g_Vk.destroyDescriptorSetLayout(layoutVk->device->handle, layoutVk->handle, &g_Vk.allocatorVk);
-
     palFree(g_Vk.allocator, layoutVk);
 }
 
 PalResult PAL_CALL createDescriptorPoolVk(
     PalDevice* device,
     const PalDescriptorPoolCreateInfo* info,
-    PalDescriptorPool** outPool)
+    PalDescriptorPool** pool)
 {
     VkResult result;
     DeviceVk* deviceVk = (DeviceVk*)device;
-    DescriptorPoolVk* pool = nullptr;
+    DescriptorPoolVk* poolVk = nullptr;
     VkDescriptorPoolSize* poolSizes = nullptr;
 
     uint32_t bindingSizeCount = info->bindingSizeCount;
@@ -181,10 +180,17 @@ PalResult PAL_CALL createDescriptorPoolVk(
         createInfo.flags = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT_EXT;
     }
 
-    pool = palAllocate(g_Vk.allocator, sizeof(DescriptorPoolVk), 0);
-    poolSizes = palAllocate(g_Vk.allocator, sizeof(VkDescriptorPoolSize) * bindingSizeCount, 0);
-    if (!pool || !poolSizes) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+    poolVk = palAllocate(g_Vk.allocator, sizeof(DescriptorPoolVk), 0);
+    if (!poolVk) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
+    if (bindingSizeCount > 0) {
+        poolSizes = palAllocate(g_Vk.allocator, sizeof(VkDescriptorPoolSize) * (size_t)bindingSizeCount, 0);
+        if (!poolSizes) {
+            palFree(g_Vk.allocator, poolVk);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
     }
 
     for (uint32_t i = 0; i < bindingSizeCount; i++) {
@@ -197,17 +203,19 @@ PalResult PAL_CALL createDescriptorPoolVk(
     createInfo.poolSizeCount = bindingSizeCount;
     createInfo.pPoolSizes = poolSizes;
 
-    result = g_Vk.createDescriptorPool(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &pool->handle);
-    palFree(g_Vk.allocator, poolSizes);
+    result = g_Vk.createDescriptorPool(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &poolVk->handle);
+    if (poolSizes) {
+        palFree(g_Vk.allocator, poolSizes);
+    }
 
     if (result != VK_SUCCESS) {
-        palFree(g_Vk.allocator, pool);
+        palFree(g_Vk.allocator, poolVk);
         return makeResultVk(result);
     }
 
-    pool->device = deviceVk;
-    pool->flags = info->flags;
-    *outPool = (PalDescriptorPool*)pool;
+    poolVk->device = deviceVk;
+    poolVk->flags = info->flags;
+    *pool = (PalDescriptorPool*)poolVk;
 
     return PAL_RESULT_SUCCESS;
 }
@@ -238,9 +246,13 @@ PalResult PAL_CALL allocateDescriptorSetVk(
     DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
     DescriptorSetVk* set = nullptr;
 
+    if (layoutVk->flags != poolVk->flags) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     set = palAllocate(g_Vk.allocator, sizeof(DescriptorSetVk), 0);
     if (!set) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkDescriptorSetAllocateInfo allocateInfo = {0};
@@ -461,7 +473,7 @@ void PAL_CALL queryDescriptorIndexingCapabilitiesVk(
     VkPhysicalDeviceDescriptorIndexingPropertiesEXT props = {0};
     props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES_EXT;
 
-    VkPhysicalDeviceFeatures2 features;
+    VkPhysicalDeviceFeatures2 features = {0};
     features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
     VkPhysicalDeviceAccelerationStructurePropertiesKHR accProps = {0};
     accProps.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR;

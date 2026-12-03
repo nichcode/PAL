@@ -42,12 +42,12 @@ PalResult PAL_CALL allocateMemoryVk(
 
     uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, memoryClassMask);
     if (memoryClassMask == 0 || memoryIndex >= 32 || !(memoryClassMask & (1u << memoryIndex))) {
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     MemoryVk* memoryVk = palAllocate(g_Vk.allocator, sizeof(MemoryVk), 0);
     if (!memoryVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkMemoryAllocateInfo allocateInfo = {0};

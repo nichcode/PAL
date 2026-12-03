@@ -84,7 +84,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
 
     uint32_t totalGroups = sbtInfo->raygenCount + sbtInfo->hitCount + sbtInfo->missCount + sbtInfo->callableCount;
     if (totalGroups == 0 || info->recordCount != totalGroups) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     for (uint32_t i = 0; i < info->recordCount; i++) {
@@ -92,31 +92,31 @@ PalResult PAL_CALL createShaderBindingTableVk(
         uint32_t index = record->groupIndex;
 
         if (index >= totalGroups) {
-            return PAL_RESULT_CODE_INVALID_ARGUMENT;
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
         }
 
         if (index < sbtInfo->raygenCount) {
             if (record->localDataSize > sbtInfo->raygenDataSize) {
-                return PAL_RESULT_CODE_INVALID_ARGUMENT;
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
             }
         } else if (index < sbtInfo->raygenCount + sbtInfo->missCount) {
             if (record->localDataSize > sbtInfo->missDataSize) {
-                return PAL_RESULT_CODE_INVALID_ARGUMENT;
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
             }
         } else if (index < sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount) {
             if (record->localDataSize > sbtInfo->hitDataSize) {
-                return PAL_RESULT_CODE_INVALID_ARGUMENT;
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
             }
         } else {
             if (record->localDataSize > sbtInfo->callableDataSize) {
-                return PAL_RESULT_CODE_INVALID_ARGUMENT;
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
             }
         }
     }
 
     ShaderBindingTableVk* sbtVk = palAllocate(g_Vk.allocator, sizeof(ShaderBindingTableVk), 0);
     if (!sbtVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
     memset(sbtVk, 0, sizeof(ShaderBindingTableVk));
     sbtVk->device = deviceVk;
@@ -355,7 +355,7 @@ cleanup:
     }
 
     palFree(g_Vk.allocator, sbtVk);
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroyShaderBindingTableVk(PalShaderBindingTable* sbt)

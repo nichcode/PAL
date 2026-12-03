@@ -222,7 +222,8 @@ int main(void)
     palLog(nullptr, "Running buffer test...");
 
     GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
+    PalAdapterFeatures requireFeatures = PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
+    if (!createGraphicsTestEnv(requireFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, &env)) {
         return -1;
     }
 

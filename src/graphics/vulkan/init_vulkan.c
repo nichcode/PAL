@@ -527,7 +527,7 @@ PalResult PAL_CALL initGraphicsVk(
     g_Vk.libvulkan = palLoadLibrary(VK_LIB_NAME);
     if (!g_Vk.libvulkan) {
         reportInitError(debugger, "Failed to load Vulkan");
-        return PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);;
     }
 
     loadProcs();
@@ -799,7 +799,7 @@ cleanup:
     }
 
     memset(&g_Vk, 0, sizeof(Vulkan));
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL shutdownGraphicsVk(void)

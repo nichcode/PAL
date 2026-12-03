@@ -262,7 +262,7 @@ PalResult PAL_CALL palInitGraphics(
     }
 
     for (uint32_t i = 0; i < backendCount; i++) {
-        if (!addBackend(&backends[i], PAL_FALSE, NULL)) {
+        if (!addBackend(&backends[i], PAL_FALSE, nullptr)) {
             shutdownCoreBackends();
             memset(&s_Graphics, 0, sizeof(s_Graphics));
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);

@@ -28,7 +28,7 @@ PalResult PAL_CALL palCreateBuffer(
     const PalBufferCreateInfo* info,
     PalBuffer** buffer)
 {
-    if (!device || !info || !buffer) {
+    if (!device || !info || !buffer || info->size == 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -98,7 +98,8 @@ void PAL_CALL palUnmapBuffer(PalBuffer* buffer)
 
 PalDeviceAddress PAL_CALL palGetBufferDeviceAddress(PalBuffer* buffer)
 {
-    ASSERT(buffer != nullptr, "buffer parameter is nullptr");
-
-    return buffer->backend->vtbl1->getBufferDeviceAddress(buffer);
+    if (buffer) {
+        return buffer->backend->vtbl1->getBufferDeviceAddress(buffer);
+    }
+    return 0;
 }

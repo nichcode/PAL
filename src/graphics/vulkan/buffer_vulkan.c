@@ -236,7 +236,7 @@ PalResult PAL_CALL bindBufferMemoryVk(
     BufferVk* bufferVk = (BufferVk*)buffer;
 
     if (bufferVk->memory) {
-        return PAL_RESULT_CODE_INVALID_OPERATION;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     result = g_Vk.bindBufferMemory(bufferVk->device->handle, bufferVk->handle, memoryVk->handle, offset);

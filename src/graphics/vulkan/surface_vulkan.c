@@ -39,7 +39,7 @@ PalResult PAL_CALL createSurfaceVk(
 
     SurfaceVk* surfaceVk = palAllocate(g_Vk.allocator, sizeof(SurfaceVk), 0);
     if (!surfaceVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
 #ifdef _WIN32
@@ -114,7 +114,7 @@ PalResult PAL_CALL createSurfaceVk(
 
 cleanup:
     palFree(g_Vk.allocator, surfaceVk);
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroySurfaceVk(PalSurface* surface)

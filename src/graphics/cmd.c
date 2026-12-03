@@ -30,7 +30,7 @@ PalResult PAL_CALL palCmdBegin(
     PalCommandBuffer* cmdBuffer,
     const PalRenderingLayoutInfo* info)
 {
-    if (!cmdBuffer || !info) {
+    if (!cmdBuffer) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

@@ -28,7 +28,7 @@ PalResult PAL_CALL palCreateQueue(
     PalQueueType type,
     PalQueue** queue)
 {
-    if (!device || !queue) {
+    if (!device || !queue || type == PAL_QUEUE_TYPE_COUNT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

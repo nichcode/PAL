@@ -38,12 +38,12 @@ PalResult PAL_CALL createSwapchainVk(
     SurfaceVk* surfaceVk = (SurfaceVk*)surface;
 
     if (queueVk->usage != VK_QUEUE_GRAPHICS_BIT) {
-        return PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     SwapchainVk* swapchainVk = palAllocate(g_Vk.allocator, sizeof(SwapchainVk), 0);
     if (!swapchainVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
     memset(swapchainVk, 0, sizeof(SwapchainVk));
 
@@ -158,7 +158,7 @@ cleanup:
     deviceVk->destroySwapchain(deviceVk->handle, swapchainVk->handle, &g_Vk.allocatorVk);
 
     palFree(g_Vk.allocator, swapchainVk);
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroySwapchainVk(PalSwapchain* swapchain)
@@ -273,7 +273,7 @@ PalResult PAL_CALL resizeSwapchainVk(
     VkImage* images = palAllocate(g_Vk.allocator, sizeof(VkImage) * (size_t)count, 0);
     if (!images) {
         device->destroySwapchain(device->handle, newSwapchain, &g_Vk.allocatorVk);
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     ImageVk* newImageWrappers = swapchainVk->images;
@@ -282,7 +282,7 @@ PalResult PAL_CALL resizeSwapchainVk(
         if (!newImageWrappers) {
             palFree(g_Vk.allocator, images);
             device->destroySwapchain(device->handle, newSwapchain, &g_Vk.allocatorVk);
-            return PAL_RESULT_CODE_OUT_OF_MEMORY;
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         }
         memset(newImageWrappers, 0, sizeof(ImageVk) * (size_t)count);
     }

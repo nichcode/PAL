@@ -190,7 +190,7 @@ PalResult PAL_CALL createPipelineLayoutVk(
 
     PipelineLayoutVk* layoutVk = palAllocate(g_Vk.allocator, sizeof(PipelineLayoutVk), 0);
     if (!layoutVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     if (info->descriptorSetLayoutCount > 0) {
@@ -201,7 +201,7 @@ PalResult PAL_CALL createPipelineLayoutVk(
 
         if (!descriptorLayouts) {
             palFree(g_Vk.allocator, layoutVk);
-            return PAL_RESULT_CODE_OUT_OF_MEMORY;
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         for (uint32_t i = 0; i < info->descriptorSetLayoutCount; i++) {
@@ -697,7 +697,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 PalResult PAL_CALL createComputePipelineVk(
@@ -711,7 +711,7 @@ PalResult PAL_CALL createComputePipelineVk(
 
     PipelineVk* pipelineVk = palAllocate(g_Vk.allocator, sizeof(PipelineVk), 0);
     if (!pipelineVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkComputePipelineCreateInfo createInfo = {0};
@@ -753,7 +753,7 @@ PalResult PAL_CALL createRayTracingPipelineVk(
     PipelineLayoutVk* layout = (PipelineLayoutVk*)info->pipelineLayout;
 
     if (info->maxPayloadSize > deviceVk->limits.maxPayloadSize) {
-        return PAL_RESULT_CODE_INVALID_ARGUMENT;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     PipelineVk* pipelineVk = nullptr;
@@ -912,7 +912,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroyPipelineVk(PalPipeline* pipeline)

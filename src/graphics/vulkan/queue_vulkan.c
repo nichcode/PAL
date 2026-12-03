@@ -32,7 +32,7 @@ PalResult PAL_CALL createQueueVk(
 {
     DeviceVk* deviceVk = (DeviceVk*)device;
     if (deviceVk->phyQueueCount == 0) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkQueueFlags queueFlag = 0;
@@ -102,12 +102,12 @@ PalResult PAL_CALL createQueueVk(
     }
 
     if (!phyQueue) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     QueueVk* queueVk = palAllocate(g_Vk.allocator, sizeof(QueueVk), 0);
     if (!queueVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     phyQueue->usedUsages |= queueFlag;

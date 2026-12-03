@@ -212,7 +212,7 @@ PalResult PAL_CALL createImageVk(
     MemoryVk* memory = nullptr;
 
     if (!imageVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
     memset(imageVk, 0, sizeof(ImageVk));
 
@@ -319,7 +319,7 @@ cleanup:
         palFree(g_Vk.allocator, imageVk);
     }
 
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroyImageVk(PalImage* image)
@@ -376,11 +376,11 @@ PalResult PAL_CALL bindImageMemoryVk(
 {
     ImageVk* imageVk = (ImageVk*)image;
     if (imageVk->info.belongsToSwapchain) {
-        return PAL_RESULT_CODE_INVALID_OPERATION;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     if (imageVk->memory) {
-        return PAL_RESULT_CODE_INVALID_OPERATION;
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     MemoryVk* memoryVk = (MemoryVk*)memory;
@@ -455,7 +455,7 @@ PalResult PAL_CALL createImageViewVk(
 
     imageViewVk = palAllocate(g_Vk.allocator, sizeof(ImageViewVk), 0);
     if (!imageViewVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkImageViewCreateInfo createInfo = {0};

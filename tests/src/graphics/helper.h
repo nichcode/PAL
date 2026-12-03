@@ -129,6 +129,7 @@ static inline PalBool createGraphicsTestEnv(
             nullptr,
             "Skipping test: no adapter supports required features (0x%llx)",
             (unsigned long long)requiredFeatures);
+            
         palShutdownGraphics();
         return PAL_TRUE;
     }

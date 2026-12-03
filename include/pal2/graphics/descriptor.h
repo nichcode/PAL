@@ -403,7 +403,7 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  * use except the case where descriptor indexing is enabled.
  *
  * `pool` and `layout` must either be created with descriptor indexing enabled or not. Any other
- * pair will fail and return `PAL_RESULT_INVALID_OPERATION`.
+ * pair will fail and return `PAL_RESULT_CODE_INVALID_OPERATION`.
  *
  * @param[in] device Device to allocate descriptor set on.
  * @param[in] pool Descriptor pool to allocate descriptor set from.

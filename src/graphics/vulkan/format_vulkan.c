@@ -114,6 +114,34 @@ void PAL_CALL enumerateFormatsVk(
                 PalFormatInfo* fmtInfo = &formats[fmtCount];
                 fmtInfo->format = (PalFormat)i;
                 fmtInfo->usages = imageUsageFromVk(props.optimalTilingFeatures);
+                fmtInfo->sampleCount = PAL_SAMPLE_COUNT_COUNT;
+
+                VkImageUsageFlags imageUsageVk = 0;
+                if (fmtInfo->usages & PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT) {
+                    imageUsageVk = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+                } else if (fmtInfo->usages & PAL_IMAGE_USAGE_COLOR_ATTACHEMENT) {
+                    imageUsageVk = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+                } else {
+                    fmtInfo->sampleCount = PAL_SAMPLE_COUNT_1;
+                }
+
+                if (fmtInfo->sampleCount == PAL_SAMPLE_COUNT_COUNT) {
+                    VkImageFormatProperties formatProps = {0};
+                    VkResult result = g_Vk.getPhysicalDeviceImageFormatProperties(
+                        phyDevice,
+                        fmt,
+                        VK_IMAGE_TYPE_2D,
+                        VK_IMAGE_TILING_OPTIMAL,
+                        imageUsageVk,
+                        0,
+                        &formatProps);
+
+                    if (result != VK_SUCCESS) {
+                        fmtInfo->sampleCount = PAL_SAMPLE_COUNT_1;
+                    }
+
+                    fmtInfo->sampleCount = samplesFromVk(formatProps.sampleCounts);
+                }                
             }
             fmtCount++;
         }
@@ -135,7 +163,7 @@ PalBool PAL_CALL isFormatSupportedVk(
     VkPhysicalDevice phyDevice = (VkPhysicalDevice)adapterVk->handle;
     VkFormatProperties props = {0};
     g_Vk.getPhysicalDeviceFormatProperties(phyDevice, fmt, &props);
-    
+
     return (props.optimalTilingFeatures != 0) ? PAL_TRUE : PAL_FALSE;
 }
 

@@ -91,7 +91,7 @@ PalResult PAL_CALL createShaderVk(
 
     ShaderVk* shaderVk = palAllocate(g_Vk.allocator, sizeof(ShaderVk), 0);
     if (!shaderVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
     memset(shaderVk, 0, sizeof(ShaderVk));
 
@@ -99,7 +99,7 @@ PalResult PAL_CALL createShaderVk(
         shaderVk->entries = palAllocate(g_Vk.allocator, sizeof(ShaderEntry) * (size_t)info->entryCount, 0);
         if (!shaderVk->entries) {
             palFree(g_Vk.allocator, shaderVk);
-            return PAL_RESULT_CODE_OUT_OF_MEMORY;
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
         }
         memset(shaderVk->entries, 0, sizeof(ShaderEntry) * (size_t)info->entryCount);
 

@@ -38,7 +38,7 @@ PalResult PAL_CALL createCommandPoolVk(
 
     poolVk = palAllocate(g_Vk.allocator, sizeof(CommandPoolVk), 0);
     if (!poolVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkCommandPoolCreateInfo cInfo = {0};
@@ -78,12 +78,12 @@ PalResult PAL_CALL allocateCommandBufferVk(
 
     cmdBufferVk = palAllocate(g_Vk.allocator, sizeof(CommandBufferVk), 0);
     if (!cmdBufferVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     cmdBufferVk->allocator.memory = (uint8_t*)palAllocate(g_Vk.allocator, 4096, 0);
     if (!cmdBufferVk->allocator.memory) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     cmdBufferVk->allocator.size = 4096;

@@ -36,7 +36,7 @@ PalResult PAL_CALL createFenceVk(
 
     fenceVk = palAllocate(g_Vk.allocator, sizeof(FenceVk), 0);
     if (!fenceVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkFenceCreateInfo createInfo = {0};
@@ -109,12 +109,12 @@ PalResult PAL_CALL createSemaphoreVk(
 {
     DeviceVk* deviceVk = (DeviceVk*)device;
     if (enableTimeline && !(deviceVk->features & PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE)) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     SemaphoreVk* semaphoreVk = palAllocate(g_Vk.allocator, sizeof(SemaphoreVk), 0);
     if (!semaphoreVk) {
-        return PAL_RESULT_CODE_OUT_OF_MEMORY;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkSemaphoreTypeCreateInfo timelineCreateInfo = {0};
@@ -156,7 +156,7 @@ PalResult PAL_CALL waitSemaphoreVk(
 {
     SemaphoreVk* semaphoreVk = (SemaphoreVk*)semaphore;
     if (!semaphoreVk->isTimeline) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     uint64_t timeInNano = toNanoseconds(timeout);
@@ -185,7 +185,7 @@ PalResult PAL_CALL signalSemaphoreVk(
     VkResult result;
     SemaphoreVk* semaphoreVk = (SemaphoreVk*)semaphore;
     if (!semaphoreVk->isTimeline) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkSemaphoreSignalInfo signalInfo = {0};
@@ -207,7 +207,7 @@ PalResult PAL_CALL getSemaphoreValueVk(
 {
     SemaphoreVk* semaphoreVk = (SemaphoreVk*)semaphore;
     if (!semaphoreVk->isTimeline) {
-        return PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED;
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     VkResult result = semaphoreVk->device->getSemaphoreValue(semaphoreVk->device->handle, semaphoreVk->handle, value);

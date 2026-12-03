@@ -262,7 +262,7 @@ PalResult PAL_CALL cmdBeginVk(
     VkFormat format = VK_FORMAT_UNDEFINED;
     VkFormat* colorAttachments = nullptr;
 
-    if (!cmdBufferVk->primary) {
+    if (!cmdBufferVk->primary && info) {
         beginInfo.flags |= VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
 
         if (info->colorAttachentCount > 0) {

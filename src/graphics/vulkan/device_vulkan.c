@@ -637,7 +637,7 @@ cleanup:
         palFree(g_Vk.allocator, deviceVk);
     }
 
-    return palResult;
+    return palMakeResult(palResult, PAL_RESULT_SOURCE_VULKAN, 0);
 }
 
 void PAL_CALL destroyDeviceVk(PalDevice* device)
