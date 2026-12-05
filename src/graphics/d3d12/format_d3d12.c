@@ -25,41 +25,193 @@
 
 #if PAL_HAS_D3D12_BACKEND
 
+static PalImageUsages getFormatUsages(const D3D12_FEATURE_DATA_FORMAT_SUPPORT* support)
+{
+    PalImageUsages usages = getFormatUsages(support->Support1);
+    if ((support->Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE) ||
+        (support->Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD)) {
+        usages |= PAL_IMAGE_USAGE_STORAGE;
+    }
+    return usages;
+}
+
+static PalSampleCount getMaxFormatSampleCount(
+    ID3D12Device* device,
+    DXGI_FORMAT fmt)
+{
+    static const UINT sampleCounts[] = {64, 32, 16, 8, 4, 2};
+    D3D12_FEATURE_DATA_MULTISAMPLE_QUALITY_LEVELS samples = {0};
+    samples.Format = fmt;
+
+    uint32_t maxSamples = 1;
+    for (int i = 0; i < 6; i++) {
+        samples.SampleCount = sampleCounts[i];
+        HRESULT result = device->lpVtbl->CheckFeatureSupport(
+            device,
+            D3D12_FEATURE_MULTISAMPLE_QUALITY_LEVELS,
+            &samples,
+            sizeof(samples));
+
+        if (SUCCEEDED(result) && samples.NumQualityLevels > 0) {
+            maxSamples = samples.SampleCount;
+            break;
+        }
+    }
+
+    switch (maxSamples) {
+    case 64:
+        return PAL_SAMPLE_COUNT_64;
+    case 32:
+        return PAL_SAMPLE_COUNT_32;
+    case 16:
+        return PAL_SAMPLE_COUNT_16;
+    case 8:
+        return PAL_SAMPLE_COUNT_8;
+    case 4:
+        return PAL_SAMPLE_COUNT_4;
+    case 2:
+        return PAL_SAMPLE_COUNT_2;
+    default:
+        return PAL_SAMPLE_COUNT_1;
+    }
+}
+
 void PAL_CALL enumerateFormatsD3D12(
     PalAdapter* adapter,
     uint32_t* count,
-    PalFormatInfo* outFormats)
+    PalFormatInfo* formats)
 {
-    (void)adapter;
-    (void)count;
-    (void)outFormats;
+    if (!adapter || !count) {
+        return;
+    }
+
+    uint32_t fmtCount = 0;
+    AdapterD3D12* adapterDx = (AdapterD3D12*)adapter;
+    ID3D12Device* device = adapterDx->tmpDevice;
+    D3D12_FEATURE_DATA_FORMAT_SUPPORT support = {0};
+
+    for (uint32_t i = 0; i < PAL_FORMAT_COUNT; i++) {
+        DXGI_FORMAT fmt = formatToD3D12((PalFormat)i);
+        if (fmt == DXGI_FORMAT_UNKNOWN) {
+            continue;
+        }
+
+        support.Format = fmt;
+        HRESULT result = device->lpVtbl->CheckFeatureSupport(
+            device,
+            D3D12_FEATURE_FORMAT_SUPPORT,
+            &support,
+            sizeof(support));
+
+        if (FAILED(result) || (support.Support1 == 0 && support.Support2 == 0)) {
+            continue;
+        }
+
+        if (formats) {
+            if (fmtCount >= *count) {
+                break;
+            }
+            PalFormatInfo* fmtInfo = &formats[fmtCount++];
+            fmtInfo->format = (PalFormat)i;
+            fmtInfo->usages = getFormatUsages(support.Support1);
+            if ((support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE) ||
+                (support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD)) {
+                fmtInfo->usages |= PAL_IMAGE_USAGE_STORAGE;
+            }
+            fmtInfo->sampleCount = getMaxFormatSampleCount(device, fmt);
+
+        } else {
+            fmtCount++;
+        }
+    }
+
+    *count = fmtCount;
 }
 
 PalBool PAL_CALL isFormatSupportedD3D12(
     PalAdapter* adapter,
     PalFormat format)
 {
-    (void)adapter;
-    (void)format;
-    return PAL_FALSE;
+    AdapterD3D12* adapterDx = (AdapterD3D12*)adapter;
+    ID3D12Device* device = adapterDx->tmpDevice;
+    D3D12_FEATURE_DATA_FORMAT_SUPPORT support = {0};
+
+    DXGI_FORMAT fmt = formatToD3D12(format);
+    if (fmt == DXGI_FORMAT_UNKNOWN) {
+        return PAL_FALSE;
+    }
+
+    support.Format = fmt;
+    device->lpVtbl->CheckFeatureSupport(device, D3D12_FEATURE_FORMAT_SUPPORT, &support, sizeof(support));
+    if (support.Support1 == 0 && support.Support2 == 0) {
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
 }
 
 PalImageUsages PAL_CALL queryFormatImageUsagesD3D12(
     PalAdapter* adapter,
     PalFormat format)
 {
-    (void)adapter;
-    (void)format;
-    return 0;
+    HRESULT result = S_OK;
+    AdapterD3D12* adapterDx = (AdapterD3D12*)adapter;
+    ID3D12Device* device = adapterDx->tmpDevice;
+    D3D12_FEATURE_DATA_FORMAT_SUPPORT support = {0};
+
+    DXGI_FORMAT fmt = formatToD3D12(format);
+    if (fmt == DXGI_FORMAT_UNKNOWN) {
+        return 0;
+    }
+
+    support.Format = fmt;
+    result = device->lpVtbl->CheckFeatureSupport(device, D3D12_FEATURE_FORMAT_SUPPORT, &support, sizeof(support));
+    if (FAILED(result)) {
+        return 0;
+    }
+
+    if (support.Support1 == 0 && support.Support2 == 0) {
+        return 0;
+    }
+
+    PalImageUsages usages = getFormatUsages(support.Support1);
+    if (support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE ||
+        support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD) {
+        usages |= PAL_IMAGE_USAGE_STORAGE;
+    }
+
+    return usages;
 }
 
 PalSampleCount PAL_CALL queryFormatSampleCountD3D12(
     PalAdapter* adapter,
     PalFormat format)
 {
-    (void)adapter;
-    (void)format;
-    return 0;
+    if (!adapter) {
+        return PAL_SAMPLE_COUNT_1;
+    }
+
+    AdapterD3D12* adapterDx = (AdapterD3D12*)adapter;
+    ID3D12Device* device = adapterDx->tmpDevice;
+    D3D12_FEATURE_DATA_FORMAT_SUPPORT support = {0};
+
+    DXGI_FORMAT fmt = formatToD3D12(format);
+    if (fmt == DXGI_FORMAT_UNKNOWN) {
+        return PAL_SAMPLE_COUNT_1;
+    }
+
+    support.Format = fmt;
+    HRESULT result = device->lpVtbl->CheckFeatureSupport(
+        device,
+        D3D12_FEATURE_FORMAT_SUPPORT,
+        &support,
+        sizeof(support));
+
+    if (FAILED(result) || (support.Support1 == 0 && support.Support2 == 0)) {
+        return PAL_SAMPLE_COUNT_1;
+    }
+
+    return getMaxFormatSampleCount(device, fmt);
 }
 
 #endif // PAL_HAS_D3D12_BACKEND

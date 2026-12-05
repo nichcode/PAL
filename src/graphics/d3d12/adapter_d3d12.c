@@ -51,7 +51,7 @@ typedef struct ShaderModelEntryD3D12 {
 
 PalResult PAL_CALL enumerateAdaptersD3D12(
     uint32_t* count,
-    PalAdapter** outAdapters)
+    PalAdapter** adapters)
 {
     if (!count) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
@@ -75,7 +75,7 @@ PalResult PAL_CALL enumerateAdaptersD3D12(
         D3D_FEATURE_LEVEL_11_1,
         D3D_FEATURE_LEVEL_11_0};
 
-    if (outAdapters && g_D3D12.adapters) {
+    if (adapters && g_D3D12.adapters) {
         for (int32_t i = 0; i < g_D3D12.adapterCount; i++) {
             if (g_D3D12.adapters[i].tmpDevice) {
                 g_D3D12.adapters[i].tmpDevice->lpVtbl->Release(g_D3D12.adapters[i].tmpDevice);
@@ -116,7 +116,7 @@ PalResult PAL_CALL enumerateAdaptersD3D12(
             continue;
         }
 
-        if (outAdapters) {
+        if (adapters) {
             dxAdapters[adapterCount] = tmp;
             devices[adapterCount] = device;
             deviceLevels[adapterCount] = matchedLevel;
@@ -129,7 +129,7 @@ PalResult PAL_CALL enumerateAdaptersD3D12(
         adapterCount++;
     }
 
-    if (outAdapters) {
+    if (adapters) {
         uint32_t writeCount = *count < adapterCount ? *count : adapterCount;
         if (writeCount > 0) {
             g_D3D12.adapters = palAllocate(g_D3D12.allocator, sizeof(AdapterD3D12) * writeCount, 0);
@@ -146,7 +146,7 @@ PalResult PAL_CALL enumerateAdaptersD3D12(
                 tmp->handle = dxAdapters[i];
                 tmp->tmpDevice = devices[i];
                 tmp->level = deviceLevels[i];
-                outAdapters[i] = (PalAdapter*)tmp;
+                adapters[i] = (PalAdapter*)tmp;
             }
         }
 

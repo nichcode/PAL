@@ -274,11 +274,11 @@ PAL_API PalImageUsages PAL_CALL palQueryFormatImageUsages(
     PalFormat format);
 
 /**
- * @brief Gets the sample counts supported for a format.
+ * @brief Gets the highest supported sample count for a format.
  *
  * @param[in] adapter Adapter to query format on.
  * @param[in] format Format to query sample count for.
- * @return Bitmask of supported sample counts, or `0` if the format is unsupported.
+ * @return Highest supported sample count, or `PAL_SAMPLE_COUNT_1` if the format is not supported.
  *
  * @thread-safety Thread safe.
  *
