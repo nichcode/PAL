@@ -44,3 +44,51 @@ const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count)
     *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
     return backends;
 }
+
+PalBool checkShaderStageSupport(
+    PalAdapterFeatures features,
+    const PalShaderCreateInfo* info)
+{
+    for (uint32_t i = 0; i < info->entryCount; i++) {
+        PalShaderEntryInfo* entry = &info->entries[i];
+
+        switch (entry->stage) {
+        case PAL_SHADER_STAGE_GEOMETRY: {
+            if (!(features & PAL_ADAPTER_FEATURE_GEOMETRY_SHADER)) {
+                return PAL_FALSE;
+            }
+            break;
+        }
+
+        case PAL_SHADER_STAGE_MESH:
+        case PAL_SHADER_STAGE_TASK: {
+            if (!(features & PAL_ADAPTER_FEATURE_MESH_SHADER)) {
+                return PAL_FALSE;
+            }
+            break;
+        }
+
+        case PAL_SHADER_STAGE_TESSELLATION_CONTROL:
+        case PAL_SHADER_STAGE_TESSELLATION_EVALUATION: {
+            if (!(features & PAL_ADAPTER_FEATURE_TESSELLATION_SHADER)) {
+                return PAL_FALSE;
+            }
+            break;
+        }
+
+        case PAL_SHADER_STAGE_RAYGEN:
+        case PAL_SHADER_STAGE_CLOSEST_HIT:
+        case PAL_SHADER_STAGE_ANY_HIT:
+        case PAL_SHADER_STAGE_MISS:
+        case PAL_SHADER_STAGE_INTERSECTION:
+        case PAL_SHADER_STAGE_CALLABLE: {
+            if (!(features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+                return PAL_FALSE;
+            }
+            break;
+        }
+        }
+    }
+
+    return PAL_TRUE;
+}

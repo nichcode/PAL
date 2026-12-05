@@ -95,4 +95,8 @@ const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count);
 /** Gets all active backends registered during initialization. */
 const GraphicsBackend* graphicsGetBackends(uint32_t* count);
 
+PalBool checkShaderStageSupport(
+    PalAdapterFeatures features,
+    const PalShaderCreateInfo* info);
+
 #endif // GRAPHICS_PLATFORM_H

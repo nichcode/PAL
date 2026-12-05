@@ -78,56 +78,6 @@ static VkShaderStageFlags shaderStageToVK(PalShaderStage stage)
     return 0;
 }
 
-static PalBool checkShaderStageSupport(
-    DeviceVk* device,
-    const PalShaderCreateInfo* info)
-{
-    PalAdapterFeatures features = device->features;
-
-    for (uint32_t i = 0; i < info->entryCount; i++) {
-        PalShaderEntryInfo* entry = &info->entries[i];
-
-        switch (entry->stage) {
-        case PAL_SHADER_STAGE_GEOMETRY: {
-            if (!(features & PAL_ADAPTER_FEATURE_GEOMETRY_SHADER)) {
-                return PAL_FALSE;
-            }
-            break;
-        }
-
-        case PAL_SHADER_STAGE_MESH:
-        case PAL_SHADER_STAGE_TASK: {
-            if (!(features & PAL_ADAPTER_FEATURE_MESH_SHADER)) {
-                return PAL_FALSE;
-            }
-            break;
-        }
-
-        case PAL_SHADER_STAGE_TESSELLATION_CONTROL:
-        case PAL_SHADER_STAGE_TESSELLATION_EVALUATION: {
-            if (!(features & PAL_ADAPTER_FEATURE_TESSELLATION_SHADER)) {
-                return PAL_FALSE;
-            }
-            break;
-        }
-
-        case PAL_SHADER_STAGE_RAYGEN:
-        case PAL_SHADER_STAGE_CLOSEST_HIT:
-        case PAL_SHADER_STAGE_ANY_HIT:
-        case PAL_SHADER_STAGE_MISS:
-        case PAL_SHADER_STAGE_INTERSECTION:
-        case PAL_SHADER_STAGE_CALLABLE: {
-            if (!(features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
-                return PAL_FALSE;
-            }
-            break;
-        }
-        }
-    }
-
-    return PAL_TRUE;
-}
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -139,7 +89,7 @@ PalResult PAL_CALL createShaderVk(
 {
     DeviceVk* deviceVk = (DeviceVk*)device;
 
-    if (!checkShaderStageSupport(deviceVk, info)) {
+    if (!checkShaderStageSupport(deviceVk->features, info)) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 

@@ -180,6 +180,7 @@ typedef struct DeviceD3D12 {
     PalBool canFenceReset;
     PalBool loggedDRED;
     IDXGIAdapter4* adapter;
+    PalAdapterFeatures features;
     ID3D12CommandSignature* meshSignature;
     ID3D12CommandSignature* drawIndexedSignature;
     ID3D12CommandSignature* drawSignature;

@@ -28,17 +28,57 @@
 PalResult PAL_CALL createShaderD3D12(
     PalDevice* device,
     const PalShaderCreateInfo* info,
-    PalShader** outShader)
+    PalShader** shader)
 {
-    (void)device;
-    (void)info;
-    (void)outShader;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    DeviceD3D12* deviceDx = (DeviceD3D12*)device;
+    ShaderD3D12* shaderDx = nullptr;
+    void* bytecode = nullptr;
+
+    if (!checkShaderStageSupport(deviceDx->features, info)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    shaderDx = palAllocate(g_D3D12.allocator, sizeof(ShaderD3D12), 0);
+    if (!shaderDx) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+    memset(shaderDx, 0, sizeof(ShaderD3D12));
+
+    bytecode = palAllocate(g_D3D12.allocator, info->codeSize, 0);
+    if (!bytecode) {
+        palFree(g_D3D12.allocator, shaderDx);
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    shaderDx->entries = palAllocate(g_D3D12.allocator, sizeof(ShaderEntry) * info->entryCount, 0);
+    if (!shaderDx->entries) {
+        palFree(g_D3D12.allocator, bytecode);
+        palFree(g_D3D12.allocator, shaderDx);
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    for (uint32_t i = 0; i < info->entryCount; i++) {
+        ShaderEntry* entry = &shaderDx->entries[i];
+        convertToWcharD3D12(info->entries[i].entryName, entry->entryName);
+        entry->patchControlPoints = info->entries[i].patchControlPoints;
+        entry->stage = info->entries[i].stage;
+    }
+
+    memcpy(bytecode, info->code, info->codeSize);
+    shaderDx->byteCode.pShaderBytecode = bytecode;
+    shaderDx->byteCode.BytecodeLength = info->codeSize;
+
+    shaderDx->entryCount = info->entryCount;
+    *shader = (PalShader*)shaderDx;
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyShaderD3D12(PalShader* shader)
 {
-    (void)shader;
+    ShaderD3D12* shaderDx = (ShaderD3D12*)shader;
+    palFree(g_D3D12.allocator, (void*)shaderDx->byteCode.pShaderBytecode);
+    palFree(g_D3D12.allocator, shaderDx->entries);
+    palFree(g_D3D12.allocator, shaderDx);
 }
 
 void PAL_CALL queryMeshShaderCapabilitiesD3D12(
@@ -46,7 +86,19 @@ void PAL_CALL queryMeshShaderCapabilitiesD3D12(
     PalMeshShaderCapabilities* caps)
 {
     (void)device;
-    (void)caps;
+
+    caps->maxOutputPrimitives = 256;
+    caps->maxOutputVertices = 256;
+    caps->maxWorkGroupInvocations = 128;
+    caps->maxTaskWorkGroupInvocations = 128;
+
+    caps->maxWorkGroupCount[0] = 65535;
+    caps->maxWorkGroupCount[1] = 65535;
+    caps->maxWorkGroupCount[2] = 65535;
+
+    caps->maxTaskWorkGroupCount[0] = 65535;
+    caps->maxTaskWorkGroupCount[1] = 65535;
+    caps->maxTaskWorkGroupCount[2] = 65535;
 }
 
 #endif // PAL_HAS_D3D12_BACKEND
