@@ -25,6 +25,10 @@
 
 #if PAL_HAS_D3D12_BACKEND
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
 static PalImageUsages getFormatUsages(const D3D12_FEATURE_DATA_FORMAT_SUPPORT* support)
 {
     PalImageUsages usages = getFormatUsages(support->Support1);
@@ -75,6 +79,10 @@ static PalSampleCount getMaxFormatSampleCount(
         return PAL_SAMPLE_COUNT_1;
     }
 }
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
 
 void PAL_CALL enumerateFormatsD3D12(
     PalAdapter* adapter,

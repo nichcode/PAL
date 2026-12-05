@@ -258,7 +258,6 @@ typedef struct SwapchainD3D12 {
 
 typedef struct FenceD3D12 {
     void* reserved;
-    PalBool isTimeline;
     PalBool canReset;
     UINT64 value;
     ID3D12Fence* handle;
@@ -268,7 +267,6 @@ typedef struct FenceD3D12 {
 typedef struct SemaphoreD3D12 {
     void* reserved;
     PalBool isTimeline;
-    PalBool canReset;
     UINT64 value;
     ID3D12Fence* handle;
     HANDLE event;
