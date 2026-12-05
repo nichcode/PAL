@@ -197,6 +197,7 @@ void PAL_CALL getBufferMemoryRequirementsD3D12(
     allocationInfo = *device->lpVtbl->GetResourceAllocationInfo(device, &__ret, 0, 1, &bufferDx->desc);
 
     requirements->supportedMemoryTypes = getSupportedMemoryTypes(bufferDx->usages);
+    requirements->memoryMask = PAL_D3D12_HEAP_MASK_ALLOW_ONLY_BUFFERS;
     requirements->alignment = allocationInfo.Alignment;
     requirements->size = allocationInfo.SizeInBytes;
 }

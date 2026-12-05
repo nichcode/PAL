@@ -138,6 +138,16 @@ void PAL_CALL getImageMemoryRequirementsD3D12(
     allocationInfo = *device->lpVtbl->GetResourceAllocationInfo(device, &__ret, 0, 1, &imageDx->desc);
 
     requirements->supportedMemoryTypes = (1u << PAL_MEMORY_TYPE_GPU_ONLY);
+    if (imageDx->desc.Flags & (D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET | D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL)) {
+        requirements->memoryMask = PAL_D3D12_HEAP_MASK_ALLOW_ONLY_RT_DS_TEXTURES;
+    } else {
+        requirements->memoryMask = PAL_D3D12_HEAP_MASK_ALLOW_ONLY_NON_RT_DS_TEXTURES;
+    }
+
+    if (imageDx->desc.SampleDesc.Count > 1) {
+        requirements->memoryMask |= PAL_D3D12_HEAP_MASK_MSAA_ALIGNMENT;
+    }
+
     requirements->alignment = allocationInfo.Alignment;
     requirements->size = allocationInfo.SizeInBytes;
 }
