@@ -183,6 +183,10 @@ void PAL_CALL shutdownGraphicsD3D12(void)
 {
     if (g_D3D12.adapters) {
         for (int i = 0; i < g_D3D12.adapterCount; i++) {
+            if (g_D3D12.adapters[i].tmpDevice) {
+                g_D3D12.adapters[i].tmpDevice->lpVtbl->Release(g_D3D12.adapters[i].tmpDevice);
+            }
+            
             if (g_D3D12.adapters[i].handle) {
                 g_D3D12.adapters[i].handle->lpVtbl->Release(g_D3D12.adapters[i].handle);
             }
