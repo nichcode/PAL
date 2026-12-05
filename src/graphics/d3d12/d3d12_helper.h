@@ -389,8 +389,8 @@ typedef struct D3D12 {
     uint32_t adapterCount;
     uint32_t severityCount;
     uint32_t categoryCount;
-    HMODULE handle;
-    HMODULE dxgi;
+    PalLibrary* d3d12;
+    PalLibrary* dxgi;
     AdapterD3D12* adapters;
     IDXGIFactory6* factory;
 
@@ -461,6 +461,8 @@ extern IID g_IID_StateObject;
 extern IID g_IID_Resource;
 extern IID g_IID_StateObjectProps;
 extern IID g_IID_Fence;
+extern IID g_IID_DREDSettings;
+extern IID g_IID_DREDData;
 
 extern D3D12 g_D3D12;
 
