@@ -95,4 +95,17 @@ const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count);
 /** Gets all active backends registered during initialization. */
 const GraphicsBackend* graphicsGetBackends(uint32_t* count);
 
+static inline uint64_t toNanoseconds(uint64_t timeout)
+{
+    if (timeout == 0) {
+        return 0;
+    }
+
+    if (timeout == PAL_INFINITE || timeout > (UINT64_MAX / 1000000ULL)) {
+        return UINT64_MAX;
+    }
+
+    return timeout * 1000000ULL;
+}
+
 #endif // GRAPHICS_PLATFORM_H

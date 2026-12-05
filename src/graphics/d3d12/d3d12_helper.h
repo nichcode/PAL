@@ -31,6 +31,7 @@
 #include "pal2/graphics/shader.h"
 
 #include "graphics/linear_allocator.h"
+#include "graphics/platform.h"
 #include "pal2/graphics/descriptor.h"
 #include "pal2/graphics/pipeline.h"
 
@@ -408,8 +409,8 @@ typedef struct D3D12 {
 PalResult makeResultD3D12(HRESULT result);
 DXGI_FORMAT formatToD3D12(PalFormat format);
 D3D12_COMPARISON_FUNC compareOpToD3D12(PalCompareOp op);
-
 D3D12_SHADING_RATE_COMBINER combinerOpsToD3D12(PalFragmentShadingRateCombinerOp op);
+
 D3D12_SHADING_RATE shadingRateToD3D12(PalFragmentShadingRate rate);
 uint32_t getFormatSizeD3D12(PalFormat format);
 DXGI_FORMAT vertexTypeToD3D12(PalVertexType type);
@@ -417,7 +418,6 @@ D3D12_RAYTRACING_INSTANCE_FLAGS instanceFlagsToD3D12(PalAccelerationStructureIns
 uint32_t samplesToD3D12(PalSampleCount count);
 
 void fillBuildInfoD3D12(
-    PalBool getBuildSize,
     PalAccelerationStructureBuildInfo* info,
     D3D12_RAYTRACING_GEOMETRY_DESC* geometries,
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC* buildInfo);
