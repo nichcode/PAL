@@ -288,8 +288,8 @@ typedef struct CommandBufferD3D12 {
     PalBool primary;
     ID3D12Resource* stagingBuffer;
     ID3D12Resource* buffer;
-    ID3D12CommandAllocator* allocator;
-    PalLinearAllocator linearAllocator;
+    ID3D12CommandAllocator* allocatorDx;
+    PalLinearAllocator allocator;
     void* pipeline;
     DeviceD3D12* device;
     ID3D12GraphicsCommandList6* handle;
