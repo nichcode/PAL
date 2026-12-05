@@ -25,26 +25,6 @@
 
 #if PAL_HAS_D3D12_BACKEND
 
-/* =========================================================================
- * Helper
- * ========================================================================= */
-
-static inline HANDLE win32CreateEvent(void)
-{
-    return CreateEvent(nullptr, FALSE, FALSE, nullptr);
-}
-
-static inline void win32DestroyEvent(HANDLE event)
-{
-    if (event) {
-        CloseHandle(event);
-    }
-}
-
-/* =========================================================================
- * API
- * ========================================================================= */
-
 PalResult PAL_CALL createFenceD3D12(
     PalDevice* device,
     PalBool signaled,

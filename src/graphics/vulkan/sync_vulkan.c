@@ -69,7 +69,7 @@ PalResult PAL_CALL waitFenceVk(
     uint64_t timeout)
 {
     FenceVk* fenceVk = (FenceVk*)fence;
-    uint64_t timeInNano = toNanoseconds(timeout);
+    uint64_t timeInNano = toNanosecondsVk(timeout);
 
     VkResult result = g_Vk.waitFence(fenceVk->device->handle, 1, &fenceVk->handle, VK_TRUE, timeInNano);
     if (result != VK_SUCCESS) {
@@ -159,7 +159,7 @@ PalResult PAL_CALL waitSemaphoreVk(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
-    uint64_t timeInNano = toNanoseconds(timeout);
+    uint64_t timeInNano = toNanosecondsVk(timeout);
 
     VkSemaphoreWaitInfo waitInfo = {0};
     waitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;

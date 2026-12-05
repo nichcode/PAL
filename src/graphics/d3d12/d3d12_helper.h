@@ -31,7 +31,6 @@
 #include "pal2/graphics/shader.h"
 
 #include "graphics/linear_allocator.h"
-#include "graphics/platform.h"
 #include "pal2/graphics/descriptor.h"
 #include "pal2/graphics/pipeline.h"
 
@@ -437,6 +436,18 @@ uint64_t getDescriptorHandleD3D12(
     uint64_t baseOffset);
 
 void pollMessagesD3D12(DeviceD3D12* device);
+
+static inline HANDLE win32CreateEvent(void)
+{
+    return CreateEvent(nullptr, FALSE, FALSE, nullptr);
+}
+
+static inline void win32DestroyEvent(HANDLE event)
+{
+    if (event) {
+        CloseHandle(event);
+    }
+}
 
 extern IID g_IID_Device;
 extern IID g_IID_Adapter;

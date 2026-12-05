@@ -197,7 +197,7 @@ PalResult PAL_CALL getNextSwapchainImageVk(
         semaphoreHandle = semaphoreVk->handle;
     }
 
-    uint64_t timeInNano = toNanoseconds(info->timeout);
+    uint64_t timeInNano = toNanosecondsVk(info->timeout);
     VkResult result = swapchainVk->device->acquireNextImage(
         swapchainVk->device->handle,
         swapchainVk->handle,
