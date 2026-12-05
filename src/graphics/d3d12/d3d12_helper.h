@@ -416,7 +416,7 @@ D3D12_RAYTRACING_INSTANCE_FLAGS instanceFlagsToD3D12(PalAccelerationStructureIns
 uint32_t samplesToD3D12(PalSampleCount count);
 
 void fillBuildInfoD3D12(
-    PalAccelerationStructureBuildInfo* info,
+    const PalAccelerationStructureBuildInfo* info,
     D3D12_RAYTRACING_GEOMETRY_DESC* geometries,
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC* buildInfo);
 
