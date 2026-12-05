@@ -685,6 +685,9 @@ typedef struct PalPipelineLayoutCreateInfo {
  *
  * This struct is used only during @ref palCreateGraphicsPipeline() and may be
  * discarded after the function returns.
+ * 
+ * Each shader in `shaders` must target a unique graphics pipeline stage
+ * (at most one shader per stage).
  *
  * Uninitialized fields may result in undefined behavior.
  *

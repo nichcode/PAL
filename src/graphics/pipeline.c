@@ -63,6 +63,10 @@ PalResult PAL_CALL palCreateGraphicsPipeline(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (info->shaderCount > 7) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
     PalResult result;
     PalPipeline* backendPipeline = nullptr;
     result = device->backend->vtbl1->createGraphicsPipeline(device, info, &backendPipeline);

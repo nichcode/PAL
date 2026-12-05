@@ -25,6 +25,25 @@
 
 #if PAL_HAS_D3D12_BACKEND
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
+static void convertToWchar(
+    const char* src,
+    wchar_t dst[PAL_SHADER_ENTRY_NAME_SIZE])
+{
+    int i = 0;
+    for (; i < PAL_SHADER_ENTRY_NAME_SIZE - 1 && src[i]; i++) {
+        dst[i] = (wchar_t)src[i];
+    }
+    dst[i] = L'\0';
+}
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
+
 PalResult PAL_CALL createShaderD3D12(
     PalDevice* device,
     const PalShaderCreateInfo* info,
@@ -59,7 +78,7 @@ PalResult PAL_CALL createShaderD3D12(
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
         ShaderEntry* entry = &shaderDx->entries[i];
-        convertToWcharD3D12(info->entries[i].entryName, entry->entryName);
+        convertToWchar(info->entries[i].entryName, entry->entryName);
         entry->patchControlPoints = info->entries[i].patchControlPoints;
         entry->stage = info->entries[i].stage;
     }
