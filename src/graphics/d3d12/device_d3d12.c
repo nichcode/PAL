@@ -314,6 +314,10 @@ static void destroyDeviceResources(DeviceD3D12* deviceDx)
  * API
  * ========================================================================= */
 
+uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
+    PalAdapter* adapter,
+    PalShaderFormats shaderFormat);
+
 PalResult PAL_CALL createDeviceD3D12(
     PalAdapter* adapter,
     PalAdapterFeatures features,
@@ -413,7 +417,7 @@ void PAL_CALL destroyDeviceD3D12(PalDevice* device)
 uint32_t PAL_CALL getDeviceLostReasonD3D12(PalDevice* device)
 {
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
-    return deviceDx->handle->lpVtbl->GetDeviceRemovedReason(deviceDx->handle);
+    return (uint32_t)deviceDx->handle->lpVtbl->GetDeviceRemovedReason(deviceDx->handle);
 }
 
 #endif // PAL_HAS_D3D12_BACKEND

@@ -30,6 +30,7 @@
 #include "pal2/graphics/image.h"
 #include "pal2/graphics/queue.h"
 
+#include "graphics/platform.h"
 #include "pal2/graphics/pipeline.h"
 #include "pal2/graphics/descriptor.h"
 #include "graphics/linear_allocator.h"

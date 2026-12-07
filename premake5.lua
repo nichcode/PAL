@@ -110,7 +110,10 @@ workspace(workspaceName)
             if _OPTIONS["compiler"] == "clang" then
                 toolset("clang")
 
-                mingwFlags = { "-target x86_64-w64-windows-gnu" }
+                mingwFlags = {
+                    "-target x86_64-w64-windows-gnu",
+                    "-fdiagnostics-absolute-paths"
+                }
                 if gccBasePath ~= "" then
                     table.insert(mingwFlags, "-I" .. gccBasePath .. "/include")
                     table.insert(mingwFlags, "-I" .. gccBasePath .. "/ucrt/include")
@@ -130,6 +133,7 @@ workspace(workspaceName)
                 intellisenseMode = "windows-clang-x64"
                 compilerPath = getCommandOutput("where clang.exe 2>nul") or ""
             else
+                buildoptions { "-ffile-prefix-map=../../=" .. _MAIN_SCRIPT_DIR .. "/" }
                 intellisenseMode = "gcc-x64"
                 compilerPath = gccPath or ""
             end
@@ -137,9 +141,11 @@ workspace(workspaceName)
             -- Linux
             if _OPTIONS["compiler"] == "clang" then
                 toolset("clang")
+                buildoptions { "-fdiagnostics-absolute-paths" }
                 intellisenseMode = "linux-clang-x64"
                 compilerPath = "/usr/bin/clang"
             else
+                buildoptions { "-ffile-prefix-map=../../=" .. _MAIN_SCRIPT_DIR .. "/" }
                 intellisenseMode = "linux-gcc-x64"
                 compilerPath = "/usr/bin/gcc"
             end
@@ -167,7 +173,8 @@ workspace(workspaceName)
 
         buildoptions {
             "/W4",
-            "/WX"
+            "/WX",
+            "/FC"
         }
 
         disablewarnings {

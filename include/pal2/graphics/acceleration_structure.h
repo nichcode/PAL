@@ -160,6 +160,7 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
 #define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD (1U << 0) /**< Prefer faster build times. */
 #define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_TRACE (1U << 1) /**< Prefer faster ray traversal. */
 #define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_LOW_MEMORY (1U << 2) /**< Prefer a smaller memory footprint. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE (1U << 3) /**< Allow update builds. */
 /** @} */
 
 /**

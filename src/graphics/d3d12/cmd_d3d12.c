@@ -514,9 +514,9 @@ void PAL_CALL cmdCopyBufferToImageD3D12(
             cmdBufferDx->handle->lpVtbl->CopyTextureRegion(
                 cmdBufferDx->handle,
                 &dstLocation,
-                copyInfo->imageOffsetX,
-                copyInfo->imageOffsetY,
-                copyInfo->imageOffsetZ,
+                (UINT)copyInfo->imageOffsetX,
+                (UINT)copyInfo->imageOffsetY,
+                (UINT)copyInfo->imageOffsetZ,
                 &srcLocation,
                 &box);
         }
@@ -542,12 +542,12 @@ void PAL_CALL cmdCopyImageD3D12(
     srcLocation.pResource = srcImage->handle;
 
     D3D12_BOX box = {0};
-    box.left = copyInfo->srcOffsetX;
-    box.top = copyInfo->srcOffsetY;
-    box.front = copyInfo->srcOffsetZ;
-    box.right = copyInfo->srcOffsetX + copyInfo->width;
-    box.bottom = copyInfo->srcOffsetY + copyInfo->height;
-    box.back = copyInfo->srcOffsetZ + copyInfo->depth;
+    box.left = (UINT)copyInfo->srcOffsetX;
+    box.top = (UINT)copyInfo->srcOffsetY;
+    box.front = (UINT)copyInfo->srcOffsetZ;
+    box.right = (UINT)copyInfo->srcOffsetX + copyInfo->width;
+    box.bottom = (UINT)copyInfo->srcOffsetY + copyInfo->height;
+    box.back = (UINT)copyInfo->srcOffsetZ + copyInfo->depth;
 
     uint32_t planeCount = 1;
     uint32_t layerCount = copyInfo->arrayLayerCount;
@@ -578,9 +578,9 @@ void PAL_CALL cmdCopyImageD3D12(
             cmdBufferDx->handle->lpVtbl->CopyTextureRegion(
                 cmdBufferDx->handle,
                 &dstLocation,
-                copyInfo->dstOffsetX,
-                copyInfo->dstOffsetY,
-                copyInfo->dstOffsetZ,
+                (UINT)copyInfo->dstOffsetX,
+                (UINT)copyInfo->dstOffsetY,
+                (UINT)copyInfo->dstOffsetZ,
                 &srcLocation,
                 &box);
         }

@@ -173,8 +173,8 @@ PalResult PAL_CALL createSwapchainD3D12(
 
     RECT windowRect;
     GetClientRect((HWND)surfaceDx->handle, &windowRect);
-    swapchainDx->windowWidth = windowRect.right - windowRect.left;
-    swapchainDx->windowHeight = windowRect.bottom - windowRect.top;
+    swapchainDx->windowWidth = (uint32_t)(windowRect.right - windowRect.left);
+    swapchainDx->windowHeight = (uint32_t)(windowRect.bottom - windowRect.top);
 
     swapchainDx->surface = surfaceDx;
     swapchainDx->device = deviceDx;
@@ -270,8 +270,8 @@ PalResult PAL_CALL presentSwapchainD3D12(
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 
-    uint32_t w = windowRect.right - windowRect.left;
-    uint32_t h = windowRect.bottom - windowRect.top;
+    uint32_t w = (uint32_t)(windowRect.right - windowRect.left);
+    uint32_t h = (uint32_t)(windowRect.bottom - windowRect.top);
     if (w != swapchainDx->windowWidth || h != swapchainDx->windowHeight) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_DATE, PAL_RESULT_SOURCE_D3D12, 0);
     }

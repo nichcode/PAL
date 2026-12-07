@@ -30,6 +30,7 @@
 #include "pal2/graphics/queue.h"
 #include "pal2/graphics/shader.h"
 
+#include "graphics/platform.h"
 #include "graphics/linear_allocator.h"
 #include "pal2/graphics/descriptor.h"
 #include "pal2/graphics/pipeline.h"
@@ -462,29 +463,29 @@ static inline void win32DestroyEvent(HANDLE event)
     }
 }
 
-extern IID g_IID_Device;
-extern IID g_IID_Adapter;
-extern IID g_IID_Factory;
-extern IID g_IID_Debug;
-extern IID g_IID_Debug1;
-extern IID g_IID_InfoQueue;
-extern IID g_IID_Heap;
-extern IID g_IID_Queue;
-extern IID g_IID_Swapchain;
-extern IID g_IID_CommandAllocator;
-extern IID g_IID_CommandList;
-extern IID g_IID_CommandList6;
-extern IID g_IID_CommandSignature;
-extern IID g_IID_DescriptorHeap;
-extern IID g_IID_RootSignature;
-extern IID g_IID_Device5;
-extern IID g_IID_PipelineState;
-extern IID g_IID_StateObject;
-extern IID g_IID_Resource;
-extern IID g_IID_StateObjectProps;
-extern IID g_IID_Fence;
-extern IID g_IID_DREDSettings;
-extern IID g_IID_DREDData;
+extern const IID g_IID_Device;
+extern const IID g_IID_Adapter;
+extern const IID g_IID_Factory;
+extern const IID g_IID_Debug;
+extern const IID g_IID_Debug1;
+extern const IID g_IID_InfoQueue;
+extern const IID g_IID_Heap;
+extern const IID g_IID_Queue;
+extern const IID g_IID_Swapchain;
+extern const IID g_IID_CommandAllocator;
+extern const IID g_IID_CommandList;
+extern const IID g_IID_CommandList6;
+extern const IID g_IID_CommandSignature;
+extern const IID g_IID_DescriptorHeap;
+extern const IID g_IID_RootSignature;
+extern const IID g_IID_Device5;
+extern const IID g_IID_PipelineState;
+extern const IID g_IID_StateObject;
+extern const IID g_IID_Resource;
+extern const IID g_IID_StateObjectProps;
+extern const IID g_IID_Fence;
+extern const IID g_IID_DREDSettings;
+extern const IID g_IID_DREDData;
 
 extern D3D12 g_D3D12;
 

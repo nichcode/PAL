@@ -211,7 +211,7 @@ static PalBool testBuildAndUpdateExecution(GraphicsTestEnv* env)
         -0.5f,
         0.0f,
     };
-    
+
     const uint32_t indices[3] = {
         0,
         1,
@@ -422,6 +422,9 @@ static PalBool testBuildAndUpdateExecution(GraphicsTestEnv* env)
     tlasBuildInfo.src = tlas;
     tlasBuildInfo.dst = tlas;
     tlasBuildInfo.buildMode = PAL_ACCELERATION_STRUCTURE_BUILD_MODE_UPDATE;
+    tlasBuildInfo.buildHints = PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD |
+                               PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE;
+
     palCmdBuildAccelerationStructure(env->cmdBuffer, &tlasBuildInfo);
 
     if (!submitAndWaitCommands(env)) {

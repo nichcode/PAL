@@ -31,7 +31,22 @@
 
 static PalImageUsages getFormatUsages(const D3D12_FEATURE_DATA_FORMAT_SUPPORT* support)
 {
-    PalImageUsages usages = getFormatUsages(support->Support1);
+    PalImageUsages usages = 0;
+    if (support->Support1 & D3D12_FORMAT_SUPPORT1_RENDER_TARGET) {
+        usages |= PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+    }
+
+    if (support->Support1 & D3D12_FORMAT_SUPPORT1_DEPTH_STENCIL) {
+        usages |= PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT;
+    }
+
+    if (support->Support1 & D3D12_FORMAT_SUPPORT1_SHADER_SAMPLE) {
+        usages |= PAL_IMAGE_USAGE_SAMPLED;
+    }
+
+    usages |= PAL_IMAGE_USAGE_TRANSFER_DST;
+    usages |= PAL_IMAGE_USAGE_TRANSFER_SRC;
+
     if ((support->Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE) ||
         (support->Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD)) {
         usages |= PAL_IMAGE_USAGE_STORAGE;
@@ -121,11 +136,7 @@ void PAL_CALL enumerateFormatsD3D12(
             }
             PalFormatInfo* fmtInfo = &formats[fmtCount++];
             fmtInfo->format = (PalFormat)i;
-            fmtInfo->usages = getFormatUsages(support.Support1);
-            if ((support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE) ||
-                (support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD)) {
-                fmtInfo->usages |= PAL_IMAGE_USAGE_STORAGE;
-            }
+            fmtInfo->usages = getFormatUsages(&support);
             fmtInfo->sampleCount = getMaxFormatSampleCount(device, fmt);
 
         } else {
@@ -182,13 +193,7 @@ PalImageUsages PAL_CALL queryFormatImageUsagesD3D12(
         return 0;
     }
 
-    PalImageUsages usages = getFormatUsages(support.Support1);
-    if (support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE ||
-        support.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD) {
-        usages |= PAL_IMAGE_USAGE_STORAGE;
-    }
-
-    return usages;
+    return getFormatUsages(&support);
 }
 
 PalSampleCount PAL_CALL queryFormatSampleCountD3D12(

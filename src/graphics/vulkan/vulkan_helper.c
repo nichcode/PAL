@@ -676,7 +676,7 @@ void fillBuildInfoVk(
 
                 const PalGeometryDataTriangle* tmpData = info->geometries[i].data;
                 data->vertexData.deviceAddress = tmpData->vertexBufferAddress;
-                data->maxVertex = tmpData->vertexCount - 1;
+                data->maxVertex = tmpData.vertexCount ? tmpData->vertexCount - 1 : 0;
                 data->vertexFormat = vertexTypeToVk(tmpData->vertexType);
                 data->vertexStride = tmpData->vertexStride;
                 data->transformData.deviceAddress = tmpData->transformBufferAddress;
@@ -689,6 +689,7 @@ void fillBuildInfoVk(
                 } else {
                     data->indexType = VK_INDEX_TYPE_UINT16;
                 }
+
             } else if (info->geometries[i].type == PAL_GEOMETRY_TYPE_AABBS) {
                 geometry->geometryType = VK_GEOMETRY_TYPE_AABBS_KHR;
                 VkAccelerationStructureGeometryAabbsDataKHR* data = &geometry->geometry.aabbs;
@@ -720,6 +721,10 @@ void fillBuildInfoVk(
     outBuildInfo->flags = 0;
     if (info->buildHints & PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD) {
         outBuildInfo->flags |= VK_BUILD_ACCELERATION_STRUCTURE_PREFER_FAST_BUILD_BIT_KHR;
+    }
+
+    if (info->buildHints & PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE) {
+        outBuildInfo->flags |= VK_BUILD_ACCELERATION_STRUCTURE_ALLOW_UPDATE_BIT_KHR;
     }
 
     if (info->buildHints & PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_TRACE) {

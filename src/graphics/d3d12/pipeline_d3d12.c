@@ -547,7 +547,7 @@ static void fillGraphicsPipelineStatesD3D12(
         frontDesc->StencilFailOp = stencilOpToD3D12(front->failOp);
         frontDesc->StencilPassOp = stencilOpToD3D12(front->passOp);
         depthStencilStream->desc.DepthFunc = compareOpToD3D12(state->compareOp);
-        depthStencilStream->desc.DepthEnable = state->enableDepthTest;
+        depthStencilStream->desc.DepthEnable = (WINBOOL)state->enableDepthTest;
 
         depthStencilStream->desc.StencilEnable = state->enableStencilTest;
         depthStencilStream->desc.DepthWriteMask = state->enableDepthWrite ? D3D12_DEPTH_WRITE_MASK_ALL
@@ -558,12 +558,12 @@ static void fillGraphicsPipelineStatesD3D12(
     *totalSize += sizeof(BlendStream);
     blendStream->type = D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_BLEND;
     blendStream->desc.IndependentBlendEnable = TRUE;
-    blendStream->desc.AlphaToCoverageEnable = alphaToCoverageEnable;
+    blendStream->desc.AlphaToCoverageEnable = (WINBOOL)alphaToCoverageEnable;
 
     for (uint32_t i = 0; i < info->colorBlendAttachmentCount; i++) {
         D3D12_RENDER_TARGET_BLEND_DESC* tmp = &blendStream->desc.RenderTarget[i];
         PalColorBlendAttachment* desc = &info->colorBlendAttachments[i];
-        tmp->BlendEnable = desc->enableBlend;
+        tmp->BlendEnable = (WINBOOL)desc->enableBlend;
         tmp->BlendOpAlpha = blendOpToD3D12(desc->alphaBlendOp);
         tmp->BlendOp = blendOpToD3D12(desc->colorBlendOp);
 
