@@ -367,9 +367,9 @@ void PAL_CALL cmdBeginRenderingD3D12(
         D3D12_RENDER_PASS_ENDING_ACCESS* stencilEnd = &depthStencilAttachment.StencilEndingAccess;
 
         depthBegin->Clear.ClearValue.DepthStencil.Depth = desc->clearValue.depth;
-        depthBegin->Clear.ClearValue.DepthStencil.Stencil = desc->clearValue.stencil;
+        depthBegin->Clear.ClearValue.DepthStencil.Stencil = (UINT8)desc->clearValue.stencil;
         stencilBegin->Clear.ClearValue.DepthStencil.Depth = desc->clearValue.depth;
-        stencilBegin->Clear.ClearValue.DepthStencil.Stencil = desc->clearValue.stencil;
+        stencilBegin->Clear.ClearValue.DepthStencil.Stencil = (UINT8)desc->clearValue.stencil;
 
         if (desc->loadOp == PAL_LOAD_OP_CLEAR) {
             depthBegin->Type = D3D12_RENDER_PASS_BEGINNING_ACCESS_TYPE_CLEAR;
@@ -615,12 +615,12 @@ void PAL_CALL cmdCopyImageToBufferD3D12(
     footPrint->Footprint.RowPitch = (UINT)rowPitch;
 
     D3D12_BOX box = {0};
-    box.left = copyInfo->imageOffsetX;
-    box.top = copyInfo->imageOffsetY;
-    box.front = copyInfo->imageOffsetZ;
-    box.right = copyInfo->imageOffsetX + copyInfo->imageWidth;
-    box.bottom = copyInfo->imageOffsetY + copyInfo->imageHeight;
-    box.back = copyInfo->imageOffsetZ + copyInfo->imageDepth;
+    box.left = (UINT)copyInfo->imageOffsetX;
+    box.top = (UINT)copyInfo->imageOffsetY;
+    box.front = (UINT)copyInfo->imageOffsetZ;
+    box.right = (UINT)copyInfo->imageOffsetX + copyInfo->imageWidth;
+    box.bottom = (UINT)copyInfo->imageOffsetY + copyInfo->imageHeight;
+    box.back = (UINT)copyInfo->imageOffsetZ + copyInfo->imageDepth;
 
     uint32_t planeCount = 1;
     if (copyInfo->imageAspect == PAL_IMAGE_ASPECT_DEPTH_STENCIL) {

@@ -262,13 +262,16 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
         }
 
         void* shaderId = props->lpVtbl->GetShaderIdentifier(props, tmp->entryName);
-        if (stage == PAL_SHADER_STAGE_RAYGEN) {
+        if (stage == PAL_SHADER_STAGE_RAYGEN && raygenHandles) {
             raygenHandles[raygenIndex++] = shaderId;
-        } else if (stage == PAL_SHADER_STAGE_MISS) {
+
+        } else if (stage == PAL_SHADER_STAGE_MISS && missHandles) {
             missHandles[missIndex++] = shaderId;
-        } else if (isHitGroup) {
+
+        } else if (isHitGroup && hitHandles) {
             hitHandles[hitIndex++] = shaderId;
-        } else if (stage == PAL_SHADER_STAGE_CALLABLE) {
+
+        } else if (stage == PAL_SHADER_STAGE_CALLABLE && callableHandles) {
             callableHandles[callableIndex++] = shaderId;
         }
     }

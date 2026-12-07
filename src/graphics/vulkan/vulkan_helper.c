@@ -22,6 +22,8 @@
 
 #include "vulkan_helper.h"
 
+Vulkan g_Vk = {0};
+
 PalResult makeResultVk(VkResult result)
 {
     PalResultCode code = PAL_RESULT_CODE_PLATFORM_FAILURE;
@@ -676,7 +678,7 @@ void fillBuildInfoVk(
 
                 const PalGeometryDataTriangle* tmpData = info->geometries[i].data;
                 data->vertexData.deviceAddress = tmpData->vertexBufferAddress;
-                data->maxVertex = tmpData.vertexCount ? tmpData->vertexCount - 1 : 0;
+                data->maxVertex = tmpData->vertexCount ? tmpData->vertexCount - 1 : 0;
                 data->vertexFormat = vertexTypeToVk(tmpData->vertexType);
                 data->vertexStride = tmpData->vertexStride;
                 data->transformData.deviceAddress = tmpData->transformBufferAddress;

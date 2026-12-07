@@ -28,7 +28,7 @@
 PalResult PAL_CALL createAccelerationStructureD3D12(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
-    PalAccelerationStructure** outAs)
+    PalAccelerationStructure** as)
 {
     (void)device;
 
@@ -45,7 +45,8 @@ PalResult PAL_CALL createAccelerationStructureD3D12(
     asDx->handle = bufferDx->handle;
     asDx->address = asDx->handle->lpVtbl->GetGPUVirtualAddress(asDx->handle);
     asDx->address += info->offset;
-    *outAs = (PalAccelerationStructure*)asDx;
+
+    *as = (PalAccelerationStructure*)asDx;
     return PAL_RESULT_SUCCESS;
 }
 

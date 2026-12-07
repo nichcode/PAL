@@ -128,15 +128,13 @@ function generateTasks()
     write(lines, '        {')
     write(lines, '            "type": "shell",')
     write(lines, '            "label": "%s",', workspaceName)
-    write(lines, '            "options": {')
-    write(lines, '                "cwd": "${workspaceFolder}/build/project"')
-    write(lines, '            },')
-    write(lines, '            "command": "make -j ${input:action}",')
+    write(lines, '            "command": "make -C build/project -j ${input:action}",')
     
     write(lines, '            "problemMatcher": {')
     write(lines, '                "base": "$gcc",')
     write(lines, '                "fileLocation": ["relative", "${workspaceFolder}/build/project"]')
     write(lines, '            },')
+
 
     write(lines, '            "group": {')
     write(lines, '                "kind": "build",')

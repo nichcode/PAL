@@ -314,6 +314,8 @@ static void destroyDeviceResources(DeviceD3D12* deviceDx)
  * API
  * ========================================================================= */
 
+PalAdapterFeatures PAL_CALL getAdapterFeaturesD3D12(PalAdapter* adapter);
+
 uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
     PalAdapter* adapter,
     PalShaderFormats shaderFormat);

@@ -15,8 +15,8 @@
 #include "pal2/graphics/queue.h"
 #include "pal2/graphics/sync.h"
 
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 #define MAX_TEST_ADAPTERS 16
 
@@ -166,7 +166,7 @@ static inline PalBool createGraphicsTestEnv(
             nullptr,
             "Skipping test: no adapter supports required features (0x%llx)",
             (unsigned long long)requiredFeatures);
-            
+
         palShutdownGraphics();
         return PAL_TRUE;
     }
@@ -336,7 +336,9 @@ static inline PalBool createTestBuffer(
     return PAL_TRUE;
 }
 
-static inline void* loadTestShaderFile(const char* path, uint32_t* size)
+static inline void* loadTestShaderFile(
+    const char* path,
+    uint32_t* size)
 {
     if (!path || !size) {
         return nullptr;
@@ -365,7 +367,11 @@ static inline void* loadTestShaderFile(const char* path, uint32_t* size)
         return nullptr;
     }
 
-    rewind(file);
+    clearerr(file);
+    if (fseek(file, 0L, SEEK_SET) != 0) {
+        fclose(file);
+        return nullptr;
+    }
 
     void* buffer = palAllocate(nullptr, (size_t)fileSize, 0);
     if (!buffer) {

@@ -336,8 +336,8 @@ PalResult PAL_CALL resizeSwapchainD3D12(
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 
-    swapchainDx->windowWidth = windowRect.right - windowRect.left;
-    swapchainDx->windowHeight = windowRect.bottom - windowRect.top;
+    swapchainDx->windowWidth = (uint32_t)(windowRect.right - windowRect.left);
+    swapchainDx->windowHeight = (uint32_t)(windowRect.bottom - windowRect.top);
     return PAL_RESULT_SUCCESS;
 }
 

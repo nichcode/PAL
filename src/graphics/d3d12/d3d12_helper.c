@@ -22,6 +22,8 @@
 
 #include "d3d12_helper.h"
 
+D3D12 g_D3D12 = {0};
+
 const IID g_IID_Device = {0xc4fec28f, 0x7966, 0x4e95, {0x9f, 0x94, 0xf4, 0x31, 0xcb, 0x56, 0xc3, 0xb8}};
 const IID g_IID_Adapter = {0x3c8d99d1, 0x4fbf, 0x4181, {0xa8, 0x2c, 0xaf, 0x66, 0xbf, 0x7b, 0xd2, 0x4e}};
 const IID g_IID_Factory = {0xc1b6694f, 0xff09, 0x44a9, {0xb0, 0x3c, 0x77, 0x90, 0x0a, 0x0a, 0x1d, 0x17}};
@@ -180,9 +182,9 @@ PalResult makeResultD3D12(HRESULT result)
     return palMakeResult(code, PAL_RESULT_SOURCE_D3D12, (uint32_t)result);
 }
 
-DXGI_FORMAT formatToD3D12(PalFormat format)
+DXGI_FORMAT formatToD3D12(PalFormat formatMsg)
 {
-    switch (format) {
+    switch (formatMsg) {
     case PAL_FORMAT_R8_UNORM:
         return DXGI_FORMAT_R8_UNORM;
 
@@ -508,9 +510,9 @@ D3D12_SHADING_RATE shadingRateToD3D12(PalFragmentShadingRate rate)
     return D3D12_SHADING_RATE_1X1;
 }
 
-uint32_t getFormatSizeD3D12(PalFormat format)
+uint32_t getFormatSizeD3D12(PalFormat formatMsg)
 {
-    switch (format) {
+    switch (formatMsg) {
     case PAL_FORMAT_R8_UNORM:
     case PAL_FORMAT_R8_SNORM:
     case PAL_FORMAT_R8_UINT:
@@ -1168,16 +1170,30 @@ void pollMessagesD3D12(DeviceD3D12* device)
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, "");
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, "DRED Command List");
 
-                char buffer[256];
-                format(buffer, " Name: %s (%p)", node->pCommandListDebugNameA, (void*)node->pCommandList);
+                uint32_t bufferSize = 256;
+                char buffer[256] = {0};
+
+                formatMsg(
+                    buffer,
+                    bufferSize,
+                    " Name: %s (%p)",
+                    node->pCommandListDebugNameA,
+                    (void*)node->pCommandList);
+
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, buffer);
 
-                format(buffer, " Queue Name: %s (%p)", node->pCommandQueueDebugNameA, (void*)node->pCommandQueue);
+                formatMsg(
+                    buffer,
+                    bufferSize,
+                    " Queue Name: %s (%p)",
+                    node->pCommandQueueDebugNameA,
+                    (void*)node->pCommandQueue);
+
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, buffer);
 
                 for (UINT i = 0; i < node->BreadcrumbCount; i++) {
                     const char* str = breadCrumbOpToString((UINT)node->pCommandHistory[i]);
-                    format(buffer, "Operation: %s", str);
+                    formatMsg(buffer, bufferSize, "Operation: %s", str);
                     g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, buffer);
                 }
 

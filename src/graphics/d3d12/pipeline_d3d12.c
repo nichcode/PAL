@@ -549,7 +549,7 @@ static void fillGraphicsPipelineStatesD3D12(
         depthStencilStream->desc.DepthFunc = compareOpToD3D12(state->compareOp);
         depthStencilStream->desc.DepthEnable = (WINBOOL)state->enableDepthTest;
 
-        depthStencilStream->desc.StencilEnable = state->enableStencilTest;
+        depthStencilStream->desc.StencilEnable = (WINBOOL)state->enableStencilTest;
         depthStencilStream->desc.DepthWriteMask = state->enableDepthWrite ? D3D12_DEPTH_WRITE_MASK_ALL
                                                                           : D3D12_DEPTH_WRITE_MASK_ZERO;
     }
@@ -774,13 +774,20 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
             DescriptorSetBinding* binding = &tmp->bindings[j];
             D3D12_DESCRIPTOR_RANGE1* tmpRange = nullptr;
             if (binding->type == PAL_DESCRIPTOR_TYPE_SAMPLER) {
-                tmpRange = &samplerRanges[samplerIndex++];
+                if (samplerRanges) {
+                    tmpRange = &samplerRanges[samplerIndex++];
+                }
+
             } else {
-                tmpRange = &ranges[rangeIndex++];
+                if (ranges) {
+                    tmpRange = &ranges[rangeIndex++];
+                }
             }
 
-            *tmpRange = binding->range;
-            tmpRange->RegisterSpace = registerSpace;
+            if (tmpRange) {
+                *tmpRange = binding->range;
+                tmpRange->RegisterSpace = registerSpace;
+            }
         }
 
         if (setResourceCount) {
@@ -1254,6 +1261,10 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
         D3D12_DXIL_LIBRARY_DESC* libraryDesc = &tmp.libraryDescs[i];
         libraryDesc->DXILLibrary = shaderDx->byteCode;
 
+        if (!tmp.exportDescs || !pipelineDx->shaderExports) {
+            break; // or handle error
+        }
+
         for (uint32_t j = 0; j < shaderDx->entryCount; j++) {
             D3D12_EXPORT_DESC* exportDesc = &tmp.exportDescs[exportsOffset + j];
             ShaderExport* shaderExport = &pipelineDx->shaderExports[exportsOffset + j];
@@ -1261,7 +1272,10 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
 
             shaderExport->isHitGroup = PAL_FALSE;
             shaderExport->stage = entry->stage;
-            wcscpy(shaderExport->entryName, entry->entryName);
+
+            size_t maxChars = sizeof(shaderExport->entryName) / sizeof(shaderExport->entryName[0]);
+            wcsncpy(shaderExport->entryName, entry->entryName, maxChars - 1);
+            shaderExport->entryName[maxChars - 1] = L'\0';
 
             exportDesc->ExportToRename = nullptr;
             exportDesc->Flags = D3D12_EXPORT_FLAG_NONE;
@@ -1278,25 +1292,33 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
 
     uint32_t localExportIndex = 0;
     uint32_t hitGroupIndex = 0;
+
     for (uint32_t i = 0; i < info->shaderGroupCount; i++) {
         const PalRayTracingShaderGroupCreateInfo* groupInfo = &info->shaderGroups[i];
         if (groupInfo->type == PAL_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL) {
-            if (groupInfo->maxDataSize) {
+            if (groupInfo->maxDataSize && tmp.localExports) {
                 ShaderD3D12* shader = (ShaderD3D12*)info->shaders[groupInfo->generalShaderIndex];
                 ShaderEntry* entry = &shader->entries[groupInfo->generalShaderEntryIndex];
                 tmp.localExports[localExportIndex++] = entry->entryName;
             }
             continue;
         }
-        
+
+        if (!tmp.hitGroups || !pipelineDx->shaderExports || !tmp.subObjects) {
+            break;
+        }
+
         D3D12_HIT_GROUP_DESC* group = &tmp.hitGroups[hitGroupIndex].desc;
         getHitGroupName(hitGroupIndex, tmp.hitGroups[hitGroupIndex].entryName);
 
         ShaderExport* hitGroupExport = &pipelineDx->shaderExports[exportCount++];
-        wcscpy(hitGroupExport->entryName, tmp.hitGroups[hitGroupIndex].entryName);
+        size_t maxChars = sizeof(hitGroupExport->entryName) / sizeof(hitGroupExport->entryName[0]);
+        wcsncpy(hitGroupExport->entryName, tmp.hitGroups[hitGroupIndex].entryName, maxChars - 1);
+        hitGroupExport->entryName[maxChars - 1] = L'\0';
 
         hitGroupExport->isHitGroup = PAL_TRUE;
         hitGroupExport->stage = PAL_SHADER_STAGE_CLOSEST_HIT;
+        group->Type = D3D12_HIT_GROUP_TYPE_TRIANGLES;
         group->AnyHitShaderImport = nullptr;
         group->ClosestHitShaderImport = nullptr;
         group->IntersectionShaderImport = nullptr;
@@ -1313,7 +1335,7 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
             ShaderEntry* entry = &shader->entries[groupInfo->anyHitShaderEntryIndex];
             group->AnyHitShaderImport = entry->entryName;
         }
-        
+
         if (groupInfo->closestHitShaderIndex != PAL_UNUSED_SHADER_INDEX) {
             ShaderD3D12* shader = (ShaderD3D12*)info->shaders[groupInfo->closestHitShaderIndex];
             ShaderEntry* entry = &shader->entries[groupInfo->closestHitShaderEntryIndex];
@@ -1326,7 +1348,7 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
             group->IntersectionShaderImport = entry->entryName;
         }
 
-        if (groupInfo->maxDataSize) {
+        if (groupInfo->maxDataSize && tmp.localExports) {
             tmp.localExports[localExportIndex++] = group->HitGroupExport;
         }
 
@@ -1365,7 +1387,7 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
             tmp.blob->lpVtbl->GetBufferSize(tmp.blob),
             &g_IID_RootSignature,
             (void**)&pipelineDx->localRootSignature);
-            
+
         tmp.blob->lpVtbl->Release(tmp.blob);
         tmp.blob = nullptr;
 
