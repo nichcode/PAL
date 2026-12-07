@@ -1,0 +1,14 @@
+# PAL Custom Graphics Backends Configuration
+# Lines starting with '#' and blank lines are ignored.
+# The master branch will have all the endorsed backends which are tested with the core PAL backends.
+
+# How To Add A Backend For Local Testing Or For Endorsement
+#  1. Create a folder matching the backend name:
+#    - custom_backends/<BackendName>
+#  2. Place the compiled shared library inside the folder:
+#    - Windows: custom_backends/<BackendName>/<BackendName>.dll
+#    - Linux:   custom_backends/<BackendName>/<BackendName>.so
+#  3. Add a README.md inside custom_backends/<BackendName>/ covering:
+#    - Backend overview, general dependencies, and local setup instructions
+#    - Hardware/OS requirements and a link to the backend repository
+#  4. Add an optional CI setup script in custom_backends/<BackendName>/setup.py to install dependencies or software adapters for CI runners.

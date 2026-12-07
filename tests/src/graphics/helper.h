@@ -20,6 +20,11 @@
 
 #define MAX_TEST_ADAPTERS 16
 
+typedef struct TestBackendConfig {
+    char pluginPath[512];
+    char backendName[PAL_ADAPTER_BACKEND_NAME_SIZE];
+} TestBackendConfig;
+
 typedef struct GraphicsTestEnv {
     PalAdapter* adapter;
     PalDevice* device;
