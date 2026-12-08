@@ -4,6 +4,8 @@
 #include "pal2/video/init.h"
 #include "pal2/video/window.h"
 
+#include <string.h>
+
 typedef struct VideoWindowContext {
     PalEventDriver* eventDriver;
     PalWindow* window;
@@ -180,8 +182,15 @@ int main(void)
 {
     palLog(nullptr, "Running surface test...");
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_SWAPCHAIN,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

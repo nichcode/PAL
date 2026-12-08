@@ -1,4 +1,5 @@
 #include "helper.h"
+#include <string.h>
 
 static PalBool testBuildWorkGroupInfo(void)
 {
@@ -514,8 +515,15 @@ int main(void)
     }
     palShutdownGraphics();
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(supportedOptional, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = supportedOptional,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

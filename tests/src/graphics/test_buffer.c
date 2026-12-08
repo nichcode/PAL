@@ -221,9 +221,15 @@ int main(void)
 {
     palLog(nullptr, "Running buffer test...");
 
-    GraphicsTestEnv env;
-    PalAdapterFeatures requireFeatures = PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
-    if (!createGraphicsTestEnv(requireFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

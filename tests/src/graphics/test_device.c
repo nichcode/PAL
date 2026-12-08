@@ -108,52 +108,36 @@ int main(void)
         return -1;
     }
 
-    PalResult result = palInitGraphics(nullptr, nullptr, 0, nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to initialize graphics system", result);
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 
     int ret = 0;
 
-    uint32_t count = 0;
-    result = palEnumerateAdapters(&count, nullptr);
-    if (result != PAL_RESULT_SUCCESS || count == 0) {
-        palLog(nullptr, "No graphics adapters available");
+    if (!testCreateAndDestroyDevice(env.adapter)) {
         ret = -1;
         goto cleanup;
     }
 
-    if (count > MAX_TEST_ADAPTERS) {
-        count = MAX_TEST_ADAPTERS;
-    }
-
-    PalAdapter* adapters[MAX_TEST_ADAPTERS] = {0};
-    result = palEnumerateAdapters(&count, adapters);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to enumerate adapters", result);
+    if (!testUnsupportedFeatureRejected(env.adapter)) {
         ret = -1;
         goto cleanup;
     }
 
-    PalAdapter* adapter = adapters[0];
-
-    if (!testCreateAndDestroyDevice(adapter)) {
-        ret = -1;
-        goto cleanup;
-    }
-
-    if (!testUnsupportedFeatureRejected(adapter)) {
-        ret = -1;
-        goto cleanup;
-    }
-
-    if (!testInvalidArguments(adapter)) {
+    if (!testInvalidArguments(env.adapter)) {
         ret = -1;
         goto cleanup;
     }
 
 cleanup:
-    palShutdownGraphics();
+    destroyGraphicsTestEnv(&env);
     return ret;
 }

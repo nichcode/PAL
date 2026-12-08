@@ -113,47 +113,35 @@ int main(void)
 {
     palLog(nullptr, "Running format test...");
 
-    PalResult result = palInitGraphics(nullptr, nullptr, 0, nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to initialize graphics system", result);
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
+    }
+
+    if (!env.supported) {
+        return 0;
     }
 
     int ret = 0;
 
-    uint32_t count = 0;
-    result = palEnumerateAdapters(&count, nullptr);
-    if (result != PAL_RESULT_SUCCESS || count == 0) {
-        palLog(nullptr, "No graphics adapters available");
+    if (!testEnumerateFormats(env.adapter)) {
         ret = -1;
         goto cleanup;
     }
 
-    if (count > MAX_TEST_ADAPTERS) {
-        count = MAX_TEST_ADAPTERS;
-    }
-
-    PalAdapter* adapters[MAX_TEST_ADAPTERS] = {0};
-    result = palEnumerateAdapters(&count, adapters);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to enumerate adapters", result);
+    if (!testUnsupportedFormats(env.adapter)) {
         ret = -1;
         goto cleanup;
-    }
-
-    for (uint32_t i = 0; i < count; i++) {
-        if (!testEnumerateFormats(adapters[i])) {
-            ret = -1;
-            goto cleanup;
-        }
-
-        if (!testUnsupportedFormats(adapters[i])) {
-            ret = -1;
-            goto cleanup;
-        }
     }
 
 cleanup:
-    palShutdownGraphics();
+    destroyGraphicsTestEnv(&env);
     return ret;
 }

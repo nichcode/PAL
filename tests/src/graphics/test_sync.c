@@ -309,8 +309,15 @@ int main(void)
 
     const PalAdapterFeatures desiredFeatures = PAL_ADAPTER_FEATURE_FENCE_RESET | PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE;
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 
@@ -321,9 +328,12 @@ int main(void)
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(env.adapter) & desiredFeatures;
     if (supportedFeatures != 0) {
         destroyGraphicsTestEnv(&env);
-        if (!createGraphicsTestEnv(supportedFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+
+        createInfo.requiredFeatures = supportedFeatures;
+        if (!createGraphicsTestEnv(&createInfo, &env)) {
             return -1;
         }
+
         if (!env.supported) {
             return 0;
         }

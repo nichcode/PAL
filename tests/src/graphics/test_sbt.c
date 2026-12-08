@@ -297,9 +297,15 @@ int main(void)
 {
     palLog(nullptr, "Running sbt test...");
 
-    PalAdapterFeatures requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(requiredFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

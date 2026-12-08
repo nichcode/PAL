@@ -466,16 +466,24 @@ int main(void)
 {
     palLog(nullptr, "Running descriptor test...");
 
-    PalAdapterFeatures optionalFeatures = PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING;
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(optionalFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 
     if (!env.supported) {
-        if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+        createInfo.requiredFeatures = 0;
+        if (!createGraphicsTestEnv(&createInfo, &env)) {
             return -1;
         }
+
         if (!env.supported) {
             return 0;
         }

@@ -158,8 +158,15 @@ int main(void)
     uint32_t imageCount = 0;
     PalBool videoInitialized = PAL_FALSE;
 
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_SWAPCHAIN,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_FALSE,
+    };
+
     GraphicsTestEnv env = {0};
-    if (!createGraphicsTestEnv(PAL_ADAPTER_FEATURE_SWAPCHAIN, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

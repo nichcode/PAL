@@ -1,5 +1,6 @@
 #include "helper.h"
 #include "pal2/graphics/acceleration_structure.h"
+#include <string.h>
 
 static PalBool testBuildSizeQueries(GraphicsTestEnv* env)
 {
@@ -550,11 +551,15 @@ int main(void)
 {
     palLog(nullptr, "Running acceleration structure test...");
 
-    const PalAdapterFeatures requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING |
-                                                PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS;
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_FALSE,
+    };
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(requiredFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_TRUE, PAL_FALSE, &env)) {
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

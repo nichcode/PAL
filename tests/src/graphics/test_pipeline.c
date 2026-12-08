@@ -459,8 +459,15 @@ int main(void)
                                                PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE |
                                                PAL_ADAPTER_FEATURE_RAY_TRACING;
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 
@@ -471,7 +478,9 @@ int main(void)
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(env.adapter) & desiredFeatures;
     destroyGraphicsTestEnv(&env);
 
-    if (!createGraphicsTestEnv(supportedFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    createInfo.requiredFeatures = supportedFeatures;
+
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 

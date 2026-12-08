@@ -1,16 +1,44 @@
-#include "helper_graphics_test.h"
+#ifndef GRAPHICS_TEST_HELPER_H
+#define GRAPHICS_TEST_HELPER_H
+
+#include "pal2/core/library.h"
 #include "pal2/core/log.h"
+#include "pal2/core/result.h"
+
+#include "pal2/graphics/cmd.h"
+#include "pal2/graphics/device.h"
+#include "pal2/graphics/init.h"
 #include "pal2/graphics/memory.h"
+#include "pal2/graphics/queue.h"
+#include "pal2/graphics/shader.h"
+#include "pal2/graphics/sync.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define BACKEND_PATH "custom_backends"
-#define MAX_TEST_ADAPTERS 16
+#define TEST_BACKEND_PATH "custom_backends"
 
-static void logResultError(
+typedef struct GraphicsTestCreateInfo {
+    PalAdapterFeatures requiredFeatures;
+    PalQueueType preferredQueueType;
+    PalBool createCommandResources;
+    PalBool enableDebugging;
+} GraphicsTestCreateInfo;
+
+typedef struct GraphicsTestEnv {
+    PalLibrary* customBackendLibrary;
+    PalAdapter* adapter;
+    PalDevice* device;
+    PalQueue* queue;
+    PalCommandPool* cmdPool;
+    PalCommandBuffer* cmdBuffer;
+    PalFence* fence;
+    PalBool supported;
+} GraphicsTestEnv;
+
+static inline void logResultError(
     const char* message,
     PalResult result)
 {
@@ -32,9 +60,9 @@ static void PAL_CALL onGraphicsDebug(
     palLog(nullptr, msg);
 }
 
-static const char* getNonEmptyEnv(const char* name)
+static inline const char* getNonEmptyEnv(const char* name)
 {
-    const char* val = getenv(name);
+    const char* val = getenv(name); // NOLINT(concurrency-mt-unsafe)
     if (!val || val[0] == '\0') {
         return nullptr;
     }
@@ -42,7 +70,7 @@ static const char* getNonEmptyEnv(const char* name)
     return val;
 }
 
-static PalBool getRequestedAdapterIndex(uint32_t* outIndex)
+static inline PalBool getRequestedAdapterIndex(uint32_t* outIndex)
 {
     const char* adapterStr = getNonEmptyEnv("PAL_TEST_ADAPTER");
     if (!adapterStr) {
@@ -60,7 +88,7 @@ static PalBool getRequestedAdapterIndex(uint32_t* outIndex)
     return PAL_FALSE;
 }
 
-static void trimLine(char* line)
+static inline void trimLine(char* line)
 {
     char* comment = strchr(line, '#');
     if (comment) {
@@ -82,10 +110,10 @@ static void trimLine(char* line)
     }
 }
 
-static PalBool findCustomBackendEntry(const char* name)
+static inline PalBool findCustomBackendEntry(const char* name)
 {
     char configPath[512];
-    snprintf(configPath, sizeof(configPath), "%s/backends.txt", BACKEND_PATH);
+    snprintf(configPath, sizeof(configPath), "%s/backends.txt", TEST_BACKEND_PATH);
 
     FILE* file = fopen(configPath, "r");
     if (!file) {
@@ -106,16 +134,16 @@ static PalBool findCustomBackendEntry(const char* name)
     return found;
 }
 
-static PalBool loadCustomBackend(
+static inline PalBool loadCustomBackend(
     const char* name,
     PalLibrary** library,
     PalGraphicsBackendInfo* info)
 {
     char libPath[512];
 #if defined(_WIN32)
-    int written = snprintf(libPath, sizeof(libPath), "%s/%s/%s.dll", BACKEND_PATH, name, name);
+    int written = snprintf(libPath, sizeof(libPath), "%s/%s/%s.dll", TEST_BACKEND_PATH, name, name);
 #else
-    int written = snprintf(libPath, sizeof(libPath), "%s/%s/lib%s.so", BACKEND_PATH, name, name);
+    int written = snprintf(libPath, sizeof(libPath), "%s/%s/lib%s.so", TEST_BACKEND_PATH, name, name);
 #endif
 
     if (written < 0 || (size_t)written >= sizeof(libPath)) {
@@ -144,7 +172,7 @@ static PalBool loadCustomBackend(
     return PAL_TRUE;
 }
 
-void destroyGraphicsTestEnv(GraphicsTestEnv* env)
+static inline void destroyGraphicsTestEnv(GraphicsTestEnv* env)
 {
     if (!env) {
         return;
@@ -182,7 +210,7 @@ void destroyGraphicsTestEnv(GraphicsTestEnv* env)
     memset(env, 0, sizeof(*env));
 }
 
-PalBool createGraphicsTestEnv(
+static inline PalBool createGraphicsTestEnv(
     const GraphicsTestCreateInfo* info,
     GraphicsTestEnv* env)
 {
@@ -229,11 +257,11 @@ PalBool createGraphicsTestEnv(
         return PAL_FALSE;
     }
 
-    if (adapterCount > MAX_TEST_ADAPTERS) {
-        adapterCount = MAX_TEST_ADAPTERS;
+    if (adapterCount > PAL_MAX_CUSTOM_BACKENDS) {
+        adapterCount = PAL_MAX_CUSTOM_BACKENDS;
     }
 
-    PalAdapter* adapters[MAX_TEST_ADAPTERS] = {0};
+    PalAdapter* adapters[PAL_MAX_CUSTOM_BACKENDS] = {0};
     result = palEnumerateAdapters(&adapterCount, adapters);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to enumerate adapters", result);
@@ -241,7 +269,7 @@ PalBool createGraphicsTestEnv(
         return PAL_FALSE;
     }
 
-    PalAdapter* matchingAdapters[MAX_TEST_ADAPTERS] = {0};
+    PalAdapter* matchingAdapters[PAL_MAX_CUSTOM_BACKENDS] = {0};
     uint32_t matchingCount = 0;
 
     for (uint32_t i = 0; i < adapterCount; i++) {
@@ -336,8 +364,8 @@ PalBool createGraphicsTestEnv(
     if (info->createCommandResources) {
         PalAdapterCapabilities caps = {0};
         palGetAdapterCapabilities(env->adapter, &caps);
-
         PalQueueType queueType = info->preferredQueueType;
+
         if (queueType == PAL_QUEUE_TYPE_GRAPHICS && caps.maxGraphicsQueues == 0) {
             queueType = (caps.maxComputeQueues > 0) ? PAL_QUEUE_TYPE_COMPUTE : PAL_QUEUE_TYPE_COPY;
         } else if (queueType == PAL_QUEUE_TYPE_COMPUTE && caps.maxComputeQueues == 0) {
@@ -372,11 +400,10 @@ PalBool createGraphicsTestEnv(
             return PAL_FALSE;
         }
     }
-
     return PAL_TRUE;
 }
 
-PalBool beginOneTimeCommands(GraphicsTestEnv* env)
+static inline PalBool beginOneTimeCommands(GraphicsTestEnv* env)
 {
     PalResult result = palResetCommandBuffer(env->cmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
@@ -393,7 +420,7 @@ PalBool beginOneTimeCommands(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
-PalBool submitAndWaitCommands(GraphicsTestEnv* env)
+static inline PalBool submitAndWaitCommands(GraphicsTestEnv* env)
 {
     PalResult result = palCmdEnd(env->cmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
@@ -425,7 +452,7 @@ PalBool submitAndWaitCommands(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
-PalBool uploadToTestBuffer(
+static inline PalBool uploadToTestBuffer(
     PalBuffer* buffer,
     uint64_t offset,
     uint64_t size,
@@ -443,18 +470,18 @@ PalBool uploadToTestBuffer(
     return PAL_TRUE;
 }
 
-PalBool createTestBuffer(
+static inline PalBool createTestBuffer(
     PalDevice* device,
     uint64_t size,
     PalBufferUsages usages,
     PalBufferMemoryUsage memoryUsage,
     const void* initialData,
     PalBuffer** buffer,
-    PalDeviceAddress* outAddress)
+    PalDeviceAddress* address)
 {
     *buffer = nullptr;
-    if (outAddress) {
-        *outAddress = 0;
+    if (address) {
+        *address = 0;
     }
 
     PalBufferCreateInfo createInfo = {0};
@@ -476,9 +503,9 @@ PalBool createTestBuffer(
         }
     }
 
-    if (outAddress) {
-        *outAddress = palGetBufferDeviceAddress(*buffer);
-        if (*outAddress == 0) {
+    if (address) {
+        *address = palGetBufferDeviceAddress(*buffer);
+        if (*address == 0) {
             palLog(nullptr, "palGetBufferDeviceAddress returned 0");
             palDestroyBuffer(*buffer);
             *buffer = nullptr;
@@ -489,7 +516,7 @@ PalBool createTestBuffer(
     return PAL_TRUE;
 }
 
-void* loadTestShaderFile(
+static inline void* loadTestShaderFile(
     const char* path,
     uint32_t* size)
 {
@@ -498,10 +525,13 @@ void* loadTestShaderFile(
     }
 
     *size = 0;
-    char fullpath[128] = {0};
-    const char* basepath = "tests/src/graphics/";
-    strcpy(fullpath, basepath);
-    strncat(fullpath, path, 100);
+
+    char fullpath[512];
+    int written = snprintf(fullpath, sizeof(fullpath), "tests/src/graphics/%s", path);
+    if (written < 0 || (size_t)written >= sizeof(fullpath)) {
+        palLog(nullptr, "Shader path too long: %s", path);
+        return nullptr;
+    }
 
     FILE* file = fopen(fullpath, "rb");
     if (!file) {
@@ -534,7 +564,6 @@ void* loadTestShaderFile(
 
     size_t bytesRead = fread(buffer, 1, (size_t)fileSize, file);
     fclose(file);
-
     if (bytesRead != (size_t)fileSize) {
         palFree(nullptr, buffer);
         return nullptr;
@@ -544,7 +573,7 @@ void* loadTestShaderFile(
     return buffer;
 }
 
-PalBool createTestShaderFromFile(
+static inline PalBool createTestShaderFromFile(
     PalDevice* device,
     const char* path,
     const char* entryName,
@@ -570,7 +599,6 @@ PalBool createTestShaderFromFile(
 
     PalResult result = palCreateShader(device, &createInfo, shader);
     palFree(nullptr, code);
-
     if (result != PAL_RESULT_SUCCESS || !*shader) {
         logResultError("Failed to create shader from file", result);
         return PAL_FALSE;
@@ -578,3 +606,6 @@ PalBool createTestShaderFromFile(
 
     return PAL_TRUE;
 }
+
+#undef TEST_BACKEND_PATH
+#endif // GRAPHICS_TEST_HELPER_H

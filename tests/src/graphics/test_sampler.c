@@ -152,8 +152,15 @@ int main(void)
 {
     palLog(nullptr, "Running sampler test...");
 
-    GraphicsTestEnv env;
-    if (!createGraphicsTestEnv(0, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_FALSE,
+        .enableDebugging = PAL_FALSE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
     }
 
@@ -162,12 +169,14 @@ int main(void)
     }
 
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(env.adapter) & PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY;
-
     if (supportedFeatures != 0) {
         destroyGraphicsTestEnv(&env);
-        if (!createGraphicsTestEnv(supportedFeatures, PAL_QUEUE_TYPE_GRAPHICS, PAL_FALSE, PAL_FALSE, &env)) {
+
+        createInfo.requiredFeatures = supportedFeatures;
+        if (!createGraphicsTestEnv(&createInfo, &env)) {
             return -1;
         }
+
         if (!env.supported) {
             return 0;
         }
