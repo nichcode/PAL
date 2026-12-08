@@ -179,17 +179,17 @@ local function generateLaunch()
         end
     end
 
-    local backends = getConfiguredBackends()
-
     local extension = ""
     local gdbPath = "/usr/bin/gdb"
     if os.target() == "windows" then
         extension = ".exe"
         gdbPath = getCommandOutput("where gdb.exe 2>nul") or "gdb.exe"
+        gdbPath = gdbPath:gsub("\\", "\\\\")
     end
 
     local lines = {}
     write(lines, '{')
+    write(lines, '    "version": "0.2.0",')
     write(lines, '    "inputs": [')
     write(lines, '        {')
     write(lines, '            "id": "program",')
@@ -201,7 +201,6 @@ local function generateLaunch()
     end
     write(lines, '            ]')
     write(lines, '        },')
-
     write(lines, '        {')
     write(lines, '            "id": "config",')
     write(lines, '            "type": "pickString",')
@@ -210,25 +209,6 @@ local function generateLaunch()
     write(lines, '                "debug",')
     write(lines, '                "release"')
     write(lines, '            ]')
-    write(lines, '        },')
-
-    write(lines, '        {')
-    write(lines, '            "id": "backend",')
-    write(lines, '            "type": "pickString",')
-    write(lines, '            "description": "select graphics backend",')
-    write(lines, '            "default": "",')
-    write(lines, '            "options": [')
-    for i, backend in ipairs(backends) do
-        write(lines, '                "%s"%s', backend, i < #backends and "," or "")
-    end
-    write(lines, '            ]')
-    write(lines, '        },')
-
-    write(lines, '        {')
-    write(lines, '            "id": "adapter",')
-    write(lines, '            "type": "promptString",')
-    write(lines, '            "description": "select graphics adapter index",')
-    write(lines, '            "default": ""')
     write(lines, '        }')
     write(lines, '    ],')
 
@@ -239,16 +219,7 @@ local function generateLaunch()
     write(lines, '            "request": "launch",')
     write(lines, '            "stopAtEntry": false,')
     write(lines, '            "cwd": "${workspaceFolder}",')
-    write(lines, '            "environment": [')
-    write(lines, '                {')
-    write(lines, '                    "name": "PAL_TEST_BACKEND",')
-    write(lines, '                    "value": "${input:backend}"')
-    write(lines, '                },')
-    write(lines, '                {')
-    write(lines, '                    "name": "PAL_TEST_ADAPTER",')
-    write(lines, '                    "value": "${input:adapter}"')
-    write(lines, '                }')
-    write(lines, '            ],')
+    write(lines, '            "envFile": "${workspaceFolder}/build/.env",')
     write(lines, '            "externalConsole": false,')
     write(lines, '            "program": "${workspaceFolder}/bin/${input:config}/${input:program}%s",', extension)
     write(lines, '            "MIMode": "gdb",')
@@ -271,8 +242,7 @@ local function generateLaunch()
     write(lines, '                }')
     write(lines, '            ]')
     write(lines, '        }')
-    write(lines, '    ],')
-    write(lines, '    "version": "0.2.0"')
+    write(lines, '    ]')
     write(lines, '}')
 
     flush(".vscode/launch.json", lines)
@@ -312,12 +282,38 @@ local function generateGdbFormatter()
     print("Python not found. Skipping GDB formatter generation.")
 end
 
+local function generateEnvFile()
+    if os.isfile("build/.env") then
+        return
+    end
+
+    print("\n=======================================================")
+    print("Generating .env")
+
+    local backends = getConfiguredBackends()
+    local backendList = (#backends > 0) and table.concat(backends, ", ") or "default"
+
+    local lines = {}
+    write(lines, "# Local test environment overrides (loaded automatically by VS Code launch.json)")
+    write(lines, "# Uncomment and set values to override default auto-selection")
+    write(lines, "")
+    write(lines, "# Available backends: %s", backendList)
+    write(lines, "PAL_TEST_BACKEND=")
+    write(lines, "")
+    write(lines, "# Adapter index (0, 1, ...)")
+    write(lines, "PAL_TEST_ADAPTER=")
+
+    flush("build/.env", lines)
+end
+
 function generateVSCode()
     os.mkdir(".vscode")
+    os.mkdir("build")
 
     generateProperties()
     generateTasks()
     generateLaunch()
     generateSettings()
     generateGdbFormatter()
+    generateEnvFile()
 end
