@@ -1,6 +1,6 @@
 /**
  * @file init.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,10 +25,10 @@
 #ifndef PAL_GRAPHICS_INIT_H
 #define PAL_GRAPHICS_INIT_H
 
-#include "pal2/core/base.h"
-#include "pal2/core/result.h"
-#include "pal2/core/memory.h"
 #include "adapter.h"
+#include "pal2/core/base.h"
+#include "pal2/core/memory.h"
+#include "pal2/core/result.h"
 
 /**
  * @typedef PalDebugMessageSeverity
@@ -92,6 +92,8 @@ typedef void(PAL_CALL* PalDebugCallback)(
     PalDebugMessageType type,
     const char* msg);
 
+struct PalGraphicsBackendInfo;
+
 /**
  * @typedef PalGetGraphicsBackendInfoFn
  * @brief Custom graphics backend entry function.
@@ -108,7 +110,7 @@ typedef void(PAL_CALL* PalDebugCallback)(
  *
  * @sa palInitGraphics
  */
-typedef void (PAL_CALL *PalGetGraphicsBackendInfoFn)(PalGraphicsBackendInfo* info);
+typedef void(PAL_CALL* PalGetGraphicsBackendInfoFn)(struct PalGraphicsBackendInfo* info);
 
 /**
  * @brief Custom backends entry function
@@ -127,10 +129,10 @@ typedef void (PAL_CALL *PalGetGraphicsBackendInfoFn)(PalGraphicsBackendInfo* inf
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_DEBUG_MESSAGE_SEVERITY_INFO 0 /**< Informational message. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_INFO 0    /**< Informational message. */
 #define PAL_DEBUG_MESSAGE_SEVERITY_WARNING 1 /**< Warning message. */
-#define PAL_DEBUG_MESSAGE_SEVERITY_ERROR 2 /**< Error message. */
-#define PAL_DEBUG_MESSAGE_SEVERITY_COUNT 3 /**< Number of debug message severities. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_ERROR 2   /**< Error message. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_COUNT 3   /**< Number of debug message severities. */
 /** @} */
 
 /**
@@ -138,10 +140,10 @@ typedef void (PAL_CALL *PalGetGraphicsBackendInfoFn)(PalGraphicsBackendInfo* inf
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_DEBUG_MESSAGE_TYPE_GENERAL 0 /**< General message. */
-#define PAL_DEBUG_MESSAGE_TYPE_VALIDATION 1 /**< Validation message. */
+#define PAL_DEBUG_MESSAGE_TYPE_GENERAL 0     /**< General message. */
+#define PAL_DEBUG_MESSAGE_TYPE_VALIDATION 1  /**< Validation message. */
 #define PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE 2 /**< Performance message. */
-#define PAL_DEBUG_MESSAGE_TYPE_COUNT 3 /**< Number of debug message types. */
+#define PAL_DEBUG_MESSAGE_TYPE_COUNT 3       /**< Number of debug message types. */
 /** @} */
 
 /**
