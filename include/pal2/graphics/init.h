@@ -100,7 +100,7 @@ struct PalGraphicsBackendInfo;
  *
  * The function signature should look like this:
  * @code
- * void PAL_CALL palGetGraphicsBackendInfo(PalGraphicsBackendInfo* info);
+ * PAL_BACKEND_EXPORT void PAL_CALL palGetGraphicsBackendInfo(PalGraphicsBackendInfo* info);
  * @endcode
  *
  * @param[out] info Output struct to receive the backend information.

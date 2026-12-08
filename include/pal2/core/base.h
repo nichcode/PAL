@@ -126,6 +126,20 @@ typedef uint32_t PalBool;
 #define PAL_BIG_ENDIAN 0
 #endif // __ORDER_BIG_ENDIAN__
 
+#ifdef _WIN32
+/**
+ * @brief Exports entry point from a PAL custom graphics backend.
+ * @ingroup pal_core
+ */
+#define PAL_BACKEND_EXPORT __declspec(dllexport)
+#else
+/**
+ * @brief Exports entry point from a PAL custom graphics backend.
+ * @ingroup pal_core
+ */
+#define PAL_BACKEND_EXPORT __attribute__((visibility("default")))
+#endif // _WIN32
+
 /**
  * @brief A value representing boolean true or `1`.
  * @ingroup pal_core
