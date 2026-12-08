@@ -7,7 +7,7 @@
 #    - custom_backends/<BackendName>
 #  2. Place the compiled shared library inside the folder:
 #    - Windows: custom_backends/<BackendName>/<BackendName>.dll
-#    - Linux:   custom_backends/<BackendName>/<BackendName>.so
+#    - Linux:   custom_backends/<BackendName>/lib<BackendName>.so
 #  3. Add a README.md inside custom_backends/<BackendName>/ covering:
 #    - Backend overview, general dependencies, and local setup instructions
 #    - Hardware/OS requirements and a link to the backend repository
