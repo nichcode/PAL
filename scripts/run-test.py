@@ -12,7 +12,11 @@ def worker(info: tuple) -> tuple:
     """Worker that runs a test application"""
 
     program, name = info
-    result = subprocess.run([str(program)])
+    result = subprocess.run(
+        [str(program)],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     return name, result.returncode
 
 
@@ -33,12 +37,14 @@ def main() -> None:
     with open(path, "r") as file:
         files = json.load(file)
 
-    print(f"Found {len(files)} tests. Running parallel...")
-    print(f"")
+    print(f"Found {len(files)} tests. Running parallel...\n")
 
     extention = ""
     if sys.platform == "win32":
         extention = ".exe"
+
+    passed = 0
+    failed = 0
 
     with ThreadPoolExecutor() as pool:
         workers = []
@@ -47,21 +53,16 @@ def main() -> None:
             info = (program, f)
             workers.append(pool.submit(worker, info))
 
-    passed = 0
-    failed = 0
+        for w in as_completed(workers):
+            name, code = w.result()
+            if code == 0:
+                print(f"{name}: PASSED")
+                passed += 1
+            else:
+                print(f"{name}: FAILED")
+                failed += 1
 
-    print(f"")
-
-    for w in as_completed(workers):
-        name, code = w.result()
-        if code == 0:
-            print(f"{name}: PASSED")
-            passed += 1
-        else:
-            print(f"{name}: FAILED")
-            failed += 1
-
-    print(f"")
+    print("")
     print(f"Test: {len(files)}")
     print(f"Passed: {passed}")
     print(f"Failed: {failed}")
