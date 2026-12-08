@@ -34,7 +34,7 @@ def main() -> None:
         backend_dir = root_dir / name
         if not backend_dir.is_dir():
             print(
-                f"[ERROR] Backend folder not found: {backend_dir}", file=sys.stderr)
+                f"Backend folder not found: {backend_dir}", file=sys.stderr)
             sys.exit(1)
 
         setup_script = backend_dir / "setup.py"
@@ -47,7 +47,7 @@ def main() -> None:
 
             if result.returncode != 0:
                 print(
-                    f"[ERROR] Setup failed for backend '{name}' (exit code {result.returncode})", file=sys.stderr)
+                    f"Setup failed for backend '{name}' (exit code {result.returncode})", file=sys.stderr)
                 sys.exit(1)
         else:
             print(f"[{name}] No setup.py found, skipping setup.")
@@ -55,7 +55,7 @@ def main() -> None:
         expected_lib = get_expected_library(backend_dir, name)
         if not expected_lib.is_file():
             print(
-                f"[ERROR] Expected library not found: {expected_lib}", file=sys.stderr)
+                f"Expected library not found: {expected_lib}", file=sys.stderr)
             sys.exit(1)
 
     print("All custom backend setups completed successfully.")

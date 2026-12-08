@@ -41,7 +41,27 @@ local function flush(filepath, lines)
     file:close()
 end
 
-function generateProperties()
+local function getConfiguredBackends()
+    local backends = { "", "PAL Vulkan" }
+    if os.target() == "windows" then
+        table.insert(backends, "PAL D3D12")
+    end
+
+    local file = io.open("../custom_backends/backends.txt", "r")
+    if file then
+        for rawLine in file:lines() do
+            local line = rawLine:match("^([^#]*)"):match("^%s*(.-)%s*$")
+            if line and line ~= "" then
+                table.insert(backends, line)
+            end
+        end
+        file:close()
+    end
+
+    return backends
+end
+
+local function generateProperties()
     print("\n=======================================================")
     print("Generating .vscode/c_cpp_properties.json")
 
@@ -91,7 +111,7 @@ function generateProperties()
     flush(".vscode/c_cpp_properties.json", lines)
 end
 
-function generateTasks()
+local function generateTasks()
     print("\n=======================================================")
     print("Generating .vscode/tasks.json")
 
@@ -147,7 +167,7 @@ function generateTasks()
     flush(".vscode/tasks.json", lines)
 end
 
-function generateLaunch()
+local function generateLaunch()
     print("\n=======================================================")
     print("Generating .vscode/launch.json")
 
@@ -158,6 +178,8 @@ function generateLaunch()
             table.insert(projects, prj)
         end
     end
+
+    local backends = getConfiguredBackends()
 
     local extension = ""
     local gdbPath = "/usr/bin/gdb"
@@ -188,6 +210,25 @@ function generateLaunch()
     write(lines, '                "debug",')
     write(lines, '                "release"')
     write(lines, '            ]')
+    write(lines, '        },')
+
+    write(lines, '        {')
+    write(lines, '            "id": "backend",')
+    write(lines, '            "type": "pickString",')
+    write(lines, '            "description": "select graphics backend",')
+    write(lines, '            "default": "",')
+    write(lines, '            "options": [')
+    for i, backend in ipairs(backends) do
+        write(lines, '                "%s"%s', backend, i < #backends and "," or "")
+    end
+    write(lines, '            ]')
+    write(lines, '        },')
+
+    write(lines, '        {')
+    write(lines, '            "id": "adapter",')
+    write(lines, '            "type": "promptString",')
+    write(lines, '            "description": "select graphics adapter index",')
+    write(lines, '            "default": ""')
     write(lines, '        }')
     write(lines, '    ],')
 
@@ -198,7 +239,16 @@ function generateLaunch()
     write(lines, '            "request": "launch",')
     write(lines, '            "stopAtEntry": false,')
     write(lines, '            "cwd": "${workspaceFolder}",')
-    write(lines, '            "environment": [],')
+    write(lines, '            "environment": [')
+    write(lines, '                {')
+    write(lines, '                    "name": "PAL_TEST_BACKEND",')
+    write(lines, '                    "value": "${input:backend}"')
+    write(lines, '                },')
+    write(lines, '                {')
+    write(lines, '                    "name": "PAL_TEST_ADAPTER",')
+    write(lines, '                    "value": "${input:adapter}"')
+    write(lines, '                }')
+    write(lines, '            ],')
     write(lines, '            "externalConsole": false,')
     write(lines, '            "program": "${workspaceFolder}/bin/${input:config}/${input:program}%s",', extension)
     write(lines, '            "MIMode": "gdb",')
@@ -228,7 +278,7 @@ function generateLaunch()
     flush(".vscode/launch.json", lines)
 end
 
-function generateSettings()
+local function generateSettings()
     print("\n=======================================================")
     print("Generating .vscode/settings.json")
 
@@ -243,7 +293,7 @@ function generateSettings()
     flush(".vscode/settings.json", lines)
 end
 
-function generateGdbFormatter()
+local function generateGdbFormatter()
     print("\n=======================================================")
     print("Generating GDB formatter")
 

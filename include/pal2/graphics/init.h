@@ -93,6 +93,30 @@ typedef void(PAL_CALL* PalDebugCallback)(
     const char* msg);
 
 /**
+ * @typedef PalGetGraphicsBackendInfoFn
+ * @brief Custom graphics backend entry function.
+ *
+ * The function signature should look like this:
+ * @code
+ * void PAL_CALL palGetGraphicsBackendInfo(PalGraphicsBackendInfo* info);
+ * @endcode
+ *
+ * @param[out] info Output struct to receive the backend information.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ *
+ * @sa palInitGraphics
+ */
+typedef void (PAL_CALL *PalGetGraphicsBackendInfoFn)(PalGraphicsBackendInfo* info);
+
+/**
+ * @brief Custom backends entry function
+ * @ingroup pal_graphics
+ */
+#define PAL_GRAPHICS_BACKEND_ENTRY_NAME "palGetGraphicsBackendInfo"
+
+/**
  * @brief Maximum number of custom backends.
  * @ingroup pal_graphics
  */

@@ -1,41 +1,16 @@
-#ifndef GRAPHICS_TEST_HELPERS_H
-#define GRAPHICS_TEST_HELPERS_H
-
-#include "pal2/core/base.h"
+#include "helper_graphics_test.h"
 #include "pal2/core/log.h"
-#include "pal2/core/result.h"
-
-#include "pal2/graphics/adapter.h"
-#include "pal2/graphics/buffer.h"
-#include "pal2/graphics/cmd.h"
-#include "pal2/graphics/cmdbuffer.h"
-#include "pal2/graphics/device.h"
-#include "pal2/graphics/init.h"
 #include "pal2/graphics/memory.h"
-#include "pal2/graphics/queue.h"
-#include "pal2/graphics/sync.h"
 
+#include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#define BACKEND_PATH "custom_backends"
 #define MAX_TEST_ADAPTERS 16
 
-typedef struct TestBackendConfig {
-    char pluginPath[512];
-    char backendName[PAL_ADAPTER_BACKEND_NAME_SIZE];
-} TestBackendConfig;
-
-typedef struct GraphicsTestEnv {
-    PalAdapter* adapter;
-    PalDevice* device;
-    PalQueue* queue;
-    PalCommandPool* cmdPool;
-    PalCommandBuffer* cmdBuffer;
-    PalFence* fence;
-    PalBool supported;
-} GraphicsTestEnv;
-
-static inline void logResultError(
+static void logResultError(
     const char* message,
     PalResult result)
 {
@@ -44,7 +19,7 @@ static inline void logResultError(
     palLog(nullptr, "%s: %s", message, formatted);
 }
 
-static inline void PAL_CALL onGraphicsDebug(
+static void PAL_CALL onGraphicsDebug(
     void* userData,
     PalDebugMessageSeverity severity,
     PalDebugMessageType type,
@@ -57,17 +32,119 @@ static inline void PAL_CALL onGraphicsDebug(
     palLog(nullptr, msg);
 }
 
-static inline uint32_t findSupportedMemoryTypeMask(
-    uint32_t supportedTypesMask,
-    PalMemoryType desiredType)
+static const char* getNonEmptyEnv(const char* name)
 {
-    if (palIsSupported(supportedTypesMask, desiredType)) {
-        return 1U << desiredType;
+    const char* val = getenv(name);
+    if (!val || val[0] == '\0') {
+        return nullptr;
     }
-    return 0;
+
+    return val;
 }
 
-static inline void destroyGraphicsTestEnv(GraphicsTestEnv* env)
+static PalBool getRequestedAdapterIndex(uint32_t* outIndex)
+{
+    const char* adapterStr = getNonEmptyEnv("PAL_TEST_ADAPTER");
+    if (!adapterStr) {
+        return PAL_FALSE;
+    }
+
+    char* endPtr = nullptr;
+    unsigned long parsed = strtoul(adapterStr, &endPtr, 10);
+    if (endPtr != adapterStr && *endPtr == '\0') {
+        *outIndex = (uint32_t)parsed;
+        return PAL_TRUE;
+    }
+
+    palLog(nullptr, "Invalid PAL_TEST_ADAPTER, ignoring override");
+    return PAL_FALSE;
+}
+
+static void trimLine(char* line)
+{
+    char* comment = strchr(line, '#');
+    if (comment) {
+        *comment = '\0';
+    }
+
+    size_t len = strlen(line);
+    while (len > 0 && isspace((unsigned char)line[len - 1])) {
+        line[--len] = '\0';
+    }
+
+    char* start = line;
+    while (*start && isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    if (start != line) {
+        memmove(line, start, strlen(start) + 1);
+    }
+}
+
+static PalBool findCustomBackendEntry(const char* name)
+{
+    char configPath[512];
+    snprintf(configPath, sizeof(configPath), "%s/backends.txt", BACKEND_PATH);
+
+    FILE* file = fopen(configPath, "r");
+    if (!file) {
+        return PAL_FALSE;
+    }
+
+    char line[256];
+    PalBool found = PAL_FALSE;
+    while (fgets(line, sizeof(line), file)) {
+        trimLine(line);
+        if (line[0] != '\0' && strcmp(line, name) == 0) {
+            found = PAL_TRUE;
+            break;
+        }
+    }
+
+    fclose(file);
+    return found;
+}
+
+static PalBool loadCustomBackend(
+    const char* name,
+    PalLibrary** library,
+    PalGraphicsBackendInfo* info)
+{
+    char libPath[512];
+#if defined(_WIN32)
+    int written = snprintf(libPath, sizeof(libPath), "%s/%s/%s.dll", BACKEND_PATH, name, name);
+#else
+    int written = snprintf(libPath, sizeof(libPath), "%s/%s/lib%s.so", BACKEND_PATH, name, name);
+#endif
+
+    if (written < 0 || (size_t)written >= sizeof(libPath)) {
+        palLog(nullptr, "Path too long for custom backend '%s'", name);
+        return PAL_FALSE;
+    }
+
+    PalLibrary* lib = palLoadLibrary(libPath);
+    if (!lib) {
+        palLog(nullptr, "Failed to load custom backend library: %s", libPath);
+        return PAL_FALSE;
+    }
+
+    PalGetGraphicsBackendInfoFn getBackendInfo = (PalGetGraphicsBackendInfoFn)palGetSymbol(
+        lib,
+        PAL_GRAPHICS_BACKEND_ENTRY_NAME);
+
+    if (!getBackendInfo) {
+        palLog(nullptr, "Missing '%s' in %s", PAL_GRAPHICS_BACKEND_ENTRY_NAME, libPath);
+        palFreeLibrary(lib);
+        return PAL_FALSE;
+    }
+
+    getBackendInfo(info);
+    *library = lib;
+    return PAL_TRUE;
+}
+
+void destroyGraphicsTestEnv(GraphicsTestEnv* env)
 {
     if (!env) {
         return;
@@ -97,30 +174,50 @@ static inline void destroyGraphicsTestEnv(GraphicsTestEnv* env)
     }
 
     palShutdownGraphics();
+
+    if (env->customBackendLibrary) {
+        palFreeLibrary(env->customBackendLibrary);
+    }
+
     memset(env, 0, sizeof(*env));
 }
 
-static inline PalBool createGraphicsTestEnv(
-    PalAdapterFeatures requiredFeatures,
-    PalQueueType preferredQueueType,
-    PalBool createCommandResources,
-    PalBool enableDebugging,
+PalBool createGraphicsTestEnv(
+    const GraphicsTestCreateInfo* info,
     GraphicsTestEnv* env)
 {
+    if (!info || !env) {
+        return PAL_FALSE;
+    }
+
     memset(env, 0, sizeof(*env));
+
+    const char* requestedBackend = getNonEmptyEnv("PAL_TEST_BACKEND");
+    PalGraphicsBackendInfo customInfo = {0};
+    uint32_t customCount = 0;
+    const PalGraphicsBackendInfo* customBackends = nullptr;
+
+    if (requestedBackend && findCustomBackendEntry(requestedBackend)) {
+        if (!loadCustomBackend(requestedBackend, &env->customBackendLibrary, &customInfo)) {
+            return PAL_FALSE;
+        }
+        customCount = 1;
+        customBackends = &customInfo;
+    }
+
     PalGraphicsDebugger debugger = {0};
     debugger.callback = onGraphicsDebug;
     debugger.enableGPUValidation = PAL_TRUE;
 
-    PalResult result = PAL_RESULT_SUCCESS;
-    if (enableDebugging) {
-        result = palInitGraphics(&debugger, nullptr, 0, nullptr);
-    } else {
-        result = palInitGraphics(nullptr, nullptr, 0, nullptr);
-    }
+    PalResult result = palInitGraphics(
+        info->enableDebugging ? &debugger : nullptr,
+        nullptr,
+        customCount,
+        customBackends);
 
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to initialize graphics system", result);
+        destroyGraphicsTestEnv(env);
         return PAL_FALSE;
     }
 
@@ -128,7 +225,7 @@ static inline PalBool createGraphicsTestEnv(
     result = palEnumerateAdapters(&adapterCount, nullptr);
     if (result != PAL_RESULT_SUCCESS || adapterCount == 0) {
         palLog(nullptr, "No graphics adapters available");
-        palShutdownGraphics();
+        destroyGraphicsTestEnv(env);
         return PAL_FALSE;
     }
 
@@ -140,56 +237,107 @@ static inline PalBool createGraphicsTestEnv(
     result = palEnumerateAdapters(&adapterCount, adapters);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to enumerate adapters", result);
-        palShutdownGraphics();
+        destroyGraphicsTestEnv(env);
         return PAL_FALSE;
     }
 
-    PalAdapter* firstAdapter = nullptr;
+    PalAdapter* matchingAdapters[MAX_TEST_ADAPTERS] = {0};
+    uint32_t matchingCount = 0;
+
     for (uint32_t i = 0; i < adapterCount; i++) {
-        PalAdapterFeatures features = palGetAdapterFeatures(adapters[i]);
-        if ((features & requiredFeatures) == requiredFeatures) {
-            if (!firstAdapter) {
-                firstAdapter = adapters[i];
+        if (requestedBackend) {
+            PalAdapterInfo adapterInfo = {0};
+            palGetAdapterInfo(adapters[i], &adapterInfo);
+            if (strcmp(adapterInfo.backendName, requestedBackend) != 0) {
                 continue;
-            } else {
-                PalAdapterInfo adapterInfo = {0};
-                palGetAdapterInfo(adapters[i], &adapterInfo);
-                if (adapterInfo.type != PAL_ADAPTER_TYPE_CPU) {
-                    env->adapter = adapters[i];
-                    break;
+            }
+        }
+        matchingAdapters[matchingCount++] = adapters[i];
+    }
+
+    if (matchingCount == 0) {
+        palLog(nullptr, "No graphics adapters found for backend '%s'", requestedBackend ? requestedBackend : "Default");
+        destroyGraphicsTestEnv(env);
+        return PAL_FALSE;
+    }
+
+    uint32_t requestedAdapterIdx = 0;
+    if (getRequestedAdapterIndex(&requestedAdapterIdx)) {
+        if (requestedAdapterIdx >= matchingCount) {
+            palLog(
+                nullptr,
+                "Requested PAL_TEST_ADAPTER=%u out of range (available: %u)",
+                requestedAdapterIdx,
+                matchingCount);
+
+            destroyGraphicsTestEnv(env);
+            return PAL_FALSE;
+        }
+
+        PalAdapter* candidate = matchingAdapters[requestedAdapterIdx];
+        PalAdapterFeatures features = palGetAdapterFeatures(candidate);
+        if ((features & info->requiredFeatures) != info->requiredFeatures) {
+            palLog(
+                nullptr,
+                "Skipping test: adapter %u does not support required features (0x%llx)",
+                requestedAdapterIdx,
+                (unsigned long long)info->requiredFeatures);
+
+            destroyGraphicsTestEnv(env);
+            return PAL_TRUE;
+        }
+
+        env->adapter = candidate;
+
+    } else {
+        PalAdapter* firstAdapter = nullptr;
+        for (uint32_t i = 0; i < matchingCount; i++) {
+            PalAdapterFeatures features = palGetAdapterFeatures(matchingAdapters[i]);
+            if ((features & info->requiredFeatures) == info->requiredFeatures) {
+                if (!firstAdapter) {
+                    firstAdapter = matchingAdapters[i];
+                    continue;
+
+                } else {
+                    PalAdapterInfo adapterInfo = {0};
+                    palGetAdapterInfo(matchingAdapters[i], &adapterInfo);
+                    if (adapterInfo.type != PAL_ADAPTER_TYPE_CPU) {
+                        env->adapter = matchingAdapters[i];
+                        break;
+                    }
                 }
             }
         }
-    }
 
-    if (!env->adapter) {
-        env->adapter = firstAdapter;
-    }
+        if (!env->adapter) {
+            env->adapter = firstAdapter;
+        }
 
-    if (!env->adapter) {
-        palLog(
-            nullptr,
-            "Skipping test: no adapter supports required features (0x%llx)",
-            (unsigned long long)requiredFeatures);
+        if (!env->adapter) {
+            palLog(
+                nullptr,
+                "Skipping test: no adapter supports required features (0x%llx)",
+                (unsigned long long)info->requiredFeatures);
 
-        palShutdownGraphics();
-        return PAL_TRUE;
+            destroyGraphicsTestEnv(env);
+            return PAL_TRUE;
+        }
     }
 
     env->supported = PAL_TRUE;
 
-    result = palCreateDevice(env->adapter, requiredFeatures, &env->device);
+    result = palCreateDevice(env->adapter, info->requiredFeatures, &env->device);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to create device", result);
         destroyGraphicsTestEnv(env);
         return PAL_FALSE;
     }
 
-    if (createCommandResources) {
+    if (info->createCommandResources) {
         PalAdapterCapabilities caps = {0};
         palGetAdapterCapabilities(env->adapter, &caps);
 
-        PalQueueType queueType = preferredQueueType;
+        PalQueueType queueType = info->preferredQueueType;
         if (queueType == PAL_QUEUE_TYPE_GRAPHICS && caps.maxGraphicsQueues == 0) {
             queueType = (caps.maxComputeQueues > 0) ? PAL_QUEUE_TYPE_COMPUTE : PAL_QUEUE_TYPE_COPY;
         } else if (queueType == PAL_QUEUE_TYPE_COMPUTE && caps.maxComputeQueues == 0) {
@@ -228,7 +376,7 @@ static inline PalBool createGraphicsTestEnv(
     return PAL_TRUE;
 }
 
-static inline PalBool beginOneTimeCommands(GraphicsTestEnv* env)
+PalBool beginOneTimeCommands(GraphicsTestEnv* env)
 {
     PalResult result = palResetCommandBuffer(env->cmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
@@ -245,7 +393,7 @@ static inline PalBool beginOneTimeCommands(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
-static inline PalBool submitAndWaitCommands(GraphicsTestEnv* env)
+PalBool submitAndWaitCommands(GraphicsTestEnv* env)
 {
     PalResult result = palCmdEnd(env->cmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
@@ -277,7 +425,7 @@ static inline PalBool submitAndWaitCommands(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
-static inline PalBool uploadToTestBuffer(
+PalBool uploadToTestBuffer(
     PalBuffer* buffer,
     uint64_t offset,
     uint64_t size,
@@ -295,7 +443,7 @@ static inline PalBool uploadToTestBuffer(
     return PAL_TRUE;
 }
 
-static inline PalBool createTestBuffer(
+PalBool createTestBuffer(
     PalDevice* device,
     uint64_t size,
     PalBufferUsages usages,
@@ -341,7 +489,7 @@ static inline PalBool createTestBuffer(
     return PAL_TRUE;
 }
 
-static inline void* loadTestShaderFile(
+void* loadTestShaderFile(
     const char* path,
     uint32_t* size)
 {
@@ -396,7 +544,7 @@ static inline void* loadTestShaderFile(
     return buffer;
 }
 
-static inline PalBool createTestShaderFromFile(
+PalBool createTestShaderFromFile(
     PalDevice* device,
     const char* path,
     const char* entryName,
@@ -430,5 +578,3 @@ static inline PalBool createTestShaderFromFile(
 
     return PAL_TRUE;
 }
-
-#endif // GRAPHICS_TEST_HELPERS_H

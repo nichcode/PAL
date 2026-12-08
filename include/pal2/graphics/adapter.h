@@ -380,7 +380,7 @@ typedef struct PalAdapterCapabilities {
  *
  * If two adapters have the same API type, both will be returned. Get the adapter information with
  * @ref palGetAdapterInfo() and check PalAdapterInfo::backendName to differentiate between the custom and
- * internal adapters. The backend name for the internal adapters is `PAL`.
+ * internal adapters.
  *
  * Call this function once and cache the result. Subsequent calls invalidate the previously returned adapter
  * handles. Only enumerate again if an adapter has been removed or added.

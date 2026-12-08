@@ -66,6 +66,8 @@ def main() -> None:
     print(f"Passed: {passed}")
     print(f"Failed: {failed}")
 
+    sys.exit(1 if failed > 0 else 0)
+
 
 if __name__ == "__main__":
     main()

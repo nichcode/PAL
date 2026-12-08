@@ -3,7 +3,7 @@
 # The master branch will have all the endorsed backends which are tested with the core PAL backends.
 
 # How To Add A Backend For Local Testing Or For Endorsement
-#  1. Create a folder matching the backend name:
+#  1. Create a folder matching the backend name (must match the backend name set on adapters):
 #    - custom_backends/<BackendName>
 #  2. Place the compiled shared library inside the folder:
 #    - Windows: custom_backends/<BackendName>/<BackendName>.dll

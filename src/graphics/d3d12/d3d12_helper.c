@@ -1170,8 +1170,8 @@ void pollMessagesD3D12(DeviceD3D12* device)
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, "");
                 g_D3D12.debugCallback(g_D3D12.debugUserData, severity, type, "DRED Command List");
 
-                uint32_t bufferSize = 256;
                 char buffer[256] = {0};
+                uint32_t bufferSize = sizeof(buffer);
 
                 formatMsg(
                     buffer,

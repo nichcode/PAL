@@ -164,7 +164,7 @@ void PAL_CALL getAdapterInfoVk(
     info->vtableVersion = PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2;
     info->driverVersion = props.driverVersion;
     strcpy(info->name, props.deviceName);
-    strcpy(info->backendName, "PAL");
+    strcpy(info->backendName, "PAL Vulkan");
 
     info->vram = 0;
     info->sharedMemory = 0;
