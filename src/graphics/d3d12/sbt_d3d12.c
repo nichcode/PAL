@@ -362,6 +362,8 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    pollMessagesD3D12(deviceDx);
+    
     if (props) {
         props->lpVtbl->Release(props);
     }

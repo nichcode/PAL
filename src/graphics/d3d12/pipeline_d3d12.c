@@ -683,6 +683,7 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
     uint32_t parameterCount = 0;
     D3D12_ROOT_PARAMETER1* parameters = nullptr;
     ID3DBlob* blob = nullptr;
+    ID3DBlob* errorBlob = nullptr;
     D3D12_ROOT_SIGNATURE_FLAGS rootFlags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
     if (info->descriptorSetLayoutCount > deviceDx->limits.maxBoundDescriptorSets) {
@@ -755,20 +756,24 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
     if (pushConstantSize && info->usePushConstant) {
         D3D12_ROOT_PARAMETER1* parameter = &parameters[parameterCount];
         parameter->ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-        parameter->Constants.Num32BitValues = (UINT)pushConstantSize / 4;
+        parameter->Constants.ShaderRegister = 0;
+        parameter->Constants.RegisterSpace = 0;
+        parameter->Constants.Num32BitValues = (UINT)(pushConstantSize / 4);
         parameter->ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
         layoutDx->constantIndex = parameterCount;
         parameterCount++;
     }
 
-    uint32_t registerSpace = 0;
+    uint32_t registerSpace = 1;
     for (uint32_t i = 0; i < info->descriptorSetLayoutCount; i++) {
         DescriptorSetLayoutD3D12* tmp = (DescriptorSetLayoutD3D12*)info->descriptorSetLayouts[i];
         D3D12_ROOT_PARAMETER1* parameter = nullptr;
         uint32_t setResourceCount = tmp->bindingCount - tmp->samplerCount;
         uint32_t setSamplerCount = tmp->samplerCount;
+        
         uint32_t samplerIndex = samplerRangesOffset;
         uint32_t rangeIndex = rangesOffset;
+        layoutDx->setRootIndices[i] = (uint8_t)parameterCount;
 
         for (uint32_t j = 0; j < tmp->bindingCount; j++) {
             DescriptorSetBinding* binding = &tmp->bindings[j];
@@ -818,11 +823,32 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
     rootDesc.Desc_1_1.pParameters = parameters;
     rootDesc.Desc_1_1.Flags = rootFlags;
 
-    HRESULT result = g_D3D12.serializeVersionedRootSignature(&rootDesc, &blob, nullptr);
+    HRESULT result = g_D3D12.serializeVersionedRootSignature(&rootDesc, &blob, &errorBlob);
     if (FAILED(result)) {
+        if (errorBlob) {
+            if (g_D3D12.debugLayer && g_D3D12.debugCallback) {
+                char buffer[512] = {0};
+                formatMsg(buffer, sizeof(buffer), (const char*)errorBlob->lpVtbl->GetBufferPointer(errorBlob));
+
+                g_D3D12.debugCallback(
+                    g_D3D12.debugUserData,
+                    PAL_DEBUG_MESSAGE_SEVERITY_ERROR,
+                    PAL_DEBUG_MESSAGE_TYPE_GENERAL,
+                    buffer);
+            }
+            errorBlob->lpVtbl->Release(errorBlob);
+            errorBlob = nullptr;
+        }
+
         palResult = makeResultD3D12(result);
         goto cleanup;
     }
+
+    if (errorBlob) {
+        errorBlob->lpVtbl->Release(errorBlob);
+        errorBlob = nullptr;
+    }
+
     pollMessagesD3D12(deviceDx);
 
     result = deviceDx->handle->lpVtbl->CreateRootSignature(
@@ -857,6 +883,12 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    pollMessagesD3D12(deviceDx);
+
+    if (errorBlob) {
+        errorBlob->lpVtbl->Release(errorBlob);
+    }
+
     if (blob) {
         blob->lpVtbl->Release(blob);
     }
@@ -864,6 +896,7 @@ cleanup:
     if (ranges) {
         palFree(g_D3D12.allocator, ranges);
     }
+
     if (samplerRanges) {
         palFree(g_D3D12.allocator, samplerRanges);
     }
@@ -1035,6 +1068,8 @@ PalResult PAL_CALL createGraphicsPipelineD3D12(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    pollMessagesD3D12(deviceDx);
+
     if (elementDescs) {
         palFree(g_D3D12.allocator, elementDescs);
     }
@@ -1441,6 +1476,8 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    pollMessagesD3D12(deviceDx);
+
     freeRayTracingBuildBuffersD3D12(&tmp);
 
     if (pipelineDx->localRootSignature) {
@@ -1486,6 +1523,7 @@ void PAL_CALL queryMultiViewCapabilitiesD3D12(
     PalMultiViewCapabilities* caps)
 {
     (void)device;
+
     caps->maxViewCount = D3D12_MAX_VIEW_INSTANCE_COUNT;
 }
 
@@ -1494,6 +1532,7 @@ void PAL_CALL queryMultiViewportCapabilitiesD3D12(
     PalMultiViewportCapabilities* caps)
 {
     (void)device;
+
     caps->maxCount = D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE;
 }
 
@@ -1502,6 +1541,7 @@ void PAL_CALL queryRayTracingCapabilitiesD3D12(
     PalRayTracingCapabilities* caps)
 {
     (void)device;
+
     caps->maxRecursionDepth = 31;
     caps->maxHitAttributeSize = 32;
     caps->maxInstanceCount = 1000000;
@@ -1516,6 +1556,7 @@ void PAL_CALL queryDepthStencilCapabilitiesD3D12(
     PalDepthStencilCapabilities* caps)
 {
     (void)device;
+
     caps->supportedDepthResolveModes = (1u << PAL_RESOLVE_MODE_AVERAGE);
     caps->supportedDepthResolveModes |= (1u << PAL_RESOLVE_MODE_MIN);
     caps->supportedDepthResolveModes |= (1u << PAL_RESOLVE_MODE_MAX);

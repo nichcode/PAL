@@ -8,11 +8,17 @@ static PalBool testCreateAndDestroyAutoBuffers(GraphicsTestEnv* env)
         PAL_BUFFER_MEMORY_USAGE_AUTO_CPU_READBACK,
     };
 
+    const PalBufferUsages bufferUsages[] = {
+        PAL_BUFFER_USAGE_TRANSFER_SRC | PAL_BUFFER_USAGE_TRANSFER_DST,
+        PAL_BUFFER_USAGE_TRANSFER_SRC,
+        PAL_BUFFER_USAGE_TRANSFER_DST,
+    };
+
     const uint32_t usageCount = sizeof(autoUsages) / sizeof(autoUsages[0]);
     for (uint32_t i = 0; i < usageCount; i++) {
         PalBufferCreateInfo createInfo = {0};
         createInfo.size = 256;
-        createInfo.usages = PAL_BUFFER_USAGE_TRANSFER_SRC | PAL_BUFFER_USAGE_TRANSFER_DST;
+        createInfo.usages = bufferUsages[i];
         createInfo.memoryUsage = autoUsages[i];
 
         PalBuffer* buffer = nullptr;

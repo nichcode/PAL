@@ -52,6 +52,7 @@
 #define DESC_TYPE_DSV 1
 #define DESC_TYPE_SRV 2
 #define DESC_TYPE_UAV 3
+#define MAX_BOUND_DESCRIPTOR_SETS 30
 
 #define PAL_D3D12_HEAP_MASK_ALLOW_ONLY_BUFFERS (1ULL << 8)
 #define PAL_D3D12_HEAP_MASK_ALLOW_ONLY_NON_RT_DS_TEXTURES (1ULL << 9)
@@ -273,6 +274,7 @@ typedef struct FenceD3D12 {
     void* reserved;
     PalBool canReset;
     UINT64 value;
+    uint64_t lastValue;
     ID3D12Fence* handle;
     HANDLE event;
 } FenceD3D12;
@@ -282,7 +284,6 @@ typedef struct SemaphoreD3D12 {
     PalBool isTimeline;
     UINT64 value;
     ID3D12Fence* handle;
-    HANDLE event;
 } SemaphoreD3D12;
 
 typedef struct ShaderD3D12 {
@@ -331,6 +332,7 @@ typedef struct PipelineLayoutD3D12 {
     void* reserved;
     uint32_t constantIndex;
     ID3D12RootSignature* handle;
+    uint8_t setRootIndices[MAX_BOUND_DESCRIPTOR_SETS];
 } PipelineLayoutD3D12;
 
 typedef struct PipelineD3D12 {

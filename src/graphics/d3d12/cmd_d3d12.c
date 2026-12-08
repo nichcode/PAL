@@ -309,7 +309,7 @@ void PAL_CALL cmdBeginRenderingD3D12(
     D3D12_CPU_DESCRIPTOR_HANDLE colorCpuHandles[MAX_ATTACHMENTS];
     D3D12_CPU_DESCRIPTOR_HANDLE depthStencilCpuHandle = {0};
     memset(colorAttachments, 0, sizeof(D3D12_RENDER_PASS_RENDER_TARGET_DESC) * MAX_ATTACHMENTS);
-    
+
     for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
         D3D12_RENDER_PASS_RENDER_TARGET_DESC* attachment = &colorAttachments[i];
         const PalAttachmentDesc* desc = &info->colorAttachments[i];
@@ -419,7 +419,7 @@ void PAL_CALL cmdBeginRenderingD3D12(
         tmpCpuHandle = &depthStencilCpuHandle;
         tmpDesc = &depthStencilAttachment;
     }
-    
+
     cmdBufferDx->handle->lpVtbl->OMSetRenderTargets(
         cmdBufferDx->handle,
         info->colorAttachentCount,
@@ -1188,8 +1188,8 @@ void PAL_CALL cmdBindDescriptorSetD3D12(
 {
     CommandBufferD3D12* cmdBufferDx = (CommandBufferD3D12*)cmdBuffer;
     PipelineD3D12* pipeline = cmdBufferDx->pipeline;
-    DescriptorSetD3D12* setImpl = (DescriptorSetD3D12*)set;
-    DescriptorPoolD3D12* pool = setImpl->pool;
+    DescriptorSetD3D12* setDx = (DescriptorSetD3D12*)set;
+    DescriptorPoolD3D12* pool = setDx->pool;
     uint32_t heapCount = 0;
     ID3D12DescriptorHeap* heaps[2] = {0};
 
@@ -1201,17 +1201,17 @@ void PAL_CALL cmdBindDescriptorSetD3D12(
         heaps[heapCount++] = pool->samplerHeap.handle;
     }
 
-    cmdBufferDx->handle->lpVtbl->SetDescriptorHeaps(cmdBufferDx->handle, heapCount, heaps);
-    uint32_t resourceCount = setImpl->layout->bindingCount - setImpl->layout->samplerCount;
-    uint32_t baseIndex = setIndex;
-    if (pipeline->layout->constantIndex != UINT32_MAX) {
-        baseIndex++;
+    if (heapCount > 0) {
+        cmdBufferDx->handle->lpVtbl->SetDescriptorHeaps(cmdBufferDx->handle, heapCount, heaps);
     }
+
+    uint32_t resourceCount = setDx->layout->bindingCount - setDx->layout->samplerCount;
+    uint32_t baseIndex = pipeline->layout->setRootIndices[setIndex];
 
     if (resourceCount) {
         D3D12_GPU_DESCRIPTOR_HANDLE base;
         base.ptr = getDescriptorHandleD3D12(
-            setImpl->resourceOffset,
+            setDx->resourceOffset,
             pool->resourceHeap.incrementSize,
             pool->resourceHeap.gpuBase);
 
@@ -1223,10 +1223,10 @@ void PAL_CALL cmdBindDescriptorSetD3D12(
         baseIndex++;
     }
 
-    if (setImpl->layout->samplerCount) {
+    if (setDx->layout->samplerCount) {
         D3D12_GPU_DESCRIPTOR_HANDLE base;
         base.ptr = getDescriptorHandleD3D12(
-            setImpl->samplerOffset,
+            setDx->samplerOffset,
             pool->samplerHeap.incrementSize,
             pool->samplerHeap.gpuBase);
 

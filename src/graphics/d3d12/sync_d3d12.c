@@ -64,6 +64,7 @@ PalResult PAL_CALL createFenceD3D12(
 
     fenceDx->canReset = deviceDx->canFenceReset ? PAL_TRUE : PAL_FALSE;
     fenceDx->value = initialValue;
+    fenceDx->lastValue = initialValue;
     *fence = (PalFence*)fenceDx;
     return PAL_RESULT_SUCCESS;
 }
@@ -85,22 +86,32 @@ PalResult PAL_CALL waitFenceD3D12(
 {
     HRESULT result = S_OK;
     FenceD3D12* fenceDx = (FenceD3D12*)fence;
-    DWORD ret = WAIT_OBJECT_0;
     uint64_t value = fenceDx->value;
+
+    if (value == 0) {
+        return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    if (fenceDx->handle->lpVtbl->GetCompletedValue(fenceDx->handle) >= value) {
+        return PAL_RESULT_SUCCESS;
+    }
+
+    if (timeout == 0) {
+        return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
     HANDLE event = fenceDx->event;
+    result = fenceDx->handle->lpVtbl->SetEventOnCompletion(fenceDx->handle, value, event);
+    if (FAILED(result)) {
+        return makeResultD3D12(result);
+    }
 
-    if (fenceDx->handle->lpVtbl->GetCompletedValue(fenceDx->handle) < value) {
-        result = fenceDx->handle->lpVtbl->SetEventOnCompletion(fenceDx->handle, value, event);
-        if (FAILED(result)) {
-            return makeResultD3D12(result);
-        }
-
-        if (timeout == PAL_INFINITE) {
-            ret = WaitForSingleObject(event, INFINITE);
-        } else {
-            DWORD waitMs = (timeout > (uint64_t)INFINITE - 1) ? (INFINITE - 1) : (DWORD)timeout;
-            ret = WaitForSingleObject(event, waitMs);
-        }
+    DWORD ret = WAIT_OBJECT_0;
+    if (timeout == PAL_INFINITE) {
+        ret = WaitForSingleObject(event, INFINITE);
+    } else {
+        DWORD waitMs = (timeout > (uint64_t)INFINITE - 1) ? (INFINITE - 1) : (DWORD)timeout;
+        ret = WaitForSingleObject(event, waitMs);
     }
 
     if (ret == WAIT_TIMEOUT) {
@@ -119,11 +130,6 @@ PalResult PAL_CALL resetFenceD3D12(PalFence* fence)
     FenceD3D12* fenceDx = (FenceD3D12*)fence;
     if (!fenceDx->canReset) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
-    }
-
-    HRESULT result = fenceDx->handle->lpVtbl->Signal(fenceDx->handle, 0);
-    if (FAILED(result)) {
-        return makeResultD3D12(result);
     }
 
     fenceDx->value = 0;
@@ -177,13 +183,6 @@ PalResult PAL_CALL createSemaphoreD3D12(
 
     pollMessagesD3D12(deviceDx);
 
-    semaphoreDx->event = win32CreateEvent();
-    if (!semaphoreDx->event) {
-        semaphoreDx->handle->lpVtbl->Release(semaphoreDx->handle);
-        palFree(g_D3D12.allocator, semaphoreDx);
-        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
-    }
-
     semaphoreDx->value = 0;
     *semaphore = (PalSemaphore*)semaphoreDx;
     return PAL_RESULT_SUCCESS;
@@ -196,7 +195,6 @@ void PAL_CALL destroySemaphoreD3D12(PalSemaphore* semaphore)
         semaphoreDx->handle->lpVtbl->Release(semaphoreDx->handle);
     }
 
-    win32DestroyEvent(semaphoreDx->event);
     palFree(g_D3D12.allocator, semaphoreDx);
 }
 
@@ -210,23 +208,34 @@ PalResult PAL_CALL waitSemaphoreD3D12(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
-    HRESULT result = S_OK;
-    DWORD ret = WAIT_OBJECT_0;
-    HANDLE event = semaphoreDx->event;
-
-    if (semaphoreDx->handle->lpVtbl->GetCompletedValue(semaphoreDx->handle) < value) {
-        result = semaphoreDx->handle->lpVtbl->SetEventOnCompletion(semaphoreDx->handle, value, event);
-        if (FAILED(result)) {
-            return makeResultD3D12(result);
-        }
-
-        if (timeout == PAL_INFINITE) {
-            ret = WaitForSingleObject(event, INFINITE);
-        } else {
-            DWORD waitMs = (timeout > (uint64_t)INFINITE - 1) ? (INFINITE - 1) : (DWORD)timeout;
-            ret = WaitForSingleObject(event, waitMs);
-        }
+    if (semaphoreDx->handle->lpVtbl->GetCompletedValue(semaphoreDx->handle) >= value) {
+        return PAL_RESULT_SUCCESS;
     }
+
+    if (timeout == 0) {
+        return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    HANDLE event = win32CreateEvent();
+    if (!event) {
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
+    }
+
+    HRESULT result = semaphoreDx->handle->lpVtbl->SetEventOnCompletion(semaphoreDx->handle, value, event);
+    if (FAILED(result)) {
+        win32DestroyEvent(event);
+        return makeResultD3D12(result);
+    }
+
+    DWORD ret = WAIT_OBJECT_0;
+    if (timeout == PAL_INFINITE) {
+        ret = WaitForSingleObject(event, INFINITE);
+    } else {
+        DWORD waitMs = (timeout > (uint64_t)INFINITE - 1) ? (INFINITE - 1) : (DWORD)timeout;
+        ret = WaitForSingleObject(event, waitMs);
+    }
+
+    win32DestroyEvent(event);
 
     if (ret == WAIT_TIMEOUT) {
         return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_D3D12, 0);

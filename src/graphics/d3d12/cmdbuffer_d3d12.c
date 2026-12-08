@@ -195,6 +195,8 @@ PalResult PAL_CALL allocateCommandBufferD3D12(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    pollMessagesD3D12(deviceDx);
+    
     if (cmdList) {
         cmdList->lpVtbl->Release(cmdList);
     }
@@ -287,10 +289,11 @@ PalResult PAL_CALL submitCommandBufferD3D12(
     if (FAILED(ret)) {
         return makeResultD3D12(ret);
     }
-
+    
     if (info->fence) {
         FenceD3D12* fence = (FenceD3D12*)info->fence;
-        fence->value++;
+        fence->lastValue++;
+        fence->value = fence->lastValue;
         ret = queueHandle->lpVtbl->Signal(queueHandle, fence->handle, fence->value);
         if (FAILED(ret)) {
             return makeResultD3D12(ret);

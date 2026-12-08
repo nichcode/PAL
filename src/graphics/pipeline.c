@@ -85,7 +85,7 @@ PalResult PAL_CALL palCreateComputePipeline(
     const PalComputePipelineCreateInfo* info,
     PalPipeline** pipeline)
 {
-    if (!device || !info || !pipeline) {
+    if (!device || !info || !info->pipelineLayout || !info->computeShader || !pipeline) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

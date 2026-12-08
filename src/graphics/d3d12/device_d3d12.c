@@ -231,7 +231,7 @@ static void initDeviceLimits(
     limits->maxAnisotropy = 16;
     limits->maxPushConstantSize = 256;
     limits->maxTessellationPatchPoint = 32;
-    limits->maxBoundDescriptorSets = 30;
+    limits->maxBoundDescriptorSets = MAX_BOUND_DESCRIPTOR_SETS;
 
     if (features & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING) {
         limits->maxDescriptorSampledImages = 4096;
