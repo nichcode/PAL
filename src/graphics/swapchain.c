@@ -41,8 +41,11 @@ PalResult PAL_CALL palCreateSwapchain(
         return result;
     }
 
-    for (uint32_t i = 0; i < info->imageCount; i++) {
+    for (uint32_t i = 0;; i++) {
         PalImage* image = device->backend->vtbl1->getSwapchainImage(backendSwapchain, i);
+        if (!image) {
+            break;
+        }
         image->backend = device->backend;
     }
 
@@ -65,7 +68,9 @@ PalImage* PAL_CALL palGetSwapchainImage(
     PalSwapchain* swapchain,
     uint32_t index)
 {
-    ASSERT(swapchain != nullptr, "swapchain parameter is nullptr");
+    if (!swapchain) {
+        return nullptr;
+    }
 
     return swapchain->backend->vtbl1->getSwapchainImage(swapchain, index);
 }
@@ -87,7 +92,7 @@ PalResult PAL_CALL palPresentSwapchain(
     uint32_t imageIndex,
     PalSemaphore* waitSemaphore)
 {
-    if (!swapchain || !waitSemaphore) {
+    if (!swapchain) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -103,5 +108,18 @@ PalResult PAL_CALL palResizeSwapchain(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return swapchain->backend->vtbl1->resizeSwapchain(swapchain, newWidth, newHeight);
+    PalResult result = swapchain->backend->vtbl1->resizeSwapchain(swapchain, newWidth, newHeight);
+    if (result != PAL_RESULT_SUCCESS) {
+        return result;
+    }
+
+    for (uint32_t i = 0;; i++) {
+        PalImage* image = swapchain->backend->vtbl1->getSwapchainImage(swapchain, i);
+        if (!image) {
+            break;
+        }
+        image->backend = swapchain->backend;
+    }
+
+    return PAL_RESULT_SUCCESS;
 }

@@ -34,6 +34,10 @@ PalResult PAL_CALL palCreateSurface(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (instanceType >= PAL_WINDOW_INSTANCE_TYPE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalSurface* backendSurface = nullptr;
     PalResult ret;
     ret = device->backend->vtbl1->createSurface(device, window, windowInstance, instanceType, &backendSurface);
@@ -45,15 +49,6 @@ PalResult PAL_CALL palCreateSurface(
     *surface = backendSurface;
 
     return PAL_RESULT_SUCCESS;
-}
-
-void PAL_CALL palDestroySurface(PalSurface* surface)
-{
-    if (!surface) {
-        return;
-    }
-
-    surface->backend->vtbl1->destroySurface(surface);
 }
 
 void PAL_CALL palGetSurfaceCapabilities(

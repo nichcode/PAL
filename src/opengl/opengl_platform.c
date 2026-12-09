@@ -23,6 +23,10 @@
 #include "platform.h"
 #include <string.h>
 
+const GLBackend* g_GLBackend = nullptr;
+PalGLInfo g_GLInfo = {0};
+PalBool g_GLInitialized = PAL_FALSE;
+
 #if defined(_WIN32)
 extern const GLBackend g_WglBackend;
 #endif // _WIN32

@@ -364,8 +364,8 @@ PAL_API void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* 
 /**
  * @brief Gets the build size of an acceleration structure.
  *
- * PalAccelerationStructureBuildInfo::dst, PalAccelerationStructureBuildInfo::scratchBufferAddress
- * and PalAccelerationStructureBuildInfo::src must be set to `nullptr`.
+ * `PalAccelerationStructureBuildInfo::dst`, `PalAccelerationStructureBuildInfo::src`,
+ * and `PalAccelerationStructureBuildInfo::scratchBufferAddress` are ignored.
  *
  * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
  * Otherwise behavior is undefined.

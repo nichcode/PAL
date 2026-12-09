@@ -39,6 +39,7 @@ void wglSetSwapInterval(int32_t);
 const GLBackend g_WglBackend = {
     .init = wglInitGL,
     .shutdown = wglShutdownGL,
+    .getSupportedAPIs = wglGetSupportedGLAPIs,
     .getProcAddress = wglGetGLProcAddress,
     .enumerateFBConfigs = wglEnumerateGLFBConfigs,
     .createContext = wglCreateGLContext,

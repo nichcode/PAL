@@ -20,22 +20,14 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/opengl/init.h"
+#include "platform.h"
 #include <string.h>
 
-const GLBackend* g_GLBackend = nullptr;
-PalGLInfo g_GLInfo = {0};
-PalBool g_GLInitialized = PAL_FALSE;
-
-typedef union GLSymbol
-{
+typedef union GLSymbol {
     void* raw;
     PalLibrarySymbol symbol;
 } GLSymbol;
-
-const PalBool* eglGetSupportedGLAPIs(const void*);
-const PalBool* wglGetSupportedGLAPIs(const void*);
 
 PalResult PAL_CALL palInitGL(
     PalGLAPI api,
@@ -46,40 +38,18 @@ PalResult PAL_CALL palInitGL(
         return PAL_RESULT_SUCCESS;
     }
 
-    if (!instance) {
+    if (!instance || api >= PAL_GL_API_COUNT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     uint32_t backendCount = 0;
     const GLBackend* const* backends = platformGetGLBackends(&backendCount);
     if (backendCount == 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    uint32_t selectedIndex = 0; // first supported backend
-    const GLBackend* selectedBackend = backends[selectedIndex];
+    const GLBackend* selectedBackend = backends[0];
     PalResult result = selectedBackend->init(api, instance, allocator);
-
-    if (result != PAL_RESULT_SUCCESS) {
-        for (uint32_t i = 0; i < backendCount; i++) {
-            if (i == selectedIndex) {
-                continue;
-            }
-
-            const GLBackend* candidate = backends[i];
-            result = candidate->init(api, instance, allocator);
-
-            if (result == PAL_RESULT_SUCCESS) {
-                selectedBackend = candidate;
-                selectedIndex = i;
-                break;
-            }
-        }
-    }
-
     if (result != PAL_RESULT_SUCCESS) {
         return result;
     }
@@ -131,11 +101,11 @@ const PalBool* PAL_CALL palGetSupportedGLAPIs(const void* instance)
         return nullptr;
     }
 
-#if PLATFORM_EGL
-    return eglGetSupportedGLAPIs(instance);
-#elif defined(_WIN32)
-    return wglGetSupportedGLAPIs(instance);
-#else
-    return nullptr;
-#endif // PLATFORM_EGL
+    uint32_t backendCount = 0;
+    const GLBackend* const* backends = platformGetGLBackends(&backendCount);
+    if (backendCount == 0) {
+        return nullptr;
+    }
+
+    return backends[0]->getSupportedAPIs(instance);
 }

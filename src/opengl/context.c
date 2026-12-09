@@ -20,14 +20,16 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/opengl/context.h"
+#include "platform.h"
 
 PalResult PAL_CALL palCreateGLContext(
     const PalGLContextCreateInfo* info,
     PalGLContext** context)
 {
-    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
+    if (!g_GLInitialized) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     if (!info || !info->fbConfig || !info->window || !context) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
@@ -49,7 +51,7 @@ PalResult PAL_CALL palMakeContextCurrent(
     const PalGLWindow* window,
     PalGLContext* context)
 {
-    if (!window) {
+    if (context && !window) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

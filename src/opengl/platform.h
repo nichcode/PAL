@@ -102,6 +102,7 @@ typedef struct GLBackend {
     InitGLFn init;
     ShutdownGLFn shutdown;
     EnumerateGLFBConfigsFn enumerateFBConfigs;
+    GetSupportedGLAPIsFn getSupportedAPIs;
     GetGLProcAddressFn getProcAddress;
 
     CreateGLContextFn createContext;

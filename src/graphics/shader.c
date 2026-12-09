@@ -28,12 +28,16 @@ PalResult PAL_CALL palCreateShader(
     const PalShaderCreateInfo* info,
     PalShader** shader)
 {
-    if (!device || !info || !shader || !info->code || info->codeSize == 0 || info->entryCount == 0 || !info->entries) {
+    if (!device || !info || !shader) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (!info->code || info->codeSize == 0 || info->entryCount == 0 || !info->entries) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
-        if (info->entries[i].stage == PAL_SHADER_STAGE_UNDEFINED) {
+        if (info->entries[i].stage == PAL_SHADER_STAGE_UNDEFINED || info->entries[i].stage >= PAL_SHADER_STAGE_COUNT) {
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
     }

@@ -40,6 +40,7 @@ void eglSetSwapInterval(int32_t);
 const GLBackend g_EglBackend = {
     .init = eglInitGL,
     .shutdown = eglShutdownGL,
+    .getSupportedAPIs = eglGetSupportedGLAPIs,
     .getProcAddress = eglGetGLProcAddress,
     .enumerateFBConfigs = eglEnumerateGLFBConfigs,
     .createContext = eglCreateGLContext,

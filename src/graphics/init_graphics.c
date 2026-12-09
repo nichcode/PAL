@@ -73,6 +73,9 @@ static PalBool validateVtable1(const PalGraphicsBackendVtable1* vtable)
         !vtable->destroyImageView                              ||
         !vtable->createSampler                                 ||
         !vtable->destroySampler                                ||
+        !vtable->createSurface                                 ||
+        !vtable->destroySurface                                ||
+        !vtable->getSurfaceCapabilities                        ||
         !vtable->createShader                                  ||
         !vtable->destroyShader                                 ||
         !vtable->createFence                                   ||

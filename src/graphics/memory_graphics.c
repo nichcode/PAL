@@ -30,7 +30,7 @@ PalResult PAL_CALL palAllocateMemory(
     uint64_t size,
     PalMemory** memory)
 {
-    if (!device || !memory || size == 0 || type == PAL_MEMORY_TYPE_COUNT) {
+    if (!device || !memory || size == 0 || type >= PAL_MEMORY_TYPE_COUNT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -43,7 +43,7 @@ PalResult PAL_CALL palAllocateMemory(
 
     backendMemory->backend = device->backend;
     *memory = backendMemory;
-    
+
     return PAL_RESULT_SUCCESS;
 }
 

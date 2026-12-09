@@ -79,7 +79,9 @@ PalResult PAL_CALL palAllocateCommandBuffer(
 
 void PAL_CALL palFreeCommandBuffer(PalCommandBuffer* cmdBuffer)
 {
-    ASSERT(cmdBuffer != nullptr, "cmdBuffer parameter is nullptr");
+    if (!cmdBuffer) {
+        return;
+    }
 
     cmdBuffer->backend->vtbl1->freeCommandBuffer(cmdBuffer);
 }

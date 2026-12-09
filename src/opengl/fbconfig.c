@@ -20,17 +20,21 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/opengl/fbconfig.h"
+#include "platform.h"
 #include <stdlib.h>
 
 PalResult PAL_CALL palEnumerateGLFBConfigs(
     uint32_t* count,
     PalGLFBConfig* configs)
 {
-    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
-    ASSERT(count != nullptr, "count parameter is nullptr");
-    ASSERT(configs == nullptr || *count > 0, "configs parameter is not nullptr but *count is 0");
+    if (!g_GLInitialized) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (!count || (configs && *count == 0)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
     return g_GLBackend->enumerateFBConfigs(count, configs);
 }

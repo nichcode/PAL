@@ -32,6 +32,26 @@ PalResult PAL_CALL palCreateImage(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (info->width == 0 || info->height == 0 || info->depth == 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->mipLevelCount == 0 || info->arrayLayerCount == 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->usages == 0 || info->type >= PAL_IMAGE_TYPE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->format == PAL_FORMAT_UNDEFINED || info->format >= PAL_FORMAT_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->sampleCount >= PAL_SAMPLE_COUNT_COUNT || info->memoryUsage >= PAL_IMAGE_MEMORY_USAGE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalImage* backendImage = nullptr;
     PalResult result;
     result = device->backend->vtbl1->createImage(device, info, &backendImage);

@@ -34,8 +34,21 @@ PalResult PAL_CALL palCreateWindow(
             0);
     }
 
-    if (!info || !window || !info->width || !info->height ||
-        info->fbConfigBackend >= PAL_FBCONFIG_BACKEND_COUNT ||
+    if (!info || !window) {
+        return palMakeResult(
+            PAL_RESULT_CODE_INVALID_ARGUMENT,
+            PAL_RESULT_SOURCE_NONE,
+            0);
+    }
+
+    if (!info->monitor && (!info->width || !info->height)) {
+        return palMakeResult(
+            PAL_RESULT_CODE_INVALID_ARGUMENT,
+            PAL_RESULT_SOURCE_NONE,
+            0);
+    }
+
+    if (info->fbConfigBackend >= PAL_FBCONFIG_BACKEND_COUNT ||
         info->state >= PAL_WINDOW_STATE_COUNT) {
         return palMakeResult(
             PAL_RESULT_CODE_INVALID_ARGUMENT,
@@ -105,17 +118,11 @@ PalResult PAL_CALL palAttachWindow(
     PalWindow** window)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!windowHandle || !window) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->attachWindow(windowHandle, window);
@@ -126,19 +133,13 @@ PalResult PAL_CALL palDetachWindow(
     void** windowHandle)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!window) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
-    
+
     return g_VideoBackend->detachWindow(window, windowHandle);
 }
 

@@ -28,7 +28,11 @@ PalResult PAL_CALL palCreateBuffer(
     const PalBufferCreateInfo* info,
     PalBuffer** buffer)
 {
-    if (!device || !info || !buffer || info->size == 0) {
+    if (!device || !info || !buffer) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->size == 0 || info->usages == 0 || info->memoryUsage >= PAL_BUFFER_MEMORY_USAGE_COUNT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
