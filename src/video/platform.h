@@ -23,11 +23,11 @@
 #ifndef VIDEO_PLATFORM_H
 #define VIDEO_PLATFORM_H
 
-#include "shared.h"
-#include "pal2/video/init.h"
 #include "pal2/video/cursor.h"
 #include "pal2/video/icon.h"
+#include "pal2/video/init.h"
 #include "pal2/video/monitor.h"
+#include "shared.h"
 
 #include "pal2/video/keyboard.h"
 #include "pal2/video/mouse.h"
@@ -41,28 +41,32 @@
  * has only the platform requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native OS state,
+ *   object state, hardware capabilities, or cross-parameter rules.
  */
 
 /* =========================================================================
  * Init
  * ========================================================================= */
 
-/** Gets the video driver of a video backend. 
- * 
+/** Gets the video driver of a video backend.
+ *
  * Additional rules:
  * - The function must exist before the backend is initialized
-*/
+ */
 typedef PalVideoDriver* (*GetVideoDriverFn)(void);
 
 /** This function has the same semantics and rules as palInitVideo().
- * 
+ *
  * Additional rules:
- * - `preferredInstance` is the users requested instance. It may be nullptr.
+ * - `allocator` and `eventDriver` may be `nullptr`.
+ * - `preferredInstance` is the users requested instance. It may be `nullptr`.
  * - `selectedInstance` is the actual instance used. This may be the same as `preferredInstance`.
-*/
+ * - Must validate `preferredInstance` if not `nullptr` and populate `g_VideoDriver` features.
+ */
 typedef PalResult (*InitVideoFn)(
     const PalAllocator* allocator,
     struct PalEventDriver* eventDriver,
@@ -73,10 +77,10 @@ typedef PalResult (*InitVideoFn)(
 typedef void (*ShutdownVideoFn)(void);
 
 /** This function has the same semantics and rules as palUpdateVideo().
- * 
+ *
  * Additional rules:
- * This function must not block.
-*/
+ * - This function must not block.
+ */
 typedef void (*UpdateVideoFn)(void);
 
 typedef struct Keyboard {
@@ -92,12 +96,15 @@ typedef struct Mouse {
     int32_t wheelY;
 } Mouse;
 
-
 /* =========================================================================
  * Monitor
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palEnumerateMonitors(). */
+/** This function has the same semantics and rules as palEnumerateMonitors().
+ *
+ * Additional rules:
+ * - `monitors` may be `nullptr`.
+ */
 typedef PalResult (*EnumerateMonitorsFn)(
     uint32_t* count,
     PalMonitor** monitors);
@@ -110,7 +117,11 @@ typedef void (*GetMonitorInfoFn)(
     PalMonitor* monitor,
     PalMonitorInfo* info);
 
-/** This function has the same semantics and rules as palEnumerateMonitorModes(). */
+/** This function has the same semantics and rules as palEnumerateMonitorModes().
+ *
+ * Additional rules:
+ * - `modes` may be `nullptr`.
+ */
 typedef void (*EnumerateMonitorModesFn)(
     PalMonitor* monitor,
     uint32_t* count,
@@ -121,12 +132,20 @@ typedef void (*GetCurrentMonitorModeFn)(
     PalMonitor* monitor,
     PalMonitorMode* mode);
 
-/** This function has the same semantics and rules as palSetMonitorMode(). */
+/** This function has the same semantics and rules as palSetMonitorMode().
+ *
+ * Additional rules:
+ * - Must validate that `mode` is supported by `monitor`.
+ */
 typedef PalResult (*SetMonitorModeFn)(
     PalMonitor* monitor,
     const PalMonitorMode* mode);
 
-/** This function has the same semantics and rules as palValidateMonitorMode(). */
+/** This function has the same semantics and rules as palValidateMonitorMode().
+ *
+ * Additional rules:
+ * - Must validate that `mode` is supported by `monitor`.
+ */
 typedef PalResult (*ValidateMonitorModeFn)(
     PalMonitor* monitor,
     const PalMonitorMode* mode);
@@ -136,19 +155,21 @@ typedef PalResult (*SetMonitorOrientationFn)(
     PalMonitor* monitor,
     PalOrientation orientation);
 
-
 /* =========================================================================
  * Window
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palCreateWindow(). 
- * 
+/** This function has the same semantics and rules as palCreateWindow().
+ *
  * Additional rules:
- * - `info->title` may be nullptr, an empty string must be used.
-*/
+ * - `info->title` may be `nullptr`, an empty string must be used.
+ * - `info->monitor` may be `nullptr` or an invalid monitor handle.
+ * - Must clamp out-of-range `width` and `height` to OS limits, ignore them when
+ *   `info->monitor` is valid, and supply valid defaults if `0` and `info->monitor` is invalid.
+ */
 typedef PalResult (*CreateWindowFn)(
-    const PalWindowCreateInfo* info, 
-    PalWindow** outWindow);
+    const PalWindowCreateInfo* info,
+    PalWindow** window);
 
 /** This function has the same semantics and rules as palDestroyWindow(). */
 typedef void (*DestroyWindowFn)(PalWindow* window);
@@ -170,49 +191,75 @@ typedef void (*HideWindowFn)(PalWindow* window);
 
 /** This function has the same semantics and rules as palFlashWindow(). */
 typedef void (*FlashWindowFn)(
-    PalWindow* window, 
+    PalWindow* window,
     const PalFlashInfo* info);
 
+/** This function has the same semantics and rules as palAttachWindow().
+ *
+ * Additional rules:
+ * - Must validate that `windowHandle` is a valid native handle belonging to the
+ *   active instance and is not already attached or owned by PAL.
+ */
 typedef PalResult (*AttachWindowFn)(
     void* windowHandle,
     PalWindow** window);
 
+/** This function has the same semantics and rules as palDetachWindow().
+ *
+ * Additional rules:
+ * - `windowHandle` may be `nullptr`.
+ * - Must validate that `window` is a foreign attached window rather than a
+ *   PAL-owned window.
+ */
 typedef PalResult (*DetachWindowFn)(
     PalWindow* window,
     void** windowHandle);
 
 /** This function has the same semantics and rules as palGetWindowStyle(). */
 typedef void (*GetWindowStyleFn)(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle* style);
 
 /** This function has the same semantics and rules as palGetWindowMonitor(). */
 typedef void (*GetWindowMonitorFn)(
-    PalWindow* window, 
+    PalWindow* window,
     PalMonitor** outMonitor);
 
-/** This function has the same semantics and rules as palGetWindowTitle(). */
+/** This function has the same semantics and rules as palGetWindowTitle().
+ *
+ * Additional rules:
+ * - `buffer` may be `nullptr`.
+ * - `outSize` may be `nullptr` when `buffer` is not `nullptr`.
+ */
 typedef void (*GetWindowTitleFn)(
-    PalWindow* window, 
-    size_t bufferSize, 
-    size_t* outSize, 
-    char* outBuffer);
+    PalWindow* window,
+    size_t bufferSize,
+    size_t* outSize,
+    char* buffer);
 
-/** This function has the same semantics and rules as palGetWindowPos(). */
+/** This function has the same semantics and rules as palGetWindowPos().
+ *
+ * Additional rules:
+ * - `x` and `y` may independently be `nullptr`.
+ */
 typedef void (*GetWindowPosFn)(
-    PalWindow* window, 
-    int32_t* x, 
+    PalWindow* window,
+    int32_t* x,
     int32_t* y);
 
-/** This function has the same semantics and rules as palGetWindowSize(). */
+/** This function has the same semantics and rules as palGetWindowSize().
+ *
+ * Additional rules:
+ * - `width` and `height` may independently be `nullptr`.
+ */
 typedef void (*GetWindowSizeFn)(
-    PalWindow* window, 
-    uint32_t* width, 
+    PalWindow* window,
+    uint32_t* width,
     uint32_t* height);
 
 /** This function has the same semantics and rules as palGetWindowState(). */
 typedef void (*GetWindowStateFn)(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowState* state);
 
 /** This function has the same semantics and rules as palIsWindowVisible(). */
@@ -223,39 +270,42 @@ typedef PalWindow* (*GetFocusWindowFn)(void);
 
 /** This function has the same semantics and rules as palGetWindowHandleInfo(). */
 typedef void (*GetWindowHandleInfoFn)(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowHandleInfo* info);
 
 /** This function has the same semantics and rules as palSetWindowOpacity(). */
 typedef void (*SetWindowOpacityFn)(
-    PalWindow* window, 
+    PalWindow* window,
     float opacity);
 
 /** This function has the same semantics and rules as palSetWindowStyle(). */
 typedef void (*SetWindowStyleFn)(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle style);
 
-/** This function has the same semantics and rules as palSetWindowTitle(). */
+/** This function has the same semantics and rules as palSetWindowTitle().
+ *
+ * Additional rules:
+ * - `title` may be `nullptr`, an empty string must be used.
+ */
 typedef void (*SetWindowTitleFn)(
-    PalWindow* window, 
+    PalWindow* window,
     const char* title);
 
 /** This function has the same semantics and rules as palSetWindowPos(). */
 typedef void (*SetWindowPosFn)(
-    PalWindow* window, 
-    int32_t x, 
+    PalWindow* window,
+    int32_t x,
     int32_t y);
 
 /** This function has the same semantics and rules as palSetWindowSize(). */
 typedef void (*SetWindowSizeFn)(
-    PalWindow* window, 
-    uint32_t width, 
+    PalWindow* window,
+    uint32_t width,
     uint32_t height);
 
 /** This function has the same semantics and rules as palSetFocusWindow(). */
 typedef void (*SetFocusWindowFn)(PalWindow* window);
-
 
 /* =========================================================================
  * Icon
@@ -269,17 +319,26 @@ typedef PalResult (*CreateIconFn)(
 /** This function has the same semantics and rules as palDestroyIcon(). */
 typedef void (*DestroyIconFn)(PalIcon* icon);
 
-/** This function has the same semantics and rules as palSetWindowIcon(). */
+/**
+ * This function has the same semantics and rules as palSetWindowIcon().
+ *
+ * Additional rules:
+ * - `icon` may be `nullptr` (restore default window icon).
+ */
 typedef void (*SetWindowIconFn)(
     PalWindow* window,
     PalIcon* icon);
-
 
 /* =========================================================================
  * Cursor
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palCreateCursor(). */
+/**
+ * This function has the same semantics and rules as palCreateCursor().
+ *
+ * Additional rules:
+ * - Must validate that `info->xHotspot < info->width` and `info->yHotspot < info->height`.
+ */
 typedef PalResult (*CreateCursorFn)(
     const PalCursorCreateInfo* info,
     PalCursor** cursor);
@@ -295,33 +354,50 @@ typedef void (*DestroyCursorFn)(PalCursor* cursor);
 /** This function has the same semantics and rules as palShowCursor(). */
 typedef void (*ShowCursorFn)(PalBool show);
 
-/** This function has the same semantics and rules as palClipCursor(). */
+/**
+ * This function has the same semantics and rules as palClipCursor().
+ *
+ * Additional rules:
+ * - `window` may be `nullptr` when `clip` is `PAL_FALSE`.
+ */
 typedef void (*ClipCursorFn)(
     PalWindow* window,
     PalBool clip);
 
-/** This function has the same semantics and rules as palGetCursorPos(). */
+/**
+ * This function has the same semantics and rules as palGetCursorPos().
+ *
+ * Additional rules:
+ * - `window` may be `nullptr` (screen coordinates).
+ * - `x` and `y` may independently be `nullptr`.
+ */
 typedef void (*GetCursorPosFn)(
     PalWindow* window,
     int32_t* x,
     int32_t* y);
 
-/** This function has the same semantics and rules as palSetCursorPos(). */
+/**
+ * This function has the same semantics and rules as palSetCursorPos().
+ *
+ * Additional rules:
+ * - `window` may be `nullptr` (screen coordinates).
+ */
 typedef void (*SetCursorPosFn)(
     PalWindow* window,
     int32_t x,
     int32_t y);
 
-/** This function has the same semantics and rules as palSetWindowCursor(). 
- * 
+/**
+ * This function has the same semantics and rules as palSetWindowCursor().
+ *
  * Additional rules:
+ * - `cursor` may be `nullptr` (restore default cursor).
  * - This function must update the cursor immediately, even if the pointer
  *   is already in a hovered state over the window.
-*/
+ */
 typedef void (*SetWindowCursorFn)(
     PalWindow* window,
     PalCursor* cursor);
-
 
 /** A video backend. */
 typedef struct VideoBackend {
@@ -376,7 +452,6 @@ typedef struct VideoBackend {
     SetCursorPosFn setCursorPos;
     SetWindowCursorFn setWindowCursor;
 } VideoBackend;
-
 
 extern const VideoBackend* g_VideoBackend; /**< Active video backend. */
 extern Keyboard g_Keyboard;

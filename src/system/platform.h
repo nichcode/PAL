@@ -23,8 +23,8 @@
 #ifndef SYSTEM_PLATFORM_H
 #define SYSTEM_PLATFORM_H
 
-#include "shared.h"
 #include "pal2/pal_system.h"
+#include "shared.h"
 
 /**
  * Platform contract for the system module.
@@ -34,11 +34,12 @@
  * has only the platform requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   platform. Do not re-validate them unless explicitly noted.
+ * - The platform must validate anything that depends on native OS state,
+ *   driver state, or platform limits.
  */
-
 
 /* =========================================================================
  * Platform
@@ -53,7 +54,6 @@
  */
 void platformGetPlatformInfo(PalPlatformInfo* info);
 
-
 /* =========================================================================
  * CPU
  * ========================================================================= */
@@ -62,6 +62,7 @@ void platformGetPlatformInfo(PalPlatformInfo* info);
  * This function has the same semantics and rules as palGetCPUInfo().
  *
  * Additional rules:
+ * - `allocator` may be `nullptr` (use default allocator).
  * - Every field of `info` must be written, defaults must be used if there is
  *   no real information.
  * - `allocator` is for temporary allocations only, when needed. Every

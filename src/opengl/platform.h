@@ -23,10 +23,10 @@
 #ifndef OPENGL_PLATFORM_H
 #define OPENGL_PLATFORM_H
 
-#include "shared.h"
-#include "pal2/opengl/init.h"
-#include "pal2/opengl/fbconfig.h"
 #include "pal2/opengl/context.h"
+#include "pal2/opengl/fbconfig.h"
+#include "pal2/opengl/init.h"
+#include "shared.h"
 
 /**
  * Platform contract for the opengl module.
@@ -36,16 +36,25 @@
  * has only the platform requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native driver state,
+ *   object state, hardware capabilities, or cross-parameter rules.
  */
 
 /* =========================================================================
  * Init
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palInitGL(). */
+/**
+ * This function has the same semantics and rules as palInitGL().
+ *
+ * Additional rules:
+ * - `allocator` may be `nullptr` (use default allocator).
+ * - Must validate that `api` is supported for `instance`.
+ * - On success, must populate `g_GLInfo`.
+ */
 typedef PalResult (*InitGLFn)(
     PalGLAPI api,
     const void* instance,
@@ -54,48 +63,75 @@ typedef PalResult (*InitGLFn)(
 /** This function has the same semantics and rules as palShutdownGL(). */
 typedef void (*ShutdownGLFn)(void);
 
-/** This function has the same semantics and rules as palGetSupportedGLAPIs(). */
+/**
+ * This function has the same semantics and rules as palGetSupportedGLAPIs().
+ *
+ * Additional rules:
+ * - Must work before `InitGLFn` is called.
+ */
 typedef const PalBool* (*GetSupportedGLAPIsFn)(const void* instance);
 
 /** This function has the same semantics and rules as palGetGLProcAddress(). */
 typedef void* (*GetGLProcAddressFn)(const char* name);
 
-
 /* =========================================================================
  * Framebuffer Configuration
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palEnumerateGLFBConfigs(). */
+/**
+ * This function has the same semantics and rules as palEnumerateGLFBConfigs().
+ *
+ * Additional rules:
+ * - `configs` may be `nullptr`.
+ */
 typedef PalResult (*EnumerateGLFBConfigsFn)(
-    uint32_t* count, 
+    uint32_t* count,
     PalGLFBConfig* configs);
-
 
 /* =========================================================================
  * Context
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palCreateGLContext(). */
+/**
+ * This function has the same semantics and rules as palCreateGLContext().
+ *
+ * Additional rules:
+ * - `info->shareContext` may be `nullptr`.
+ * - Must validate `info->fbConfig` (and its `index`), `info->window` handles,
+ *   `info->profile`, requested `major`/`minor` version, `info->flags`, and
+ *   that `info->shareContext` (if non-null) belongs to the same backend/display.
+ */
 typedef PalResult (*CreateGLContextFn)(
-    const PalGLContextCreateInfo* info, 
+    const PalGLContextCreateInfo* info,
     PalGLContext** outContext);
 
 /** This function has the same semantics and rules as palDestroyGLContext(). */
 typedef void (*DestroyGLContextFn)(PalGLContext* context);
 
-/** This function has the same semantics and rules as palMakeContextCurrent(). */
+/**
+ * This function has the same semantics and rules as palMakeContextCurrent().
+ *
+ * Additional rules:
+ * - Both `window` and `context` may be `nullptr`.
+ * - When `context` is not `nullptr`, must validate that `window` is compatible
+ *   with `context`.
+ */
 typedef PalResult (*MakeContextCurrentFn)(
-    const PalGLWindow* window, 
+    const PalGLWindow* window,
     PalGLContext* context);
 
-/** This function has the same semantics and rules as palSwapBuffers(). */
+/**
+ * This function has the same semantics and rules as palSwapBuffers().
+ *
+ * Additional rules:
+ * - Must validate that `window` and `context` are compatible.
+ */
 typedef PalResult (*SwapBuffersFn)(
-    const PalGLWindow* window, 
+    const PalGLWindow* window,
     PalGLContext* context);
 
 /** This function has the same semantics and rules as palSetSwapInterval(). */
 typedef void (*SetSwapIntervalFn)(int32_t interval);
-
 
 /** A opengl backend. */
 typedef struct GLBackend {

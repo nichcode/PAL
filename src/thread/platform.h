@@ -37,9 +37,11 @@
  * has only the platform requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   platform. Do not re-validate them unless explicitly noted.
+ * - The platform must validate anything that depends on native OS state,
+ *   object state, or platform limits.
  */
 
 
@@ -51,8 +53,10 @@
  * This function has the same semantics and rules as palCreateThread().
  *
  * Additional rules:
+ * - `info->allocator`, `info->arg`, and `info->name` may be `nullptr`.
+ * - Must validate `info->stackSize` against platform limits when non-zero.
  * - The value returned by the entry function must be kept so
- * `platformJoinThread()` can return it.
+ *   `platformJoinThread()` can return it.
  */
 PalResult platformCreateThread(
     const PalThreadCreateInfo* info,
@@ -62,6 +66,9 @@ PalResult platformCreateThread(
  * This function has the same semantics and rules as palJoinThread().
  *
  * Additional rules:
+ * - `retval` may be `nullptr`.
+ * - Must validate that `thread` is joinable (not detached, already joined,
+ *   or the calling thread).
  * - On success the platform releases the native thread resources.
  */
 PalResult platformJoinThread(
@@ -105,7 +112,13 @@ PalThreadPriority platformGetThreadPriority(PalThread* thread);
 /** This function has the same semantics and rules as palGetThreadAffinity(). */
 uint64_t platformGetThreadAffinity(PalThread* thread);
 
-/** This function has the same semantics and rules as palGetThreadName(). */
+/**
+ * This function has the same semantics and rules as palGetThreadName().
+ *
+ * Additional rules:
+ * - `buffer` may be `nullptr`.
+ * - `size` may be `nullptr` when `buffer` is not `nullptr`.
+ */
 void platformGetThreadName(
     PalThread* thread,
     size_t bufferSize,
@@ -117,7 +130,12 @@ PalResult platformSetThreadPriority(
     PalThread* thread,
     PalThreadPriority priority);
 
-/** This function has the same semantics and rules as palSetThreadAffinity(). */
+/**
+ * This function has the same semantics and rules as palSetThreadAffinity().
+ *
+ * Additional rules:
+ * - Must validate that `mask` contains at least one valid CPU core on the system.
+ */
 PalResult platformSetThreadAffinity(
     PalThread* thread,
     uint64_t mask);
@@ -142,6 +160,7 @@ PalResult platformSetThreadName(
  * This function has the same semantics and rules as palCreateTLS().
  *
  * Additional rules:
+ * - `destructor` may be `nullptr`.
  * - A platform without native destructors must use an alternative that has them
  *   or any other way to avoid memory leaks.
  * - PalTLSId(0) is not a valid id.
@@ -154,7 +173,12 @@ void platformDestroyTLS(PalTLSId tls);
 /** This function has the same semantics and rules as palGetTLS(). */
 void* platformGetTLS(PalTLSId tls);
 
-/** This function has the same semantics and rules as palSetTLS(). */
+/**
+ * This function has the same semantics and rules as palSetTLS().
+ *
+ * Additional rules:
+ * - `data` may be `nullptr`.
+ */
 void platformSetTLS(
     PalTLSId tls,
     void* data);
@@ -168,6 +192,7 @@ void platformSetTLS(
  * This function has the same semantics and rules as palCreateMutex().
  * 
  * Additional rules:
+ * - `allocator` may be `nullptr` (use default allocator).
  * - The native mutex type may be recursive or not, the caller assumes non-recursive.
  * - The mutex and the condition variable must work together. The native
  *   mutex must be usable by `platformWaitCondVar()`.
@@ -194,6 +219,7 @@ void platformUnlockMutex(PalMutex* mutex);
  * This function has the same semantics and rules as palCreateCondVar().
  *
  * Additional rules:
+ * - `allocator` may be `nullptr` (use default allocator).
  * - Use a monotonic native source; a system clock must not be used.
  */
 PalResult platformCreateCondVar(

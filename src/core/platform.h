@@ -36,9 +36,11 @@
  * has only the platform requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   platform. Do not re-validate them unless explicitly noted.
+ * - The platform must validate anything that depends on native OS state,
+ *   driver state, or platform limits.
  */
 
 
@@ -62,6 +64,11 @@ typedef struct LogTLSData
 /**
  * Creates a TLS for logging. This function returns nothing because it leaves
  * the actual TLS handle to the implementation.
+ *
+ * Additional rules:
+ * - A platform with native TLS destructors must register a destructor that frees
+ *   the `LogTLSData` stored via `platformSetLogTLSData()` with `palFree(nullptr, data)`
+ *   when a thread exits.
  */
 void platformCreateLogTLS(void);
 
@@ -119,7 +126,12 @@ uint64_t platformGetPerformanceFrequency(void);
  * Library
  * ========================================================================= */
 
-/** This function has the same semantics and rules as palLoadLibrary(). */
+/**
+ * This function has the same semantics and rules as palLoadLibrary().
+ *
+ * Additional rules:
+ * - `path` may be `nullptr` or empty.
+ */
 PalLibrary* platformLoadLibrary(const char* path);
 
 /** This function has the same semantics and rules as palGetSymbol(). */

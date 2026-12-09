@@ -31,17 +31,26 @@
 /**
  * Platform contract for the graphics module.
  *
- * Every platform must implement every function declared here. A function
- * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
- * is documented in full. These rules apply to all of them:
+ * Every internal backend must implement the lifecycle functions declared here
+ * as well as `PalGraphicsBackendVtable1` (and optionally `PalGraphicsBackendVtable2`).
+ * See `pal2/graphics/vtable1.h` and `pal2/graphics/vtable2.h` for the vtable
+ * validation contract. These rules apply to all of them:
  *
- * - Arguments are validated by the caller. A platform function can assume
- *   every pointer it receives is valid and must not validate it again.
- *   Any exception will be documented by the function.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by the caller before reaching the
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native driver state,
+ *   object state, hardware capabilities, or cross-parameter rules.
  */
 
-/** Initializes the graphics backend. */
+/**
+ * Initializes the graphics backend.
+ *
+ * Additional rules:
+ * - `debugger` and `allocator` may be `nullptr`.
+ * - Must validate `debugger` if not `nullptr` and fail cleanly if the native
+ *   graphics API is unavailable on the system.
+ */
 typedef PalResult (*InitGraphicsFn)(
     const PalGraphicsDebugger* debugger,
     const PalAllocator* allocator);
@@ -60,7 +69,7 @@ typedef struct GraphicsBackend {
 
 #define GRAPHICS_HANDLE(name)                                                                                          \
     struct name {                                                                                                      \
-        const GraphicsBackend* backend;                                                                                   \
+        const GraphicsBackend* backend;                                                                                \
     };
 
 GRAPHICS_HANDLE(PalAdapter)
