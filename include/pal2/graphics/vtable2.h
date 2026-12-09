@@ -27,45 +27,91 @@
 
 #include "vtable1.h"
 
-/** This function has the same semantics and rules as palCanQueueShareOwnership(). */
+/**
+ * @typedef CanQueueShareOwnershipFn
+ * @brief Function pointer for @ref palCanQueueShareOwnership().
+ *
+ * This function has the same semantics and rules as palCanQueueShareOwnership().
+ *
+ * @since Added in version 2.1
+ * @ingroup pal_graphics
+ */
 typedef PalBool(PAL_CALL* CanQueueShareOwnershipFn)(
-    PalQueue*,
-    PalQueue*);
+    PalQueue* a,
+    PalQueue* b);
 
-/** This function has the same semantics and rules as palCanQueueUseUsageState(). */
+/**
+ * @typedef CanQueueUseUsageStateFn
+ * @brief Function pointer for @ref palCanQueueUseUsageState().
+ *
+ * This function has the same semantics and rules as palCanQueueUseUsageState().
+ *
+ * @since Added in version 2.1
+ * @ingroup pal_graphics
+ */
 typedef PalBool(PAL_CALL* CanQueueUseUsageStateFn)(
-    PalQueue*,
-    PalUsageState);
+    PalQueue* queue,
+    PalUsageState state);
 
-/** This function has the same semantics and rules as palCanQueueUsePipelineStages(). */
+/**
+ * @typedef CanQueueUsePipelineStagesFn
+ * @brief Function pointer for @ref palCanQueueUsePipelineStages().
+ *
+ * This function has the same semantics and rules as palCanQueueUsePipelineStages().
+ *
+ * @since Added in version 2.1
+ * @ingroup pal_graphics
+ */
 typedef PalBool(PAL_CALL* CanQueueUsePipelineStagesFn)(
-    PalQueue*,
-    PalPipelineStages);
+    PalQueue* queue,
+    PalPipelineStages stages);
 
-/** This function has the same semantics and rules as palCmdImageOwnershipTransfer(). */
+/**
+ * @typedef CmdImageOwnershipTransferFn
+ * @brief Function pointer for @ref palCmdImageOwnershipTransfer().
+ *
+ * This function has the same semantics and rules as palCmdImageOwnershipTransfer().
+ *
+ * @since Added in version 2.1
+ * @ingroup pal_graphics
+ */
 typedef void(PAL_CALL* CmdImageOwnershipTransferFn)(
-    PalCommandBuffer*,
-    PalCommandBuffer*,
-    PalImage*,
-    const PalImageSubresourceRange*,
-    PalUsageState,
-    PalPipelineStages);
+    PalCommandBuffer* srcCmdBuffer,
+    PalCommandBuffer* dstCmdBuffer,
+    PalImage* image,
+    const PalImageSubresourceRange* subresourceRange,
+    PalUsageState srcUsageState,
+    PalPipelineStages srcPipelineStages);
 
-/** This function has the same semantics and rules as palCmdBufferOwnershipTransfer(). */
+/**
+ * @typedef CmdBufferOwnershipTransferFn
+ * @brief Function pointer for @ref palCmdBufferOwnershipTransfer().
+ *
+ * This function has the same semantics and rules as palCmdBufferOwnershipTransfer().
+ *
+ * @since Added in version 2.1
+ * @ingroup pal_graphics
+ */
 typedef void(PAL_CALL* CmdBufferOwnershipTransferFn)(
-    PalCommandBuffer*,
-    PalCommandBuffer*,
-    PalBuffer*,
-    PalUsageState,
-    PalPipelineStages);
+    PalCommandBuffer* srcCmdBuffer,
+    PalCommandBuffer* dstCmdBuffer,
+    PalBuffer* buffer,
+    PalUsageState srcUsageState,
+    PalPipelineStages srcPipelineStages);
 
 /**
  * @struct PalGraphicsBackendVtable2
- * @brief Graphics backend dispatch table version 2.
+ * @brief Function table for graphics backend vtable version 2.
  *
- * This struct must remain valid until @ref palShutdownGraphics() is called.
+ * Every backend implementing vtable version 2 must implement every function
+ * declared here. A function that says it has the same semantics and rules as
+ * a public `pal*` function has only the backend requirements:
  *
- * Uninitialized fields may result in undefined behavior.
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by PAL before reaching the backend.
+ *   Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native driver state,
+ *   object state, hardware capabilities, or cross-parameter rules.
  *
  * @since Added in version 2.1
  * @ingroup pal_graphics
