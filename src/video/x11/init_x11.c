@@ -391,6 +391,8 @@ static void checkFeatures(void)
     X11_INTERN_ATOM(_NET_ACTIVE_WINDOW);
     X11_INTERN_ATOM(_NET_WM_ICON);
 
+    g_X11Atoms._NET_FRAME_EXTENTS = g_X11.internAtom(g_X11.display, "_NET_FRAME_EXTENTS", True);
+
     // check for support from the window manager
     Atom type;
     int format;

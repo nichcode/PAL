@@ -1047,6 +1047,36 @@ void x11SetWindowPos(
     int32_t y)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
+
+    if (g_X11Atoms._NET_FRAME_EXTENTS) {
+        Atom type = None;
+        int format = 0;
+        unsigned long count = 0;
+        unsigned long bytesAfter = 0;
+        unsigned long* extents = nullptr;
+
+        if (g_X11.getWindowProperty(
+                g_X11.display,
+                xWin,
+                g_X11Atoms._NET_FRAME_EXTENTS,
+                0,
+                4,
+                False,
+                XA_CARDINAL,
+                &type,
+                &format,
+                &count,
+                &bytesAfter,
+                (unsigned char**)&extents) == Success &&
+            extents) {
+            if (type == XA_CARDINAL && format == 32 && count == 4) {
+                x -= (int32_t)extents[0]; // left
+                y -= (int32_t)extents[2]; // top
+            }
+            g_X11.free(extents);
+        }
+    }
+
     g_X11.moveWindow(g_X11.display, xWin, x, y);
     g_X11.flush(g_X11.display);
 }
