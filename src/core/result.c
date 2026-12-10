@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/core/result.h"
+#include "platform.h"
 #include <string.h>
 
 static const char* resultCodeToString(PalResult result)
@@ -141,10 +141,10 @@ void PAL_CALL palFormatResult(
 
     const char* description = "";
     char tmp[FORMAT_BUFFER_SIZE];
-    memset(tmp, 0, FORMAT_BUFFER_SIZE);
+    tmp[0] = '\0';
 
-    platformFormatResult(result, tmp);
-    if (tmp[0] != 0) {
+    platformFormatResult(result, FORMAT_BUFFER_SIZE, tmp);
+    if (tmp[0] != '\0') {
         description = tmp;
     }
 

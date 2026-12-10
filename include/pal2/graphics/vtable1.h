@@ -364,7 +364,7 @@ typedef void(PAL_CALL* GetImageInfoFn)(
  * @ingroup pal_graphics
  */
 typedef void(PAL_CALL* GetImageMemoryRequirementsFn)(
-    PalImage image,
+    PalImage* image,
     PalMemoryRequirements* requirements);
 
 /**
@@ -381,8 +381,8 @@ typedef void(PAL_CALL* GetImageMemoryRequirementsFn)(
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* BindImageMemoryFn)(
-    PalImage image,
-    PalMemory memory,
+    PalImage* image,
+    PalMemory* memory,
     uint64_t offset);
 
 /**
@@ -395,7 +395,7 @@ typedef PalResult(PAL_CALL* BindImageMemoryFn)(
  * @ingroup pal_graphics
  */
 typedef void(PAL_CALL* ComputeImageStagingRequirementsFn)(
-    PalDevice device,
+    PalDevice* device,
     PalFormat imageFormat,
     const PalBufferImageCopyInfo* copyInfo,
     PalImageStagingRequirements* requirements);
@@ -410,7 +410,7 @@ typedef void(PAL_CALL* ComputeImageStagingRequirementsFn)(
  * @ingroup pal_graphics
  */
 typedef void(PAL_CALL* WriteImageStagingFn)(
-    PalDevice device,
+    PalDevice* device,
     PalFormat imageFormat,
     const PalBufferImageCopyInfo* copyInfo,
     const void* srcData,
@@ -430,8 +430,8 @@ typedef void(PAL_CALL* WriteImageStagingFn)(
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* CreateImageViewFn)(
-    PalDevice device,
-    PalImage image,
+    PalDevice* device,
+    PalImage* image,
     const PalImageViewCreateInfo* info,
     PalImageView** imageView);
 
@@ -444,7 +444,7 @@ typedef PalResult(PAL_CALL* CreateImageViewFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroyImageViewFn)(PalImageView imageView);
+typedef void(PAL_CALL* DestroyImageViewFn)(PalImageView* imageView);
 
 /* =========================================================================
  * Sampler
@@ -463,7 +463,7 @@ typedef void(PAL_CALL* DestroyImageViewFn)(PalImageView imageView);
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* CreateSamplerFn)(
-    PalDevice device,
+    PalDevice* device,
     const PalSamplerCreateInfo* info,
     PalSampler** sampler);
 
@@ -476,7 +476,7 @@ typedef PalResult(PAL_CALL* CreateSamplerFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroySamplerFn)(PalSampler sampler);
+typedef void(PAL_CALL* DestroySamplerFn)(PalSampler* sampler);
 
 /**
  * @typedef QuerySamplerAnisotropyCapabilitiesFn
@@ -488,7 +488,7 @@ typedef void(PAL_CALL* DestroySamplerFn)(PalSampler sampler);
  * @ingroup pal_graphics
  */
 typedef void(PAL_CALL* QuerySamplerAnisotropyCapabilitiesFn)(
-    PalDevice device,
+    PalDevice* device,
     PalSamplerAnisotropyCapabilities* caps);
 
 /* =========================================================================
@@ -502,14 +502,14 @@ typedef void(PAL_CALL* QuerySamplerAnisotropyCapabilitiesFn)(
  * This function has the same semantics and rules as palCreateShader().
  *
  * Additional rules:
- * - Must validate info->format, shader target version, and required adapter
+ * - Must validate shader target version, and required adapter
  *   features for all entry stages.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* CreateShaderFn)(
-    PalDevice device,
+    PalDevice* device,
     const PalShaderCreateInfo* info,
     PalShader** shader);
 
@@ -522,7 +522,7 @@ typedef PalResult(PAL_CALL* CreateShaderFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroyShaderFn)(PalShader shader);
+typedef void(PAL_CALL* DestroyShaderFn)(PalShader* shader);
 
 /**
  * @typedef QueryMeshShaderCapabilitiesFn
@@ -534,7 +534,7 @@ typedef void(PAL_CALL* DestroyShaderFn)(PalShader shader);
  * @ingroup pal_graphics
  */
 typedef void(PAL_CALL* QueryMeshShaderCapabilitiesFn)(
-    PalDevice device,
+    PalDevice* device,
     PalMeshShaderCapabilities* caps);
 
 /* =========================================================================
@@ -551,9 +551,9 @@ typedef void(PAL_CALL* QueryMeshShaderCapabilitiesFn)(
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* CreateFenceFn)(
-    PalDevice device,
+    PalDevice* device,
     PalBool signaled,
-    PalFence* fence);
+    PalFence** fence);
 
 /**
  * @typedef DestroyFenceFn
@@ -564,7 +564,7 @@ typedef PalResult(PAL_CALL* CreateFenceFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroyFenceFn)(PalFence fence);
+typedef void(PAL_CALL* DestroyFenceFn)(PalFence* fence);
 
 /**
  * @typedef WaitFenceFn
@@ -576,7 +576,7 @@ typedef void(PAL_CALL* DestroyFenceFn)(PalFence fence);
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* WaitFenceFn)(
-    PalFence fence,
+    PalFence* fence,
     uint64_t timeout);
 
 /**
@@ -588,7 +588,7 @@ typedef PalResult(PAL_CALL* WaitFenceFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef PalResult(PAL_CALL* ResetFenceFn)(PalFence fence);
+typedef PalResult(PAL_CALL* ResetFenceFn)(PalFence* fence);
 
 /**
  * @typedef IsFenceSignaledFn
@@ -599,7 +599,7 @@ typedef PalResult(PAL_CALL* ResetFenceFn)(PalFence fence);
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef PalBool(PAL_CALL* IsFenceSignaledFn)(PalFence fence);
+typedef PalBool(PAL_CALL* IsFenceSignaledFn)(PalFence* fence);
 
 /**
  * @typedef CreateSemaphoreFn
@@ -615,10 +615,9 @@ typedef PalBool(PAL_CALL* IsFenceSignaledFn)(PalFence fence);
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* CreateSemaphoreFn)(
-    PalDevice device,
+    PalDevice* device,
     PalBool enableTimeline,
-    uint64_t initialValue,
-    PalSemaphore* semaphore);
+    PalSemaphore** semaphore);
 
 /**
  * @typedef DestroySemaphoreFn
@@ -629,7 +628,7 @@ typedef PalResult(PAL_CALL* CreateSemaphoreFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroySemaphoreFn)(PalSemaphore semaphore);
+typedef void(PAL_CALL* DestroySemaphoreFn)(PalSemaphore* semaphore);
 
 /**
  * @typedef WaitSemaphoreFn
@@ -644,7 +643,7 @@ typedef void(PAL_CALL* DestroySemaphoreFn)(PalSemaphore semaphore);
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* WaitSemaphoreFn)(
-    PalSemaphore semaphore,
+    PalSemaphore* semaphore,
     uint64_t value,
     uint64_t timeout);
 
@@ -661,7 +660,7 @@ typedef PalResult(PAL_CALL* WaitSemaphoreFn)(
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* SignalSemaphoreFn)(
-    PalSemaphore semaphore,
+    PalSemaphore* semaphore,
     uint64_t value);
 
 /**
@@ -674,7 +673,7 @@ typedef PalResult(PAL_CALL* SignalSemaphoreFn)(
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* GetSemaphoreValueFn)(
-    PalSemaphore semaphore,
+    PalSemaphore* semaphore,
     uint64_t* value);
 
 /* =========================================================================

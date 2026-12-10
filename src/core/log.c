@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/core/memory.h"
+#include "platform.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -44,7 +44,10 @@ void PAL_CALL palLog(
             return;
         }
         memset(data, 0, sizeof(LogTLSData));
-        platformSetLogTLSData(data);
+        if (!platformSetLogTLSData(data)) {
+            palFree(nullptr, data);
+            return;
+        }
     }
 
     if (data->isLogging) {
@@ -60,7 +63,7 @@ void PAL_CALL palLog(
         data->isLogging = PAL_TRUE;
         logger->callback(logger->userData, data->tmp);
         data->isLogging = PAL_FALSE;
-
+        
     } else {
         (void)fprintf(stdout, "%s\n", data->tmp);
         (void)fflush(stdout);

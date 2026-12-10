@@ -53,18 +53,20 @@ void platformCreateLogTLS(void)
 
 LogTLSData* platformGetLogTLSData(void)
 {
+    platformCreateLogTLS();
     if (!s_TLSCreated) {
         return nullptr;
     }
     return pthread_getspecific(s_TLSID);
 }
 
-void platformSetLogTLSData(LogTLSData* data)
+PalBool platformSetLogTLSData(LogTLSData* data)
 {
+    platformCreateLogTLS();
     if (!s_TLSCreated) {
-        return;
+        return PAL_FALSE;
     }
-    pthread_setspecific(s_TLSID, data);
+    return pthread_setspecific(s_TLSID, data) == 0 ? PAL_TRUE : PAL_FALSE;
 }
 
 #endif // PLATFORM_POSIX

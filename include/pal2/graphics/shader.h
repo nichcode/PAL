@@ -1,6 +1,6 @@
 /**
  * @file shader.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_SHADER_H
 #define PAL_GRAPHICS_SHADER_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 
 /**
  * @typedef PalShaderStage
@@ -142,7 +142,7 @@ typedef struct PalShaderEntryInfo {
  * @ingroup pal_graphics
  */
 typedef struct PalShaderCreateInfo {
-    const void* code;                  /**< Shader code or bytecode. */
+    const void* code;            /**< Shader code or bytecode. */
     PalShaderEntryInfo* entries; /**< Shader entries. */
     uint32_t codeSize;           /**< Size of shader code or bytecode in bytes. */
     uint32_t entryCount;         /**< Number of shader entries. */
@@ -164,7 +164,7 @@ typedef struct PalShaderCreateInfo {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED

@@ -28,28 +28,45 @@
 
 #if PLATFORM_POSIX
 
+#define POSIX_FORMAT_BUFFER_SIZE 1024
+
 void platformFormatResult(
     PalResult result,
+    size_t bufferSize,
     char* buffer)
 {
     buffer[0] = '\0';
 
     uint32_t code = palGetResultNativeCode(result);
     PalResultSource source = palGetResultSource(result);
-
-    if (code != 0 && source == PAL_RESULT_SOURCE_POSIX) {
-#if defined(__GLIBC__) && defined(_GNU_SOURCE)
-        const char* msg = strerror_r((int)code, buffer, FORMAT_BUFFER_SIZE);
-        if (msg && msg != buffer) {
-            formatMsg(buffer, FORMAT_BUFFER_SIZE, "%s", msg);
-        }
-#else
-        if (strerror_r((int)code, buffer, FORMAT_BUFFER_SIZE) != 0) {
-            buffer[0] = '\0';
-        }
-#endif
-        buffer[FORMAT_BUFFER_SIZE - 1] = '\0';
+    if (code == 0 || source != PAL_RESULT_SOURCE_POSIX) {
+        return;
     }
+
+    char full[POSIX_FORMAT_BUFFER_SIZE];
+    full[0] = '\0';
+    const char* msg = full;
+
+#if defined(__GLIBC__) && defined(_GNU_SOURCE)
+    const char* ret = strerror_r((int)code, full, sizeof(full));
+    if (ret) {
+        msg = ret;
+    }
+#else
+    int err = strerror_r((int)code, full, sizeof(full));
+    if (err != 0 && err != ERANGE) {
+        return;
+    }
+    full[sizeof(full) - 1] = '\0';
+#endif
+
+    size_t copyLen = strlen(msg);
+    if (copyLen >= bufferSize) {
+        copyLen = bufferSize - 1;
+    }
+    
+    memcpy(buffer, msg, copyLen);
+    buffer[copyLen] = '\0';
 }
 
 #endif // PLATFORM_POSIX

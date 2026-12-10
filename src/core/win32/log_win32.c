@@ -31,7 +31,8 @@
 
 #include <windows.h>
 
-static volatile LONG s_TLSID = (LONG)FLS_OUT_OF_INDEXES;
+static INIT_ONCE s_TLSInitOnce = INIT_ONCE_STATIC_INIT;
+static DWORD s_TLSID = FLS_OUT_OF_INDEXES;
 
 static void WINAPI destroyTLSData(void* data)
 {
@@ -41,44 +42,40 @@ static void WINAPI destroyTLSData(void* data)
     }
 }
 
+static BOOL CALLBACK initLogTLS(
+    PINIT_ONCE initOnce,
+    PVOID parameter,
+    PVOID* context)
+{
+    (void)initOnce;
+    (void)parameter;
+    (void)context;
+
+    s_TLSID = FlsAlloc(destroyTLSData);
+    return TRUE;
+}
+
 void platformCreateLogTLS(void)
 {
-    if (s_TLSID != (LONG)FLS_OUT_OF_INDEXES) {
-        return;
-    }
-
-    /** Create the TLS using atomic operations to avoid thread race. */
-    DWORD TLSIndex = FlsAlloc(destroyTLSData);
-    if (TLSIndex == FLS_OUT_OF_INDEXES) {
-        return;
-    }
-
-    LONG prev = InterlockedCompareExchange(
-        &s_TLSID,
-        (LONG)TLSIndex,
-        (LONG)FLS_OUT_OF_INDEXES);
-
-    if (prev != (LONG)FLS_OUT_OF_INDEXES) {
-        FlsFree(TLSIndex);
-    }
+    InitOnceExecuteOnce(&s_TLSInitOnce, initLogTLS, nullptr, nullptr);
 }
 
 LogTLSData* platformGetLogTLSData(void)
 {
-    DWORD index = (DWORD)s_TLSID;
-    if (index == FLS_OUT_OF_INDEXES) {
+    platformCreateLogTLS();
+    if (s_TLSID == FLS_OUT_OF_INDEXES) {
         return nullptr;
     }
-    return FlsGetValue(index);
+    return FlsGetValue(s_TLSID);
 }
 
-void platformSetLogTLSData(LogTLSData* data)
+PalBool platformSetLogTLSData(LogTLSData* data)
 {
-    DWORD index = (DWORD)s_TLSID;
-    if (index == FLS_OUT_OF_INDEXES) {
-        return;
+    platformCreateLogTLS();
+    if (s_TLSID == FLS_OUT_OF_INDEXES) {
+        return PAL_FALSE;
     }
-    FlsSetValue(index, data);
+    return FlsSetValue(s_TLSID, data) != 0 ? PAL_TRUE : PAL_FALSE;
 }
 
 #endif // _WIN32

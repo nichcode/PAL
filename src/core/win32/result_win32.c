@@ -30,56 +30,64 @@
 
 #include <windows.h>
 
+#define WIDE_FORMAT_BUFFER_SIZE 1024
+
 void platformFormatResult(
     PalResult result,
+    size_t bufferSize,
     char* buffer)
 {
     buffer[0] = '\0';
 
     PalResultSource source = palGetResultSource(result);
-    if (source != PAL_RESULT_SOURCE_WIN32 &&
-        source != PAL_RESULT_SOURCE_D3D12) {
+    if (source != PAL_RESULT_SOURCE_WIN32 && source != PAL_RESULT_SOURCE_D3D12) {
         return;
     }
 
     uint32_t code = palGetResultNativeCode(result);
-    if (code != 0) {
-        wchar_t wideBuf[FORMAT_BUFFER_SIZE];
-        DWORD len = FormatMessageW(
-            FORMAT_MESSAGE_FROM_SYSTEM |
-            FORMAT_MESSAGE_IGNORE_INSERTS |
-            FORMAT_MESSAGE_MAX_WIDTH_MASK,
-            nullptr,
-            code,
-            0,
-            wideBuf,
-            FORMAT_BUFFER_SIZE,
-            nullptr);
+    if (code == 0) {
+        return;
+    }
 
-        while (len > 0 &&
-               (wideBuf[len - 1] == L'\r' ||
-                wideBuf[len - 1] == L'\n' ||
-                wideBuf[len - 1] == L' ')) {
-            wideBuf[--len] = L'\0';
+    wchar_t wideBuf[WIDE_FORMAT_BUFFER_SIZE];
+    DWORD len = FormatMessageW(
+        FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS | FORMAT_MESSAGE_MAX_WIDTH_MASK,
+        nullptr,
+        code,
+        0,
+        wideBuf,
+        WIDE_FORMAT_BUFFER_SIZE,
+        nullptr);
+
+    while (len > 0 && (wideBuf[len - 1] == L'\r' || wideBuf[len - 1] == L'\n' || wideBuf[len - 1] == L' ')) {
+        wideBuf[--len] = L'\0';
+    }
+
+    if (len == 0) {
+        return;
+    }
+
+    while (len > 0) {
+        int written = WideCharToMultiByte(CP_UTF8, 0, wideBuf, (int)len, buffer, (int)bufferSize - 1, nullptr, nullptr);
+        if (written > 0) {
+            buffer[written] = '\0';
+            return;
         }
 
-        if (len > 0) {
-            int written = WideCharToMultiByte(
-                CP_UTF8,
-                0,
-                wideBuf,
-                -1,
-                buffer,
-                FORMAT_BUFFER_SIZE,
-                nullptr,
-                nullptr);
+        if (GetLastError() != ERROR_INSUFFICIENT_BUFFER) {
+            buffer[0] = '\0';
+            return;
+        }
 
-            if (written <= 0) {
-                buffer[0] = '\0';
-            }
-            buffer[FORMAT_BUFFER_SIZE - 1] = '\0';
+        if (len >= 2 && wideBuf[len - 1] >= 0xDC00 && wideBuf[len - 1] <= 0xDFFF && wideBuf[len - 2] >= 0xD800 &&
+            wideBuf[len - 2] <= 0xDBFF) {
+            len -= 2;
+        } else {
+            len -= 1;
         }
     }
+
+    buffer[0] = '\0';
 }
 
 #endif // _WIN32

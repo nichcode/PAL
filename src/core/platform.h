@@ -66,6 +66,7 @@ typedef struct LogTLSData
  * the actual TLS handle to the implementation.
  *
  * Additional rules:
+ * - Must be idempotent and thread-safe.
  * - A platform with native TLS destructors must register a destructor that frees
  *   the `LogTLSData` stored via `platformSetLogTLSData()` with `palFree(nullptr, data)`
  *   when a thread exits.
@@ -79,8 +80,9 @@ LogTLSData* platformGetLogTLSData(void);
 
 /** Sets the Log TLS data for the TLS handle created from platformCreateLogTLS().
  * The platform only stores the pointer. It must not allocate, copy or free the data.
+ * Returns `PAL_TRUE` if the pointer was stored, or `PAL_FALSE` on failure.
  */
-void platformSetLogTLSData(LogTLSData* data);
+PalBool platformSetLogTLSData(LogTLSData* data);
 
 
 /* =========================================================================
@@ -90,14 +92,17 @@ void platformSetLogTLSData(LogTLSData* data);
 /**
  * Gets the native code and the source from the result and gets the platform
  * format string if available.
- * 
+ *
  * Additional rules:
- * - The buffer size is always `FORMAT_BUFFER_SIZE`, including the null terminator.
+ * - `bufferSize` includes the null terminator.
  * - `buffer` must always be null terminated. Text that does not fit is truncated.
  * - If there is nothing to format, `buffer` must be an empty string.
  * - This function cannot fail and must not allocate from the heap.
  */
-void platformFormatResult(PalResult result, char* buffer);
+void platformFormatResult(
+    PalResult result,
+    size_t bufferSize,
+    char* buffer);
 
 
 /* =========================================================================
