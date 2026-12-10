@@ -20,9 +20,9 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "system/platform.h"
 #include "pal2/core/memory.h"
 #include "pal2/system/cpu.h"
+#include "system/platform.h"
 #include <string.h>
 
 #ifdef _WIN32
@@ -57,6 +57,23 @@ static inline void cpuid(
 #endif // _MSC_VER
 }
 
+static inline uint64_t xgetbv0(void)
+{
+#if defined(_MSC_VER)
+    return _xgetbv(0);
+#else
+    uint32_t eax = 0;
+    uint32_t edx = 0;
+    // clang-format off
+    __asm__ __volatile__("xgetbv"
+                         : "=a"(eax),
+                           "=d"(edx)
+                         : "c"(0));
+    // clang-format on
+    return ((uint64_t)edx << 32) | eax;
+#endif // _MSC_VER
+}
+
 static void queryX86Cpuid(PalCPUInfo* info)
 {
     int regs[4] = {0};
@@ -82,10 +99,19 @@ static void queryX86Cpuid(PalCPUInfo* info)
         info->model[48] = '\0';
     }
 
+    PalBool osAvx = PAL_FALSE;
+    PalBool osAvx512 = PAL_FALSE;
+
     if (maxLeaf >= 1) {
         cpuid(regs, 1, 0);
         int ecx = regs[2];
         int edx = regs[3];
+
+        if ((ecx & (1 << 27)) != 0) {
+            uint64_t xcr0 = xgetbv0();
+            osAvx = ((xcr0 & 0x6ULL) == 0x6ULL) ? PAL_TRUE : PAL_FALSE;
+            osAvx512 = ((xcr0 & 0xE6ULL) == 0xE6ULL) ? PAL_TRUE : PAL_FALSE;
+        }
 
         if (edx & (1 << 25)) {
             info->features |= PAL_CPU_FEATURE_SSE;
@@ -111,7 +137,7 @@ static void queryX86Cpuid(PalCPUInfo* info)
             info->features |= PAL_CPU_FEATURE_SSE42;
         }
 
-        if (ecx & (1 << 28)) {
+        if (osAvx && (ecx & (1 << 28))) {
             info->features |= PAL_CPU_FEATURE_AVX;
         }
 
@@ -124,7 +150,7 @@ static void queryX86Cpuid(PalCPUInfo* info)
         cpuid(regs, 7, 0);
         int ebx = regs[1];
 
-        if (ebx & (1 << 5)) {
+        if (osAvx && (ebx & (1 << 5))) {
             info->features |= PAL_CPU_FEATURE_AVX2;
         }
 
@@ -135,8 +161,8 @@ static void queryX86Cpuid(PalCPUInfo* info)
         if (ebx & (1 << 8)) {
             info->features |= PAL_CPU_FEATURE_BMI2;
         }
-        
-        if (ebx & (1 << 16)) {
+
+        if (osAvx512 && (ebx & (1 << 16))) {
             info->features |= PAL_CPU_FEATURE_AVX512F;
         }
     }
@@ -149,7 +175,7 @@ void platformGetCPUInfo(
 {
     SYSTEM_INFO sysInfo;
     GetSystemInfo(&sysInfo);
-    info->numLogicalProcessors = sysInfo.dwNumberOfProcessors;
+    info->numLogicalProcessors = (sysInfo.dwNumberOfProcessors > 0) ? sysInfo.dwNumberOfProcessors : 1;
 
     info->architecture = PAL_CPU_ARCH_UNKNOWN;
     switch (sysInfo.wProcessorArchitecture) {
@@ -175,8 +201,7 @@ void platformGetCPUInfo(
     }
 
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
-    if (info->architecture == PAL_CPU_ARCH_X86 ||
-        info->architecture == PAL_CPU_ARCH_X86_64) {
+    if (info->architecture == PAL_CPU_ARCH_X86 || info->architecture == PAL_CPU_ARCH_X86_64) {
         queryX86Cpuid(info);
     }
 #endif
@@ -190,17 +215,19 @@ void platformGetCPUInfo(
                 char* ptr = (char*)buffer;
                 while (ptr < (char*)buffer + len) {
                     SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX* item = (void*)ptr;
+                    if (item->Size == 0) {
+                        break;
+                    }
                     if (item->Relationship == RelationProcessorCore) {
                         info->numCores++;
-
                     } else if (item->Relationship == RelationCache) {
                         CACHE_RELATIONSHIP cache = item->Cache;
                         if (cache.Type == CacheData || cache.Type == CacheUnified) {
-                            if (cache.Level == 1) {
+                            if (cache.Level == 1 && info->cacheL1 == 0) {
                                 info->cacheL1 = cache.CacheSize / 1024;
-                            } else if (cache.Level == 2) {
+                            } else if (cache.Level == 2 && info->cacheL2 == 0) {
                                 info->cacheL2 = cache.CacheSize / 1024;
-                            } else if (cache.Level == 3) {
+                            } else if (cache.Level == 3 && info->cacheL3 == 0) {
                                 info->cacheL3 = cache.CacheSize / 1024;
                             }
                         }

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "system/platform.h"
 #include "pal2/system/platform.h"
+#include "system/platform.h"
 
 #ifdef __linux__
 #include <stdio.h>
@@ -30,7 +30,10 @@
 #include <sys/statvfs.h>
 #include <sys/sysinfo.h>
 
-static void parseOSReleaseValue(const char* src, char* dst, size_t dstSize)
+static void parseOSReleaseValue(
+    const char* src,
+    char* dst,
+    size_t dstSize)
 {
     if (dstSize == 0) {
         return;
@@ -56,9 +59,13 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
     const char* waylandDisplay = getenv("WAYLAND_DISPLAY");
     const char* x11Display = getenv("DISPLAY");
 
-    if ((session && strcmp(session, "wayland") == 0) || waylandDisplay != nullptr) {
+    if (session && strcmp(session, "wayland") == 0) {
         info->apiType = PAL_PLATFORM_API_TYPE_WAYLAND;
-    } else if ((session && strcmp(session, "x11") == 0) || x11Display != nullptr) {
+    } else if (session && strcmp(session, "x11") == 0) {
+        info->apiType = PAL_PLATFORM_API_TYPE_X11;
+    } else if (waylandDisplay != nullptr) {
+        info->apiType = PAL_PLATFORM_API_TYPE_WAYLAND;
+    } else if (x11Display != nullptr) {
         info->apiType = PAL_PLATFORM_API_TYPE_X11;
     } else {
         info->apiType = PAL_PLATFORM_API_TYPE_HEADLESS;

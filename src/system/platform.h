@@ -51,6 +51,7 @@
  * Additional rules:
  * - Every field of `info` must be written, defaults must be used if there is
  *   no real information.
+ * - `totalMemory` reports the OS/root volume size in GB (for example `C:\` or `/`).
  */
 void platformGetPlatformInfo(PalPlatformInfo* info);
 
@@ -65,6 +66,9 @@ void platformGetPlatformInfo(PalPlatformInfo* info);
  * - `allocator` may be `nullptr` (use default allocator).
  * - Every field of `info` must be written, defaults must be used if there is
  *   no real information.
+ * - `numLogicalProcessors` and `numCores` must be at least `1`.
+ * - `cacheL1`, `cacheL2`, and `cacheL3` report per-instance Data/Unified cache
+ *   size in KB (not summed across cores).
  * - `allocator` is for temporary allocations only, when needed. Every
  *   temporary allocation must be freed before the function returns.
  * - If a temporary allocation fails, defaults must be used for the data.

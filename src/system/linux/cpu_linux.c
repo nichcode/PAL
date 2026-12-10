@@ -22,8 +22,8 @@
 
 #define _POSIX_C_SOURCE 200112L
 
-#include "system/platform.h"
 #include "pal2/system/cpu.h"
+#include "system/platform.h"
 
 #ifdef __linux__
 #include <stdio.h>
@@ -39,12 +39,14 @@ static uint32_t parseCacheSize(const char* path)
         return 0;
     }
 
-    char cache[16];
+    char cache[32];
     if (fgets(cache, sizeof(cache), file)) {
         char unit = 0;
         if (sscanf(cache, "%ld%c", &cacheSize, &unit) >= 1) {
             if (unit == 'M' || unit == 'm') {
                 cacheSize *= 1024;
+            } else if (unit != 'K' && unit != 'k') {
+                cacheSize /= 1024;
             }
         }
     }
@@ -114,20 +116,27 @@ void platformGetCPUInfo(
         char line[1024];
         PalBool parsedBasic = PAL_FALSE;
         uint32_t coresPerSocket = 0;
-        uint64_t seenSockets = 0;
+        int32_t seenSockets[64];
         uint32_t socketCount = 0;
+        PalBool socketOverflow = PAL_FALSE;
 
         while (fgets(line, sizeof(line), file)) {
             int32_t physicalId = 0;
             if (sscanf(line, "physical id : %d", &physicalId) == 1 && physicalId >= 0) {
-                if (physicalId < 64) {
-                    uint64_t bit = (1ULL << (uint32_t)physicalId);
-                    if ((seenSockets & bit) == 0) {
-                        seenSockets |= bit;
-                        socketCount++;
+                PalBool seen = PAL_FALSE;
+                for (uint32_t i = 0; i < socketCount; i++) {
+                    if (seenSockets[i] == physicalId) {
+                        seen = PAL_TRUE;
+                        break;
                     }
-                } else {
-                    socketCount++;
+                }
+
+                if (!seen) {
+                    if (socketCount < 64) {
+                        seenSockets[socketCount++] = physicalId;
+                    } else {
+                        socketOverflow = PAL_TRUE;
+                    }
                 }
             }
 
@@ -153,26 +162,37 @@ void platformGetCPUInfo(
                     while (token) {
                         if (strcmp(token, "sse") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSE;
+
                         } else if (strcmp(token, "sse2") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSE2;
+
                         } else if (strcmp(token, "sse3") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSE3;
+
                         } else if (strcmp(token, "ssse3") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSSE3;
+
                         } else if (strcmp(token, "sse4_1") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSE41;
+
                         } else if (strcmp(token, "sse4_2") == 0) {
                             info->features |= PAL_CPU_FEATURE_SSE42;
+
                         } else if (strcmp(token, "avx") == 0) {
                             info->features |= PAL_CPU_FEATURE_AVX;
+
                         } else if (strcmp(token, "avx2") == 0) {
                             info->features |= PAL_CPU_FEATURE_AVX2;
+
                         } else if (strcmp(token, "avx512f") == 0) {
                             info->features |= PAL_CPU_FEATURE_AVX512F;
+
                         } else if (strcmp(token, "fma") == 0) {
                             info->features |= PAL_CPU_FEATURE_FMA3;
+
                         } else if (strcmp(token, "bmi1") == 0) {
                             info->features |= PAL_CPU_FEATURE_BMI1;
+
                         } else if (strcmp(token, "bmi2") == 0) {
                             info->features |= PAL_CPU_FEATURE_BMI2;
                         }
@@ -187,12 +207,13 @@ void platformGetCPUInfo(
 
         fclose(file);
 
-        if (coresPerSocket > 0) {
+        if (coresPerSocket > 0 && !socketOverflow) {
             uint32_t sockets = (socketCount > 0) ? socketCount : 1;
             info->numCores = coresPerSocket * sockets;
         } else {
             info->numCores = info->numLogicalProcessors;
         }
+        
     } else {
         info->numCores = info->numLogicalProcessors;
     }
