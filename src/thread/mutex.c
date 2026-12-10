@@ -45,14 +45,18 @@ void PAL_CALL palDestroyMutex(PalMutex* mutex)
 
 void PAL_CALL palLockMutex(PalMutex* mutex)
 {
-    ASSERT(mutex != nullptr, "The specified mutex is null");
+    if (!mutex) {
+        return;
+    }
 
     platformLockMutex(mutex);
 }
 
 void PAL_CALL palUnlockMutex(PalMutex* mutex)
 {
-    ASSERT(mutex != nullptr, "The specified mutex is null");
+    if (!mutex) {
+        return;
+    }
 
     platformUnlockMutex(mutex);
 }

@@ -15,6 +15,37 @@ typedef struct ThreadContext {
     PalCondVar* condVar;
 } ThreadContext;
 
+typedef struct AllocatorContext {
+    uint32_t allocations;
+    uint32_t deallocations;
+} AllocatorContext;
+
+static void* PAL_CALL customAllocate(
+    void* userData,
+    size_t size,
+    size_t alignment)
+{
+    void* ptr = palAllocate(nullptr, size, alignment);
+    if (ptr) {
+        AllocatorContext* ctx = userData;
+        ctx->allocations++;
+    }
+    return ptr;
+}
+
+static void PAL_CALL customFree(
+    void* userData,
+    void* ptr)
+{
+    if (!ptr) {
+        return;
+    }
+
+    palFree(nullptr, ptr);
+    AllocatorContext* ctx = userData;
+    ctx->deallocations++;
+}
+
 static void* PAL_CALL worker(void* arg)
 {
     ThreadContext* context = arg;
@@ -80,13 +111,91 @@ static void* PAL_CALL featureWorker(void* arg)
             palLog(nullptr, "Retrieved thread name mismatch");
             return nullptr;
         }
+
+        /* Verify truncation when bufferSize < nameSize */
+        char smallBuf[4];
+        memset(smallBuf, 'X', sizeof(smallBuf));
+        palGetThreadName(current, sizeof(smallBuf), nullptr, smallBuf);
+        if (smallBuf[sizeof(smallBuf) - 1] != '\0' || strlen(smallBuf) != sizeof(smallBuf) - 1) {
+            palLog(nullptr, "Thread name truncation failed");
+            return nullptr;
+        }
     }
 
     *passed = PAL_TRUE;
     return nullptr;
 }
 
-static PalBool threadCreationAndJoin(void)
+static PalBool testInvalidInputsAndAllocator(void)
+{
+    PalThread* thread = nullptr;
+    PalThreadCreateInfo createInfo = {0};
+
+    if (palGetResultCode(palCreateThread(nullptr, &thread)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palCreateThread(&createInfo, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palCreateThread(&createInfo, &thread)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT from palCreateThread with invalid arguments");
+        return PAL_FALSE;
+    }
+
+    if (palGetResultCode(palJoinThread(nullptr, nullptr)) != PAL_RESULT_CODE_INVALID_HANDLE ||
+        palGetResultCode(palSetThreadPriority(nullptr, PAL_THREAD_PRIORITY_NORMAL)) != PAL_RESULT_CODE_INVALID_HANDLE ||
+        palGetResultCode(palSetThreadAffinity(nullptr, 1ULL)) != PAL_RESULT_CODE_INVALID_HANDLE ||
+        palGetResultCode(palSetThreadName(nullptr, "Test")) != PAL_RESULT_CODE_INVALID_HANDLE) {
+        palLog(nullptr, "Expected INVALID_HANDLE for nullptr thread handles");
+        return PAL_FALSE;
+    }
+
+    palDetachThread(nullptr);
+
+    if (palGetThreadPriority(nullptr) != PAL_THREAD_PRIORITY_NORMAL || palGetThreadAffinity(nullptr) != 0) {
+        palLog(nullptr, "Unexpected fallback values for nullptr thread queries");
+        return PAL_FALSE;
+    }
+
+    size_t nameSize = 99;
+    palGetThreadName(nullptr, 0, &nameSize, nullptr);
+    if (nameSize != 0) {
+        palLog(nullptr, "Expected size 0 from palGetThreadName(nullptr, ...)");
+        return PAL_FALSE;
+    }
+
+    /* Custom allocator + invalid argument checks on a live thread */
+    AllocatorContext allocContext = {0};
+    PalAllocator allocator = {0};
+    allocator.allocate = customAllocate;
+    allocator.free = customFree;
+    allocator.userData = &allocContext;
+
+    ThreadContext context = {0};
+    createInfo.allocator = &allocator;
+    createInfo.entry = worker;
+    createInfo.arg = &context;
+
+    if (palCreateThread(&createInfo, &thread) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create thread with custom allocator");
+        return PAL_FALSE;
+    }
+
+    if (palGetResultCode(palSetThreadPriority(thread, PAL_THREAD_PRIORITY_COUNT)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palSetThreadAffinity(thread, 0)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palSetThreadName(thread, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palJoinThread(thread, nullptr);
+        palLog(nullptr, "Expected INVALID_ARGUMENT for out-of-range thread setter arguments");
+        return PAL_FALSE;
+    }
+
+    palJoinThread(thread, nullptr);
+
+    if (allocContext.allocations == 0 || allocContext.allocations != allocContext.deallocations) {
+        palLog(nullptr, "Custom allocator allocations/deallocations mismatch");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool testThreadCreationAndJoin(void)
 {
     PalThread* threads[THREAD_COUNT] = {0};
     ThreadContext contexts[THREAD_COUNT] = {0};
@@ -129,7 +238,7 @@ static PalBool threadCreationAndJoin(void)
     return PAL_TRUE;
 }
 
-static PalBool threadDetach(void)
+static PalBool testThreadDetach(void)
 {
     ThreadContext context = {0};
     if (palCreateMutex(nullptr, &context.mutex) != PAL_RESULT_SUCCESS) {
@@ -169,7 +278,7 @@ static PalBool threadDetach(void)
     return PAL_TRUE;
 }
 
-static PalBool getCurrentThread(void)
+static PalBool testGetCurrentThread(void)
 {
     PalThread* threads[THREAD_COUNT] = {0};
     ThreadContext contexts[THREAD_COUNT] = {0};
@@ -210,7 +319,7 @@ static PalBool getCurrentThread(void)
     return PAL_TRUE;
 }
 
-static PalBool sleepAndYield(void)
+static PalBool testSleepAndYield(void)
 {
     uint64_t freq = palGetPerformanceFrequency();
     uint64_t start = palGetPerformanceCounter();
@@ -230,7 +339,7 @@ static PalBool sleepAndYield(void)
     return PAL_TRUE;
 }
 
-static PalBool threadFeatures(void)
+static PalBool testThreadFeatures(void)
 {
     PalThreadFeatures features = palGetThreadFeatures();
 
@@ -277,23 +386,27 @@ int main(void)
 {
     palLog(nullptr, "Running thread test...");
 
-    if (!threadCreationAndJoin()) {
+    if (!testInvalidInputsAndAllocator()) {
         return -1;
     }
 
-    if (!threadDetach()) {
+    if (!testThreadCreationAndJoin()) {
         return -1;
     }
 
-    if (!getCurrentThread()) {
+    if (!testThreadDetach()) {
         return -1;
     }
 
-    if (!sleepAndYield()) {
+    if (!testGetCurrentThread()) {
         return -1;
     }
 
-    if (!threadFeatures()) {
+    if (!testSleepAndYield()) {
+        return -1;
+    }
+
+    if (!testThreadFeatures()) {
         return -1;
     }
 

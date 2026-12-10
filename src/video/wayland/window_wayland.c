@@ -27,11 +27,11 @@
 #include "pal2/event/driver.h"
 #endif // PAL_HAS_EVENT_MODULE
 
-#include "wayland_helper.h"
-#include "pal2/video/window.h"
 #include "client_protocol.h"
-#include "xdg_protocol.h"
+#include "pal2/video/window.h"
 #include "video/video_egl.h"
+#include "wayland_helper.h"
+#include "xdg_protocol.h"
 
 #include "listeners.h"
 #include <errno.h>
@@ -43,12 +43,16 @@
 
 static PalBool eglWlBackend(const int fbConfigIndex)
 {
-    if (fbConfigIndex <= 0) {
+    if (fbConfigIndex <= 0 || !g_VideoEgl.getDisplay || !g_VideoEgl.initialize || !g_VideoEgl.getConfigs) {
         return PAL_FALSE;
     }
 
     EGLDisplay display = g_VideoEgl.getDisplay((EGLNativeDisplayType)g_Wl.display);
     if (display == EGL_NO_DISPLAY) {
+        return PAL_FALSE;
+    }
+
+    if (!g_VideoEgl.initialize(display, nullptr, nullptr)) {
         return PAL_FALSE;
     }
 
@@ -63,7 +67,11 @@ static PalBool eglWlBackend(const int fbConfigIndex)
         return PAL_FALSE;
     }
 
-    g_VideoEgl.getConfigs(display, eglConfigs, numConfigs, &numConfigs);
+    if (!g_VideoEgl.getConfigs(display, eglConfigs, numConfigs, &numConfigs) || fbConfigIndex > numConfigs) {
+        palFree(g_Wl.allocator, eglConfigs);
+        return PAL_FALSE;
+    }
+
     EGLConfig config = eglConfigs[fbConfigIndex - 1];
     palFree(g_Wl.allocator, eglConfigs);
 
@@ -71,8 +79,8 @@ static PalBool eglWlBackend(const int fbConfigIndex)
 }
 
 PalBool wlResizeSurfaceBuffer(
-    WindowData* winData, 
-    uint32_t w, 
+    WindowData* winData,
+    uint32_t w,
     uint32_t h)
 {
     if (winData->eglWindow) {
@@ -85,6 +93,10 @@ PalBool wlResizeSurfaceBuffer(
         return PAL_FALSE;
     }
 
+    if (winData->buffer) {
+        wlBufferDestroy(winData->buffer);
+    }
+
     struct wl_surface* wlSurface = (struct wl_surface*)winData->window;
     wlSurfaceAttach(wlSurface, buffer, 0, 0);
     wlSurfaceDamageBuffer(wlSurface, 0, 0, (int)w, (int)h);
@@ -94,7 +106,6 @@ PalBool wlResizeSurfaceBuffer(
     return PAL_TRUE;
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -102,7 +113,7 @@ PalBool wlResizeSurfaceBuffer(
 void wlDestroyWindow(PalWindow* window);
 
 PalResult wlCreateWindow(
-    const PalWindowCreateInfo* info, 
+    const PalWindowCreateInfo* info,
     PalWindow** window)
 {
     PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
@@ -144,19 +155,24 @@ PalResult wlCreateWindow(
 
     surface = wlCompositorCreateSurface(g_Wl.compositor);
     if (!surface) {
-        goto cleanup;
+        data->used = PAL_FALSE;
+        return result;
     }
 
+    data->window = (PalWindow*)surface;
     wlSurfaceAddListener(surface, &g_SurfaceListener, data);
+
     xdgSurface = xdgWmBaseGetXdgSurface(g_Wl.xdgBase, surface);
     if (!xdgSurface) {
         goto cleanup;
     }
+    data->xdgSurface = xdgSurface;
 
     xdgToplevel = xdgSurfaceGetToplevel(xdgSurface);
     if (!xdgToplevel) {
         goto cleanup;
     }
+    data->xdgToplevel = xdgToplevel;
 
     const char* appID = info->appName;
     if (!appID || strlen(appID) == 0) {
@@ -199,9 +215,6 @@ PalResult wlCreateWindow(
         data->h = info->height;
     }
 
-    data->xdgSurface = xdgSurface;
-    data->xdgToplevel = xdgToplevel;
-    data->window = (PalWindow*)surface;
     data->buffer = nullptr;
     data->isAttached = PAL_FALSE;
 
@@ -239,13 +252,9 @@ PalResult wlCreateWindow(
         data->eglWindow = eglWindow;
 
     } else {
-        // create a white buffer for the surface
         buffer = wlCreateShmBuffer((int)data->w, (int)data->h, nullptr, PAL_FALSE);
         if (!buffer) {
-            result = palMakeResult(
-                PAL_RESULT_CODE_PLATFORM_FAILURE, 
-                PAL_RESULT_SOURCE_POSIX, 
-                (uint32_t)errno);
+            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
 
             goto cleanup;
         }
@@ -320,10 +329,18 @@ void wlDestroyWindow(PalWindow* window)
         wlBufferDestroy(data->buffer);
     }
 
-    xdgToplevelDestroy(data->xdgToplevel);
-    xdgSurfaceDestroy(data->xdgSurface);
-    wlSurfaceDestroy((struct wl_surface*)window);
-    
+    if (data->xdgToplevel) {
+        xdgToplevelDestroy(data->xdgToplevel);
+    }
+
+    if (data->xdgSurface) {
+        xdgSurfaceDestroy(data->xdgSurface);
+    }
+
+    if (window) {
+        wlSurfaceDestroy((struct wl_surface*)window);
+    }
+
     g_Wl.displayFlush(g_Wl.display);
     data->used = PAL_FALSE;
 }
@@ -358,7 +375,7 @@ void wlHideWindow(PalWindow* window)
 }
 
 void wlFlashWindow(
-    PalWindow* window, 
+    PalWindow* window,
     const PalFlashInfo* info)
 {
     (void)window;
@@ -384,9 +401,9 @@ PalResult wlDetachWindow(
 
     return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
-    
+
 void wlGetWindowStyle(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle* style)
 {
     (void)window;
@@ -394,7 +411,7 @@ void wlGetWindowStyle(
 }
 
 void wlGetWindowMonitor(
-    PalWindow* window, 
+    PalWindow* window,
     PalMonitor** monitor)
 {
     (void)window;
@@ -402,9 +419,9 @@ void wlGetWindowMonitor(
 }
 
 void wlGetWindowTitle(
-    PalWindow* window, 
-    size_t bufferSize, 
-    size_t* size, 
+    PalWindow* window,
+    size_t bufferSize,
+    size_t* size,
     char* buffer)
 {
     (void)window;
@@ -414,8 +431,8 @@ void wlGetWindowTitle(
 }
 
 void wlGetWindowPos(
-    PalWindow* window, 
-    int32_t* x, 
+    PalWindow* window,
+    int32_t* x,
     int32_t* y)
 {
     (void)window;
@@ -424,8 +441,8 @@ void wlGetWindowPos(
 }
 
 void wlGetWindowSize(
-    PalWindow* window, 
-    uint32_t* width, 
+    PalWindow* window,
+    uint32_t* width,
     uint32_t* height)
 {
     (void)window;
@@ -434,7 +451,7 @@ void wlGetWindowSize(
 }
 
 void wlGetWindowState(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowState* state)
 {
     (void)window;
@@ -444,7 +461,7 @@ void wlGetWindowState(
 PalBool wlIsWindowVisible(PalWindow* window)
 {
     (void)window;
-    
+
     return PAL_FALSE;
 }
 
@@ -454,7 +471,7 @@ PalWindow* wlGetFocusWindow(void)
 }
 
 void wlGetWindowHandleInfo(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowHandleInfo* info)
 {
     WindowData* data = wlFindWindowData(window);
@@ -466,7 +483,7 @@ void wlGetWindowHandleInfo(
 }
 
 void wlSetWindowOpacity(
-    PalWindow* window, 
+    PalWindow* window,
     float opacity)
 {
     (void)window;
@@ -474,7 +491,7 @@ void wlSetWindowOpacity(
 }
 
 void wlSetWindowStyle(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle style)
 {
     (void)window;
@@ -482,7 +499,7 @@ void wlSetWindowStyle(
 }
 
 void wlSetWindowTitle(
-    PalWindow* window, 
+    PalWindow* window,
     const char* title)
 {
     WindowData* data = wlFindWindowData(window);
@@ -491,8 +508,8 @@ void wlSetWindowTitle(
 }
 
 void wlSetWindowPos(
-    PalWindow* window, 
-    int32_t x, 
+    PalWindow* window,
+    int32_t x,
     int32_t y)
 {
     (void)window;
@@ -501,8 +518,8 @@ void wlSetWindowPos(
 }
 
 void wlSetWindowSize(
-    PalWindow* window, 
-    uint32_t width, 
+    PalWindow* window,
+    uint32_t width,
     uint32_t height)
 {
     WindowData* data = wlFindWindowData(window);

@@ -783,12 +783,20 @@ void x11ShutdownVideo(void);
 
 PalVideoDriver* x11GetVideoDriver(void)
 {
-    if (g_X11Driver.features != 0) {
+    static PalBool s_Probed = PAL_FALSE;
+    if (s_Probed) {
         return &g_X11Driver;
     }
 
+    s_Probed = PAL_TRUE;
+    g_X11Driver.type = PAL_VIDEO_DRIVER_TYPE_X11;
+
     if (!g_X11.libx11) {
-        g_X11.libx11 = palLoadLibrary("libX11.so");
+        g_X11.libx11 = palLoadLibrary("libX11.so.6");
+        if (!g_X11.libx11) {
+            g_X11.libx11 = palLoadLibrary("libX11.so");
+        }
+
         if (g_X11.libx11) {
             loadProcs(PAL_FALSE);
 
@@ -805,7 +813,6 @@ PalVideoDriver* x11GetVideoDriver(void)
         }
     }
 
-    g_X11Driver.type = PAL_VIDEO_DRIVER_TYPE_X11;
     return &g_X11Driver;
 }
 
@@ -819,7 +826,11 @@ PalResult x11InitVideo(
     g_X11.allocator = allocator;
     g_X11.eventDriver = eventDriver;
 
-    g_X11.libx11 = palLoadLibrary("libX11.so");
+    g_X11.libx11 = palLoadLibrary("libX11.so.6");
+    if (!g_X11.libx11) {
+        g_X11.libx11 = palLoadLibrary("libX11.so");
+    }
+
     g_X11.libcursor = palLoadLibrary("libXcursor.so");
     if (!g_X11.libx11 || !g_X11.libcursor) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
@@ -1219,30 +1230,26 @@ void x11UpdateVideo(void)
                 PalEventType type = PAL_EVENT_TYPE_MOUSE_MOVE;
                 mode = palGetEventDispatchMode(driver, type);
                 if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data = palPackInt32(x, y);
-                    event.data2 = palPackPointer(window);
-                    palPushEvent(driver, &event);
+                    PalEvent outEvent = {0};
+                    outEvent.type = type;
+                    outEvent.data = palPackInt32(x, y);
+                    outEvent.data2 = palPackPointer(window);
+                    palPushEvent(driver, &outEvent);
                 }
 
                 // push a mouse delta event
                 type = PAL_EVENT_TYPE_MOUSE_DELTA;
                 mode = palGetEventDispatchMode(driver, type);
                 if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data = palPackFloat((float)dx, (float)dy);
-                    event.data2 = palPackPointer(window);
-                    palPushEvent(driver, &event);
+                    PalEvent outEvent = {0};
+                    outEvent.type = type;
+                    outEvent.data = palPackFloat((float)dx, (float)dy);
+                    outEvent.data2 = palPackPointer(window);
+                    palPushEvent(driver, &outEvent);
                 }
             }
 #endif // PAL_HAS_EVENT_MODULE
 
-            g_X11Mouse.lastX = x;
-            g_X11Mouse.lastY = y;
-            g_Mouse.dx = dx;
-            g_Mouse.dy = dy;
             break;
         }
 
@@ -1321,9 +1328,10 @@ void x11UpdateVideo(void)
                     }
 #endif // PAL_HAS_EVENT_MODULE
                 }
-
-                break;
             }
+
+            break;
+        }
 
         case KeyPress:
         case KeyRelease: {
@@ -1432,9 +1440,9 @@ void x11UpdateVideo(void)
             break;
         }
         }
-        }
-
-        g_X11.flush(g_X11.display);
     }
+
+    g_X11.flush(g_X11.display);
+}
 
 #endif // PAL_HAS_X11_BACKEND

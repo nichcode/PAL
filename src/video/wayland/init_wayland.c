@@ -38,8 +38,8 @@
 
 #include <errno.h>
 #include <poll.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 Wayland g_Wl = {0};
 WaylandKeyboard g_WlKeyboard = {0};
@@ -585,13 +585,20 @@ PalResult wlCreateCursorFrom(
 
 PalVideoDriver* wlGetVideoDriver(void)
 {
-    if (s_WaylandDriver.features != 0) {
+    static PalBool s_Probed = PAL_FALSE;
+    if (s_Probed) {
         return &s_WaylandDriver;
     }
 
-    // if wlInitVideo() has been called, we dont want to load again
+    s_Probed = PAL_TRUE;
+    s_WaylandDriver.type = PAL_VIDEO_DRIVER_TYPE_WAYLAND;
+
     if (!g_Wl.libwayland) {
         g_Wl.libwayland = palLoadLibrary("libwayland-client.so.0");
+        if (!g_Wl.libwayland) {
+            g_Wl.libwayland = palLoadLibrary("libwayland-client.so");
+        }
+
         if (g_Wl.libwayland) {
             loadGlobals();
             loadProcs(PAL_FALSE);
@@ -612,7 +619,6 @@ PalVideoDriver* wlGetVideoDriver(void)
         }
     }
 
-    s_WaylandDriver.type = PAL_VIDEO_DRIVER_TYPE_WAYLAND;
     return &s_WaylandDriver;
 }
 
@@ -627,9 +633,25 @@ PalResult wlInitVideo(
     g_Wl.eventDriver = eventDriver;
 
     g_Wl.libwayland = palLoadLibrary("libwayland-client.so.0");
-    g_Wl.xkbcommon = palLoadLibrary("libxkbcommon.so");
-    g_Wl.libcursor = palLoadLibrary("libwayland-cursor.so");
-    g_Wl.libegl = palLoadLibrary("libwayland-egl.so");
+    if (!g_Wl.libwayland) {
+        g_Wl.libwayland = palLoadLibrary("libwayland-client.so");
+    }
+
+    g_Wl.xkbcommon = palLoadLibrary("libxkbcommon.so.0");
+    if (!g_Wl.xkbcommon) {
+        g_Wl.xkbcommon = palLoadLibrary("libxkbcommon.so");
+    }
+
+    g_Wl.libcursor = palLoadLibrary("libwayland-cursor.so.0");
+    if (!g_Wl.libcursor) {
+        g_Wl.libcursor = palLoadLibrary("libwayland-cursor.so");
+    }
+
+    g_Wl.libegl = palLoadLibrary("libwayland-egl.so.1");
+    if (!g_Wl.libegl) {
+        g_Wl.libegl = palLoadLibrary("libwayland-egl.so");
+    }
+
     if (!g_Wl.libwayland || !g_Wl.xkbcommon || !g_Wl.libcursor || !g_Wl.libegl) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
         goto cleanup;
@@ -673,12 +695,14 @@ PalResult wlInitVideo(
     g_Wl.registry = wlDisplayGetRegistry(g_Wl.display);
     wlRegistryAddListener(g_Wl.registry, &s_RegistryListener, nullptr);
     g_Wl.displayRoundtrip(g_Wl.display);
-    g_Wl.displayRoundtrip(g_Wl.display); // do a roundtrip again to get remaining handles
+    g_Wl.displayRoundtrip(g_Wl.display);
 
     if (!g_Wl.compositor || !g_Wl.xdgBase || !g_Wl.shm) {
         result = PAL_RESULT_CODE_PLATFORM_FAILURE;
         goto cleanup;
     }
+
+    loadVideoEGL();
 
     g_Wl.inputContext = g_Wl.xkbContextNew(XKB_CONTEXT_NO_FLAGS);
     if (!g_Wl.inputContext) {
@@ -692,7 +716,6 @@ PalResult wlInitVideo(
         goto cleanup;
     }
 
-    // create a default arrow cursor for revert
     PalCursor* tmp = nullptr;
     result = wlCreateCursorFrom(PAL_CURSOR_TYPE_ARROW, &tmp);
     if (result != PAL_RESULT_SUCCESS) {
@@ -803,14 +826,18 @@ void wlShutdownVideo(void)
 
 void wlUpdateVideo(void)
 {
-    // flush pending requests
     g_WlMouse.tmpScrollX = 0;
     g_WlMouse.tmpScrollY = 0;
-    g_Mouse.wheelX = 0; 
+    g_Mouse.dx = 0;
+    g_Mouse.dy = 0;
+    g_Mouse.wheelX = 0;
     g_Mouse.wheelY = 0;
 
+    if (g_Wl.getError(g_Wl.display) != 0) {
+        return;
+    }
+
 #if PAL_HAS_EVENT_MODULE
-    // key repeats. we only do this if the user wants key repeat events
     if (g_WlKeyboard.repeatKey != 0 && g_WlKeyboard.repeatRate > 0 && g_Wl.eventDriver) {
         PalEventDriver* driver = g_Wl.eventDriver;
         PalDispatchMode mode = PAL_DISPATCH_MODE_NONE;
@@ -833,7 +860,9 @@ void wlUpdateVideo(void)
 #endif // PAL_HAS_EVENT_MODULE
 
     while (g_Wl.prepareRead(g_Wl.display) != 0) {
-        g_Wl.dispatchPending(g_Wl.display);
+        if (g_Wl.dispatchPending(g_Wl.display) < 0) {
+            return;
+        }
     }
 
     g_Wl.displayFlush(g_Wl.display);
@@ -846,7 +875,6 @@ void wlUpdateVideo(void)
         g_Wl.cancelRead(g_Wl.display);
     }
 
-    // dispatch events that were read
     g_Wl.dispatchPending(g_Wl.display);
 }
 

@@ -41,12 +41,12 @@ PalResult win32CreateCursor(
     iconInfo.hbmColor = bitmap;
     iconInfo.hbmMask = bitmap;
     iconInfo.xHotspot = (DWORD)info->xHotspot;
-    iconInfo.xHotspot = (DWORD)info->yHotspot;
+    iconInfo.yHotspot = (DWORD)info->yHotspot;
 
     HCURSOR _cursor = CreateIconIndirect(&iconInfo);
     win32DestroyBitmap(bitmap);
 
-    if (!_cursor) {    
+    if (!_cursor) {
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 
@@ -86,7 +86,7 @@ PalResult win32CreateCursorFrom(
     }
     }
 
-    if (!cursor) {
+    if (!_cursor) {
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 

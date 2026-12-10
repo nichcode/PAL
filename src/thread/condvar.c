@@ -68,14 +68,18 @@ PalResult PAL_CALL palWaitCondVarTimeout(
 
 void PAL_CALL palSignalCondVar(PalCondVar* condVar)
 {
-    ASSERT(condVar != nullptr, "The specified condvar is null");
+    if (!condVar) {
+        return;
+    }
 
     platformSignalCondVar(condVar);
 }
 
 void PAL_CALL palBroadcastCondVar(PalCondVar* condVar)
 {
-    ASSERT(condVar != nullptr, "The specified condvar is null");
+    if (!condVar) {
+        return;
+    }
 
     platformBroadcastCondVar(condVar);
 }

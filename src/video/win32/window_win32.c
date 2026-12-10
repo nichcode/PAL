@@ -22,8 +22,8 @@
 
 #ifdef _WIN32
 
-#include "win32_helper.h"
 #include "pal2/video/window.h"
+#include "win32_helper.h"
 #include <stdlib.h>
 
 #define WINDOW_NAME_SIZE 256
@@ -72,7 +72,7 @@ LRESULT CALLBACK videoProc(
  * ========================================================================= */
 
 PalResult win32CreateWindow(
-    const PalWindowCreateInfo* info, 
+    const PalWindowCreateInfo* info,
     PalWindow** window)
 {
     WindowData* data = getFreeWindowData();
@@ -209,21 +209,14 @@ PalResult win32CreateWindow(
         SetWindowLongPtrW(handle, GWL_EXSTYLE, WS_EX_APPWINDOW);
 
         // force a frame update
-        SetWindowPos(
-            handle,
-            nullptr,
-            0,
-            0,
-            0,
-            0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+        SetWindowPos(handle, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
     }
 
     data->isAttached = PAL_FALSE;
     data->cursor = nullptr;
     data->wndProc = (LONG_PTR)videoProc;
     SetPropW(handle, VIDEO_PROP, data);
-    
+
     *window = (PalWindow*)handle;
     return PAL_RESULT_SUCCESS;
 }
@@ -241,12 +234,12 @@ void win32DestroyWindow(PalWindow* window)
 
 void win32MaximizeWindow(PalWindow* window)
 {
-    ShowWindow((HWND)window, SW_MINIMIZE);
+    ShowWindow((HWND)window, SW_MAXIMIZE);
 }
 
 void win32MinimizeWindow(PalWindow* window)
 {
-    ShowWindow((HWND)window, SW_MAXIMIZE);
+    ShowWindow((HWND)window, SW_MINIMIZE);
 }
 
 void win32RestoreWindow(PalWindow* window)
@@ -265,7 +258,7 @@ void win32HideWindow(PalWindow* window)
 }
 
 void win32FlashWindow(
-    PalWindow* window, 
+    PalWindow* window,
     const PalFlashInfo* info)
 {
     DWORD flags = 0;
@@ -335,9 +328,9 @@ PalResult win32DetachWindow(
 
     return PAL_RESULT_SUCCESS;
 }
-    
+
 void win32GetWindowStyle(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle* style)
 {
     PalWindowStyle windowStyle = 0;
@@ -378,52 +371,63 @@ void win32GetWindowStyle(
 }
 
 void win32GetWindowMonitor(
-    PalWindow* window, 
+    PalWindow* window,
     PalMonitor** monitor)
 {
     *monitor = (PalMonitor*)MonitorFromWindow((HWND)window, MONITOR_DEFAULTTONEAREST);
 }
 
 void win32GetWindowTitle(
-    PalWindow* window, 
-    size_t bufferSize, 
-    size_t* size, 
+    PalWindow* window,
+    size_t bufferSize,
+    size_t* size,
     char* buffer)
 {
     wchar_t tmp[WINDOW_NAME_SIZE];
     GetWindowTextW((HWND)window, tmp, WINDOW_NAME_SIZE);
-    int len = WideCharToMultiByte(CP_UTF8, 0, tmp, -1, nullptr, 0, 0, 0);
+    int len = WideCharToMultiByte(CP_UTF8, 0, tmp, -1, nullptr, 0, nullptr, nullptr);
+    if (len <= 0) {
+        if (size) {
+            *size = 0;
+        }
+        if (buffer && bufferSize > 0) {
+            buffer[0] = '\0';
+        }
+        return;
+    }
+
     if (size) {
-        *size = (size_t)(len - 1);
+        *size = (size_t)len;
     }
 
     if (buffer && bufferSize > 0) {
-        int write = (int)bufferSize - 1;
-        WideCharToMultiByte(CP_UTF8, 0, tmp, -1, buffer, write + 1, 0, 0);
-        buffer[write < len - 1 ? write : len - 1] = '\0';
+        int written = WideCharToMultiByte(CP_UTF8, 0, tmp, -1, buffer, (int)bufferSize, nullptr, nullptr);
+        if (written == 0) {
+            buffer[bufferSize - 1] = '\0';
+        }
     }
 }
 
 void win32GetWindowPos(
-    PalWindow* window, 
-    int32_t* x, 
+    PalWindow* window,
+    int32_t* x,
     int32_t* y)
 {
-    RECT rect;
-    GetClientRect((HWND)window, &rect);
+    POINT pt = {0, 0};
+    ClientToScreen((HWND)window, &pt);
 
     if (x) {
-        *x = rect.left;
+        *x = pt.x;
     }
 
     if (y) {
-        *y = rect.top;
+        *y = pt.y;
     }
 }
 
 void win32GetWindowSize(
-    PalWindow* window, 
-    uint32_t* width, 
+    PalWindow* window,
+    uint32_t* width,
     uint32_t* height)
 {
     RECT rect;
@@ -439,19 +443,20 @@ void win32GetWindowSize(
 }
 
 void win32GetWindowState(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowState* state)
 {
     WINDOWPLACEMENT wp = {0};
+    wp.length = sizeof(WINDOWPLACEMENT);
     GetWindowPlacement((HWND)window, &wp);
 
-    if (wp.showCmd == SW_MINIMIZE) {
+    if (wp.showCmd == SW_MINIMIZE || wp.showCmd == SW_SHOWMINIMIZED) {
         *state = PAL_WINDOW_STATE_MINIMIZED;
 
-    } else if (wp.showCmd == SW_MAXIMIZE) {
+    } else if (wp.showCmd == SW_MAXIMIZE || wp.showCmd == SW_SHOWMAXIMIZED) {
         *state = PAL_WINDOW_STATE_MAXIMIZED;
 
-    } else if (wp.showCmd == SW_RESTORE || wp.showCmd == SW_NORMAL) {
+    } else {
         *state = PAL_WINDOW_STATE_RESTORED;
     }
 }
@@ -467,7 +472,7 @@ PalWindow* win32GetFocusWindow(void)
 }
 
 void win32GetWindowHandleInfo(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowHandleInfo* info)
 {
     info->nativeInstance = (void*)g_Win32.instance;
@@ -478,14 +483,14 @@ void win32GetWindowHandleInfo(
 }
 
 void win32SetWindowOpacity(
-    PalWindow* window, 
+    PalWindow* window,
     float opacity)
 {
     SetLayeredWindowAttributes((HWND)window, 0, (BYTE)(opacity * 255), LWA_ALPHA);
 }
 
 void win32SetWindowStyle(
-    PalWindow* window, 
+    PalWindow* window,
     PalWindowStyle style)
 {
     LONG_PTR win32Style = WS_CAPTION | WS_SYSMENU | WS_OVERLAPPED;
@@ -525,18 +530,11 @@ void win32SetWindowStyle(
     SetWindowLongPtrW(hwnd, GWL_EXSTYLE, exStyle);
 
     // force a frame update
-    SetWindowPos(
-        hwnd,
-        nullptr,
-        0,
-        0,
-        0,
-        0,
-        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+    SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
 }
 
 void win32SetWindowTitle(
-    PalWindow* window, 
+    PalWindow* window,
     const char* title)
 {
     wchar_t buffer[WINDOW_NAME_SIZE];
@@ -545,43 +543,36 @@ void win32SetWindowTitle(
 }
 
 void win32SetWindowPos(
-    PalWindow* window, 
-    int32_t x, 
+    PalWindow* window,
+    int32_t x,
     int32_t y)
 {
     HWND hwnd = (HWND)window;
-    RECT rect = { 0, 0, 0, 0 };
-    DWORD style   = (DWORD)GetWindowLongPtrW(hwnd, GWL_STYLE);
+    RECT rect = {0, 0, 0, 0};
+    DWORD style = (DWORD)GetWindowLongPtrW(hwnd, GWL_STYLE);
     DWORD exStyle = (DWORD)GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-    BOOL hasMenu  = (GetMenu(hwnd) != NULL);
+    BOOL hasMenu = (GetMenu(hwnd) != NULL);
 
     AdjustWindowRectEx(&rect, style, hasMenu, exStyle);
     int outerX = (int)x + rect.left;
     int outerY = (int)y + rect.top;
 
-    SetWindowPos(
-        hwnd,
-        nullptr,
-        outerX,
-        outerY,
-        0,
-        0,
-        SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOSIZE);
+    SetWindowPos(hwnd, nullptr, outerX, outerY, 0, 0, SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOSIZE);
 }
 
 void win32SetWindowSize(
-    PalWindow* window, 
-    uint32_t width, 
+    PalWindow* window,
+    uint32_t width,
     uint32_t height)
 {
     HWND hwnd = (HWND)window;
-    RECT rect = { 0, 0, (LONG)width, (LONG)height };
-    DWORD style   = (DWORD)GetWindowLongPtrW(hwnd, GWL_STYLE);
+    RECT rect = {0, 0, (LONG)width, (LONG)height};
+    DWORD style = (DWORD)GetWindowLongPtrW(hwnd, GWL_STYLE);
     DWORD exStyle = (DWORD)GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-    BOOL hasMenu  = (GetMenu(hwnd) != NULL);
+    BOOL hasMenu = (GetMenu(hwnd) != NULL);
 
     AdjustWindowRectEx(&rect, style, hasMenu, exStyle);
-    int outerWidth  = rect.right - rect.left;
+    int outerWidth = rect.right - rect.left;
     int outerHeight = rect.bottom - rect.top;
 
     SetWindowPos(
@@ -591,8 +582,7 @@ void win32SetWindowSize(
         0,
         outerWidth,
         outerHeight,
-        SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOMOVE | SWP_NOZORDER
-    );
+        SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOMOVE | SWP_NOZORDER);
 }
 
 void win32SetFocusWindow(PalWindow* window)

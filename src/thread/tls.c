@@ -39,7 +39,9 @@ void PAL_CALL palDestroyTLS(PalTLSId tls)
 
 void* PAL_CALL palGetTLS(PalTLSId tls)
 {
-    ASSERT(tls != 0, "The specified TLS is invalid");
+    if (tls == 0) {
+        return nullptr;
+    }
 
     return platformGetTLS(tls);
 }
@@ -48,7 +50,9 @@ void PAL_CALL palSetTLS(
     PalTLSId tls,
     void* data)
 {
-    ASSERT(tls != 0, "The specified TLS is invalid");
+    if (tls == 0) {
+        return;
+    }
 
     platformSetTLS(tls, data);
 }

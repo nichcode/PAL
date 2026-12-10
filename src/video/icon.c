@@ -57,7 +57,9 @@ void PAL_CALL palSetWindowIcon(
     PalWindow* window,
     PalIcon* icon)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!g_VideoInitialized || !window) {
+        return;
+    }
 
     g_VideoBackend->setWindowIcon(window, icon);
 }

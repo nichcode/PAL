@@ -8,29 +8,156 @@
 #include "pal2/video/mouse.h"
 #include "pal2/video/window.h"
 
-int main(void)
+static PalBool testInvalidInputsBeforeInit(void)
 {
-    palLog(nullptr, "Running window itest...");
+    PalWindow* window = nullptr;
+    PalWindowCreateInfo createInfo = {0};
+    createInfo.width = 640;
+    createInfo.height = 480;
 
+    PalResult result = palCreateWindow(&createInfo, &window);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
+        palLog(nullptr, "Expected INVALID_OPERATION from palCreateWindow before palInitVideo");
+        return PAL_FALSE;
+    }
+
+    int dummyHandle = 0;
+    result = palAttachWindow(&dummyHandle, &window);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
+        palLog(nullptr, "Expected INVALID_OPERATION from palAttachWindow before palInitVideo");
+        return PAL_FALSE;
+    }
+
+    result = palDetachWindow(window, nullptr);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
+        palLog(nullptr, "Expected INVALID_OPERATION from palDetachWindow before palInitVideo");
+        return PAL_FALSE;
+    }
+
+    if (palIsWindowVisible(nullptr) != PAL_FALSE) {
+        palLog(nullptr, "Expected PAL_FALSE from palIsWindowVisible(nullptr)");
+        return PAL_FALSE;
+    }
+
+    if (palGetFocusWindow() != nullptr) {
+        palLog(nullptr, "Expected nullptr from palGetFocusWindow before palInitVideo");
+        return PAL_FALSE;
+    }
+
+    palDestroyWindow(nullptr);
+    palMinimizeWindow(nullptr);
+    palMaximizeWindow(nullptr);
+    palRestoreWindow(nullptr);
+    palShowWindow(nullptr);
+    palHideWindow(nullptr);
+    palFlashWindow(nullptr, nullptr);
+    palSetFocusWindow(nullptr);
+
+    return PAL_TRUE;
+}
+
+static PalBool testWindowPropertiesAndQueries(
+    PalWindow* window,
+    PalVideoFeatures features)
+{
+    PalWindowHandleInfo handleInfo = {0};
+    palGetWindowHandleInfo(window, &handleInfo);
+    if (!handleInfo.nativeWindow) {
+        palLog(nullptr, "palGetWindowHandleInfo returned nullptr nativeWindow");
+        return PAL_FALSE;
+    }
+
+    if (features & PAL_VIDEO_FEATURE_WINDOW_GET_VISIBILITY) {
+        if (!palIsWindowVisible(window)) {
+            palLog(nullptr, "Expected newly shown window to be visible");
+            return PAL_FALSE;
+        }
+    }
+
+    if (features & PAL_VIDEO_FEATURE_WINDOW_GET_SIZE) {
+        uint32_t width = 0;
+        uint32_t height = 0;
+        palGetWindowSize(window, &width, &height);
+        if (width == 0 || height == 0) {
+            palLog(nullptr, "palGetWindowSize returned 0 width or height");
+            return PAL_FALSE;
+        }
+    }
+
+    if (features & PAL_VIDEO_FEATURE_WINDOW_GET_STATE) {
+        PalWindowState state = PAL_WINDOW_STATE_COUNT;
+        palGetWindowState(window, &state);
+        if (state >= PAL_WINDOW_STATE_COUNT) {
+            palLog(nullptr, "palGetWindowState returned invalid state");
+            return PAL_FALSE;
+        }
+    }
+
+    if (features & PAL_VIDEO_FEATURE_WINDOW_GET_STYLE) {
+        PalWindowStyle style = 0;
+        palGetWindowStyle(window, &style);
+    }
+
+    if (features & PAL_VIDEO_FEATURE_WINDOW_GET_MONITOR) {
+        PalMonitor* monitor = nullptr;
+        palGetWindowMonitor(window, &monitor);
+        if (!monitor) {
+            palLog(nullptr, "palGetWindowMonitor returned nullptr");
+            return PAL_FALSE;
+        }
+    }
+
+    if ((features & PAL_VIDEO_FEATURE_WINDOW_SET_TITLE) && (features & PAL_VIDEO_FEATURE_WINDOW_GET_TITLE)) {
+        const char* expectedTitle = "PAL Window Test";
+        palSetWindowTitle(window, expectedTitle);
+
+        size_t titleSize = 0;
+        palGetWindowTitle(window, 0, &titleSize, nullptr);
+        if (titleSize != strlen(expectedTitle) + 1) {
+            palLog(nullptr, "Window title size query mismatch");
+            return PAL_FALSE;
+        }
+
+        char titleBuffer[64] = {0};
+        palGetWindowTitle(window, sizeof(titleBuffer), nullptr, titleBuffer);
+        if (strcmp(titleBuffer, expectedTitle) != 0) {
+            palLog(nullptr, "Retrieved window title mismatch");
+            return PAL_FALSE;
+        }
+
+        char smallTitle[4];
+        memset(smallTitle, 'X', sizeof(smallTitle));
+        palGetWindowTitle(window, sizeof(smallTitle), nullptr, smallTitle);
+        if (smallTitle[sizeof(smallTitle) - 1] != '\0') {
+            palLog(nullptr, "Truncated window title is not null-terminated");
+            return PAL_FALSE;
+        }
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool testInteractiveWindow(void)
+{
     PalEventDriver* eventDriver = nullptr;
     PalWindow* window = nullptr;
     PalResult result = PAL_RESULT_SUCCESS;
-    int ret = 0;
+    PalBool ok = PAL_TRUE;
+    PalBool maximized = PAL_FALSE;
 
     PalEventDriverCreateInfo eventDriverCreateInfo = {0};
 
     result = palCreateEventDriver(&eventDriverCreateInfo, &eventDriver);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to create event driver");
-        ret = -1;
-        goto cleanup;
+        return PAL_FALSE;
     }
 
     result = palInitVideo(nullptr, eventDriver, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to initialize video system");
         palDestroyEventDriver(eventDriver);
-        return -1;
+        return PAL_FALSE;
     }
 
     PalVideoFeatures features = palGetVideoFeatures();
@@ -40,7 +167,7 @@ int main(void)
     windowCreateInfo.height = 480;
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
-    windowCreateInfo.title = "Window";
+    windowCreateInfo.title = "Window (F1: Flash, F2: Move/Resize, F3: Max/Restore, F4: Min, ESC: Exit)";
     windowCreateInfo.style = PAL_WINDOW_STYLE_RESIZABLE;
 
     if (!(features & PAL_VIDEO_FEATURE_DECORATED_WINDOW)) {
@@ -50,7 +177,12 @@ int main(void)
     result = palCreateWindow(&windowCreateInfo, &window);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to create window");
-        ret = -1;
+        ok = PAL_FALSE;
+        goto cleanup;
+    }
+
+    if (!testWindowPropertiesAndQueries(window, features)) {
+        ok = PAL_FALSE;
         goto cleanup;
     }
 
@@ -158,6 +290,32 @@ int main(void)
 
                 if (keycode == PAL_KEYCODE_ESCAPE) {
                     running = PAL_FALSE;
+                } else if (keycode == PAL_KEYCODE_F1) {
+                    PalFlashInfo flashInfo = {0};
+                    if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION) {
+                        flashInfo.flags |= PAL_FLASH_FLAG_CAPTION;
+                    }
+                    if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY) {
+                        flashInfo.flags |= PAL_FLASH_FLAG_TRAY;
+                    }
+                    flashInfo.count = 3;
+                    palFlashWindow(window, &flashInfo);
+                } else if (keycode == PAL_KEYCODE_F2) {
+                    if (features & PAL_VIDEO_FEATURE_WINDOW_SET_POS) {
+                        palSetWindowPos(window, 120, 120);
+                    }
+                    if (features & PAL_VIDEO_FEATURE_WINDOW_SET_SIZE) {
+                        palSetWindowSize(window, 800, 600);
+                    }
+                } else if (keycode == PAL_KEYCODE_F3 && (features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
+                    maximized = !maximized;
+                    if (maximized) {
+                        palMaximizeWindow(window);
+                    } else {
+                        palRestoreWindow(window);
+                    }
+                } else if (keycode == PAL_KEYCODE_F4 && (features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
+                    palMinimizeWindow(window);
                 }
                 break;
             }
@@ -235,5 +393,20 @@ cleanup:
         palDestroyEventDriver(eventDriver);
     }
 
-    return ret;
+    return ok;
+}
+
+int main(void)
+{
+    palLog(nullptr, "Running window itest...");
+
+    if (!testInvalidInputsBeforeInit()) {
+        return -1;
+    }
+
+    if (!testInteractiveWindow()) {
+        return -1;
+    }
+
+    return 0;
 }

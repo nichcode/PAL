@@ -477,9 +477,12 @@ PalResult x11CreateWindow(
                 palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0));
         }
 
-        // if the window is not mapped, we wait till its mapped
         if (!windowMapped) {
-            // wait till the window is mapped
+            if (!info->show) {
+                g_X11.mapWindow(g_X11.display, _window);
+                g_X11.flush(g_X11.display);
+            }
+
             for (;;) {
                 XEvent event;
                 g_X11.nextEvent(g_X11.display, &event);
@@ -509,9 +512,12 @@ PalResult x11CreateWindow(
                 palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0));
         }
 
-        // if the window is not mapped, we wait till its mapped
         if (!windowMapped) {
-            // wait till the window is mapped
+            if (!info->show) {
+                g_X11.mapWindow(g_X11.display, _window);
+                g_X11.flush(g_X11.display);
+            }
+
             for (;;) {
                 XEvent event;
                 g_X11.nextEvent(g_X11.display, &event);
@@ -968,15 +974,20 @@ PalBool x11IsWindowVisible(PalWindow* window)
 
 PalWindow* x11GetFocusWindow(void)
 {
-    Window window;
-    int tmp;
+    Window xWin = None;
+    int revertTo = 0;
 
-    g_X11.getInputFocus(g_X11.display, &window, &tmp);
-    Window xWin = FROM_PAL_HANDLE(Window, window);
-    if (xWin == g_X11.root) {
+    g_X11.getInputFocus(g_X11.display, &xWin, &revertTo);
+    if (xWin == None || xWin == PointerRoot || xWin == g_X11.root) {
         return nullptr;
     }
-    return TO_PAL_HANDLE(PalWindow, window);
+
+    WindowData* data = nullptr;
+    if (g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data) != 0 || !data || !data->used) {
+        return nullptr;
+    }
+
+    return data->window;
 }
 
 void x11GetWindowHandleInfo(

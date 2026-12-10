@@ -341,8 +341,8 @@ static void pointerHandleMotion(
 
     g_WlMouse.lastX = x;
     g_WlMouse.lastY = y;
-    g_Mouse.dx = dx;
-    g_Mouse.dy = dy;
+    g_Mouse.dx += dx;
+    g_Mouse.dy += dy;
 
 #if PAL_HAS_EVENT_MODULE
     PalDispatchMode mode = PAL_DISPATCH_MODE_NONE;
@@ -371,7 +371,6 @@ static void pointerHandleMotion(
             palPushEvent(driver, &event);
         }
     }
-
 #endif // PAL_HAS_EVENT_MODULE
 }
 
@@ -882,6 +881,10 @@ static void xdgSurfaceHandleConfigure(
                     return;
                 }
 
+                if (winData->buffer) {
+                    wlBufferDestroy(winData->buffer);
+                }
+
                 struct wl_surface* wlSurface = nullptr;
                 wlSurface = (struct wl_surface*)winData->window;
                 wlSurfaceAttach(wlSurface, buffer, 0, 0);
@@ -1045,7 +1048,8 @@ void zxdgDecorationHandleConfigure(
     (void)dec;
 
 #if PAL_HAS_EVENT_MODULE
-    if (g_Wl.eventDriver) {
+    WindowData* winData = (WindowData*)data;
+    if (g_Wl.eventDriver && winData) {
         PalEventDriver* driver = g_Wl.eventDriver;
         PalDispatchMode dispatchMode = PAL_DISPATCH_MODE_NONE;
         PalEventType type = PAL_EVENT_TYPE_WINDOW_DECORATION_MODE;
@@ -1054,14 +1058,13 @@ void zxdgDecorationHandleConfigure(
         if (dispatchMode != PAL_DISPATCH_MODE_NONE) {
             PalDecorationMode decorMode = PAL_DECORATION_MODE_SERVER_SIDE;
             if (mode == 0 || mode == 1) {
-                // client side decoration
                 decorMode = PAL_DECORATION_MODE_CLIENT_SIDE;
             }
 
             PalEvent event = {0};
             event.type = type;
             event.data = decorMode;
-            event.data2 = palPackPointer(data);
+            event.data2 = palPackPointer(winData->window);
             palPushEvent(driver, &event);
         }
     }

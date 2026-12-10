@@ -24,10 +24,65 @@ static inline double getTime(Timer* timer)
     return (double)(now - timer->startTime) / (double)timer->frequency;
 }
 
-int main(void)
+static PalBool testInvalidInputsBeforeInit(void)
 {
-    palLog(nullptr, "Running cursor itest...");
+    PalCursor* cursor = nullptr;
+    uint8_t dummyPixels[16] = {255};
+    PalCursorCreateInfo info = {
+        .pixels = dummyPixels,
+        .width = 2,
+        .height = 2,
+        .xHotspot = 0,
+        .yHotspot = 0,
+    };
 
+    if (palGetResultCode(palCreateCursor(&info, &cursor)) != PAL_RESULT_CODE_INVALID_OPERATION ||
+        palGetResultCode(palCreateCursorFrom(PAL_CURSOR_TYPE_ARROW, &cursor)) != PAL_RESULT_CODE_INVALID_OPERATION) {
+        palLog(nullptr, "Expected INVALID_OPERATION before palInitVideo");
+        return PAL_FALSE;
+    }
+
+    palShowCursor(PAL_TRUE);
+    palClipCursor(nullptr, PAL_FALSE);
+    palGetCursorPos(nullptr, nullptr, nullptr);
+    palSetCursorPos(nullptr, 0, 0);
+    palSetWindowCursor(nullptr, nullptr);
+    palDestroyCursor(nullptr);
+
+    return PAL_TRUE;
+}
+
+static PalBool testInvalidArgsAfterInit(void)
+{
+    PalCursor* cursor = nullptr;
+    uint8_t dummyPixels[16] = {255};
+
+    if (palGetResultCode(palCreateCursorFrom(PAL_CURSOR_TYPE_COUNT, &cursor)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palCreateCursorFrom(PAL_CURSOR_TYPE_ARROW, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT from palCreateCursorFrom");
+        return PAL_FALSE;
+    }
+
+    PalCursorCreateInfo badInfo = {
+        .pixels = dummyPixels,
+        .width = 2,
+        .height = 2,
+        .xHotspot = 2,
+        .yHotspot = 0,
+    };
+
+    if (palGetResultCode(palCreateCursor(nullptr, &cursor)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palCreateCursor(&badInfo, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT ||
+        palGetResultCode(palCreateCursor(&badInfo, &cursor)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT from palCreateCursor");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool testInteractiveCursor(void)
+{
     Timer timer;
     timer.frequency = palGetPerformanceFrequency();
     timer.startTime = palGetPerformanceCounter();
@@ -37,31 +92,36 @@ int main(void)
     PalWindow* window = nullptr;
     PalCursor* cursors[CURSOR_COUNT] = {0};
     PalResult result = PAL_RESULT_SUCCESS;
-    int ret = 0;
+    PalBool ok = PAL_TRUE;
+    PalBool cursorVisible = PAL_TRUE;
+    PalBool cursorClipped = PAL_FALSE;
+    PalVideoFeatures features = 0;
 
     PalEventDriverCreateInfo eventDriverCreateInfo = {0};
-
     result = palCreateEventDriver(&eventDriverCreateInfo, &eventDriver);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to create event driver");
-        ret = -1;
-        goto cleanup;
+        return PAL_FALSE;
     }
 
     result = palInitVideo(nullptr, eventDriver, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to initialize video system");
         palDestroyEventDriver(eventDriver);
-        return -1;
+        return PAL_FALSE;
     }
 
-    PalVideoFeatures features = palGetVideoFeatures();
+    if (!testInvalidArgsAfterInit()) {
+        ok = PAL_FALSE;
+        goto cleanup;
+    }
+
+    features = palGetVideoFeatures();
     if (!(features & PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR)) {
         palLog(nullptr, "Window set cursor feature is not supported");
         goto cleanup;
     }
 
-    // Simple checkerboard RGBA pixel buffer. Every block contains 16 pixels.
     uint8_t pixels[CURSOR_SIZE * CURSOR_SIZE * 4];
     for (int32_t y = 0; y < CURSOR_SIZE; ++y) {
         for (int32_t x = 0; x < CURSOR_SIZE; ++x) {
@@ -91,7 +151,7 @@ int main(void)
     result = palCreateCursor(&cursorCreateInfo, &cursors[0]);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to create cursor");
-        ret = -1;
+        ok = PAL_FALSE;
         goto cleanup;
     }
 
@@ -107,7 +167,7 @@ int main(void)
         result = palCreateCursorFrom(cursorTypes[i], &cursors[i + 1]);
         if (result != PAL_RESULT_SUCCESS) {
             palLog(nullptr, "Failed to create system cursor");
-            ret = -1;
+            ok = PAL_FALSE;
             goto cleanup;
         }
     }
@@ -117,7 +177,7 @@ int main(void)
     windowCreateInfo.height = 480;
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
-    windowCreateInfo.title = "Cursor Window";
+    windowCreateInfo.title = "Cursor Window (H: Hide, C: Clip, M: Move, ESC: Exit)";
 
     if (!(features & PAL_VIDEO_FEATURE_DECORATED_WINDOW)) {
         windowCreateInfo.style = PAL_WINDOW_STYLE_BORDERLESS;
@@ -126,7 +186,7 @@ int main(void)
     result = palCreateWindow(&windowCreateInfo, &window);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to create window");
-        ret = -1;
+        ok = PAL_FALSE;
         goto cleanup;
     }
 
@@ -153,6 +213,23 @@ int main(void)
                 palUnpackUint32(event.data, &keycode, nullptr);
                 if (keycode == PAL_KEYCODE_ESCAPE) {
                     running = PAL_FALSE;
+
+                } else if (keycode == PAL_KEYCODE_H && (features & PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY)) {
+                    cursorVisible = !cursorVisible;
+                    palShowCursor(cursorVisible);
+
+                } else if (keycode == PAL_KEYCODE_C && (features & PAL_VIDEO_FEATURE_CLIP_CURSOR)) {
+                    cursorClipped = !cursorClipped;
+                    palClipCursor(window, cursorClipped);
+
+                } else if (keycode == PAL_KEYCODE_M && (features & PAL_VIDEO_FEATURE_CURSOR_SET_POS)) {
+                    palSetCursorPos(window, 320, 240);
+                    if (features & PAL_VIDEO_FEATURE_CURSOR_GET_POS) {
+                        int32_t cx = 0;
+                        int32_t cy = 0;
+                        palGetCursorPos(window, &cx, &cy);
+                        palLog(nullptr, "Cursor moved to: (%d, %d)", cx, cy);
+                    }
                 }
                 break;
             }
@@ -169,6 +246,14 @@ int main(void)
 
 cleanup:
     if (window) {
+        if (cursorClipped && (features & PAL_VIDEO_FEATURE_CLIP_CURSOR)) {
+            palClipCursor(window, PAL_FALSE);
+        }
+
+        if (!cursorVisible && (features & PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY)) {
+            palShowCursor(PAL_TRUE);
+        }
+        
         palSetWindowCursor(window, nullptr);
         palDestroyWindow(window);
     }
@@ -185,5 +270,20 @@ cleanup:
         palDestroyEventDriver(eventDriver);
     }
 
-    return ret;
+    return ok;
+}
+
+int main(void)
+{
+    palLog(nullptr, "Running cursor itest...");
+
+    if (!testInvalidInputsBeforeInit()) {
+        return -1;
+    }
+
+    if (!testInteractiveCursor()) {
+        return -1;
+    }
+
+    return 0;
 }

@@ -99,6 +99,24 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
 PAL_API void PAL_CALL palDestroyTLS(PalTLSId tls);
 
 /**
+ * @brief Gets the TLS value on the calling thread.
+ *
+ * @param[in] tls TLS to get the value of.
+ * @return The value associated with `tls` on the calling thread, or `nullptr`
+ *         if no value was set or on failure.
+ *
+ * @thread-safety Thread safe with respect to other threads calling
+ *                @ref palGetTLS() or @ref palSetTLS(); must not race with
+ *                @ref palDestroyTLS().
+ *
+ * @since Added in version 2.0
+ * @ingroup pal_thread
+ *
+ * @sa palSetTLS
+ */
+PAL_API void* PAL_CALL palGetTLS(PalTLSId tls);
+
+/**
  * @brief Sets the TLS value on the calling thread.
  *
  * @param[in] tls TLS to set the value of.

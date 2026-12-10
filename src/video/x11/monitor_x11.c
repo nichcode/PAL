@@ -315,23 +315,35 @@ PalResult x11SetMonitorMode(
     return (ret == Success) ? PAL_RESULT_SUCCESS : PAL_RESULT_CODE_PLATFORM_FAILURE;
 }
 
-PalResult x11ValidateMonitorMode(
+PalResult x11SetMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
     MonitorContext ctx;
-    if (!acquireMonitorContext(monitor, PAL_FALSE, &ctx)) {
+    if (!acquireMonitorContext(monitor, PAL_TRUE, &ctx)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     RRMode displayMode = x11FindMode(ctx.resources, mode);
-    releaseMonitorContext(&ctx);
-
     if (displayMode == None) {
+        releaseMonitorContext(&ctx);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return PAL_RESULT_SUCCESS;
+    int ret = g_X11.setCrtcConfig(
+        g_X11.display,
+        ctx.resources,
+        ctx.outputInfo->crtc,
+        CurrentTime,
+        ctx.crtc->x,
+        ctx.crtc->y,
+        displayMode,
+        ctx.crtc->rotation,
+        &ctx.output,
+        1);
+
+    releaseMonitorContext(&ctx);
+    return (ret == Success) ? PAL_RESULT_SUCCESS : PAL_RESULT_CODE_PLATFORM_FAILURE;
 }
 
 PalResult x11SetMonitorOrientation(

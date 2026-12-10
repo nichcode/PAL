@@ -40,6 +40,8 @@ PalResult platformCreateThread(
     const PalThreadCreateInfo* info,
     PalThread** thread)
 {
+    (void)info->allocator;
+
     pthread_t pthread;
     int ret = 0;
 
@@ -63,7 +65,10 @@ PalResult platformCreateThread(
     }
 
     if (ret != 0) {
-        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
+        PalResultCode code = (ret == EAGAIN)   ? PAL_RESULT_CODE_OUT_OF_MEMORY
+                             : (ret == EINVAL) ? PAL_RESULT_CODE_INVALID_ARGUMENT
+                                               : PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     *thread = TO_PAL_HANDLE(PalThread, pthread);
@@ -116,7 +121,6 @@ PalThreadFeatures platformGetThreadFeatures(void)
 {
     PalThreadFeatures features = 0;
     features |= PAL_THREAD_FEATURE_STACK_SIZE;
-    features |= PAL_THREAD_FEATURE_PRIORITY;
 
 #ifdef __linux__
     features |= PAL_THREAD_FEATURE_AFFINITY;
@@ -128,27 +132,7 @@ PalThreadFeatures platformGetThreadFeatures(void)
 
 PalThreadPriority platformGetThreadPriority(PalThread* thread)
 {
-    int policy;
-    struct sched_param param;
-
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    if (pthread_getschedparam(pthread, &policy, &param) != 0) {
-        return PAL_THREAD_PRIORITY_NORMAL;
-    }
-
-    if (policy == SCHED_FIFO || policy == SCHED_RR) {
-        if (param.sched_priority > 0) {
-            return PAL_THREAD_PRIORITY_HIGH;
-        }
-    }
-
-    if (pthread_equal(pthread, pthread_self())) {
-        errno = 0;
-        int niceVal = getpriority(PRIO_PROCESS, 0);
-        if (errno == 0 && niceVal > 0) {
-            return PAL_THREAD_PRIORITY_LOW;
-        }
-    }
+    (void)thread;
 
     return PAL_THREAD_PRIORITY_NORMAL;
 }
@@ -222,30 +206,10 @@ PalResult platformSetThreadPriority(
     PalThread* thread,
     PalThreadPriority priority)
 {
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    int policy = SCHED_OTHER;
-    struct sched_param param = {0};
+    (void)thread;
+    (void)priority;
 
-    switch (priority) {
-    case PAL_THREAD_PRIORITY_LOW:
-    case PAL_THREAD_PRIORITY_NORMAL:
-        policy = SCHED_OTHER;
-        param.sched_priority = 0;
-        break;
-
-    case PAL_THREAD_PRIORITY_HIGH:
-        policy = SCHED_FIFO;
-        param.sched_priority = 10;
-        break;
-    }
-
-    int ret = pthread_setschedparam(pthread, policy, &param);
-    if (ret != 0) {
-        PalResultCode code = (ret == ESRCH) ? PAL_RESULT_CODE_INVALID_HANDLE : PAL_RESULT_CODE_PLATFORM_FAILURE;
-        return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
-    }
-
-    return PAL_RESULT_SUCCESS;
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult platformSetThreadAffinity(

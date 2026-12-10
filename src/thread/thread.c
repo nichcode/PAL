@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/thread/thread.h"
+#include "platform.h"
 
 PalResult PAL_CALL palCreateThread(
     const PalThreadCreateInfo* info,
@@ -47,7 +47,9 @@ PalResult PAL_CALL palJoinThread(
 
 void PAL_CALL palDetachThread(PalThread* thread)
 {
-    ASSERT(thread != nullptr, "The specified thread is null");
+    if (!thread) {
+        return;
+    }
 
     platformDetachThread(thread);
 }
@@ -74,14 +76,18 @@ PalThreadFeatures PAL_CALL palGetThreadFeatures(void)
 
 PalThreadPriority PAL_CALL palGetThreadPriority(PalThread* thread)
 {
-    ASSERT(thread != nullptr, "The specified thread is null");
+    if (!thread) {
+        return PAL_THREAD_PRIORITY_NORMAL;
+    }
 
     return platformGetThreadPriority(thread);
 }
 
 uint64_t PAL_CALL palGetThreadAffinity(PalThread* thread)
 {
-    ASSERT(thread != nullptr, "The specified thread is null");
+    if (!thread) {
+        return 0;
+    }
 
     return platformGetThreadAffinity(thread);
 }
@@ -92,9 +98,24 @@ void PAL_CALL palGetThreadName(
     size_t* size,
     char* buffer)
 {
-    ASSERT(thread != nullptr, "The specified thread is null");
-    ASSERT(size != nullptr || buffer != nullptr, "Both size and buffer cannot be null");
-    ASSERT(buffer == nullptr || bufferSize != 0, "The specified buffer size is zero");
+    if (!thread) {
+        if (size) {
+            *size = 0;
+        }
+
+        if (buffer && bufferSize > 0) {
+            buffer[0] = '\0';
+        }
+        return;
+    }
+
+    if (!size && !buffer) {
+        return;
+    }
+
+    if (buffer && bufferSize == 0) {
+        return;
+    }
 
     platformGetThreadName(thread, bufferSize, size, buffer);
 }

@@ -57,7 +57,45 @@ static void* PAL_CALL worker(void* arg)
     return nullptr;
 }
 
-static PalBool tlsSetAndGet(void)
+static PalBool testInvalidAndNullDestructor(void)
+{
+    int dummy = 42;
+
+    /* PalTLSId(0) is invalid and must safely return nullptr / no-op */
+    if (palGetTLS(0) != nullptr) {
+        palLog(nullptr, "Expected nullptr from palGetTLS(0)");
+        return PAL_FALSE;
+    }
+
+    palSetTLS(0, &dummy);
+    palDestroyTLS(0);
+
+    /* Creating a TLS slot with nullptr destructor must succeed and work cleanly */
+    PalTLSId tlsID = palCreateTLS(nullptr);
+    if (tlsID == 0) {
+        palLog(nullptr, "Failed to create TLS with nullptr destructor");
+        return PAL_FALSE;
+    }
+
+    if (palGetTLS(tlsID) != nullptr) {
+        palDestroyTLS(tlsID);
+        palLog(nullptr, "Expected initial TLS value to be nullptr");
+        return PAL_FALSE;
+    }
+
+    palSetTLS(tlsID, &dummy);
+    if (palGetTLS(tlsID) != &dummy) {
+        palDestroyTLS(tlsID);
+        palLog(nullptr, "palGetTLS did not return expected value for null-destructor TLS");
+        return PAL_FALSE;
+    }
+
+    palSetTLS(tlsID, nullptr);
+    palDestroyTLS(tlsID);
+    return PAL_TRUE;
+}
+
+static PalBool testTlsSetAndGet(void)
 {
     PalTLSId tlsID = palCreateTLS(tlsDestructor);
     if (tlsID == 0) {
@@ -119,7 +157,7 @@ static PalBool tlsSetAndGet(void)
     return PAL_TRUE;
 }
 
-static PalBool tlsNullValue(void)
+static PalBool testTlsNullValue(void)
 {
     PalBool destructorCalled = PAL_FALSE;
     PalTLSId tlsID = palCreateTLS(nullCheckDestructor);
@@ -144,11 +182,15 @@ int main(void)
 {
     palLog(nullptr, "Running tls test...");
 
-    if (!tlsSetAndGet()) {
+    if (!testInvalidAndNullDestructor()) {
         return -1;
     }
 
-    if (!tlsNullValue()) {
+    if (!testTlsSetAndGet()) {
+        return -1;
+    }
+
+    if (!testTlsNullValue()) {
         return -1;
     }
 

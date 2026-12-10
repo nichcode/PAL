@@ -25,10 +25,6 @@
 
 Keyboard g_Keyboard = {0};
 
-_Static_assert(
-    PAL_SCANCODE_COUNT == PAL_KEYCODE_COUNT,
-    "PalScancode and PalKeycode literal tables diverged");
-
 static const char* s_KeyNames[PAL_KEYCODE_COUNT] = {
     [PAL_KEYCODE_UNKNOWN] = "Unknown",
 

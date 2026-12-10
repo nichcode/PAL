@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/video/init.h"
+#include "platform.h"
 #include <string.h>
 
 const VideoBackend* g_VideoBackend = nullptr;
@@ -33,12 +33,13 @@ void PAL_CALL palEnumerateVideoDrivers(
     uint32_t* count,
     PalVideoDriver* drivers)
 {
-    ASSERT(count != nullptr, "count parameter is nullptr");
-    ASSERT(drivers == nullptr || *count > 0, "drivers parameter is not nullptr but *count is 0");
+    if (!count || (drivers && *count == 0)) {
+        return;
+    }
 
     uint32_t backendCount = 0;
     const VideoBackend* const* backends = platformGetVideoBackends(&backendCount);
-    
+
     if (!drivers) {
         *count = backendCount;
         return;
@@ -62,20 +63,22 @@ void PAL_CALL palEnumerateVideoDrivers(
 
 void PAL_CALL palSetVideoDriver(const PalVideoDriver* driver)
 {
-    ASSERT(driver != nullptr, "driver parameter is null");
-
-    if (!g_VideoInitialized) {
-        s_Driver.type = driver->type;
-        s_Driver.features = driver->features;
-        s_Driver.id = driver->id;
+    if (!driver || g_VideoInitialized) {
+        return;
     }
+
+    s_Driver.type = driver->type;
+    s_Driver.features = driver->features;
+    s_Driver.id = driver->id;
 }
 
 void PAL_CALL palGetVideoDriver(PalVideoDriver* driver)
 {
-    ASSERT(driver != nullptr, "driver parameter is null");
+    if (!driver) {
+        return;
+    }
 
-    if (g_VideoInitialized) {
+    if (g_VideoInitialized || s_Driver.type != PAL_VIDEO_DRIVER_TYPE_UNKNOWN) {
         driver->type = s_Driver.type;
         driver->features = s_Driver.features;
         driver->id = s_Driver.id;
@@ -91,6 +94,13 @@ PalResult PAL_CALL palInitVideo(
         return PAL_RESULT_SUCCESS;
     }
 
+    if (allocator && (!allocator->allocate || !allocator->free)) {
+        return palMakeResult(
+            PAL_RESULT_CODE_INVALID_ARGUMENT,
+            PAL_RESULT_SOURCE_NONE,
+            0);
+    }
+
     uint32_t backendCount = 0;
     const VideoBackend* const* backends = platformGetVideoBackends(&backendCount);
     if (backendCount == 0) {
@@ -100,12 +110,24 @@ PalResult PAL_CALL palInitVideo(
             0);
     }
 
-    uint32_t selectedIndex = (s_Driver.id < backendCount) ? s_Driver.id : 0;
-    if (s_Driver.type != PAL_VIDEO_DRIVER_TYPE_UNKNOWN) {
+    uint32_t selectedIndex = 0;
+    PalBool hasPreferred = PAL_FALSE;
+
+    if (s_Driver.id < backendCount) {
+        PalVideoDriver* candidateDriver = backends[s_Driver.id]->getDriver();
+        if (candidateDriver &&
+            (s_Driver.type == PAL_VIDEO_DRIVER_TYPE_UNKNOWN || candidateDriver->type == s_Driver.type)) {
+            selectedIndex = s_Driver.id;
+            hasPreferred = PAL_TRUE;
+        }
+    }
+
+    if (!hasPreferred && s_Driver.type != PAL_VIDEO_DRIVER_TYPE_UNKNOWN) {
         for (uint32_t i = 0; i < backendCount; i++) {
             PalVideoDriver* candidateDriver = backends[i]->getDriver();
             if (candidateDriver && candidateDriver->type == s_Driver.type) {
                 selectedIndex = i;
+                hasPreferred = PAL_TRUE;
                 break;
             }
         }
@@ -175,7 +197,9 @@ void PAL_CALL palShutdownVideo(void)
 
 void PAL_CALL palUpdateVideo(void)
 {
-    ASSERT(g_VideoInitialized != PAL_FALSE, "Video system not initialized");
+    if (!g_VideoInitialized) {
+        return;
+    }
 
     g_VideoBackend->update();
 }

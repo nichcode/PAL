@@ -69,7 +69,9 @@ void PAL_CALL palDestroyCursor(PalCursor* cursor)
 
 void PAL_CALL palShowCursor(PalBool show)
 {
-    ASSERT(g_VideoInitialized != PAL_FALSE, "Video system not initialized");
+    if (!g_VideoInitialized) {
+        return;
+    }
 
     g_VideoBackend->showCursor(show);
 }
@@ -78,7 +80,9 @@ void PAL_CALL palClipCursor(
     PalWindow* window,
     PalBool clip)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!g_VideoInitialized || !window) {
+        return;
+    }
 
     g_VideoBackend->clipCursor(window, clip);
 }
@@ -88,8 +92,9 @@ void PAL_CALL palGetCursorPos(
     int32_t* x,
     int32_t* y)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
-    ASSERT(x != nullptr || y != nullptr, "Both x and y cannot be nullptr");
+    if (!g_VideoInitialized || !window || (!x && !y)) {
+        return;
+    }
 
     g_VideoBackend->getCursorPos(window, x, y);
 }
@@ -99,7 +104,9 @@ void PAL_CALL palSetCursorPos(
     int32_t x,
     int32_t y)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!g_VideoInitialized || !window) {
+        return;
+    }
 
     g_VideoBackend->setCursorPos(window, x, y);
 }
@@ -108,7 +115,9 @@ void PAL_CALL palSetWindowCursor(
     PalWindow* window,
     PalCursor* cursor)
 {
-    ASSERT(window != nullptr, "window parameter is nullptr");
+    if (!g_VideoInitialized || !window) {
+        return;
+    }
 
     g_VideoBackend->setWindowCursor(window, cursor);
 }

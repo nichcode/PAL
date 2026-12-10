@@ -149,8 +149,12 @@ PalResult platformCreateThread(
     data->retval = nullptr;
     data->refCount = 2; // 1 for worker thread, 1 for join/detach
 
-    data->handle = CreateThread(nullptr, info->stackSize, threadEntryWrapper, data, CREATE_SUSPENDED, nullptr);
+    DWORD flags = CREATE_SUSPENDED;
+    if (info->stackSize > 0) {
+        flags |= STACK_SIZE_PARAM_IS_A_RESERVATION;
+    }
 
+    data->handle = CreateThread(nullptr, info->stackSize, threadEntryWrapper, data, flags, nullptr);
     if (!data->handle) {
         DWORD error = GetLastError();
         palFree(info->allocator, data);

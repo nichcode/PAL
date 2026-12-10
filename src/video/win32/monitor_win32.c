@@ -181,7 +181,9 @@ PalResult win32EnumerateMonitors(
     data.maxCount = monitors ? *count : 0;
     EnumDisplayMonitors(nullptr, nullptr, enumMonitors, (LPARAM)&data);
 
-    if (!monitors) {
+    if (monitors) {
+        *count = (data.count < data.maxCount) ? data.count : data.maxCount;
+    } else {
         *count = data.count;
     }
 
@@ -252,6 +254,7 @@ void win32EnumerateMonitorModes(
     if (!modes) {
         monitorModes = palAllocate(g_Win32.allocator, modesBytes, 0);
         if (!monitorModes) {
+            *count = 0;
             return;
         }
         memset(monitorModes, 0, modesBytes);
@@ -277,8 +280,8 @@ void win32EnumerateMonitorModes(
         addMonitorMode(monitorModes, &mode, &modeCount);
     }
 
+    *count = modeCount;
     if (!modes) {
-        *count = modeCount;
         palFree(g_Win32.allocator, monitorModes);
     }
 }

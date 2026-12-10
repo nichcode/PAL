@@ -10,6 +10,37 @@ typedef struct SharedData {
     int32_t counter;
 } SharedData;
 
+typedef struct AllocatorContext {
+    uint32_t allocations;
+    uint32_t deallocations;
+} AllocatorContext;
+
+static void* PAL_CALL customAllocate(
+    void* userData,
+    size_t size,
+    size_t alignment)
+{
+    void* ptr = palAllocate(nullptr, size, alignment);
+    if (ptr) {
+        AllocatorContext* ctx = userData;
+        ctx->allocations++;
+    }
+    return ptr;
+}
+
+static void PAL_CALL customFree(
+    void* userData,
+    void* ptr)
+{
+    if (!ptr) {
+        return;
+    }
+
+    palFree(nullptr, ptr);
+    AllocatorContext* ctx = userData;
+    ctx->deallocations++;
+}
+
 static void* PAL_CALL worker(void* arg)
 {
     SharedData* data = (SharedData*)arg;
@@ -21,6 +52,46 @@ static void* PAL_CALL worker(void* arg)
     }
 
     return nullptr;
+}
+
+static PalBool testInvalidInputsAndAllocator(void)
+{
+    if (palGetResultCode(palCreateMutex(nullptr, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when mutex is nullptr");
+        return PAL_FALSE;
+    }
+
+    /* Null handle calls must safely no-op without crashing */
+    palLockMutex(nullptr);
+    palUnlockMutex(nullptr);
+    palDestroyMutex(nullptr);
+
+    /* Custom allocator check + repeated lock/unlock cycle */
+    AllocatorContext allocContext = {0};
+    PalAllocator allocator = {0};
+    allocator.allocate = customAllocate;
+    allocator.free = customFree;
+    allocator.userData = &allocContext;
+
+    PalMutex* mutex = nullptr;
+    if (palCreateMutex(&allocator, &mutex) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create mutex with custom allocator");
+        return PAL_FALSE;
+    }
+
+    for (uint32_t i = 0; i < 4; i++) {
+        palLockMutex(mutex);
+        palUnlockMutex(mutex);
+    }
+
+    palDestroyMutex(mutex);
+
+    if (allocContext.allocations == 0 || allocContext.allocations != allocContext.deallocations) {
+        palLog(nullptr, "Custom allocator allocations/deallocations mismatch");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
 }
 
 static PalBool testContention(void)
@@ -80,6 +151,10 @@ static PalBool testContention(void)
 int main(void)
 {
     palLog(nullptr, "Running mutex test...");
+
+    if (!testInvalidInputsAndAllocator()) {
+        return -1;
+    }
 
     if (!testContention()) {
         return -1;

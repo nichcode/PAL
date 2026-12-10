@@ -22,9 +22,9 @@
 
 #ifdef _WIN32
 
+#include "pal2/video/init.h"
 #include "video/platform.h"
 #include "win32_helper.h"
-#include "pal2/video/init.h"
 
 #if PAL_HAS_EVENT_MODULE
 #include "pal2/core/pack.h"
@@ -342,385 +342,379 @@ LRESULT CALLBACK videoProc(
 
     PalDispatchMode mode = PAL_DISPATCH_MODE_NONE;
     switch (msg) {
-        case WM_CLOSE: {
+    case WM_CLOSE: {
 #if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_CLOSE);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_CLOSE;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_CLOSE);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_CLOSE;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
             }
+        }
 #endif // PAL_HAS_EVENT_MODULE
 
-            return 0;
-        }
+        return 0;
+    }
 
-        case WM_SIZE: {
+    case WM_SIZE: {
 #if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_SIZE);
-                uint32_t width = (uint32_t)LOWORD(lParam);
-                uint32_t height = (uint32_t)HIWORD(lParam);
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_SIZE);
+            uint32_t width = (uint32_t)LOWORD(lParam);
+            uint32_t height = (uint32_t)HIWORD(lParam);
 
-                if (mode == PAL_DISPATCH_MODE_CALLBACK) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_SIZE;
-                    event.data = palPackUint32(width, height);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
+            if (mode == PAL_DISPATCH_MODE_CALLBACK) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_SIZE;
+                event.data = palPackUint32(width, height);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
 
-                } else if (mode == PAL_DISPATCH_MODE_POLL) {
-                    s_Event.pendingResize = PAL_TRUE;
-                    s_Event.width = width;
-                    s_Event.height = height;
-                    s_Event.window = (PalWindow*)hwnd;
-                }
-
-                // trigger state event
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_STATE);
-                PalWindowState state = PAL_WINDOW_STATE_RESTORED;
-                if (mode == PAL_DISPATCH_MODE_NONE) {
-                    return 0;
-                }
-
-                switch (wParam) {
-                    case SIZE_MINIMIZED: {
-                        state = PAL_WINDOW_STATE_MINIMIZED;
-                        break;
-                    }
-
-                    case SIZE_MAXIMIZED: {
-                        state = PAL_WINDOW_STATE_MAXIMIZED;
-                        break;
-                    }
-                }
-
-                // if state has not changed, we discard the event
-                if (data->state == state) {
-                    return 0;
-                }
-
-                if (mode == PAL_DISPATCH_MODE_CALLBACK) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_STATE;
-                    event.data = state;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-
-                } else if (mode == PAL_DISPATCH_MODE_POLL) {
-                    s_Event.pendingState = PAL_TRUE;
-                    s_Event.state = state;
-                }
-                data->state = state;
+            } else if (mode == PAL_DISPATCH_MODE_POLL) {
+                s_Event.pendingResize = PAL_TRUE;
+                s_Event.width = width;
+                s_Event.height = height;
+                s_Event.window = (PalWindow*)hwnd;
             }
-#endif // PAL_HAS_EVENT_MODULE
 
-            return 0;
-        }
-
-        case WM_MOVE: {
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_MOVE);
-                int32_t x = GET_X_LPARAM(lParam);
-                int32_t y = GET_Y_LPARAM(lParam);
-
-                if (mode == PAL_DISPATCH_MODE_CALLBACK) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_MOVE;
-                    event.data = palPackInt32(x, y);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-
-                } else {
-                    s_Event.pendingMove = PAL_TRUE;
-                    s_Event.x = x;
-                    s_Event.y = y;
-                    s_Event.window = (PalWindow*)hwnd;
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_SHOWWINDOW: {
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                PalEventType type = PAL_EVENT_TYPE_WINDOW_VISIBILITY;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data = (PalBool)wParam;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_SETFOCUS: {
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_FOCUS);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_FOCUS;
-                    event.data = PAL_TRUE;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_KILLFOCUS: {
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_FOCUS);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_WINDOW_FOCUS;
-                    event.data = PAL_FALSE;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_ENTERSIZEMOVE: {
-            g_Win32.pushMouseDelta = PAL_FALSE;
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                PalEventType type = PAL_EVENT_TYPE_WINDOW_MODAL_BEGIN;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_EXITSIZEMOVE: {
-            g_Win32.pushMouseDelta = PAL_TRUE;
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                PalEventType type = PAL_EVENT_TYPE_WINDOW_MODAL_END;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_DPICHANGED: {
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                PalEventType type = PAL_EVENT_TYPE_MONITOR_DPI_CHANGED;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data = HIWORD(wParam);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_DEVICECHANGE: {
-#if PAL_HAS_EVENT_MODULE
-            if (wParam != 0x0007) {
+            // trigger state event
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_STATE);
+            PalWindowState state = PAL_WINDOW_STATE_RESTORED;
+            if (mode == PAL_DISPATCH_MODE_NONE) {
                 return 0;
             }
 
+            switch (wParam) {
+            case SIZE_MINIMIZED: {
+                state = PAL_WINDOW_STATE_MINIMIZED;
+                break;
+            }
+
+            case SIZE_MAXIMIZED: {
+                state = PAL_WINDOW_STATE_MAXIMIZED;
+                break;
+            }
+            }
+
+            // if state has not changed, we discard the event
+            if (data->state == state) {
+                return 0;
+            }
+
+            if (mode == PAL_DISPATCH_MODE_CALLBACK) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_STATE;
+                event.data = state;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+
+            } else if (mode == PAL_DISPATCH_MODE_POLL) {
+                s_Event.pendingState = PAL_TRUE;
+                s_Event.state = state;
+            }
+            data->state = state;
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_MOVE: {
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_MOVE);
+            int32_t x = GET_X_LPARAM(lParam);
+            int32_t y = GET_Y_LPARAM(lParam);
+
+            if (mode == PAL_DISPATCH_MODE_CALLBACK) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_MOVE;
+                event.data = palPackInt32(x, y);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+
+            } else {
+                s_Event.pendingMove = PAL_TRUE;
+                s_Event.x = x;
+                s_Event.y = y;
+                s_Event.window = (PalWindow*)hwnd;
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_SHOWWINDOW: {
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            PalEventType type = PAL_EVENT_TYPE_WINDOW_VISIBILITY;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data = (PalBool)wParam;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_SETFOCUS: {
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_FOCUS);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_FOCUS;
+                event.data = PAL_TRUE;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_KILLFOCUS: {
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_WINDOW_FOCUS);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_WINDOW_FOCUS;
+                event.data = PAL_FALSE;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_ENTERSIZEMOVE: {
+        g_Win32.pushMouseDelta = PAL_FALSE;
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            PalEventType type = PAL_EVENT_TYPE_WINDOW_MODAL_BEGIN;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_EXITSIZEMOVE: {
+        g_Win32.pushMouseDelta = PAL_TRUE;
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            PalEventType type = PAL_EVENT_TYPE_WINDOW_MODAL_END;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_DPICHANGED: {
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            PalEventType type = PAL_EVENT_TYPE_MONITOR_DPI_CHANGED;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data = HIWORD(wParam);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_DEVICECHANGE: {
+#if PAL_HAS_EVENT_MODULE
+        if (wParam != 0x0007) {
+            return 0;
+        }
+
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            PalEventType type = PAL_EVENT_TYPE_MONITOR_LIST_CHANGED;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_MOUSEHWHEEL: {
+        int32_t delta = GET_WHEEL_DELTA_WPARAM(wParam);
+        g_Mouse.wheelX = delta / WHEEL_DELTA;
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_WHEEL);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_MOUSE_WHEEL;
+                event.data = palPackFloat((float)g_Mouse.wheelX, 0);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_MOUSEWHEEL: {
+        int32_t delta = GET_WHEEL_DELTA_WPARAM(wParam);
+        g_Mouse.wheelY = delta / WHEEL_DELTA;
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_WHEEL);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_MOUSE_WHEEL;
+                event.data = palPackFloat(0, (float)g_Mouse.wheelY);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_MOUSEMOVE: {
+        const int32_t x = GET_X_LPARAM(lParam);
+        const int32_t y = GET_Y_LPARAM(lParam);
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_MOVE);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = PAL_EVENT_TYPE_MOUSE_MOVE;
+                event.data = palPackInt32(x, y);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_INPUT: {
+        UINT size = sizeof(s_RawBuffer);
+        UINT result = GetRawInputData((HRAWINPUT)lParam, RID_INPUT, s_RawBuffer, &size, sizeof(RAWINPUTHEADER));
+
+        if (result == (UINT)-1) {
+            break;
+        }
+
+        RAWINPUT* raw = (RAWINPUT*)s_RawBuffer;
+        RAWMOUSE* mouse = &raw->data.mouse;
+
+        if (g_Win32.pushMouseDelta && (mouse->lLastX || mouse->lLastY)) {
+            g_Mouse.dx += mouse->lLastX;
+            g_Mouse.dy += mouse->lLastY;
+
+            float dx = (float)g_Mouse.dx;
+            float dy = (float)g_Mouse.dy;
+
+#if PAL_HAS_EVENT_MODULE
             if (g_Win32.eventDriver) {
                 PalEventDriver* driver = g_Win32.eventDriver;
-                PalEventType type = PAL_EVENT_TYPE_MONITOR_LIST_CHANGED;
+                PalEventType type = PAL_EVENT_TYPE_MOUSE_DELTA;
                 mode = palGetEventDispatchMode(driver, type);
                 if (mode != PAL_DISPATCH_MODE_NONE) {
                     PalEvent event = {0};
                     event.type = type;
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
+                    event.data = palPackFloat(dx, dy);
                     palPushEvent(driver, &event);
                 }
             }
 #endif // PAL_HAS_EVENT_MODULE
+        }
+        break;
+    }
 
-            return 0;
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+    case WM_XBUTTONDOWN:
+    case WM_LBUTTONUP:
+    case WM_RBUTTONUP:
+    case WM_MBUTTONUP:
+    case WM_XBUTTONUP: {
+        PalMouseButton button = PAL_MOUSE_BUTTON_UNKNOWN;
+        PalEventType type;
+        PalBool pressed = PAL_FALSE;
+
+        if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) {
+            button = PAL_MOUSE_BUTTON_LEFT;
+
+        } else if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) {
+            button = PAL_MOUSE_BUTTON_RIGHT;
+
+        } else if (msg == WM_MBUTTONDOWN || msg == WM_MBUTTONUP) {
+            button = PAL_MOUSE_BUTTON_MIDDLE;
+
+        } else if (msg == WM_XBUTTONDOWN || msg == WM_XBUTTONUP) {
+            WORD xButton = HIWORD(wParam);
+            if (xButton == XBUTTON1) {
+                button = PAL_MOUSE_BUTTON_X1;
+            } else if (xButton == XBUTTON2) {
+                button = PAL_MOUSE_BUTTON_X2;
+            }
         }
 
-        case WM_MOUSEHWHEEL: {
-            int32_t delta = GET_WHEEL_DELTA_WPARAM(wParam);
-            g_Mouse.wheelX = delta / WHEEL_DELTA;
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_WHEEL);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_MOUSE_WHEEL;
-                    event.data = palPackFloat((float)g_Mouse.wheelX, 0);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_MOUSEWHEEL: {
-            int32_t delta = GET_WHEEL_DELTA_WPARAM(wParam);
-            g_Mouse.wheelY = delta / WHEEL_DELTA;
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_WHEEL);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_MOUSE_WHEEL;
-                    event.data = palPackFloat(0, (float)g_Mouse.wheelY);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_MOUSEMOVE: {
-            const int32_t x = GET_X_LPARAM(lParam);
-            const int32_t y = GET_Y_LPARAM(lParam);
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_MOUSE_MOVE);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = PAL_EVENT_TYPE_MOUSE_MOVE;
-                    event.data = palPackInt32(x, y);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
-        }
-
-        case WM_INPUT: {
-            UINT size = sizeof(s_RawBuffer);
-            UINT result = GetRawInputData(
-                (HRAWINPUT)lParam,
-                RID_INPUT,
-                s_RawBuffer,
-                &size,
-                sizeof(RAWINPUTHEADER));
-
-            if (result == (UINT)-1) {
-                break;
-            }
-
-            RAWINPUT* raw = (RAWINPUT*)s_RawBuffer;
-            RAWMOUSE* mouse = &raw->data.mouse;
-
-            if (g_Win32.pushMouseDelta && (mouse->lLastX || mouse->lLastY)) {
-                g_Mouse.dx += mouse->lLastX;
-                g_Mouse.dy += mouse->lLastY;
-
-                float dx = (float)g_Mouse.dx;
-                float dy = (float)g_Mouse.dy;
-
-#if PAL_HAS_EVENT_MODULE
-                if (g_Win32.eventDriver) {
-                    PalEventDriver* driver = g_Win32.eventDriver;
-                    PalEventType type = PAL_EVENT_TYPE_MOUSE_DELTA;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = type;
-                        event.data = palPackFloat(dx, dy);
-                        palPushEvent(driver, &event);
-                    }
-                }
-#endif // PAL_HAS_EVENT_MODULE
-
-            }
-            break;
-        }
-
-        case WM_LBUTTONDOWN:
-        case WM_RBUTTONDOWN:
-        case WM_MBUTTONDOWN:
-        case WM_XBUTTONDOWN:
-        case WM_LBUTTONUP:
-        case WM_RBUTTONUP:
-        case WM_MBUTTONUP:
-        case WM_XBUTTONUP: {
-            PalMouseButton button = PAL_MOUSE_BUTTON_UNKNOWN;
-            PalEventType type;
-            PalBool pressed = PAL_FALSE;
-
-            if (msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP) {
-                button = PAL_MOUSE_BUTTON_LEFT;
-
-            } else if (msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP) {
-                button = PAL_MOUSE_BUTTON_RIGHT;
-
-            } else if (msg == WM_MBUTTONDOWN || msg == WM_MBUTTONUP) {
-                button = PAL_MOUSE_BUTTON_MIDDLE;
-
-            } else if (msg == WM_XBUTTONDOWN || msg == WM_XBUTTONUP) {
-                WORD xButton = HIWORD(wParam);
-                if (xButton == XBUTTON1) {
-                    button = PAL_MOUSE_BUTTON_X1;
-                } else if (xButton == XBUTTON2) {
-                    button = PAL_MOUSE_BUTTON_X2;
-                }
-            }
-
-            // clang-format off
+        // clang-format off
             // check if we pressed or released the button
             if (msg == WM_LBUTTONDOWN ||
                 msg == WM_RBUTTONDOWN ||
@@ -733,177 +727,175 @@ LRESULT CALLBACK videoProc(
                 pressed = PAL_FALSE;
                 type = PAL_EVENT_TYPE_MOUSE_BUTTONUP;
             }
-            // clang-format on
+        // clang-format on
 
-            if (msg == WM_LBUTTONDOWN) {
-                SetCapture(hwnd);
+        if (msg == WM_LBUTTONDOWN) {
+            SetCapture(hwnd);
 
-            } else if (msg == WM_LBUTTONUP) {
-                ReleaseCapture();
-            }
-
-            g_Mouse.state[button] = pressed;
-
-#if PAL_HAS_EVENT_MODULE
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode != PAL_DISPATCH_MODE_NONE) {
-                    PalEvent event = {0};
-                    event.type = type;
-                    event.data = palPackUint32(button, NULL_BUTTON_SERIAL);
-                    event.data2 = palPackPointer((PalWindow*)hwnd);
-                    palPushEvent(driver, &event);
-                }
-            }
-#endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
+        } else if (msg == WM_LBUTTONUP) {
+            ReleaseCapture();
         }
 
-        case WM_KEYDOWN:
-        case WM_SYSKEYDOWN:
-        case WM_KEYUP:
-        case WM_SYSKEYUP: {
-            PalKeycode keycode = PAL_KEYCODE_UNKNOWN;
-            PalScancode scancode = PAL_SCANCODE_UNKNOWN;
-            PalEventType type;
-            int32_t win32Keycode;
-            int32_t win32Scancode;
-            PalBool pressed = PAL_FALSE;
-            int32_t extended = PAL_FALSE;
-
-            pressed = (HIWORD(lParam) & KF_UP) ? PAL_FALSE : PAL_TRUE;
-            extended = (lParam >> 24) & 1; // we use this for special keys
-            win32Scancode = (HIWORD(lParam) & (KF_EXTENDED | 0xff));
-            win32Keycode = (int32_t)wParam;
-
-            // spcecial scancode handling
-            if (!extended && win32Scancode == 0x045) {
-                scancode = PAL_SCANCODE_NUMLOCK;
-
-            } else {
-                uint16_t index = (uint16_t)(win32Scancode | (extended << 8));
-                scancode = (PalScancode)s_Win32Keyboard.scancodes[index];
-            }
-
-            keycode = (PalKeycode)s_Win32Keyboard.keycodes[win32Keycode];
-            if (keycode == PAL_KEYCODE_UNKNOWN) {
-                keycode = (PalKeycode)(uint32_t)scancode;
-            }
-
-            if (win32Keycode == VK_SNAPSHOT) {
-                // printscreen since the platform does not get us a keydown, we do that ourselves.
-                g_Keyboard.keycodeState[keycode] = PAL_TRUE;
+        g_Mouse.state[button] = pressed;
 
 #if PAL_HAS_EVENT_MODULE
-                if (g_Win32.eventDriver) {
-                    PalEventDriver* driver = g_Win32.eventDriver;
-                    mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_KEYDOWN);
-                    keycode = PAL_KEYCODE_PRINTSCREEN;
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = PAL_EVENT_TYPE_KEYDOWN;
-                        event.data = palPackUint32(keycode, scancode);
-                        event.data2 = palPackPointer((PalWindow*)hwnd);
-                        palPushEvent(driver, &event);
-                    }
-                }
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data = palPackUint32(button, NULL_BUTTON_SERIAL);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
 #endif // PAL_HAS_EVENT_MODULE
-            }
 
-            PalBool repeat = g_Keyboard.keycodeState[keycode];
-            if (pressed) {
-                g_Keyboard.keycodeState[keycode] = PAL_TRUE;
-                g_Keyboard.scancodeState[scancode] = PAL_TRUE;
+        return 0;
+    }
 
-                type = PAL_EVENT_TYPE_KEYDOWN;
-                if (repeat) {
-                    type = PAL_EVENT_TYPE_KEYREPEAT;
-                }
+    case WM_KEYDOWN:
+    case WM_SYSKEYDOWN:
+    case WM_KEYUP:
+    case WM_SYSKEYUP: {
+        PalKeycode keycode = PAL_KEYCODE_UNKNOWN;
+        PalScancode scancode = PAL_SCANCODE_UNKNOWN;
+        PalEventType type;
+        int32_t win32Keycode;
+        int32_t win32Scancode;
+        PalBool pressed = PAL_FALSE;
+        int32_t extended = PAL_FALSE;
 
-            } else {
-                g_Keyboard.keycodeState[keycode] = PAL_FALSE;
-                g_Keyboard.scancodeState[scancode] = PAL_FALSE;
-                type = PAL_EVENT_TYPE_KEYUP;
-            }
+        pressed = (HIWORD(lParam) & KF_UP) ? PAL_FALSE : PAL_TRUE;
+        extended = (lParam >> 24) & 1; // we use this for special keys
+        win32Scancode = (HIWORD(lParam) & (KF_EXTENDED | 0xff));
+        win32Keycode = (int32_t)wParam;
+
+        // spcecial scancode handling
+        if (!extended && win32Scancode == 0x045) {
+            scancode = PAL_SCANCODE_NUMLOCK;
+
+        } else {
+            uint16_t index = (uint16_t)(win32Scancode | (extended << 8));
+            scancode = (PalScancode)s_Win32Keyboard.scancodes[index];
+        }
+
+        keycode = (PalKeycode)s_Win32Keyboard.keycodes[win32Keycode];
+        if (keycode == PAL_KEYCODE_UNKNOWN) {
+            keycode = (PalKeycode)(uint32_t)scancode;
+        }
+
+        if (win32Keycode == VK_SNAPSHOT) {
+            // printscreen since the platform does not get us a keydown, we do that ourselves.
+            g_Keyboard.keycodeState[keycode] = PAL_TRUE;
 
 #if PAL_HAS_EVENT_MODULE
             if (g_Win32.eventDriver) {
                 PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, type);
+                mode = palGetEventDispatchMode(driver, PAL_EVENT_TYPE_KEYDOWN);
+                keycode = PAL_KEYCODE_PRINTSCREEN;
                 if (mode != PAL_DISPATCH_MODE_NONE) {
                     PalEvent event = {0};
-                    event.type = type;
+                    event.type = PAL_EVENT_TYPE_KEYDOWN;
                     event.data = palPackUint32(keycode, scancode);
                     event.data2 = palPackPointer((PalWindow*)hwnd);
                     palPushEvent(driver, &event);
                 }
             }
 #endif // PAL_HAS_EVENT_MODULE
-
-            return 0;
         }
 
-        case WM_ERASEBKGND: {
+        PalBool repeat = g_Keyboard.keycodeState[keycode];
+        if (pressed) {
+            g_Keyboard.keycodeState[keycode] = PAL_TRUE;
+            g_Keyboard.scancodeState[scancode] = PAL_TRUE;
+
+            type = PAL_EVENT_TYPE_KEYDOWN;
+            if (repeat) {
+                type = PAL_EVENT_TYPE_KEYREPEAT;
+            }
+
+        } else {
+            g_Keyboard.keycodeState[keycode] = PAL_FALSE;
+            g_Keyboard.scancodeState[scancode] = PAL_FALSE;
+            type = PAL_EVENT_TYPE_KEYUP;
+        }
+
+#if PAL_HAS_EVENT_MODULE
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode != PAL_DISPATCH_MODE_NONE) {
+                PalEvent event = {0};
+                event.type = type;
+                event.data = palPackUint32(keycode, scancode);
+                event.data2 = palPackPointer((PalWindow*)hwnd);
+                palPushEvent(driver, &event);
+            }
+        }
+#endif // PAL_HAS_EVENT_MODULE
+
+        return 0;
+    }
+
+    case WM_ERASEBKGND: {
+        return PAL_TRUE;
+    }
+
+    case WM_SETCURSOR: {
+        if (LOWORD(lParam) == HTCLIENT) {
+            if (data && data->cursor) {
+                SetCursor(data->cursor);
+            } else {
+                SetCursor(g_Win32.defaultCursor);
+            }
             return PAL_TRUE;
         }
+        break;
+    }
 
-        case WM_SETCURSOR: {
-            if (LOWORD(lParam) == HTCLIENT) {
-                if (data && data->cursor) {
-                    SetCursor(data->cursor);
-                } else {
-                    SetCursor(g_Win32.defaultCursor);
-                }
-                return PAL_TRUE;
+    case WM_CHAR: {
+#if PAL_HAS_EVENT_MODULE
+        PalEventType type = PAL_EVENT_TYPE_KEYCHAR;
+        uint32_t codepoint = 0;
+
+        if (g_Win32.eventDriver) {
+            PalEventDriver* driver = g_Win32.eventDriver;
+            mode = palGetEventDispatchMode(driver, type);
+            if (mode == PAL_DISPATCH_MODE_NONE) {
+                return 0;
             }
-            break;
         }
 
-        case WM_CHAR: {
-#if PAL_HAS_EVENT_MODULE
-            PalEventType type = PAL_EVENT_TYPE_KEYCHAR;
-            uint32_t codepoint = 0;
+        uint16_t character = (uint16_t)wParam;
+        if (character >= 0xD800 && character <= 0xDBFF) {
+            s_Win32Keyboard.pendingHighSurrogate = character;
+            return 0;
 
-            if (g_Win32.eventDriver) {
-                PalEventDriver* driver = g_Win32.eventDriver;
-                mode = palGetEventDispatchMode(driver, type);
-                if (mode == PAL_DISPATCH_MODE_NONE) {
-                    break;
-                }
+        } else if (character >= 0xDC00 && character <= 0xDFFF) {
+            if (s_Win32Keyboard.pendingHighSurrogate) {
+                uint32_t high = (uint32_t)s_Win32Keyboard.pendingHighSurrogate - 0xD800;
+                uint32_t low = character - 0xDC00;
+                codepoint = 0x10000 + ((high << 10) | low);
+                s_Win32Keyboard.pendingHighSurrogate = 0;
             }
 
-            // Most characters comes as two WM_CHAR messags or event we store the first one
-            // and combine with the second if we got any.
-            uint16_t character = (uint16_t)wParam;
-            if (character >= 0xD800 && character <= 0xDBFF) {
-                // high surrogate
-                s_Win32Keyboard.pendingHighSurrogate = character;
+        } else {
+            s_Win32Keyboard.pendingHighSurrogate = 0;
+            codepoint = character;
+        }
 
-            } else if (character >= 0xDC00 && character <= 0xDFFF) {
-                if (s_Win32Keyboard.pendingHighSurrogate) {
-                    // low surrogate we combine both
-                    uint32_t high = (uint32_t)s_Win32Keyboard.pendingHighSurrogate - 0xD800;
-                    uint32_t low = character - 0xDC00;
-                    codepoint = 0x10000 + ((high << 10) | low);
-                    s_Win32Keyboard.pendingHighSurrogate = 0;
-                }
-
-            } else {
-                // normal character (A-Z)
-                codepoint = character;
-            }
-
-            // push an event
+        if (codepoint > 0 && g_Win32.eventDriver) {
             PalEvent event = {0};
             event.type = type;
             event.data = codepoint;
             event.data2 = palPackPointer((PalWindow*)hwnd);
             palPushEvent(g_Win32.eventDriver, &event);
-#endif // PAL_HAS_EVENT_MODULE
         }
-
+#endif // PAL_HAS_EVENT_MODULE
+        return 0;
+    }
     }
 
     return DefWindowProcW(hwnd, msg, wParam, lParam);
@@ -925,11 +917,14 @@ PalVideoDriver* win32GetVideoDriver(void)
         g_Win32.shcore = palLoadLibrary("shcore.dll");
         if (g_Win32.shcore) {
             loadProcs(PAL_FALSE);
-            checkFeatures();
-
-            palFreeLibrary(g_Win32.shcore);
-            memset(&g_Win32, 0, sizeof(Win32));
         }
+    }
+
+    checkFeatures();
+
+    if (g_Win32.shcore) {
+        palFreeLibrary(g_Win32.shcore);
+        memset(&g_Win32, 0, sizeof(Win32));
     }
 
     s_Win32Driver.type = PAL_VIDEO_DRIVER_TYPE_WIN32;
@@ -1065,11 +1060,13 @@ void win32UpdateVideo(void)
 {
     g_Mouse.dx = 0;
     g_Mouse.dy = 0;
+    g_Mouse.wheelX = 0;
+    g_Mouse.wheelY = 0;
 
     MSG msg;
-    while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
+    while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
         TranslateMessage(&msg);
-        DispatchMessageA(&msg);
+        DispatchMessageW(&msg);
     }
 
 #if PAL_HAS_EVENT_MODULE
@@ -1081,11 +1078,11 @@ void win32UpdateVideo(void)
         palPushEvent(g_Win32.eventDriver, &event);
 
         if (s_Event.pendingState) {
-            PalEvent event = {0};
-            event.data = s_Event.state;
-            event.data2 = palPackPointer(s_Event.window);
-            event.type = PAL_EVENT_TYPE_WINDOW_STATE;
-            palPushEvent(g_Win32.eventDriver, &event);
+            PalEvent stateEvent = {0};
+            stateEvent.data = s_Event.state;
+            stateEvent.data2 = palPackPointer(s_Event.window);
+            stateEvent.type = PAL_EVENT_TYPE_WINDOW_STATE;
+            palPushEvent(g_Win32.eventDriver, &stateEvent);
             s_Event.pendingState = PAL_FALSE;
         }
 
