@@ -30,10 +30,8 @@
 /**
  * @typedef PalPushFn
  * @brief Queue push function.
- *
- * If the dispatch mode for `event->type` is @ref PAL_DISPATCH_MODE_NONE or
- * @ref PAL_DISPATCH_MODE_CALLBACK, the event must be discarded.
- * Otherwise, `event` must be copied by the function; it is not guaranteed to
+ * 
+ * `event` must be copied by the function; it is not guaranteed to
  * remain valid after the function returns.
  *
  * The function signature should look like this:
