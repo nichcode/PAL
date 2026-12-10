@@ -44,7 +44,7 @@ static void parseOSReleaseValue(
     }
 
     size_t i = 0;
-    while (src[i] != '\0' && src[i] != '"' && src[i] != '\n' && i < dstSize - 1) {
+    while (src[i] != '\0' && src[i] != '"' && src[i] != '\n' && src[i] != '\r' && i < dstSize - 1) {
         dst[i] = src[i];
         i++;
     }
@@ -61,12 +61,16 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
 
     if (session && strcmp(session, "wayland") == 0) {
         info->apiType = PAL_PLATFORM_API_TYPE_WAYLAND;
+
     } else if (session && strcmp(session, "x11") == 0) {
         info->apiType = PAL_PLATFORM_API_TYPE_X11;
-    } else if (waylandDisplay != nullptr) {
+
+    } else if (waylandDisplay && waylandDisplay[0] != '\0') {
         info->apiType = PAL_PLATFORM_API_TYPE_WAYLAND;
-    } else if (x11Display != nullptr) {
+
+    } else if (x11Display && x11Display[0] != '\0') {
         info->apiType = PAL_PLATFORM_API_TYPE_X11;
+        
     } else {
         info->apiType = PAL_PLATFORM_API_TYPE_HEADLESS;
     }
@@ -88,7 +92,7 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
     }
 
     if (name[0] != '\0' && version[0] != '\0') {
-        snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%.15s %.15s", name, version);
+        snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%s %s", name, version);
     } else if (name[0] != '\0') {
         snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%s", name);
     } else {
@@ -96,7 +100,7 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
     }
 
     if (version[0] != '\0') {
-        sscanf(version, "%u.%u", &info->version.major, &info->version.minor);
+        sscanf(version, "%u.%u.%u", &info->version.major, &info->version.minor, &info->version.build);
     }
 
     struct sysinfo sysInfo;

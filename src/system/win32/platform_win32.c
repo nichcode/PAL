@@ -21,9 +21,9 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "system/platform.h"
 #include "pal2/core/library.h"
 #include "pal2/system/platform.h"
+#include "system/platform.h"
 #include <stdio.h>
 
 #ifdef _WIN32
@@ -35,15 +35,14 @@
 
 typedef LONG(WINAPI* RtlGetVersionFn)(PRTL_OSVERSIONINFOW info);
 
-static PalBool getPlatformVersion(PalVersion* version)
+static PalBool getPlatformVersion(
+    PalVersion* version,
+    PalBool* isServer)
 {
     RtlGetVersionFn getVersion = nullptr;
     OSVERSIONINFOEXW info = {0};
     info.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEXW);
 
-    /** We use the library API from the core system to silence GCC and Clang
-     * warnings. 
-     */
     PalLibrary* ntdll = palLoadLibrary("ntdll.dll");
     if (!ntdll) {
         return PAL_FALSE;
@@ -63,9 +62,11 @@ static PalBool getPlatformVersion(PalVersion* version)
     version->major = info.dwMajorVersion;
     version->minor = info.dwMinorVersion;
     version->build = info.dwBuildNumber;
+    if (isServer) {
+        *isServer = (info.wProductType != VER_NT_WORKSTATION) ? PAL_TRUE : PAL_FALSE;
+    }
 
     palFreeLibrary(ntdll);
-
     return PAL_TRUE;
 }
 
@@ -111,39 +112,41 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
         info->totalRAM = (uint32_t)(status.ullTotalPhys / (1024ULL * 1024ULL));
     }
 
-    if (!getPlatformVersion(&info->version)) {
+    PalBool isServer = PAL_FALSE;
+    if (!getPlatformVersion(&info->version, &isServer)) {
         snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "Windows");
         return;
     }
 
-    const char* name = "Windows";
+    const char* name = isServer ? "Windows Server" : "Windows";
+    if (!isServer) {
+        if (isVersion(&info->version, 5, 1, 0)) {
+            name = "Windows XP";
+        }
 
-    if (isVersion(&info->version, 5, 1, 0)) {
-        name = "Windows XP";
-    }
+        if (isVersion(&info->version, 6, 0, 0)) {
+            name = "Windows Vista";
+        }
 
-    if (isVersion(&info->version, 6, 0, 0)) {
-        name = "Windows Vista";
-    }
+        if (isVersion(&info->version, 6, 1, 0)) {
+            name = "Windows 7";
+        }
 
-    if (isVersion(&info->version, 6, 1, 0)) {
-        name = "Windows 7";
-    }
+        if (isVersion(&info->version, 6, 2, 0)) {
+            name = "Windows 8";
+        }
 
-    if (isVersion(&info->version, 6, 2, 0)) {
-        name = "Windows 8";
-    }
+        if (isVersion(&info->version, 6, 3, 0)) {
+            name = "Windows 8.1";
+        }
 
-    if (isVersion(&info->version, 6, 3, 0)) {
-        name = "Windows 8.1";
-    }
+        if (isVersion(&info->version, 10, 0, 0)) {
+            name = "Windows 10";
+        }
 
-    if (isVersion(&info->version, 10, 0, 0)) {
-        name = "Windows 10";
-    }
-
-    if (isVersion(&info->version, 10, 0, 22000)) {
-        name = "Windows 11";
+        if (isVersion(&info->version, 10, 0, 22000)) {
+            name = "Windows 11";
+        }
     }
 
     snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%s", name);

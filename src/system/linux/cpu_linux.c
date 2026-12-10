@@ -42,10 +42,13 @@ static uint32_t parseCacheSize(const char* path)
     char cache[32];
     if (fgets(cache, sizeof(cache), file)) {
         char unit = 0;
-        if (sscanf(cache, "%ld%c", &cacheSize, &unit) >= 1) {
+        int matched = sscanf(cache, "%ld%c", &cacheSize, &unit);
+        if (matched >= 1) {
             if (unit == 'M' || unit == 'm') {
                 cacheSize *= 1024;
-            } else if (unit != 'K' && unit != 'k') {
+            } else if (unit == 'G' || unit == 'g') {
+                cacheSize *= 1024 * 1024;
+            } else if (unit != 'K' && unit != 'k' && unit != '\n' && unit != '\r' && unit != '\0') {
                 cacheSize /= 1024;
             }
         }
@@ -210,30 +213,36 @@ void platformGetCPUInfo(
         if (coresPerSocket > 0 && !socketOverflow) {
             uint32_t sockets = (socketCount > 0) ? socketCount : 1;
             info->numCores = coresPerSocket * sockets;
+            if (info->numCores > info->numLogicalProcessors) {
+                info->numCores = info->numLogicalProcessors;
+            }
+
         } else {
             info->numCores = info->numLogicalProcessors;
         }
-        
-    } else {
-        info->numCores = info->numLogicalProcessors;
-    }
 
-    parseCaches(info);
+        parseCaches(info);
 
-    struct utsname arch;
-    if (uname(&arch) != 0) {
-        return;
-    }
+        struct utsname arch;
+        if (uname(&arch) == 0) {
+            if (strcmp(arch.machine, "x86_64") == 0) {
+                info->architecture = PAL_CPU_ARCH_X86_64;
+            } else if (strcmp(arch.machine, "i386") == 0 || strcmp(arch.machine, "i686") == 0) {
+                info->architecture = PAL_CPU_ARCH_X86;
+            } else if (strncmp(arch.machine, "armv", 4) == 0) {
+                info->architecture = PAL_CPU_ARCH_ARM;
+            } else if (strcmp(arch.machine, "aarch64") == 0 || strcmp(arch.machine, "arm64") == 0) {
+                info->architecture = PAL_CPU_ARCH_ARM64;
+            }
+        }
 
-    if (strcmp(arch.machine, "x86_64") == 0) {
-        info->architecture = PAL_CPU_ARCH_X86_64;
-    } else if (strcmp(arch.machine, "i386") == 0 || strcmp(arch.machine, "i686") == 0) {
-        info->architecture = PAL_CPU_ARCH_X86;
-    } else if (strcmp(arch.machine, "armv7l") == 0) {
-        info->architecture = PAL_CPU_ARCH_ARM;
-    } else if (strcmp(arch.machine, "aarch64") == 0) {
-        info->architecture = PAL_CPU_ARCH_ARM64;
+        if (info->vendor[0] == '\0') {
+            snprintf(info->vendor, sizeof(info->vendor), "Unknown");
+        }
+
+        if (info->model[0] == '\0') {
+            snprintf(info->model, sizeof(info->model), "Unknown");
+        }
     }
-}
 
 #endif // __linux__

@@ -28,7 +28,13 @@ void PAL_CALL palGetCPUInfo(
     const PalAllocator* allocator,
     PalCPUInfo* info)
 {
-    ASSERT(info != nullptr, "The specified info is null");
+    if (!info) {
+        return;
+    }
+
+    if (allocator && (!allocator->allocate || !allocator->free)) {
+        return;
+    }
 
     memset(info, 0, sizeof(PalCPUInfo));
     platformGetCPUInfo(allocator, info);

@@ -26,7 +26,9 @@
 
 void PAL_CALL palGetPlatformInfo(PalPlatformInfo* info)
 {
-    ASSERT(info != nullptr, "The specified info is null");
+    if (!info) {
+        return;
+    }
 
     memset(info, 0, sizeof(PalPlatformInfo));
     platformGetPlatformInfo(info);

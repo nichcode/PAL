@@ -97,6 +97,14 @@ static void queryX86Cpuid(PalCPUInfo* info)
         cpuid(regs, (int)0x80000004, 0);
         memcpy(info->model + 32, regs, 16);
         info->model[48] = '\0';
+
+        size_t leadingSpaces = 0;
+        while (info->model[leadingSpaces] == ' ') {
+            leadingSpaces++;
+        }
+        if (leadingSpaces > 0) {
+            memmove(info->model, info->model + leadingSpaces, 48 - leadingSpaces + 1);
+        }
     }
 
     PalBool osAvx = PAL_FALSE;
@@ -141,7 +149,7 @@ static void queryX86Cpuid(PalCPUInfo* info)
             info->features |= PAL_CPU_FEATURE_AVX;
         }
 
-        if (ecx & (1 << 12)) {
+        if (osAvx && (ecx & (1 << 12))) {
             info->features |= PAL_CPU_FEATURE_FMA3;
         }
     }
@@ -174,7 +182,7 @@ void platformGetCPUInfo(
     PalCPUInfo* info)
 {
     SYSTEM_INFO sysInfo;
-    GetSystemInfo(&sysInfo);
+    GetNativeSystemInfo(&sysInfo);
     info->numLogicalProcessors = (sysInfo.dwNumberOfProcessors > 0) ? sysInfo.dwNumberOfProcessors : 1;
 
     info->architecture = PAL_CPU_ARCH_UNKNOWN;
@@ -209,7 +217,7 @@ void platformGetCPUInfo(
     DWORD len = 0;
     GetLogicalProcessorInformationEx(RelationAll, nullptr, &len);
     if (len > 0) {
-        SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX* buffer = palAllocate(allocator, len, 16);
+        SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX* buffer = palAllocate(allocator, len, 0);
         if (buffer) {
             if (GetLogicalProcessorInformationEx(RelationAll, buffer, &len)) {
                 char* ptr = (char*)buffer;
@@ -241,6 +249,14 @@ void platformGetCPUInfo(
 
     if (info->numCores == 0) {
         info->numCores = info->numLogicalProcessors;
+    }
+
+    if (info->vendor[0] == '\0') {
+        memcpy(info->vendor, "Unknown", 8);
+    }
+
+    if (info->model[0] == '\0') {
+        memcpy(info->model, "Unknown", 8);
     }
 }
 
