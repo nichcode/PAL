@@ -28,24 +28,26 @@
 VideoEGL g_VideoEgl = {0};
 static eglGetProcAddressFn s_Load = nullptr;
 
-typedef union EGLSymbol
-{
+typedef union EGLSymbol {
     void* raw;
     PalLibrarySymbol symbol;
 } EGLSymbol;
 
 static PalLibrarySymbol loadEGLProc(const char* name)
 {
+    if (g_VideoEgl.libegl) {
+        PalLibrarySymbol sym = palGetSymbol(g_VideoEgl.libegl, name);
+        if (sym) {
+            return sym;
+        }
+    }
+
     if (s_Load) {
         EGLSymbol sym;
         sym.raw = s_Load(name);
         if (sym.raw) {
             return sym.symbol;
         }
-    }
-
-    if (g_VideoEgl.libegl) {
-        return palGetSymbol(g_VideoEgl.libegl, name);
     }
 
     return nullptr;

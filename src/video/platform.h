@@ -164,8 +164,8 @@ typedef PalResult (*SetMonitorOrientationFn)(
  * Additional rules:
  * - `info->title` may be `nullptr`, an empty string must be used.
  * - `info->monitor` may be `nullptr` or an invalid monitor handle.
- * - Must clamp out-of-range `width` and `height` to OS limits, ignore them when
- *   `info->monitor` is valid, and supply valid defaults if `0` and `info->monitor` is invalid.
+ * - Must clamp out-of-range `width` and `height` to OS limits and ignore them
+ *   when `info->monitor` is valid.
  */
 typedef PalResult (*CreateWindowFn)(
     const PalWindowCreateInfo* info,
@@ -228,8 +228,7 @@ typedef void (*GetWindowMonitorFn)(
 /** This function has the same semantics and rules as palGetWindowTitle().
  *
  * Additional rules:
- * - `buffer` may be `nullptr`.
- * - `size` may be `nullptr` when `buffer` is not `nullptr`.
+ * - `size` includes the trailing null terminator (`0` if unavailable).
  */
 typedef void (*GetWindowTitleFn)(
     PalWindow* window,
@@ -283,11 +282,7 @@ typedef void (*SetWindowStyleFn)(
     PalWindow* window,
     PalWindowStyle style);
 
-/** This function has the same semantics and rules as palSetWindowTitle().
- *
- * Additional rules:
- * - `title` may be `nullptr`, an empty string must be used.
- */
+/** This function has the same semantics and rules as palSetWindowTitle(). */
 typedef void (*SetWindowTitleFn)(
     PalWindow* window,
     const char* title);
@@ -319,12 +314,7 @@ typedef PalResult (*CreateIconFn)(
 /** This function has the same semantics and rules as palDestroyIcon(). */
 typedef void (*DestroyIconFn)(PalIcon* icon);
 
-/**
- * This function has the same semantics and rules as palSetWindowIcon().
- *
- * Additional rules:
- * - `icon` may be `nullptr` (restore default window icon).
- */
+/** This function has the same semantics and rules as palSetWindowIcon(). */
 typedef void (*SetWindowIconFn)(
     PalWindow* window,
     PalIcon* icon);
@@ -333,12 +323,7 @@ typedef void (*SetWindowIconFn)(
  * Cursor
  * ========================================================================= */
 
-/**
- * This function has the same semantics and rules as palCreateCursor().
- *
- * Additional rules:
- * - Must validate that `info->xHotspot < info->width` and `info->yHotspot < info->height`.
- */
+/** This function has the same semantics and rules as palCreateCursor(). */
 typedef PalResult (*CreateCursorFn)(
     const PalCursorCreateInfo* info,
     PalCursor** cursor);
@@ -354,34 +339,18 @@ typedef void (*DestroyCursorFn)(PalCursor* cursor);
 /** This function has the same semantics and rules as palShowCursor(). */
 typedef void (*ShowCursorFn)(PalBool show);
 
-/**
- * This function has the same semantics and rules as palClipCursor().
- *
- * Additional rules:
- * - `window` may be `nullptr` when `clip` is `PAL_FALSE`.
- */
+/** This function has the same semantics and rules as palClipCursor(). */
 typedef void (*ClipCursorFn)(
     PalWindow* window,
     PalBool clip);
 
-/**
- * This function has the same semantics and rules as palGetCursorPos().
- *
- * Additional rules:
- * - `window` may be `nullptr` (screen coordinates).
- * - `x` and `y` may independently be `nullptr`.
- */
+/** This function has the same semantics and rules as palGetCursorPos(). */
 typedef void (*GetCursorPosFn)(
     PalWindow* window,
     int32_t* x,
     int32_t* y);
 
-/**
- * This function has the same semantics and rules as palSetCursorPos().
- *
- * Additional rules:
- * - `window` may be `nullptr` (screen coordinates).
- */
+/** This function has the same semantics and rules as palSetCursorPos(). */
 typedef void (*SetCursorPosFn)(
     PalWindow* window,
     int32_t x,
@@ -391,7 +360,6 @@ typedef void (*SetCursorPosFn)(
  * This function has the same semantics and rules as palSetWindowCursor().
  *
  * Additional rules:
- * - `cursor` may be `nullptr` (restore default cursor).
  * - This function must update the cursor immediately, even if the pointer
  *   is already in a hovered state over the window.
  */

@@ -24,8 +24,8 @@
 
 #include "pal2/video/monitor.h"
 #include "x11_helper.h"
-#include <string.h>
 #include <math.h>
+#include <string.h>
 
 /* =========================================================================
  * Helper
@@ -138,7 +138,6 @@ static uint32_t estimateDpi(uint32_t width)
     }
     return (uint32_t)(closest * 96.0f);
 }
-
 
 /* =========================================================================
  * API
@@ -320,9 +319,19 @@ PalResult x11ValidateMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
-    (void)monitor;
-    (void)mode;
-    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    MonitorContext ctx;
+    if (!acquireMonitorContext(monitor, PAL_FALSE, &ctx)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    RRMode displayMode = x11FindMode(ctx.resources, mode);
+    releaseMonitorContext(&ctx);
+
+    if (displayMode == None) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 PalResult x11SetMonitorOrientation(

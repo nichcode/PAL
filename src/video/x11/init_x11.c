@@ -477,6 +477,7 @@ static void checkFeatures(void)
     features |= PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY;
     features |= PAL_VIDEO_FEATURE_FOREIGN_WINDOWS;
     features |= PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR;
+    features |= PAL_VIDEO_FEATURE_MONITOR_VALIDATE_MODE;
 
     g_X11Driver.features = features;
 }
@@ -563,7 +564,7 @@ static void createScancodeTable(void)
     g_X11Keyboard.scancodes[0x06E] = PAL_SCANCODE_INSERT;
     g_X11Keyboard.scancodes[0x06F] = PAL_SCANCODE_DELETE;
     g_X11Keyboard.scancodes[0x066] = PAL_SCANCODE_HOME;
-    g_X11Keyboard.scancodes[0x067] = PAL_SCANCODE_END;
+    g_X11Keyboard.scancodes[0x06B] = PAL_SCANCODE_END;
     g_X11Keyboard.scancodes[0x068] = PAL_SCANCODE_PAGEUP;
     g_X11Keyboard.scancodes[0x06D] = PAL_SCANCODE_PAGEDOWN;
 
@@ -587,7 +588,7 @@ static void createScancodeTable(void)
 
     // Misc
     g_X11Keyboard.scancodes[0x063] = PAL_SCANCODE_PRINTSCREEN;
-    g_X11Keyboard.scancodes[0x066] = PAL_SCANCODE_PAUSE;
+    g_X11Keyboard.scancodes[0x077] = PAL_SCANCODE_PAUSE;
     g_X11Keyboard.scancodes[0x07F] = PAL_SCANCODE_MENU;
     g_X11Keyboard.scancodes[0x028] = PAL_SCANCODE_APOSTROPHE;
     g_X11Keyboard.scancodes[0x02B] = PAL_SCANCODE_BACKSLASH;
@@ -764,15 +765,13 @@ static uint32_t getWindowMonitorDPI(WindowData* data)
         }
 
         MonitorData* info = &g_X11.monitorData[i];
-        if (winX >= info->x && winX < info->x + (int)info->w &&
-            winY >= info->y && winY < info->y + (int)info->h) {
+        if (winX >= info->x && winX < info->x + (int)info->w && winY >= info->y && winY < info->y + (int)info->h) {
             return info->dpi;
         }
     }
 
     return 96;
 }
-
 
 /* =========================================================================
  * API
@@ -870,6 +869,7 @@ PalResult x11InitVideo(
 
     g_X11.root = DefaultRootWindow(g_X11.display);
     g_X11.screen = DefaultScreen(g_X11.display);
+    g_X11.bpp = (uint32_t)DefaultDepth(g_X11.display, g_X11.screen);
     checkFeatures();
 
     g_X11.selectRRInput(g_X11.display, g_X11.root, RRScreenChangeNotifyMask | RRNotify);
@@ -946,6 +946,10 @@ void x11ShutdownVideo(void)
 void x11UpdateVideo(void)
 {
     XEvent event;
+    g_Mouse.dx = 0;
+    g_Mouse.dy = 0;
+    g_Mouse.wheelX = 0;
+    g_Mouse.wheelY = 0;
 
 #if PAL_HAS_EVENT_MODULE
     PalDispatchMode mode = PAL_DISPATCH_MODE_NONE;
@@ -964,183 +968,183 @@ void x11UpdateVideo(void)
         }
 
         switch (event.type) {
-            case ClientMessage: {
+        case ClientMessage: {
 #if PAL_HAS_EVENT_MODULE
-                Atom windowClose = (Atom)event.xclient.data.l[0];
-                if (windowClose == g_X11Atoms.WM_DELETE_WINDOW) {
-                    if (g_X11.eventDriver) {
-                        PalEventDriver* driver = g_X11.eventDriver;
-                        PalEventType type = PAL_EVENT_TYPE_WINDOW_CLOSE;
-                        mode = palGetEventDispatchMode(driver, type);
-                        if (mode != PAL_DISPATCH_MODE_NONE) {
-                            PalEvent event = {0};
-                            event.type = type;
-                            event.data2 = palPackPointer(window);
-                            palPushEvent(driver, &event);
-                        }
+            Atom windowClose = (Atom)event.xclient.data.l[0];
+            if (windowClose == g_X11Atoms.WM_DELETE_WINDOW) {
+                if (g_X11.eventDriver) {
+                    PalEventDriver* driver = g_X11.eventDriver;
+                    PalEventType type = PAL_EVENT_TYPE_WINDOW_CLOSE;
+                    mode = palGetEventDispatchMode(driver, type);
+                    if (mode != PAL_DISPATCH_MODE_NONE) {
+                        PalEvent event = {0};
+                        event.type = type;
+                        event.data2 = palPackPointer(window);
+                        palPushEvent(driver, &event);
+                    }
+                }
+            }
+#endif // PAL_HAS_EVENT_MODULE
+
+            break;
+        }
+
+        case ConfigureNotify: {
+            if (!data) {
+                break;
+            }
+
+            // skip the first configure event
+            if (data->skipConfigure) {
+                data->skipConfigure = PAL_FALSE;
+                data->w = (uint32_t)event.xconfigure.width;
+                data->h = (uint32_t)event.xconfigure.height;
+                data->x = event.xconfigure.x;
+                data->y = event.xconfigure.y;
+                break;
+            }
+
+            uint32_t tmpWidth = (uint32_t)event.xconfigure.width;
+            uint32_t tmpHeight = (uint32_t)event.xconfigure.height;
+
+            if (data->w != tmpWidth || data->h != tmpHeight) {
+                data->w = tmpWidth;
+                data->h = tmpHeight;
+
+#if PAL_HAS_EVENT_MODULE
+                if (g_X11.eventDriver) {
+                    PalEventDriver* driver = g_X11.eventDriver;
+                    PalEventType type = PAL_EVENT_TYPE_WINDOW_SIZE;
+                    mode = palGetEventDispatchMode(driver, type);
+
+                    if (mode != PAL_DISPATCH_MODE_NONE) {
+                        PalEvent outEvent = {0};
+                        outEvent.type = type;
+                        outEvent.data = palPackUint32(data->w, data->h);
+                        outEvent.data2 = palPackPointer(window);
+                        palPushEvent(driver, &outEvent);
+                    }
+                }
+#endif // PAL_HAS_EVENT_MODULE
+            }
+
+            if (data->isAttached && data->skipIfAttached) {
+                data->skipIfAttached = PAL_FALSE;
+                break;
+            }
+
+            if (data->x != event.xconfigure.x || data->y != event.xconfigure.y) {
+                data->x = event.xconfigure.x;
+                data->y = event.xconfigure.y;
+
+#if PAL_HAS_EVENT_MODULE
+                if (g_X11.eventDriver) {
+                    PalEventDriver* driver = g_X11.eventDriver;
+                    PalEventType type = PAL_EVENT_TYPE_WINDOW_MOVE;
+                    mode = palGetEventDispatchMode(driver, type);
+
+                    if (mode != PAL_DISPATCH_MODE_NONE) {
+                        PalEvent outEvent = {0};
+                        outEvent.type = type;
+                        outEvent.data = palPackInt32(data->x, data->y);
+                        outEvent.data2 = palPackPointer(window);
+                        palPushEvent(driver, &outEvent);
                     }
                 }
 #endif // PAL_HAS_EVENT_MODULE
 
-                break;
-            }
-
-            case ConfigureNotify: {
-                if (!data) {
-                    break;
-                }
-
-                // skip the first configure event
-                if (data->skipConfigure) {
-                    data->skipConfigure = PAL_FALSE;
-                    data->w = (uint32_t)event.xconfigure.width;
-                    data->h = (uint32_t)event.xconfigure.height;
-                    data->x = event.xconfigure.x;
-                    data->y = event.xconfigure.y;
-                    break;
-                }
-
-                uint32_t tmpWidth = (uint32_t)event.xconfigure.width;
-                uint32_t tmpHeight = (uint32_t)event.xconfigure.height;
-
-                if (data->w != tmpWidth || data->h != tmpHeight) {
-                    data->w = tmpWidth;
-                    data->h = tmpHeight;
+                uint32_t monitorDPI = getWindowMonitorDPI(data);
+                if (monitorDPI != data->dpi) {
+                    data->dpi = monitorDPI;
 
 #if PAL_HAS_EVENT_MODULE
                     if (g_X11.eventDriver) {
                         PalEventDriver* driver = g_X11.eventDriver;
-                        PalEventType type = PAL_EVENT_TYPE_WINDOW_SIZE;
+                        PalEventType type = PAL_EVENT_TYPE_MONITOR_DPI_CHANGED;
                         mode = palGetEventDispatchMode(driver, type);
 
                         if (mode != PAL_DISPATCH_MODE_NONE) {
                             PalEvent outEvent = {0};
                             outEvent.type = type;
-                            outEvent.data = palPackUint32(data->w, data->h);
+                            outEvent.data = monitorDPI;
                             outEvent.data2 = palPackPointer(window);
                             palPushEvent(driver, &outEvent);
                         }
                     }
 #endif // PAL_HAS_EVENT_MODULE
                 }
+            }
 
-                if (data->isAttached && data->skipIfAttached) {
-                    data->skipIfAttached = PAL_FALSE;
+            break;
+        }
+
+        case FocusIn: {
+#if PAL_HAS_EVENT_MODULE
+            if (g_X11.eventDriver) {
+                int eventmode = event.xfocus.mode;
+                if (eventmode == NotifyGrab || eventmode == NotifyUngrab) {
+                    // ignore dragging and popup focus events
                     break;
                 }
 
-                if (data->x != event.xconfigure.x || data->y != event.xconfigure.y) {
-                    data->x = event.xconfigure.x;
-                    data->y = event.xconfigure.y;
-
-#if PAL_HAS_EVENT_MODULE
-                    if (g_X11.eventDriver) {
-                        PalEventDriver* driver = g_X11.eventDriver;
-                        PalEventType type = PAL_EVENT_TYPE_WINDOW_MOVE;
-                        mode = palGetEventDispatchMode(driver, type);
-
-                        if (mode != PAL_DISPATCH_MODE_NONE) {
-                            PalEvent outEvent = {0};
-                            outEvent.type = type;
-                            outEvent.data = palPackInt32(data->x, data->y);
-                            outEvent.data2 = palPackPointer(window);
-                            palPushEvent(driver, &outEvent);
-                        }
-                    }
-#endif // PAL_HAS_EVENT_MODULE
-
-                    uint32_t monitorDPI = getWindowMonitorDPI(data);
-                    if (monitorDPI != data->dpi) {
-                        data->dpi = monitorDPI;
-
-#if PAL_HAS_EVENT_MODULE
-                        if (g_X11.eventDriver) {
-                            PalEventDriver* driver = g_X11.eventDriver;
-                            PalEventType type = PAL_EVENT_TYPE_MONITOR_DPI_CHANGED;
-                            mode = palGetEventDispatchMode(driver, type);
-
-                            if (mode != PAL_DISPATCH_MODE_NONE) {
-                                PalEvent outEvent = {0};
-                                outEvent.type = type;
-                                outEvent.data = monitorDPI;
-                                outEvent.data2 = palPackPointer(window);
-                                palPushEvent(driver, &outEvent);
-                            }
-                        }
-#endif // PAL_HAS_EVENT_MODULE
-                    }
+                PalEventDriver* driver = g_X11.eventDriver;
+                PalEventType type = PAL_EVENT_TYPE_WINDOW_FOCUS;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode != PAL_DISPATCH_MODE_NONE) {
+                    PalEvent event = {0};
+                    event.type = type;
+                    event.data = PAL_TRUE;
+                    event.data2 = palPackPointer(window);
+                    palPushEvent(driver, &event);
                 }
-
-                break;
             }
+#endif // PAL_HAS_EVENT_MODULE
 
-            case FocusIn: {
+            break;
+        }
+
+        case FocusOut: {
 #if PAL_HAS_EVENT_MODULE
-                if (g_X11.eventDriver) {
-                    int eventmode = event.xfocus.mode;
-                    if (eventmode == NotifyGrab || eventmode == NotifyUngrab) {
-                        // ignore dragging and popup focus events
-                        break;
-                    }
-
-                    PalEventDriver* driver = g_X11.eventDriver;
-                    PalEventType type = PAL_EVENT_TYPE_WINDOW_FOCUS;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = type;
-                        event.data = PAL_TRUE;
-                        event.data2 = palPackPointer(window);
-                        palPushEvent(driver, &event);
-                    }
-                }
-#endif // PAL_HAS_EVENT_MODULE
-
-                break;
-            }
-
-            case FocusOut: {
-    #if PAL_HAS_EVENT_MODULE
-                if (g_X11.eventDriver) {
-                    int eventmode = event.xfocus.mode;
-                    if (eventmode == NotifyGrab || eventmode == NotifyUngrab) {
-                        // ignore dragging and popup focus events
-                        break;
-                    }
-
-                    PalEventDriver* driver = g_X11.eventDriver;
-                    PalEventType type = PAL_EVENT_TYPE_WINDOW_FOCUS;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = type;
-                        event.data = PAL_FALSE;
-                        event.data2 = palPackPointer(window);
-                        palPushEvent(driver, &event);
-                    }
-                }
-#endif // PAL_HAS_EVENT_MODULE
-
-                break;
-            }
-
-            case PropertyNotify: {
-                if (!data) {
+            if (g_X11.eventDriver) {
+                int eventmode = event.xfocus.mode;
+                if (eventmode == NotifyGrab || eventmode == NotifyUngrab) {
+                    // ignore dragging and popup focus events
                     break;
                 }
 
-                // check window state (maximize, minimize)
-                if (event.xproperty.atom == g_X11Atoms._NET_WM_STATE) {
-                    PalWindowState state;
-                    state = queryWindowState(event.xproperty.window);
-                    if (state != data->state) {
-                        data->state = state;
+                PalEventDriver* driver = g_X11.eventDriver;
+                PalEventType type = PAL_EVENT_TYPE_WINDOW_FOCUS;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode != PAL_DISPATCH_MODE_NONE) {
+                    PalEvent event = {0};
+                    event.type = type;
+                    event.data = PAL_FALSE;
+                    event.data2 = palPackPointer(window);
+                    palPushEvent(driver, &event);
+                }
+            }
+#endif // PAL_HAS_EVENT_MODULE
 
-                        // skip the first state event
-                        if (data->skipState) {
-                            data->skipState = PAL_FALSE;
-                            break;
-                        }
+            break;
+        }
+
+        case PropertyNotify: {
+            if (!data) {
+                break;
+            }
+
+            // check window state (maximize, minimize)
+            if (event.xproperty.atom == g_X11Atoms._NET_WM_STATE) {
+                PalWindowState state;
+                state = queryWindowState(event.xproperty.window);
+                if (state != data->state) {
+                    data->state = state;
+
+                    // skip the first state event
+                    if (data->skipState) {
+                        data->skipState = PAL_FALSE;
+                        break;
+                    }
 
 #if PAL_HAS_EVENT_MODULE
                     if (g_X11.eventDriver) {
@@ -1157,128 +1161,134 @@ void x11UpdateVideo(void)
                         }
                     }
 #endif // PAL_HAS_EVENT_MODULE
-                    }
                 }
+            }
 
+            break;
+        }
+
+        case RANDR_SCREEN_CHANGE_EVENT: {
+            // skip the first event
+            if (g_X11.skipScreenEvent) {
+                g_X11.skipScreenEvent = PAL_FALSE;
                 break;
             }
 
-            case RANDR_SCREEN_CHANGE_EVENT: {
-                // skip the first event
-                if (g_X11.skipScreenEvent) {
-                    g_X11.skipScreenEvent = PAL_FALSE;
-                    break;
-                }
+            // store old monitor count
+            uint32_t oldCount = g_X11.monitorCount;
+            g_X11.monitorCount = 0;
+            cacheMonitors();
 
-                // store old monitor count
-                uint32_t oldCount = g_X11.monitorCount;
-                g_X11.monitorCount = 0;
-                cacheMonitors();
-
-                if (oldCount != g_X11.monitorCount) {
-                    // a monitor has been added or removed
+            if (oldCount != g_X11.monitorCount) {
+                // a monitor has been added or removed
 #if PAL_HAS_EVENT_MODULE
-                    if (g_X11.eventDriver) {
-                        PalEventDriver* driver = g_X11.eventDriver;
-                        PalEventType type = PAL_EVENT_TYPE_MONITOR_LIST_CHANGED;
-                        mode = palGetEventDispatchMode(driver, type);
-                        if (mode != PAL_DISPATCH_MODE_NONE) {
-                            PalEvent event = {0};
-                            event.type = type;
-                            event.data2 = palPackPointer(window);
-                            palPushEvent(driver, &event);
-                        }
+                if (g_X11.eventDriver) {
+                    PalEventDriver* driver = g_X11.eventDriver;
+                    PalEventType type = PAL_EVENT_TYPE_MONITOR_LIST_CHANGED;
+                    mode = palGetEventDispatchMode(driver, type);
+                    if (mode != PAL_DISPATCH_MODE_NONE) {
+                        PalEvent event = {0};
+                        event.type = type;
+                        event.data2 = palPackPointer(window);
+                        palPushEvent(driver, &event);
                     }
-#endif // PAL_HAS_EVENT_MODULE
                 }
-
-                break;
+#endif // PAL_HAS_EVENT_MODULE
             }
 
-            case MotionNotify: {
-                // mouse moved
-                const int x = event.xmotion.x;
-                const int y = event.xmotion.y;
-                const int dx = x - g_X11Mouse.lastX;
-                const int dy = y - g_X11Mouse.lastY;
+            break;
+        }
+
+        case MotionNotify: {
+            // mouse moved
+            const int x = event.xmotion.x;
+            const int y = event.xmotion.y;
+            const int dx = x - g_X11Mouse.lastX;
+            const int dy = y - g_X11Mouse.lastY;
+
+            g_X11Mouse.lastX = x;
+            g_X11Mouse.lastY = y;
+            g_Mouse.dx += dx;
+            g_Mouse.dy += dy;
+
+#if PAL_HAS_EVENT_MODULE
+            if (g_X11.eventDriver) {
+                PalEventDriver* driver = g_X11.eventDriver;
+                PalEventType type = PAL_EVENT_TYPE_MOUSE_MOVE;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode != PAL_DISPATCH_MODE_NONE) {
+                    PalEvent event = {0};
+                    event.type = type;
+                    event.data = palPackInt32(x, y);
+                    event.data2 = palPackPointer(window);
+                    palPushEvent(driver, &event);
+                }
+
+                // push a mouse delta event
+                type = PAL_EVENT_TYPE_MOUSE_DELTA;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode != PAL_DISPATCH_MODE_NONE) {
+                    PalEvent event = {0};
+                    event.type = type;
+                    event.data = palPackFloat((float)dx, (float)dy);
+                    event.data2 = palPackPointer(window);
+                    palPushEvent(driver, &event);
+                }
+            }
+#endif // PAL_HAS_EVENT_MODULE
+
+            g_X11Mouse.lastX = x;
+            g_X11Mouse.lastY = y;
+            g_Mouse.dx = dx;
+            g_Mouse.dy = dy;
+            break;
+        }
+
+        case ButtonPress:
+        case ButtonRelease: {
+            int xButton = (int)event.xbutton.button;
+            PalBool pressed = (event.xbutton.type == ButtonPress);
+            PalMouseButton button = 0;
+            PalBool validButton = PAL_FALSE;
+
+            if (xButton == 1) {
+                button = PAL_MOUSE_BUTTON_LEFT;
+                validButton = PAL_TRUE;
+            } else if (xButton == 3) {
+                button = PAL_MOUSE_BUTTON_RIGHT;
+                validButton = PAL_TRUE;
+            } else if (xButton == 2) {
+                button = PAL_MOUSE_BUTTON_MIDDLE;
+                validButton = PAL_TRUE;
+            } else if (xButton == 8) {
+                button = PAL_MOUSE_BUTTON_X1;
+                validButton = PAL_TRUE;
+            } else if (xButton == 9) {
+                button = PAL_MOUSE_BUTTON_X2;
+                validButton = PAL_TRUE;
+            }
+
+            if (validButton) {
+                g_Mouse.state[button] = pressed;
 
 #if PAL_HAS_EVENT_MODULE
                 if (g_X11.eventDriver) {
                     PalEventDriver* driver = g_X11.eventDriver;
-                    PalEventType type = PAL_EVENT_TYPE_MOUSE_MOVE;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = type;
-                        event.data = palPackInt32(x, y);
-                        event.data2 = palPackPointer(window);
-                        palPushEvent(driver, &event);
-                    }
+                    PalEventType type = pressed ? PAL_EVENT_TYPE_MOUSE_BUTTONDOWN : PAL_EVENT_TYPE_MOUSE_BUTTONUP;
 
-                    // push a mouse delta event
-                    type = PAL_EVENT_TYPE_MOUSE_DELTA;
                     mode = palGetEventDispatchMode(driver, type);
                     if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent event = {0};
-                        event.type = type;
-                        event.data = palPackFloat((float)dx, (float)dy);
-                        event.data2 = palPackPointer(window);
-                        palPushEvent(driver, &event);
+                        PalEvent outEvent = {0};
+                        outEvent.type = type;
+                        outEvent.data = palPackUint32(button, NULL_BUTTON_SERIAL);
+                        outEvent.data2 = palPackPointer(window);
+                        palPushEvent(driver, &outEvent);
                     }
                 }
 #endif // PAL_HAS_EVENT_MODULE
-
-                g_X11Mouse.lastX = x;
-                g_X11Mouse.lastY = y;
-                g_Mouse.dx = dx;
-                g_Mouse.dy = dy;
-                break;
             }
 
-            case ButtonPress:
-            case ButtonRelease: {
-                int xButton = (int)event.xbutton.button;
-                PalBool pressed = (event.xbutton.type == ButtonPress);
-                PalMouseButton button = 0;
-                PalBool validButton = PAL_FALSE;
-
-                if (xButton == 1) {
-                    button = PAL_MOUSE_BUTTON_LEFT;
-                    validButton = PAL_TRUE;
-                } else if (xButton == 3) {
-                    button = PAL_MOUSE_BUTTON_RIGHT;
-                    validButton = PAL_TRUE;
-                } else if (xButton == 2) {
-                    button = PAL_MOUSE_BUTTON_MIDDLE;
-                    validButton = PAL_TRUE;
-                } else if (xButton == 8) {
-                    button = PAL_MOUSE_BUTTON_X1;
-                    validButton = PAL_TRUE;
-                } else if (xButton == 9) {
-                    button = PAL_MOUSE_BUTTON_X2;
-                    validButton = PAL_TRUE;
-                }
-
-                if (validButton) {
-                    g_Mouse.state[button] = pressed;
-
-#if PAL_HAS_EVENT_MODULE
-                    if (g_X11.eventDriver) {
-                        PalEventDriver* driver = g_X11.eventDriver;
-                        PalEventType type = pressed ? PAL_EVENT_TYPE_MOUSE_BUTTONDOWN : PAL_EVENT_TYPE_MOUSE_BUTTONUP;
-
-                        mode = palGetEventDispatchMode(driver, type);
-                        if (mode != PAL_DISPATCH_MODE_NONE) {
-                            PalEvent outEvent = {0};
-                            outEvent.type = type;
-                            outEvent.data = palPackUint32(button, NULL_BUTTON_SERIAL);
-                            outEvent.data2 = palPackPointer(window);
-                            palPushEvent(driver, &outEvent);
-                        }
-                    }
-#endif // PAL_HAS_EVENT_MODULE
-                }
-
+            if (pressed) {
                 int scrollX = 0;
                 int scrollY = 0;
                 if (xButton == 4) {
@@ -1292,8 +1302,8 @@ void x11UpdateVideo(void)
                 }
 
                 if (scrollX || scrollY) {
-                    g_Mouse.wheelX = scrollX;
-                    g_Mouse.wheelY = scrollY;
+                    g_Mouse.wheelX += scrollX;
+                    g_Mouse.wheelY += scrollY;
 
 #if PAL_HAS_EVENT_MODULE
                     if (g_X11.eventDriver) {
@@ -1313,122 +1323,116 @@ void x11UpdateVideo(void)
                 break;
             }
 
-            case KeyPress:
-            case KeyRelease: {
-                int xScancode = (int)event.xkey.keycode;
-                PalBool pressed = (event.xkey.type == KeyPress);
-                PalScancode scancode = PAL_SCANCODE_UNKNOWN;
-                PalKeycode keycode = PAL_KEYCODE_UNKNOWN;
-                PalEventType type;
-                KeySym keySym = g_X11.lookupKeysym(&event.xkey, 0);
+        case KeyPress:
+        case KeyRelease: {
+            int xScancode = (int)event.xkey.keycode;
+            PalBool pressed = (event.xkey.type == KeyPress);
+            PalScancode scancode = PAL_SCANCODE_UNKNOWN;
+            PalKeycode keycode = PAL_KEYCODE_UNKNOWN;
+            PalEventType type;
+            KeySym keySym = g_X11.lookupKeysym(&event.xkey, 0);
 
-                if (xScancode == 110) {
-                    if (keySym == XK_Pause) {
-                        scancode = PAL_SCANCODE_PAUSE;
-                    } else {
-                        scancode = PAL_SCANCODE_HOME;
-                    }
+            if (xScancode == 110) {
+                if (keySym == XK_Pause) {
+                    scancode = PAL_SCANCODE_PAUSE;
                 } else {
-                    int index = xScancode - 8;
-                    if (index >= 0 && index < 512) {
-                        scancode = (PalScancode)g_X11Keyboard.scancodes[index];
-                    }
+                    scancode = PAL_SCANCODE_HOME;
                 }
-
-                if (keySym >= XK_space && keySym <= XK_z) {
-                    keycode = (PalKeycode)g_X11Keyboard.keycodes[keySym];
-                } else {
-                    keycode = (PalKeycode)(uint32_t)scancode;
+            } else {
+                int index = xScancode - 8;
+                if (index >= 0 && index < 512) {
+                    scancode = (PalScancode)g_X11Keyboard.scancodes[index];
                 }
+            }
 
-                if (keycode == PAL_KEYCODE_UNKNOWN) {
-                    keycode = (PalKeycode)(uint32_t)scancode;
-                }
+            if (keySym >= XK_space && keySym <= XK_z) {
+                keycode = (PalKeycode)g_X11Keyboard.keycodes[keySym];
+            } else {
+                keycode = (PalKeycode)(uint32_t)scancode;
+            }
 
-                PalBool repeat = g_Keyboard.keycodeState[keycode];
-                g_Keyboard.scancodeState[scancode] = pressed;
-                g_Keyboard.keycodeState[keycode] = pressed;
+            if (keycode == PAL_KEYCODE_UNKNOWN) {
+                keycode = (PalKeycode)(uint32_t)scancode;
+            }
 
-                if (pressed) {
-                    type = repeat ? PAL_EVENT_TYPE_KEYREPEAT : PAL_EVENT_TYPE_KEYDOWN;
-                } else {
-                    type = PAL_EVENT_TYPE_KEYUP;
-                }
+            PalBool repeat = g_Keyboard.keycodeState[keycode];
+            g_Keyboard.scancodeState[scancode] = pressed;
+            g_Keyboard.keycodeState[keycode] = pressed;
+
+            if (pressed) {
+                type = repeat ? PAL_EVENT_TYPE_KEYREPEAT : PAL_EVENT_TYPE_KEYDOWN;
+            } else {
+                type = PAL_EVENT_TYPE_KEYUP;
+            }
 
 #if PAL_HAS_EVENT_MODULE
-                if (g_X11.eventDriver) {
-                    PalEventDriver* driver = g_X11.eventDriver;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode != PAL_DISPATCH_MODE_NONE) {
-                        PalEvent outEvent = {0};
-                        outEvent.type = type;
-                        outEvent.data = palPackUint32(keycode, scancode);
-                        outEvent.data2 = palPackPointer(window);
-                        palPushEvent(driver, &outEvent);
-                    }
+            if (g_X11.eventDriver) {
+                PalEventDriver* driver = g_X11.eventDriver;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode != PAL_DISPATCH_MODE_NONE) {
+                    PalEvent outEvent = {0};
+                    outEvent.type = type;
+                    outEvent.data = palPackUint32(keycode, scancode);
+                    outEvent.data2 = palPackPointer(window);
+                    palPushEvent(driver, &outEvent);
+                }
 
-                    if (!pressed || !data || !data->ic) {
-                        break;
-                    }
+                if (!pressed || !data || !data->ic) {
+                    break;
+                }
 
-                    type = PAL_EVENT_TYPE_KEYCHAR;
-                    mode = palGetEventDispatchMode(driver, type);
-                    if (mode == PAL_DISPATCH_MODE_NONE) {
-                        break;
-                    }
+                type = PAL_EVENT_TYPE_KEYCHAR;
+                mode = palGetEventDispatchMode(driver, type);
+                if (mode == PAL_DISPATCH_MODE_NONE) {
+                    break;
+                }
 
-                    int status = 0;
-                    char buffer[32];
-                    KeySym lookupSym = 0;
-                    int len = g_X11.utf8LookupString(
-                        data->ic,
-                        &event.xkey,
-                        buffer,
-                        sizeof(buffer),
-                        &lookupSym,
-                        &status);
+                int status = 0;
+                char buffer[32];
+                KeySym lookupSym = 0;
+                int len = g_X11.utf8LookupString(data->ic, &event.xkey, buffer, sizeof(buffer), &lookupSym, &status);
 
-                    uint32_t codepoint = 0;
-                    if (status == XLookupChars || status == XLookupBoth) {
-                        unsigned char ch = (unsigned char)buffer[0];
-                        if (ch < 0x80) {
-                            codepoint = ch;
-                        } else if ((ch >> 5) == 0x6 && len >= 2) {
-                            codepoint = (((uint32_t)ch & 0x1Fu) << 6) | ((uint32_t)buffer[1] & 0x3Fu);
+                uint32_t codepoint = 0;
+                if (status == XLookupChars || status == XLookupBoth) {
+                    unsigned char ch = (unsigned char)buffer[0];
+                    if (ch < 0x80) {
+                        codepoint = ch;
+                    } else if ((ch >> 5) == 0x6 && len >= 2) {
+                        codepoint = (((uint32_t)ch & 0x1Fu) << 6) | ((uint32_t)buffer[1] & 0x3Fu);
 
-                        } else if ((ch >> 4) == 0xE && len >= 3) {
-                            // clang-format off
+                    } else if ((ch >> 4) == 0xE && len >= 3) {
+                        // clang-format off
                             codepoint = (((uint32_t)ch & 0x0Fu) << 12)       |
                                         (((uint32_t)buffer[1] & 0x3Fu) << 6) |
                                         ((uint32_t)buffer[2] & 0x3Fu);
-                            // clang-format on
+                        // clang-format on
 
-                        } else if ((ch >> 3) == 0x1E && len >= 4) {
-                            // clang-format off
+                    } else if ((ch >> 3) == 0x1E && len >= 4) {
+                        // clang-format off
                             codepoint = (((uint32_t)ch & 0x07u) << 18)        |
                                         (((uint32_t)buffer[1] & 0x3Fu) << 12) |
                                         (((uint32_t)buffer[2] & 0x3Fu) << 6)  |
                                         ((uint32_t)buffer[3] & 0x3Fu);
-                            // clang-format on
-                        }
+                        // clang-format on
+                    }
 
-                        if (codepoint > 0) {
-                            PalEvent outEvent = {0};
-                            outEvent.type = type;
-                            outEvent.data = codepoint;
-                            outEvent.data2 = palPackPointer(window);
-                            palPushEvent(driver, &outEvent);
-                        }
+                    if (codepoint > 0) {
+                        PalEvent outEvent = {0};
+                        outEvent.type = type;
+                        outEvent.data = codepoint;
+                        outEvent.data2 = palPackPointer(window);
+                        palPushEvent(driver, &outEvent);
                     }
                 }
+            }
 #endif // PAL_HAS_EVENT_MODULE
 
-                break;
-            }
+            break;
         }
-    }
+        }
+        }
 
-    g_X11.flush(g_X11.display);
-}
+        g_X11.flush(g_X11.display);
+    }
 
 #endif // PAL_HAS_X11_BACKEND

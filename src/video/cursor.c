@@ -20,25 +20,24 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/video/cursor.h"
+#include "platform.h"
 
 PalResult PAL_CALL palCreateCursor(
     const PalCursorCreateInfo* info,
     PalCursor** cursor)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!info || !cursor || !info->pixels || info->width == 0 || info->height == 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->xHotspot < 0 || info->yHotspot < 0 || (uint32_t)info->xHotspot >= info->width ||
+        (uint32_t)info->yHotspot >= info->height) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->createCursor(info, cursor);
@@ -49,17 +48,11 @@ PalResult PAL_CALL palCreateCursorFrom(
     PalCursor** cursor)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!cursor || type >= PAL_CURSOR_TYPE_COUNT) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->createCursorFrom(type, cursor);
