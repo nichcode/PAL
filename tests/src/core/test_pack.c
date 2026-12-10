@@ -1,5 +1,9 @@
 #include "pal2/core/log.h"
 #include "pal2/core/pack.h"
+#include <float.h>
+#include <limits.h>
+#include <math.h>
+#include <string.h>
 
 static PalBool testPackUint32(void)
 {
@@ -17,10 +21,27 @@ static PalBool testPackUint32(void)
         return PAL_FALSE;
     }
 
+    low = 0;
+    high = 0;
     palUnpackUint32(packed, &low, nullptr);
     palUnpackUint32(packed, nullptr, &high);
+    palUnpackUint32(packed, nullptr, nullptr);
     if (low != expectedLow || high != expectedHigh) {
         palLog(nullptr, "Partial uint32 unpack failed");
+        return PAL_FALSE;
+    }
+
+    packed = palPackUint32(0u, UINT32_MAX);
+    palUnpackUint32(packed, &low, &high);
+    if (low != 0u || high != UINT32_MAX) {
+        palLog(nullptr, "Boundary uint32 unpack (0, UINT32_MAX) failed");
+        return PAL_FALSE;
+    }
+
+    packed = palPackUint32(UINT32_MAX, 0u);
+    palUnpackUint32(packed, &low, &high);
+    if (low != UINT32_MAX || high != 0u) {
+        palLog(nullptr, "Boundary uint32 unpack (UINT32_MAX, 0) failed");
         return PAL_FALSE;
     }
 
@@ -40,6 +61,30 @@ static PalBool testPackInt32(void)
 
     if (low != expectedLow || high != expectedHigh) {
         palLog(nullptr, "Unpacked int32 values do not match");
+        return PAL_FALSE;
+    }
+
+    low = 0;
+    high = 0;
+    palUnpackInt32(packed, &low, nullptr);
+    palUnpackInt32(packed, nullptr, &high);
+    palUnpackInt32(packed, nullptr, nullptr);
+    if (low != expectedLow || high != expectedHigh) {
+        palLog(nullptr, "Partial int32 unpack failed");
+        return PAL_FALSE;
+    }
+
+    packed = palPackInt32(INT32_MIN, INT32_MAX);
+    palUnpackInt32(packed, &low, &high);
+    if (low != INT32_MIN || high != INT32_MAX) {
+        palLog(nullptr, "Boundary int32 unpack (INT32_MIN, INT32_MAX) failed");
+        return PAL_FALSE;
+    }
+
+    packed = palPackInt32(-1, 0);
+    palUnpackInt32(packed, &low, &high);
+    if (low != -1 || high != 0) {
+        palLog(nullptr, "Sign-extension check (-1, 0) failed");
         return PAL_FALSE;
     }
 
@@ -64,6 +109,12 @@ static PalBool testPackPointer(void)
         return PAL_FALSE;
     }
 
+    void* maxPtr = (void*)(uintptr_t)UINTPTR_MAX;
+    if (palUnpackPointer(palPackPointer(maxPtr)) != maxPtr) {
+        palLog(nullptr, "Unpacked max pointer does not match");
+        return PAL_FALSE;
+    }
+
     return PAL_TRUE;
 }
 
@@ -80,6 +131,32 @@ static PalBool testPackFloat(void)
 
     if (low != expectedLow || high != expectedHigh) {
         palLog(nullptr, "Unpacked float values do not match");
+        return PAL_FALSE;
+    }
+
+    low = 0.0f;
+    high = 0.0f;
+    palUnpackFloat(packed, &low, nullptr);
+    palUnpackFloat(packed, nullptr, &high);
+    palUnpackFloat(packed, nullptr, nullptr);
+    if (low != expectedLow || high != expectedHigh) {
+        palLog(nullptr, "Partial float unpack failed");
+        return PAL_FALSE;
+    }
+
+    float negZero = -0.0f;
+    float posZero = 0.0f;
+    packed = palPackFloat(negZero, posZero);
+    palUnpackFloat(packed, &low, &high);
+    if (memcmp(&low, &negZero, sizeof(float)) != 0 || memcmp(&high, &posZero, sizeof(float)) != 0) {
+        palLog(nullptr, "Float -0.0f / +0.0f sign bit preservation failed");
+        return PAL_FALSE;
+    }
+
+    packed = palPackFloat(-INFINITY, NAN);
+    palUnpackFloat(packed, &low, &high);
+    if (!isinf(low) || low > 0.0f || !isnan(high)) {
+        palLog(nullptr, "Float INFINITY / NAN unpack failed");
         return PAL_FALSE;
     }
 

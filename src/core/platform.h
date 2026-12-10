@@ -66,7 +66,7 @@ typedef struct LogTLSData
  * the actual TLS handle to the implementation.
  *
  * Additional rules:
- * - Must be idempotent and thread-safe.
+ * - Must be thread-safe.
  * - A platform with native TLS destructors must register a destructor that frees
  *   the `LogTLSData` stored via `platformSetLogTLSData()` with `palFree(nullptr, data)`
  *   when a thread exits.
@@ -131,12 +131,7 @@ uint64_t platformGetPerformanceFrequency(void);
  * Library
  * ========================================================================= */
 
-/**
- * This function has the same semantics and rules as palLoadLibrary().
- *
- * Additional rules:
- * - `path` may be `nullptr` or empty.
- */
+/** This function has the same semantics and rules as palLoadLibrary(). */
 PalLibrary* platformLoadLibrary(const char* path);
 
 /** This function has the same semantics and rules as palGetSymbol(). */

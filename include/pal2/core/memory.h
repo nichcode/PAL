@@ -32,8 +32,8 @@
  *
  * The callback must allocate at least `size` bytes with the requested `alignment`
  * and return a pointer to the allocated memory. If allocation fails, the
- * callback must return `nullptr`. If the requested alignment is `0`,
- * the callback must use an implementation-defined default.
+ * callback must return `nullptr`. The requested alignment must be a power of two,
+ * or `0` to use an implementation-defined default.
  *
  * The callback may initialize the allocated memory. The behavior of a zero-size
  * allocation is implementation-defined. The requested alignment must be a

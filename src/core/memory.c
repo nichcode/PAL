@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "shared.h"
 #include "pal2/core/memory.h"
+#include "shared.h"
 #include <stdlib.h>
 
 void* PAL_CALL palAllocate(
@@ -29,18 +29,21 @@ void* PAL_CALL palAllocate(
     size_t size,
     size_t alignment)
 {
-    size_t align = alignment;
-    if (align == 0) {
-        /** The implementation-defined default for the default allocator. */
-        align = 16;
-    }
-
-    if ((align & (align - 1)) != 0) {
+    if (alignment != 0 && (alignment & (alignment - 1)) != 0) {
         return nullptr;
     }
 
     if (allocator) {
-        return allocator->allocate(allocator->userData, size, align);
+        if (!allocator->allocate) {
+            return nullptr;
+        }
+        return allocator->allocate(allocator->userData, size, alignment);
+    }
+
+    size_t align = alignment;
+    if (align == 0) {
+        /** The implementation-defined default for the default allocator. */
+        align = 16;
     }
 
     if (size == 0) {
@@ -79,6 +82,10 @@ void PAL_CALL palFree(
     }
 
     if (allocator) {
+        if (!allocator->free) {
+            return;
+        }
+
         allocator->free(allocator->userData, ptr);
     } else {
         free(((void**)ptr)[-1]);

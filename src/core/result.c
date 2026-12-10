@@ -131,8 +131,16 @@ void PAL_CALL palFormatResult(
     size_t bufferSize,
     char* buffer)
 {
-    ASSERT(buffer != nullptr, "buffer parameter is null");
-    ASSERT(bufferSize != 0, "bufferSize parameter is 0");
+    if (!buffer || bufferSize == 0) {
+        return;
+    }
+
+    PalResultCode code = palGetResultCode(result);
+    PalResultSource source = palGetResultSource(result);
+    if (code >= PAL_RESULT_CODE_COUNT || source >= PAL_RESULT_SOURCE_COUNT) {
+        buffer[0] = '\0';
+        return;
+    }
 
     const char* baseString = resultCodeToString(result);
     const char* sourceString = resultSourceToString(result);

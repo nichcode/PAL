@@ -1,5 +1,6 @@
 #include "pal2/core/log.h"
 #include "pal2/core/result.h"
+#include <limits.h>
 #include <string.h>
 
 #define MAX_RESULTS 4
@@ -37,6 +38,56 @@ static PalBool testMakeAndUnpackResult(void)
             palLog(nullptr, "Result values do not match");
             return PAL_FALSE;
         }
+    }
+
+    PalResult maxResult = palMakeResult(UINT16_MAX, UINT16_MAX, UINT32_MAX);
+    if (palGetResultCode(maxResult) != UINT16_MAX || palGetResultSource(maxResult) != UINT16_MAX ||
+        palGetResultNativeCode(maxResult) != UINT32_MAX) {
+        palLog(nullptr, "Max boundary bitfield unpack failed");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool testFormatInvalidAndEdgeInputs(void)
+{
+    PalResult validResult = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+
+    palFormatResult(validResult, 256, nullptr);
+
+    char untouched = 'Z';
+    palFormatResult(validResult, 0, &untouched);
+    if (untouched != 'Z') {
+        palLog(nullptr, "palFormatResult wrote past bufferSize 0");
+        return PAL_FALSE;
+    }
+
+    /* bufferSize == 1 must write only the null terminator */
+    char tinyBuffer[1] = {'X'};
+    palFormatResult(validResult, sizeof(tinyBuffer), tinyBuffer);
+    if (tinyBuffer[0] != '\0') {
+        palLog(nullptr, "palFormatResult failed to null-terminate buffer of size 1");
+        return PAL_FALSE;
+    }
+
+    /* Out-of-bounds enum values must produce an empty string, not crash */
+    PalResult invalidEnumResult = palMakeResult(PAL_RESULT_CODE_COUNT, PAL_RESULT_SOURCE_COUNT, 0);
+    char buffer[256];
+    memset(buffer, 'X', sizeof(buffer));
+
+    palFormatResult(invalidEnumResult, sizeof(buffer), buffer);
+    if (buffer[0] != '\0') {
+        palLog(nullptr, "Expected empty string for out-of-range result code/source");
+        return PAL_FALSE;
+    }
+
+    /* PAL_RESULT_SUCCESS must still write a valid null-terminated string */
+    memset(buffer, 'X', sizeof(buffer));
+    palFormatResult(PAL_RESULT_SUCCESS, sizeof(buffer), buffer);
+    if (memchr(buffer, '\0', sizeof(buffer)) == nullptr) {
+        palLog(nullptr, "PAL_RESULT_SUCCESS output was not null-terminated");
+        return PAL_FALSE;
     }
 
     return PAL_TRUE;
@@ -127,6 +178,10 @@ int main(void)
     palLog(nullptr, "Running result test...");
 
     if (!testMakeAndUnpackResult()) {
+        return -1;
+    }
+
+    if (!testFormatInvalidAndEdgeInputs()) {
         return -1;
     }
 

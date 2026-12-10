@@ -24,6 +24,7 @@
 
 #include "core/platform.h"
 #include "pal2/core/result.h"
+#include <errno.h>
 #include <string.h>
 
 #if PLATFORM_POSIX
@@ -64,7 +65,7 @@ void platformFormatResult(
     if (copyLen >= bufferSize) {
         copyLen = bufferSize - 1;
     }
-    
+
     memcpy(buffer, msg, copyLen);
     buffer[copyLen] = '\0';
 }

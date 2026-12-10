@@ -20,20 +20,25 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
 #include "pal2/core/library.h"
+#include "platform.h"
 
 PalLibrary* PAL_CALL palLoadLibrary(const char* path)
 {
+    if (!path || path[0] == '\0') {
+        return nullptr;
+    }
+
     return platformLoadLibrary(path);
 }
 
 PalLibrarySymbol PAL_CALL palGetSymbol(
-    PalLibrary* library, 
+    PalLibrary* library,
     const char* name)
 {
-    ASSERT(library != nullptr, "The specified library is null");
-    ASSERT(name != nullptr, "The specified symbol is null");
+    if (!library || !name || name[0] == '\0') {
+        return nullptr;
+    }
 
     return platformGetSymbol(library, name);
 }
@@ -42,15 +47,18 @@ void* PAL_CALL palGetGlobal(
     PalLibrary* library,
     const char* name)
 {
-    ASSERT(library != nullptr, "The specified library is null");
-    ASSERT(name != nullptr, "The specified global is null");
+    if (!library || !name || name[0] == '\0') {
+        return nullptr;
+    }
 
     return platformGetGlobal(library, name);
 }
 
 void PAL_CALL palFreeLibrary(PalLibrary* library)
 {
-    ASSERT(library != nullptr, "The specified library is null");
-    
+    if (!library) {
+        return;
+    }
+
     platformFreeLibrary(library);
 }

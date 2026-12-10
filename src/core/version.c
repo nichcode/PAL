@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "shared.h"
 #include "pal2/core/version.h"
+#include "shared.h"
 
 #define VERSION_MAJOR 2
 #define VERSION_MINOR 2
@@ -30,7 +30,9 @@
 
 void PAL_CALL palGetVersion(PalVersion* version)
 {
-    ASSERT(version != nullptr, "version parameter is null");
+    if (!version) {
+        return;
+    }
 
     version->major = VERSION_MAJOR;
     version->minor = VERSION_MINOR;

@@ -1,9 +1,11 @@
 #include "pal2/core/log.h"
 #include "pal2/core/memory.h"
+#include <string.h>
 
 typedef struct AllocatorContext {
     uint32_t allocations;
     uint32_t deallocations;
+    PalBool receivedNullFree;
 } AllocatorContext;
 
 static void* PAL_CALL allocateFunction(
@@ -25,10 +27,44 @@ static void PAL_CALL freeFunction(
     void* userData,
     void* ptr)
 {
-    palFree(nullptr, ptr);
-
     AllocatorContext* context = userData;
+    if (!ptr) {
+        context->receivedNullFree = PAL_TRUE;
+        return;
+    }
+
+    palFree(nullptr, ptr);
     context->deallocations++;
+}
+
+static PalBool testInvalidInputs(void)
+{
+    /* non-power-of-two alignments must fail */
+    if (palAllocate(nullptr, 64, 3) != nullptr) {
+        palLog(nullptr, "Expected nullptr for non-power-of-two alignment (3)");
+        return PAL_FALSE;
+    }
+
+    if (palAllocate(nullptr, 64, 6) != nullptr) {
+        palLog(nullptr, "Expected nullptr for non-power-of-two alignment (6)");
+        return PAL_FALSE;
+    }
+
+    /* allocator with null function pointers must not crash */
+    PalAllocator brokenAllocator = {0};
+    if (palAllocate(&brokenAllocator, 64, 8) != nullptr) {
+        palLog(nullptr, "Expected nullptr when allocator.allocate is nullptr");
+        return PAL_FALSE;
+    }
+
+    int dummy = 0;
+    palFree(&brokenAllocator, &dummy);
+
+    /* zero-size allocation is implementation-defined, but must not crash */
+    void* zeroPtr = palAllocate(nullptr, 0, 0);
+    palFree(nullptr, zeroPtr);
+
+    return PAL_TRUE;
 }
 
 static PalBool testDefaultAllocator(void)
@@ -36,25 +72,37 @@ static PalBool testDefaultAllocator(void)
     uint32_t* ptr1 = palAllocate(nullptr, sizeof(uint32_t), 0);
     uint64_t* ptr2 = palAllocate(nullptr, sizeof(uint64_t), 8);
 
-    if (!ptr1 || !ptr2) {
+    /* sub-pointer alignments (1, 2) must succeed */
+    uint8_t* ptr3 = palAllocate(nullptr, 16, 1);
+    uint16_t* ptr4 = palAllocate(nullptr, 16, 2);
+
+    if (!ptr1 || !ptr2 || !ptr3 || !ptr4) {
         palLog(nullptr, "Failed to allocate memory with default allocator");
         palFree(nullptr, ptr1);
         palFree(nullptr, ptr2);
+        palFree(nullptr, ptr3);
+        palFree(nullptr, ptr4);
         return PAL_FALSE;
     }
 
-    if (((uintptr_t)ptr2 % 8) != 0) {
-        palLog(nullptr, "Default allocator failed 8-byte alignment");
+    if (((uintptr_t)ptr2 % 8) != 0 || ((uintptr_t)ptr4 % 2) != 0) {
+        palLog(nullptr, "Default allocator failed alignment check");
         palFree(nullptr, ptr1);
         palFree(nullptr, ptr2);
+        palFree(nullptr, ptr3);
+        palFree(nullptr, ptr4);
         return PAL_FALSE;
     }
 
     *ptr1 = 100000;
     *ptr2 = 500000000;
+    *ptr3 = 255;
+    *ptr4 = 65535;
 
     palFree(nullptr, ptr1);
     palFree(nullptr, ptr2);
+    palFree(nullptr, ptr3);
+    palFree(nullptr, ptr4);
 
     return PAL_TRUE;
 }
@@ -62,7 +110,8 @@ static PalBool testDefaultAllocator(void)
 static PalBool testOverAlignedAllocation(void)
 {
     const size_t alignment = 64;
-    void* ptr = palAllocate(nullptr, 256, alignment);
+    const size_t size = 256;
+    void* ptr = palAllocate(nullptr, size, alignment);
 
     if (!ptr) {
         palLog(nullptr, "Failed to allocate 64-byte aligned memory");
@@ -74,6 +123,9 @@ static PalBool testOverAlignedAllocation(void)
         palFree(nullptr, ptr);
         return PAL_FALSE;
     }
+
+    /* verify the full requested byte range is writable */
+    memset(ptr, 0xAB, size);
 
     palFree(nullptr, ptr);
     return PAL_TRUE;
@@ -118,7 +170,14 @@ static PalBool testCustomAllocator(void)
 
     palFree(&allocator, ptr1);
     palFree(&allocator, ptr2);
+
+    /* palFree must return silently on nullptr without invoking allocator.free */
     palFree(&allocator, nullptr);
+
+    if (context.receivedNullFree) {
+        palLog(nullptr, "palFree forwarded nullptr to custom allocator free callback");
+        return PAL_FALSE;
+    }
 
     if (context.allocations != 2 || context.deallocations != 2) {
         palLog(nullptr, "Custom allocator counts do not match");
@@ -131,6 +190,10 @@ static PalBool testCustomAllocator(void)
 int main(void)
 {
     palLog(nullptr, "Running memory test...");
+
+    if (!testInvalidInputs()) {
+        return -1;
+    }
 
     if (!testDefaultAllocator()) {
         return -1;

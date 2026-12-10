@@ -35,6 +35,10 @@ void PAL_CALL palLog(
         return;
     }
 
+    if (logger && !logger->callback) {
+        return;
+    }
+
     platformCreateLogTLS();
 
     LogTLSData* data = platformGetLogTLSData();
@@ -50,22 +54,30 @@ void PAL_CALL palLog(
         }
     }
 
-    if (data->isLogging) {
-        return;
-    }
+    if (logger) {
+        if (data->isLogging) {
+            return;
+        }
 
-    va_list argPtr;
-    va_start(argPtr, fmt);
-    formatMsgArgs(fmt, argPtr, data->tmp, PAL_LOG_MSG_SIZE);
-    va_end(argPtr);
+        va_list argPtr;
+        va_start(argPtr, fmt);
+        formatMsgArgs(fmt, argPtr, data->tmp, PAL_LOG_MSG_SIZE);
+        va_end(argPtr);
 
-    if (logger && logger->callback) {
         data->isLogging = PAL_TRUE;
         logger->callback(logger->userData, data->tmp);
         data->isLogging = PAL_FALSE;
-        
+
     } else {
-        (void)fprintf(stdout, "%s\n", data->tmp);
+        char fallbackBuf[PAL_LOG_MSG_SIZE];
+        char* outBuf = data->isLogging ? fallbackBuf : data->tmp;
+
+        va_list argPtr;
+        va_start(argPtr, fmt);
+        formatMsgArgs(fmt, argPtr, outBuf, PAL_LOG_MSG_SIZE);
+        va_end(argPtr);
+
+        (void)fprintf(stdout, "%s\n", outBuf);
         (void)fflush(stdout);
     }
 }
