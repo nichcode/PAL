@@ -293,14 +293,49 @@ void platformGetThreadName(
         return;
     }
 
-    int len = WideCharToMultiByte(CP_UTF8, 0, tmp, -1, nullptr, 0, nullptr, nullptr);
-    if (len > 0) {
+    int totalLen = WideCharToMultiByte(CP_UTF8, 0, tmp, -1, nullptr, 0, nullptr, nullptr);
+    if (totalLen > 0) {
         if (size) {
-            *size = (size_t)len;
+            *size = (size_t)totalLen;
         }
-        if (buffer && bufferSize > 0) {
-            WideCharToMultiByte(CP_UTF8, 0, tmp, -1, buffer, (int)bufferSize, nullptr, nullptr);
-            buffer[bufferSize - 1] = '\0';
+        if (buffer && bufferSize > 1) {
+            int wideLen = 0;
+            while (tmp[wideLen] != L'\0') {
+                wideLen++;
+            }
+
+            while (wideLen > 0) {
+                int written = WideCharToMultiByte(
+                    CP_UTF8,
+                    0,
+                    tmp,
+                    wideLen,
+                    buffer,
+                    (int)bufferSize - 1,
+                    nullptr,
+                    nullptr);
+
+                if (written > 0) {
+                    buffer[written] = '\0';
+                    break;
+                }
+
+                if (GetLastError() != ERROR_INSUFFICIENT_BUFFER) {
+                    buffer[0] = '\0';
+                    break;
+                }
+
+                if (wideLen >= 2 && tmp[wideLen - 1] >= 0xDC00 && tmp[wideLen - 1] <= 0xDFFF &&
+                    tmp[wideLen - 2] >= 0xD800 && tmp[wideLen - 2] <= 0xDBFF) {
+                    wideLen -= 2;
+                } else {
+                    wideLen -= 1;
+                }
+            }
+
+            if (wideLen == 0) {
+                buffer[0] = '\0';
+            }
         }
     }
 
@@ -339,6 +374,13 @@ PalResult platformSetThreadAffinity(
     PalThread* thread,
     uint64_t mask)
 {
+    DWORD_PTR processMask = 0;
+    DWORD_PTR systemMask = 0;
+    if (!GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) ||
+        (processMask & (DWORD_PTR)mask) == 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     ThreadData* data = (ThreadData*)thread;
     if (!SetThreadAffinityMask(data->handle, (DWORD_PTR)mask)) {
         return makeResult(GetLastError());
@@ -356,9 +398,7 @@ PalResult platformSetThreadName(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    SetThreadDescriptionFn setThreadDesc = (SetThreadDescriptionFn)palGetSymbol(
-        kernel32, 
-        "SetThreadDescription");
+    SetThreadDescriptionFn setThreadDesc = (SetThreadDescriptionFn)palGetSymbol(kernel32, "SetThreadDescription");
 
     if (!setThreadDesc) {
         palFreeLibrary(kernel32);
@@ -368,7 +408,7 @@ PalResult platformSetThreadName(
     wchar_t buffer[128] = {0};
     MultiByteToWideChar(CP_UTF8, 0, name, -1, buffer, 127);
     ThreadData* data = (ThreadData*)thread;
-    
+
     HRESULT hr = setThreadDesc(data->handle, buffer);
     palFreeLibrary(kernel32);
 

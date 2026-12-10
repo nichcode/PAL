@@ -1,7 +1,6 @@
-
 /**
  * @file tls.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -41,8 +40,9 @@ typedef uint32_t PalTLSId;
  * @typedef PaTlsDestructorFn
  * @brief Thread-local storage destructor function.
  *
- * The function is called when the TLS is destroyed and the value associated
- * with it is not `nullptr`.
+ * Called when a thread exits and the value associated with the TLS slot on
+ * that thread is not `nullptr`. Some platforms (such as Windows) may also
+ * invoke the destructor for live slots when @ref palDestroyTLS() is called.
  *
  * `userData` is the value set with @ref palSetTLS() and is owned by the application;
  * PAL does not free it.
@@ -57,7 +57,7 @@ typedef uint32_t PalTLSId;
  * @since Added in version 2.0
  * @ingroup pal_thread
  */
-typedef void (PAL_CALL* PaTlsDestructorFn)(void* userData);
+typedef void(PAL_CALL* PaTlsDestructorFn)(void* userData);
 
 /**
  * @brief Creates a TLS.
@@ -65,8 +65,8 @@ typedef void (PAL_CALL* PaTlsDestructorFn)(void* userData);
  * The created TLS must be destroyed using @ref palDestroyTLS().
  *
  * The TLS handle can be shared by multiple threads, each of which has its own
- * value associated with it. The destructor is called when @ref palDestroyTLS()
- * is called and the TLS has a non-`nullptr` value associated with it.
+ * value associated with it. The destructor runs on thread exit when the
+ * exiting thread has a non-`nullptr` value stored in the slot.
  *
  * @param[in] destructor TLS destructor function, or `nullptr` for no destructor.
  * @return The created TLS on success or `0` on failure.
@@ -83,8 +83,9 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
 /**
  * @brief Destroys the TLS.
  *
- * The destructor passed to @ref palCreateTLS() is called if the TLS has a non-`nullptr`
- * value associated with it.
+ * Destroying a TLS slot while other threads still read or write it is
+ * undefined behavior. Do not rely on `palDestroyTLS()` to run destructors
+ * across platforms.
  *
  * @param[in] tls TLS to destroy.
  *
@@ -98,28 +99,14 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
 PAL_API void PAL_CALL palDestroyTLS(PalTLSId tls);
 
 /**
- * @brief Gets the value associated with the TLS on the calling thread.
- *
- * @param[in] tls TLS to get the value of.
- * @return Pointer to the value on success or `nullptr` if no value was set or
- *         on failure.
- *
- * @thread-safety Thread safe.
- *
- * @since Added in version 2.0
- * @ingroup pal_thread
- *
- * @sa palSetTLS
- */
-PAL_API void* PAL_CALL palGetTLS(PalTLSId tls);
-
-/**
  * @brief Sets the TLS value on the calling thread.
  *
  * @param[in] tls TLS to set the value of.
  * @param[in] data Pointer to the value to set, or `nullptr` for no value.
  *
- * @thread-safety `tls` must be externally synchronized.
+ * @thread-safety Thread safe with respect to other threads calling
+ *                @ref palGetTLS() or @ref palSetTLS(); must not race with
+ *                @ref palDestroyTLS().
  *
  * @since Added in version 2.0
  * @ingroup pal_thread

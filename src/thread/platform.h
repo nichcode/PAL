@@ -23,11 +23,11 @@
 #ifndef THREAD_PLATFORM_H
 #define THREAD_PLATFORM_H
 
-#include "shared.h"
-#include "pal2/thread/thread.h"
 #include "pal2/thread/condvar.h"
 #include "pal2/thread/mutex.h"
+#include "pal2/thread/thread.h"
 #include "pal2/thread/tls.h"
+#include "shared.h"
 
 /**
  * Platform contract for the thread module.
@@ -44,7 +44,6 @@
  *   object state, or platform limits.
  */
 
-
 /* =========================================================================
  * Thread
  * ========================================================================= */
@@ -53,7 +52,7 @@
  * This function has the same semantics and rules as palCreateThread().
  *
  * Additional rules:
- * - `info->allocator`, `info->arg`, and `info->name` may be `nullptr`.
+ * - `info->allocator` and `info->arg` may be `nullptr`.
  * - Must validate `info->stackSize` against platform limits when non-zero.
  * - The value returned by the entry function must be kept so
  *   `platformJoinThread()` can return it.
@@ -67,8 +66,8 @@ PalResult platformCreateThread(
  *
  * Additional rules:
  * - `retval` may be `nullptr`.
- * - Must validate that `thread` is joinable (not detached, already joined,
- *   or the calling thread).
+ * - Detached or already-joined handles are caller undefined behavior.
+ * - Map non-joinable or self-join OS errors to `PAL_RESULT_CODE_INVALID_HANDLE`.
  * - On success the platform releases the native thread resources.
  */
 PalResult platformJoinThread(
@@ -99,7 +98,8 @@ void platformYield(void);
  * This function has the same semantics and rules as palGetCurrentThread().
  *
  * Additional rules:
- * - The returned handle must be valid and one that other threads can use.
+ * - May return `nullptr` on threads not created by `platformCreateThread()`.
+ * - When non-null, the returned handle must be valid and usable by other threads.
  */
 PalThread* platformGetCurrentThread(void);
 
@@ -118,6 +118,8 @@ uint64_t platformGetThreadAffinity(PalThread* thread);
  * Additional rules:
  * - `buffer` may be `nullptr`.
  * - `size` may be `nullptr` when `buffer` is not `nullptr`.
+ * - `size` includes the trailing null terminator (`0` if unavailable).
+ * - `buffer` must always be null-terminated; text that does not fit is truncated.
  */
 void platformGetThreadName(
     PalThread* thread,
@@ -134,7 +136,8 @@ PalResult platformSetThreadPriority(
  * This function has the same semantics and rules as palSetThreadAffinity().
  *
  * Additional rules:
- * - Must validate that `mask` contains at least one valid CPU core on the system.
+ * - Must validate that `mask` contains at least one valid CPU core on the system
+ *   and return `PAL_RESULT_CODE_INVALID_ARGUMENT` otherwise.
  */
 PalResult platformSetThreadAffinity(
     PalThread* thread,
@@ -151,7 +154,6 @@ PalResult platformSetThreadName(
     PalThread* thread,
     const char* name);
 
-
 /* =========================================================================
  * Thread Local Storage (TLS)
  * ========================================================================= */
@@ -161,9 +163,8 @@ PalResult platformSetThreadName(
  *
  * Additional rules:
  * - `destructor` may be `nullptr`.
- * - A platform without native destructors must use an alternative that has them
- *   or any other way to avoid memory leaks.
- * - PalTLSId(0) is not a valid id.
+ * - Register `destructor` with native thread-exit teardown when supported.
+ * - `PalTLSId(0)` is not a valid id.
  */
 PalTLSId platformCreateTLS(PaTlsDestructorFn destructor);
 
@@ -183,14 +184,13 @@ void platformSetTLS(
     PalTLSId tls,
     void* data);
 
-
 /* =========================================================================
  * Mutex
  * ========================================================================= */
 
 /**
  * This function has the same semantics and rules as palCreateMutex().
- * 
+ *
  * Additional rules:
  * - `allocator` may be `nullptr` (use default allocator).
  * - The native mutex type may be recursive or not, the caller assumes non-recursive.
@@ -209,7 +209,6 @@ void platformLockMutex(PalMutex* mutex);
 
 /** This function has the same semantics and rules as palUnlockMutex(). */
 void platformUnlockMutex(PalMutex* mutex);
-
 
 /* =========================================================================
  * Condition Variable

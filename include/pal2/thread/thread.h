@@ -255,7 +255,10 @@ PAL_API void PAL_CALL palYield(void);
 /**
  * @brief Gets the currently executing thread.
  *
- * @return The current thread on success or `nullptr` on failure.
+ * May return `nullptr` on threads not created by @ref palCreateThread()
+ * (such as the main thread) on platforms that do not wrap external threads.
+ *
+ * @return The current thread on success or `nullptr` if unavailable.
  *
  * @thread-safety Thread safe.
  *

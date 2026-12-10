@@ -21,8 +21,8 @@
  */
 
 #define _GNU_SOURCE
-#include "thread/platform.h"
 #include "pal2/thread/thread.h"
+#include "thread/platform.h"
 
 #if PLATFORM_POSIX
 #include <errno.h>
@@ -49,19 +49,13 @@ PalResult platformCreateThread(
         pthread_attr_t attr;
         ret = pthread_attr_init(&attr);
         if (ret != 0) {
-            return palMakeResult(
-                PAL_RESULT_CODE_PLATFORM_FAILURE,
-                PAL_RESULT_SOURCE_POSIX,
-                (uint32_t)ret);
+            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
         }
 
         ret = pthread_attr_setstacksize(&attr, info->stackSize);
         if (ret != 0) {
             pthread_attr_destroy(&attr);
-            return palMakeResult(
-                PAL_RESULT_CODE_INVALID_ARGUMENT,
-                PAL_RESULT_SOURCE_POSIX,
-                (uint32_t)ret);
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
         }
 
         ret = pthread_create(&pthread, &attr, info->entry, info->arg);
@@ -69,10 +63,7 @@ PalResult platformCreateThread(
     }
 
     if (ret != 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     *thread = TO_PAL_HANDLE(PalThread, pthread);
@@ -86,10 +77,9 @@ PalResult platformJoinThread(
     pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
     int ret = pthread_join(pthread, retval);
     if (ret != 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        PalResultCode code = (ret == EDEADLK || ret == EINVAL) ? PAL_RESULT_CODE_INVALID_HANDLE
+                                                               : PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     return PAL_RESULT_SUCCESS;
@@ -233,50 +223,26 @@ PalResult platformSetThreadPriority(
     PalThreadPriority priority)
 {
     pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
+    int policy = SCHED_OTHER;
+    struct sched_param param = {0};
 
     switch (priority) {
-    case PAL_THREAD_PRIORITY_LOW: {
-        struct sched_param param = {0};
-        (void)pthread_setschedparam(pthread, SCHED_OTHER, &param);
-        if (pthread_equal(pthread, pthread_self())) {
-            if (setpriority(PRIO_PROCESS, 0, 10) != 0) {
-                return palMakeResult(
-                    PAL_RESULT_CODE_INVALID_OPERATION,
-                    PAL_RESULT_SOURCE_POSIX,
-                    (uint32_t)errno);
-            }
-        }
+    case PAL_THREAD_PRIORITY_LOW:
+    case PAL_THREAD_PRIORITY_NORMAL:
+        policy = SCHED_OTHER;
+        param.sched_priority = 0;
         break;
-    }
 
-    case PAL_THREAD_PRIORITY_NORMAL: {
-        struct sched_param param = {0};
-        int ret = pthread_setschedparam(pthread, SCHED_OTHER, &param);
-        if (ret != 0) {
-            return palMakeResult(
-                PAL_RESULT_CODE_INVALID_OPERATION,
-                PAL_RESULT_SOURCE_POSIX,
-                (uint32_t)ret);
-        }
-        if (pthread_equal(pthread, pthread_self())) {
-            (void)setpriority(PRIO_PROCESS, 0, 0);
-        }
-        break;
-    }
-
-    case PAL_THREAD_PRIORITY_HIGH: {
-        struct sched_param param = {0};
+    case PAL_THREAD_PRIORITY_HIGH:
+        policy = SCHED_FIFO;
         param.sched_priority = 10;
-
-        int ret = pthread_setschedparam(pthread, SCHED_FIFO, &param);
-        if (ret != 0) {
-            return palMakeResult(
-                PAL_RESULT_CODE_INVALID_OPERATION,
-                PAL_RESULT_SOURCE_POSIX,
-                (uint32_t)ret);
-        }
         break;
     }
+
+    int ret = pthread_setschedparam(pthread, policy, &param);
+    if (ret != 0) {
+        PalResultCode code = (ret == ESRCH) ? PAL_RESULT_CODE_INVALID_HANDLE : PAL_RESULT_CODE_PLATFORM_FAILURE;
+        return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     return PAL_RESULT_SUCCESS;
@@ -299,10 +265,8 @@ PalResult platformSetThreadAffinity(
     pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
     int ret = pthread_setaffinity_np(pthread, sizeof(cpuset), &cpuset);
     if (ret != 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_HANDLE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        PalResultCode code = (ret == EINVAL) ? PAL_RESULT_CODE_INVALID_ARGUMENT : PAL_RESULT_CODE_INVALID_HANDLE;
+        return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     return PAL_RESULT_SUCCESS;
@@ -329,10 +293,7 @@ PalResult platformSetThreadName(
     pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
     int ret = pthread_setname_np(pthread, truncated);
     if (ret != 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_HANDLE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     return PAL_RESULT_SUCCESS;
