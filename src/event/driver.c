@@ -101,9 +101,9 @@ void PAL_CALL palSetEventDispatchMode(
     PalEventType type,
     PalDispatchMode mode)
 {
-    ASSERT(eventDriver != nullptr, "The specified event driver is null");
-    ASSERT(type < PAL_EVENT_TYPE_COUNT, "Invalid event type");
-    ASSERT(mode < PAL_DISPATCH_MODE_COUNT, "Invalid dispatch mode");
+    if (!eventDriver || type >= PAL_EVENT_TYPE_COUNT || mode >= PAL_DISPATCH_MODE_COUNT) {
+        return;
+    }
 
     eventDriver->modes[type] = mode;
 }
@@ -112,8 +112,9 @@ PalDispatchMode PAL_CALL palGetEventDispatchMode(
     PalEventDriver* eventDriver,
     PalEventType type)
 {
-    ASSERT(eventDriver != nullptr, "The specified event driver is null");
-    ASSERT(type < PAL_EVENT_TYPE_COUNT, "Invalid event type");
+    if (!eventDriver || type >= PAL_EVENT_TYPE_COUNT) {
+        return PAL_DISPATCH_MODE_NONE;
+    }
 
     return eventDriver->modes[type];
 }
@@ -122,9 +123,9 @@ void PAL_CALL palPushEvent(
     PalEventDriver* eventDriver,
     const PalEvent* event)
 {
-    ASSERT(eventDriver != nullptr, "The specified event driver is null");
-    ASSERT(event != nullptr, "The specified event is null");
-    ASSERT(event->type < PAL_EVENT_TYPE_COUNT, "Invalid event type");
+    if (!eventDriver || !event || event->type >= PAL_EVENT_TYPE_COUNT) {
+        return;
+    }
 
     PalDispatchMode mode = eventDriver->modes[event->type];
     if (mode == PAL_DISPATCH_MODE_NONE) {
@@ -147,8 +148,9 @@ PalBool PAL_CALL palPollEvent(
     PalEventDriver* eventDriver,
     PalEvent* event)
 {
-    ASSERT(eventDriver != nullptr, "The specified event driver is null");
-    ASSERT(event != nullptr, "The specified event is null");
+    if (!eventDriver || !event) {
+        return PAL_FALSE;
+    }
 
     return eventDriver->queue->poll(eventDriver->queue->userData, event);
 }

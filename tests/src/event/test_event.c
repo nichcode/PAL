@@ -6,6 +6,37 @@ typedef struct EventContext {
     PalEvent lastEvent;
 } EventContext;
 
+typedef struct TestAllocatorContext {
+    uint32_t allocations;
+    uint32_t deallocations;
+} TestAllocatorContext;
+
+static void* PAL_CALL testAllocate(
+    void* userData,
+    size_t size,
+    size_t alignment)
+{
+    void* ptr = palAllocate(nullptr, size, alignment);
+    if (ptr) {
+        TestAllocatorContext* ctx = userData;
+        ctx->allocations++;
+    }
+    return ptr;
+}
+
+static void PAL_CALL testFree(
+    void* userData,
+    void* ptr)
+{
+    if (!ptr) {
+        return;
+    }
+
+    palFree(nullptr, ptr);
+    TestAllocatorContext* ctx = userData;
+    ctx->deallocations++;
+}
+
 static void PAL_CALL onEvent(
     void* userData,
     const PalEvent* event)
@@ -38,6 +69,94 @@ static PalBool PAL_CALL onCustomPoll(
     return PAL_TRUE;
 }
 
+static PalBool testInvalidInputs(void)
+{
+    PalEventDriver* driver = nullptr;
+    PalEventDriverCreateInfo createInfo = {0};
+
+    if (palGetResultCode(palCreateEventDriver(nullptr, &driver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when info is nullptr");
+        return PAL_FALSE;
+    }
+
+    if (palGetResultCode(palCreateEventDriver(&createInfo, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when eventDriver is nullptr");
+        return PAL_FALSE;
+    }
+
+    /* custom queue missing push or poll must fail */
+    PalEventQueue badQueue = {0};
+    badQueue.push = onCustomPush;
+    badQueue.poll = nullptr;
+    createInfo.queue = &badQueue;
+
+    if (palGetResultCode(palCreateEventDriver(&createInfo, &driver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when custom queue poll is nullptr");
+        return PAL_FALSE;
+    }
+
+    badQueue.push = nullptr;
+    badQueue.poll = onCustomPoll;
+    if (palGetResultCode(palCreateEventDriver(&createInfo, &driver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when custom queue push is nullptr");
+        return PAL_FALSE;
+    }
+
+    /* Null driver and out-of-bounds enum guards must safely no-op */
+    palDestroyEventDriver(nullptr);
+    palSetEventDispatchMode(nullptr, PAL_EVENT_TYPE_USER, PAL_DISPATCH_MODE_POLL);
+    if (palGetEventDispatchMode(nullptr, PAL_EVENT_TYPE_USER) != PAL_DISPATCH_MODE_NONE) {
+        palLog(nullptr, "Expected PAL_DISPATCH_MODE_NONE for nullptr driver");
+        return PAL_FALSE;
+    }
+
+    createInfo.queue = nullptr;
+    if (palCreateEventDriver(&createInfo, &driver) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create event driver for bounds check");
+        return PAL_FALSE;
+    }
+
+    /* All event types must initialize to PAL_DISPATCH_MODE_NONE */
+    for (uint32_t i = 0; i < PAL_EVENT_TYPE_COUNT; i++) {
+        if (palGetEventDispatchMode(driver, i) != PAL_DISPATCH_MODE_NONE) {
+            palLog(nullptr, "Event type did not default to PAL_DISPATCH_MODE_NONE");
+            palDestroyEventDriver(driver);
+            return PAL_FALSE;
+        }
+    }
+
+    /* Out-of-bounds type and mode must be safely ignored */
+    palSetEventDispatchMode(driver, PAL_EVENT_TYPE_COUNT, PAL_DISPATCH_MODE_POLL);
+    palSetEventDispatchMode(driver, PAL_EVENT_TYPE_USER, PAL_DISPATCH_MODE_COUNT);
+    if (palGetEventDispatchMode(driver, PAL_EVENT_TYPE_USER) != PAL_DISPATCH_MODE_NONE ||
+        palGetEventDispatchMode(driver, PAL_EVENT_TYPE_COUNT) != PAL_DISPATCH_MODE_NONE) {
+        palLog(nullptr, "Out-of-bounds dispatch mode or type was not ignored");
+        palDestroyEventDriver(driver);
+        return PAL_FALSE;
+    }
+
+    /* Callback mode with nullptr callback must discard safely without crashing */
+    palSetEventDispatchMode(driver, PAL_EVENT_TYPE_USER, PAL_DISPATCH_MODE_CALLBACK);
+    PalEvent event = {0};
+    event.type = PAL_EVENT_TYPE_USER;
+    palPushEvent(driver, &event);
+
+    /* Null/invalid push and poll guards */
+    palPushEvent(nullptr, &event);
+    palPushEvent(driver, nullptr);
+    event.type = PAL_EVENT_TYPE_COUNT;
+    palPushEvent(driver, &event);
+
+    if (palPollEvent(nullptr, &event) || palPollEvent(driver, nullptr)) {
+        palLog(nullptr, "Expected PAL_FALSE from palPollEvent with nullptr arguments");
+        palDestroyEventDriver(driver);
+        return PAL_FALSE;
+    }
+
+    palDestroyEventDriver(driver);
+    return PAL_TRUE;
+}
+
 static PalBool createDefaultEventQueue(
     EventContext* context,
     PalEventDriver** eventDriver)
@@ -59,7 +178,7 @@ static PalBool createDefaultEventQueue(
     return PAL_TRUE;
 }
 
-static PalBool pushCallback(void)
+static PalBool testPushCallback(void)
 {
     PalEventDriver* eventDriver = nullptr;
     EventContext context = {0};
@@ -91,9 +210,15 @@ static PalBool pushCallback(void)
         event.type = i % PAL_EVENT_TYPE_COUNT;
         event.data = 1;
         event.data2 = 2;
-        event.userId = 0;
+        event.userId = 77;
 
         palPushEvent(eventDriver, &event);
+    }
+
+    if (context.lastEvent.data != 1 || context.lastEvent.data2 != 2 || context.lastEvent.userId != 77) {
+        palLog(nullptr, "Callback event payload mismatch");
+        palDestroyEventDriver(eventDriver);
+        return PAL_FALSE;
     }
 
     palDestroyEventDriver(eventDriver);
@@ -105,7 +230,7 @@ static PalBool pushCallback(void)
     return PAL_TRUE;
 }
 
-static PalBool pushPoll(void)
+static PalBool testPushPoll(void)
 {
     PalEventDriver* eventDriver = nullptr;
     EventContext context = {0};
@@ -123,7 +248,7 @@ static PalBool pushPoll(void)
         event.type = i % PAL_EVENT_TYPE_COUNT;
         event.data = i;
         event.data2 = 2;
-        event.userId = 0;
+        event.userId = 88;
 
         palPushEvent(eventDriver, &event);
     }
@@ -131,8 +256,8 @@ static PalBool pushPoll(void)
     PalEvent event = {0};
     uint64_t expectedFirstData = 1;
     while (palPollEvent(eventDriver, &event)) {
-        if (event.data != expectedFirstData++) {
-            palLog(nullptr, "Polled event order or overwrite mismatch");
+        if (event.data != expectedFirstData++ || event.data2 != 2 || event.userId != 88) {
+            palLog(nullptr, "Polled event order, payload, or overwrite mismatch");
             palDestroyEventDriver(eventDriver);
             return PAL_FALSE;
         }
@@ -148,8 +273,14 @@ static PalBool pushPoll(void)
     return PAL_TRUE;
 }
 
-static PalBool customQueue(void)
+static PalBool testCustomQueueAndAllocator(void)
 {
+    TestAllocatorContext allocCtx = {0};
+    PalAllocator allocator = {0};
+    allocator.allocate = testAllocate;
+    allocator.free = testFree;
+    allocator.userData = &allocCtx;
+
     EventContext context = {0};
     PalEventQueue queue = {0};
     queue.push = onCustomPush;
@@ -157,11 +288,12 @@ static PalBool customQueue(void)
     queue.userData = &context;
 
     PalEventDriverCreateInfo createInfo = {0};
+    createInfo.allocator = &allocator;
     createInfo.queue = &queue;
 
     PalEventDriver* eventDriver = nullptr;
     if (palCreateEventDriver(&createInfo, &eventDriver) != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to create event driver with custom queue");
+        palLog(nullptr, "Failed to create event driver with custom queue and allocator");
         return PAL_FALSE;
     }
 
@@ -180,6 +312,12 @@ static PalBool customQueue(void)
     }
 
     palDestroyEventDriver(eventDriver);
+
+    if (allocCtx.allocations == 0 || allocCtx.allocations != allocCtx.deallocations) {
+        palLog(nullptr, "Custom allocator allocations/deallocations mismatch");
+        return PAL_FALSE;
+    }
+
     return PAL_TRUE;
 }
 
@@ -187,15 +325,19 @@ int main(void)
 {
     palLog(nullptr, "Running event test...");
 
-    if (!pushCallback()) {
+    if (!testInvalidInputs()) {
         return -1;
     }
 
-    if (!pushPoll()) {
+    if (!testPushCallback()) {
         return -1;
     }
 
-    if (!customQueue()) {
+    if (!testPushPoll()) {
+        return -1;
+    }
+
+    if (!testCustomQueueAndAllocator()) {
         return -1;
     }
 

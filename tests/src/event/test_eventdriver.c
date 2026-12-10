@@ -1,15 +1,19 @@
-#include "pal2/event/driver.h"
 #include "pal2/core/log.h"
+#include "pal2/event/driver.h"
 #include <string.h>
 
 #define MAX_EVENTS 64
 
-typedef struct QueueData
-{
+typedef struct QueueData {
     uint32_t head;
     uint32_t tail;
     PalEvent data[MAX_EVENTS];
 } QueueData;
+
+typedef struct AllocatorContext {
+    uint32_t allocations;
+    uint32_t deallocations;
+} AllocatorContext;
 
 static void PAL_CALL eventPush(
     void* userData,
@@ -32,7 +36,33 @@ static PalBool PAL_CALL eventPoll(
     return PAL_TRUE;
 }
 
-static PalBool defaultQueue(void)
+static void* PAL_CALL customAllocate(
+    void* userData,
+    size_t size,
+    size_t alignment)
+{
+    void* ptr = palAllocate(nullptr, size, alignment);
+    if (ptr) {
+        AllocatorContext* ctx = userData;
+        ctx->allocations++;
+    }
+    return ptr;
+}
+
+static void PAL_CALL customFree(
+    void* userData,
+    void* ptr)
+{
+    if (!ptr) {
+        return;
+    }
+
+    palFree(nullptr, ptr);
+    AllocatorContext* ctx = userData;
+    ctx->deallocations++;
+}
+
+static PalBool testDefaultQueue(void)
 {
     PalEventDriverCreateInfo createInfo = {0};
 
@@ -47,7 +77,43 @@ static PalBool defaultQueue(void)
     return PAL_TRUE;
 }
 
-static PalBool customQueue(void)
+static PalBool testInvalidDriverCreation(void)
+{
+    PalEventDriver* eventDriver = nullptr;
+    PalEventDriverCreateInfo createInfo = {0};
+
+    if (palGetResultCode(palCreateEventDriver(nullptr, &eventDriver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when info is nullptr");
+        return PAL_FALSE;
+    }
+
+    if (palGetResultCode(palCreateEventDriver(&createInfo, nullptr)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when eventDriver is nullptr");
+        return PAL_FALSE;
+    }
+
+    PalEventQueue badQueue = {0};
+    badQueue.push = eventPush;
+    badQueue.poll = nullptr;
+    createInfo.queue = &badQueue;
+
+    if (palGetResultCode(palCreateEventDriver(&createInfo, &eventDriver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when custom queue poll is nullptr");
+        return PAL_FALSE;
+    }
+
+    badQueue.push = nullptr;
+    badQueue.poll = eventPoll;
+    if (palGetResultCode(palCreateEventDriver(&createInfo, &eventDriver)) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT when custom queue push is nullptr");
+        return PAL_FALSE;
+    }
+
+    palDestroyEventDriver(nullptr);
+    return PAL_TRUE;
+}
+
+static PalBool testCustomQueue(void)
 {
     PalEventQueue* queue = palAllocate(nullptr, sizeof(PalEventQueue), 0);
     if (!queue) {
@@ -62,6 +128,7 @@ static PalBool customQueue(void)
         return PAL_FALSE;
     }
 
+    memset(queue, 0, sizeof(PalEventQueue));
     memset(queueData, 0, sizeof(QueueData));
     queue->userData = queueData;
     queue->poll = eventPoll;
@@ -104,15 +171,72 @@ static PalBool customQueue(void)
     return ok;
 }
 
+static PalBool testCustomAllocatorDriver(void)
+{
+    AllocatorContext allocContext = {0};
+    PalAllocator allocator = {0};
+    allocator.allocate = customAllocate;
+    allocator.free = customFree;
+    allocator.userData = &allocContext;
+
+    PalEventDriverCreateInfo createInfo = {0};
+    createInfo.allocator = &allocator;
+
+    PalEventDriver* eventDriver = nullptr;
+    if (palCreateEventDriver(&createInfo, &eventDriver) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create event driver with custom allocator");
+        return PAL_FALSE;
+    }
+
+    palDestroyEventDriver(eventDriver);
+
+    if (allocContext.allocations != 2 || allocContext.deallocations != 2) {
+        palLog(nullptr, "Expected 2 allocations and 2 deallocations for default queue driver");
+        return PAL_FALSE;
+    }
+
+    allocContext.allocations = 0;
+    allocContext.deallocations = 0;
+
+    QueueData queueData = {0};
+    PalEventQueue queue = {0};
+    queue.push = eventPush;
+    queue.poll = eventPoll;
+    queue.userData = &queueData;
+
+    createInfo.queue = &queue;
+    if (palCreateEventDriver(&createInfo, &eventDriver) != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to create event driver with custom queue and allocator");
+        return PAL_FALSE;
+    }
+
+    palDestroyEventDriver(eventDriver);
+
+    if (allocContext.allocations != 1 || allocContext.deallocations != 1) {
+        palLog(nullptr, "Expected 1 allocation and 1 deallocation for custom queue driver");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 int main(void)
 {
     palLog(nullptr, "Running event driver test...");
 
-    if (!defaultQueue()) {
+    if (!testInvalidDriverCreation()) {
         return -1;
     }
 
-    if (!customQueue()) {
+    if (!testDefaultQueue()) {
+        return -1;
+    }
+
+    if (!testCustomQueue()) {
+        return -1;
+    }
+
+    if (!testCustomAllocatorDriver()) {
         return -1;
     }
 
