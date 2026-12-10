@@ -229,12 +229,12 @@ typedef void (*GetWindowMonitorFn)(
  *
  * Additional rules:
  * - `buffer` may be `nullptr`.
- * - `outSize` may be `nullptr` when `buffer` is not `nullptr`.
+ * - `size` may be `nullptr` when `buffer` is not `nullptr`.
  */
 typedef void (*GetWindowTitleFn)(
     PalWindow* window,
     size_t bufferSize,
-    size_t* outSize,
+    size_t* size,
     char* buffer);
 
 /** This function has the same semantics and rules as palGetWindowPos().

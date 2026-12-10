@@ -27,6 +27,10 @@
 
 #include "vtable1.h"
 
+/* =========================================================================
+ * Queue
+ * ========================================================================= */
+
 /**
  * @typedef CanQueueShareOwnershipFn
  * @brief Function pointer for @ref palCanQueueShareOwnership().
@@ -65,6 +69,10 @@ typedef PalBool(PAL_CALL* CanQueueUseUsageStateFn)(
 typedef PalBool(PAL_CALL* CanQueueUsePipelineStagesFn)(
     PalQueue* queue,
     PalPipelineStages stages);
+
+/* =========================================================================
+ * Commands
+ * ========================================================================= */
 
 /**
  * @typedef CmdImageOwnershipTransferFn

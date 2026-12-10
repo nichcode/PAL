@@ -2051,19 +2051,16 @@ typedef struct PalGraphicsBackendVtable1 {
     GetAdapterCapabilitiesFn getAdapterCapabilities;
     GetAdapterFeaturesFn getAdapterFeatures;
     GetHighestSupportedShaderTargetFn getHighestSupportedShaderTarget;
-
     CreateDeviceFn createDevice;
     DestroyDeviceFn destroyDevice;
     GetDeviceLostReasonFn getDeviceLostReason;
 
     AllocateMemoryFn allocateMemory;
     FreeMemoryFn freeMemory;
-
     CreateQueueFn createQueue;
     DestroyQueueFn destroyQueue;
     WaitQueueFn waitQueue;
     CanQueuePresentFn canQueuePresent;
-
     EnumerateFormatsFn enumerateFormats;
     IsFormatSupportedFn isFormatSupported;
     QueryFormatImageUsagesFn queryFormatImageUsages;
@@ -2078,11 +2075,9 @@ typedef struct PalGraphicsBackendVtable1 {
     WriteImageStagingFn writeImageStaging;
     CreateImageViewFn createImageView;
     DestroyImageViewFn destroyImageView;
-
     CreateSamplerFn createSampler;
     DestroySamplerFn destroySampler;
     QuerySamplerAnisotropyCapabilitiesFn querySamplerAnisotropyCapabilities;
-
     CreateShaderFn createShader;
     DestroyShaderFn destroyShader;
     QueryMeshShaderCapabilitiesFn queryMeshShaderCapabilities;
@@ -2097,7 +2092,6 @@ typedef struct PalGraphicsBackendVtable1 {
     WaitSemaphoreFn waitSemaphore;
     SignalSemaphoreFn signalSemaphore;
     GetSemaphoreValueFn getSemaphoreValue;
-
     CreateCommandPoolFn createCommandPool;
     DestroyCommandPoolFn destroyCommandPool;
     AllocateCommandBufferFn allocateCommandBuffer;
@@ -2163,7 +2157,6 @@ typedef struct PalGraphicsBackendVtable1 {
     AllocateDescriptorSetFn allocateDescriptorSet;
     UpdateDescriptorSetFn updateDescriptorSet;
     QueryDescriptorIndexingCapabilitiesFn queryDescriptorIndexingCapabilities;
-
     CreatePipelineLayoutFn createPipelineLayout;
     DestroyPipelineLayoutFn destroyPipelineLayout;
     CreateGraphicsPipelineFn createGraphicsPipeline;
@@ -2181,7 +2174,6 @@ typedef struct PalGraphicsBackendVtable1 {
     GetAccelerationStructureBuildSizeFn getAccelerationStructureBuildSize;
     ComputeInstanceStagingSizeFn computeInstanceStagingSize;
     WriteInstanceStagingFn writeInstanceStaging;
-
     CreateShaderBindingTableFn createShaderBindingTable;
     DestroyShaderBindingTableFn destroyShaderBindingTable;
     UpdateShaderBindingTableFn updateShaderBindingTable;
@@ -2189,7 +2181,6 @@ typedef struct PalGraphicsBackendVtable1 {
     CreateSurfaceFn createSurface;
     DestroySurfaceFn destroySurface;
     GetSurfaceCapabilitiesFn getSurfaceCapabilities;
-
     CreateSwapchainFn createSwapchain;
     DestroySwapchainFn destroySwapchain;
     GetSwapchainImageFn getSwapchainImage;
