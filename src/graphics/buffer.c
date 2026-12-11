@@ -36,7 +36,7 @@ PalResult PAL_CALL palCreateBuffer(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     PalBuffer* backendBuffer = nullptr;
     result = device->backend->vtbl1->createBuffer(device, info, &backendBuffer);
     if (result != PAL_RESULT_SUCCESS) {
@@ -95,7 +95,9 @@ PalResult PAL_CALL palMapBuffer(
 
 void PAL_CALL palUnmapBuffer(PalBuffer* buffer)
 {
-    ASSERT(buffer != nullptr, "buffer parameter is nullptr");
+    if (!buffer) {
+        return;
+    }
 
     buffer->backend->vtbl1->unmapBuffer(buffer);
 }

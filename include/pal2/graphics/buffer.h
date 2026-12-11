@@ -161,15 +161,15 @@ typedef struct PalBufferCreateInfo {
  *
  * The created buffer must be destroyed using @ref palDestroyBuffer().
  *
- * `PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * `PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS` must be supported and enabled by the device if
+ * `PAL_BUFFER_USAGE_DEVICE_ADDRESS` will be used. Otherwise behavior is undefined.
  *
  * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device if
- * `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE` or `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH`
+ * `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE`, `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH`,
  * or `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT` will be used.
  *
- * `PAL_BUFFER_USAGE_INDIRECT` must be supported and enabled by the device if the buffer will be
- * used as an indirect buffer.
+ * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` or `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported
+ * and enabled by the device if `PAL_BUFFER_USAGE_INDIRECT` will be used.
  *
  * @param[in] device Device that creates the buffer.
  * @param[in] info Pointer to a PalBufferCreateInfo struct that specifies parameters.
@@ -257,7 +257,7 @@ PAL_API PalResult PAL_CALL palBindBufferMemory(
  *
  * Only `PAL_MEMORY_TYPE_CPU_UPLOAD` and `PAL_MEMORY_TYPE_CPU_READBACK` can be mapped to
  * CPU visible space. Mapping `PAL_MEMORY_TYPE_GPU_ONLY` will fail and return
- * `PAL_RESULT_MEMORY_MAP_FAILED`.
+ * `PAL_RESULT_CODE_INVALID_OPERATION`.
  *
  * @param[in] buffer Pointer to buffer to map. Memory must be bound.
  * @param[in] offset Starting point within the buffer.

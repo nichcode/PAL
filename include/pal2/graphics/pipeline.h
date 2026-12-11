@@ -1,6 +1,6 @@
 /**
  * @file pipeline.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,15 +25,15 @@
 #ifndef PAL_GRAPHICS_PIPELINE_H
 #define PAL_GRAPHICS_PIPELINE_H
 
+#include "device.h"
+#include "format.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 #include "vertex.h"
-#include "format.h"
 
-#include "shader.h"
 #include "descriptor.h"
 #include "sampler.h"
+#include "shader.h"
 
 /**
  * @typedef PalPrimitiveTopology
@@ -266,10 +266,10 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL 0 /**< General group (raygen, miss or callable shader). */
+#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_GENERAL 0        /**< General group (raygen, miss or callable shader). */
 #define PAL_RAY_TRACING_SHADER_GROUP_TYPE_PROCEDURAL_HIT 1 /**< Procedural hit group (with an intersection shader). */
-#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT 2 /**< Triangles hit group. */
-#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_COUNT 3 /**< Number of ray tracing shader group types. */
+#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_TRIANGLES_HIT 2  /**< Triangles hit group. */
+#define PAL_RAY_TRACING_SHADER_GROUP_TYPE_COUNT 3          /**< Number of ray tracing shader group types. */
 /** @} */
 
 /**
@@ -277,13 +277,13 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST 0 /**< Separate triangles. */
+#define PAL_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST 0  /**< Separate triangles. */
 #define PAL_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP 1 /**< Connected triangle strip. */
-#define PAL_PRIMITIVE_TOPOLOGY_LINE_LIST 2 /**< Separate lines. */
-#define PAL_PRIMITIVE_TOPOLOGY_LINE_STRIP 3 /**< Connected line strip. */
-#define PAL_PRIMITIVE_TOPOLOGY_POINT_LIST 4 /**< Separate points. */
-#define PAL_PRIMITIVE_TOPOLOGY_PATCH 5 /**< Patch list for tessellation. */
-#define PAL_PRIMITIVE_TOPOLOGY_COUNT 6 /**< Number of primitive topologies. */
+#define PAL_PRIMITIVE_TOPOLOGY_LINE_LIST 2      /**< Separate lines. */
+#define PAL_PRIMITIVE_TOPOLOGY_LINE_STRIP 3     /**< Connected line strip. */
+#define PAL_PRIMITIVE_TOPOLOGY_POINT_LIST 4     /**< Separate points. */
+#define PAL_PRIMITIVE_TOPOLOGY_PATCH 5          /**< Patch list for tessellation. */
+#define PAL_PRIMITIVE_TOPOLOGY_COUNT 6          /**< Number of primitive topologies. */
 /** @} */
 
 /**
@@ -291,9 +291,9 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_CULL_MODE_NONE 0 /**< No faces are culled. */
+#define PAL_CULL_MODE_NONE 0  /**< No faces are culled. */
 #define PAL_CULL_MODE_FRONT 1 /**< Front faces are culled. */
-#define PAL_CULL_MODE_BACK 2 /**< Back faces are culled. */
+#define PAL_CULL_MODE_BACK 2  /**< Back faces are culled. */
 #define PAL_CULL_MODE_COUNT 3 /**< Number of cull modes. */
 /** @} */
 
@@ -302,9 +302,9 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_FRONT_FACE_CLOCKWISE 0 /**< Clockwise triangles are front facing. */
+#define PAL_FRONT_FACE_CLOCKWISE 0         /**< Clockwise triangles are front facing. */
 #define PAL_FRONT_FACE_COUNTER_CLOCKWISE 1 /**< Counter-clockwise triangles are front facing. */
-#define PAL_FRONT_FACE_COUNT 2 /**< Number of front faces. */
+#define PAL_FRONT_FACE_COUNT 2             /**< Number of front faces. */
 /** @} */
 
 /**
@@ -312,8 +312,8 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_POLYGON_MODE_FILL 0 /**< Fill polygons. */
-#define PAL_POLYGON_MODE_LINE 1 /**< Draw polygon edges as lines (wireframe). */
+#define PAL_POLYGON_MODE_FILL 0  /**< Fill polygons. */
+#define PAL_POLYGON_MODE_LINE 1  /**< Draw polygon edges as lines (wireframe). */
 #define PAL_POLYGON_MODE_COUNT 2 /**< Number of polygon modes. */
 /** @} */
 
@@ -322,8 +322,8 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_STENCIL_FACE_FLAG_FRONT (1U << 0) /**< Front faces. */
-#define PAL_STENCIL_FACE_FLAG_BACK (1U << 1) /**< Back faces. */
+#define PAL_STENCIL_FACE_FLAG_FRONT (1U << 0)                                                 /**< Front faces. */
+#define PAL_STENCIL_FACE_FLAG_BACK (1U << 1)                                                  /**< Back faces. */
 #define PAL_STENCIL_FACE_FLAG_BOTH (PAL_STENCIL_FACE_FLAG_FRONT | PAL_STENCIL_FACE_FLAG_BACK) /**< Both faces. */
 /** @} */
 
@@ -332,15 +332,15 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_STENCIL_OP_KEEP 0 /**< Keep the current value. */
-#define PAL_STENCIL_OP_ZERO 1 /**< Set the value to `0`. */
-#define PAL_STENCIL_OP_REPLACE 2 /**< Replace the value with the reference value. */
+#define PAL_STENCIL_OP_KEEP 0                /**< Keep the current value. */
+#define PAL_STENCIL_OP_ZERO 1                /**< Set the value to `0`. */
+#define PAL_STENCIL_OP_REPLACE 2             /**< Replace the value with the reference value. */
 #define PAL_STENCIL_OP_INCREMENT_AND_CLAMP 3 /**< Increment the value and clamp it to the maximum. */
 #define PAL_STENCIL_OP_DECREMENT_AND_CLAMP 4 /**< Decrement the value and clamp it to `0`. */
-#define PAL_STENCIL_OP_INVERT 5 /**< Bitwise invert the value. */
-#define PAL_STENCIL_OP_INCREMENT_AND_WRAP 6 /**< Increment the value and wrap to `0` on overflow. */
-#define PAL_STENCIL_OP_DECREMENT_AND_WRAP 7 /**< Decrement the value and wrap to the maximum on underflow. */
-#define PAL_STENCIL_OP_COUNT 8 /**< Number of stencil operations. */
+#define PAL_STENCIL_OP_INVERT 5              /**< Bitwise invert the value. */
+#define PAL_STENCIL_OP_INCREMENT_AND_WRAP 6  /**< Increment the value and wrap to `0` on overflow. */
+#define PAL_STENCIL_OP_DECREMENT_AND_WRAP 7  /**< Decrement the value and wrap to the maximum on underflow. */
+#define PAL_STENCIL_OP_COUNT 8               /**< Number of stencil operations. */
 /** @} */
 
 /**
@@ -383,10 +383,10 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_COLOR_MASK_NONE 0 /**< No color mask. */
-#define PAL_COLOR_MASK_RED (1U << 0) /**< Red channel. */
+#define PAL_COLOR_MASK_NONE 0          /**< No color mask. */
+#define PAL_COLOR_MASK_RED (1U << 0)   /**< Red channel. */
 #define PAL_COLOR_MASK_GREEN (1U << 1) /**< Green channel. */
-#define PAL_COLOR_MASK_BLUE (1U << 2) /**< Blue channel. */
+#define PAL_COLOR_MASK_BLUE (1U << 2)  /**< Blue channel. */
 #define PAL_COLOR_MASK_ALPHA (1U << 3) /**< Alpha channel. */
 /** @} */
 
@@ -395,12 +395,12 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_RESOLVE_MODE_NONE 0 /**< No resolve mode. */
+#define PAL_RESOLVE_MODE_NONE 0        /**< No resolve mode. */
 #define PAL_RESOLVE_MODE_SAMPLE_ZERO 1 /**< Use sample zero. */
-#define PAL_RESOLVE_MODE_AVERAGE 2 /**< Use the average of the samples. */
-#define PAL_RESOLVE_MODE_MIN 3 /**< Use the minimum of the samples. */
-#define PAL_RESOLVE_MODE_MAX 4 /**< Use the maximum of the samples. */
-#define PAL_RESOLVE_MODE_COUNT 5 /**< Number of resolve modes. */
+#define PAL_RESOLVE_MODE_AVERAGE 2     /**< Use the average of the samples. */
+#define PAL_RESOLVE_MODE_MIN 3         /**< Use the minimum of the samples. */
+#define PAL_RESOLVE_MODE_MAX 4         /**< Use the maximum of the samples. */
+#define PAL_RESOLVE_MODE_COUNT 5       /**< Number of resolve modes. */
 /** @} */
 
 /**
@@ -423,12 +423,12 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP 0 /**< Keep the first operand. */
+#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_KEEP 0    /**< Keep the first operand. */
 #define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_REPLACE 1 /**< Use the second operand. */
-#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MIN 2 /**< Use the minimum of the operands. */
-#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MAX 3 /**< Use the maximum of the operands. */
-#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MUL 4 /**< Use the product of the operands. */
-#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_COUNT 5 /**< Number of fragment shading rate combiner operations. */
+#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MIN 2     /**< Use the minimum of the operands. */
+#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MAX 3     /**< Use the maximum of the operands. */
+#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_MUL 4     /**< Use the product of the operands. */
+#define PAL_FRAGMENT_SHADING_RATE_COMBINER_OP_COUNT 5   /**< Number of fragment shading rate combiner operations. */
 /** @} */
 
 /**
@@ -436,9 +436,9 @@ typedef struct PalPipeline PalPipeline;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_RENDERING_FLAG_NONE 0 /**< No rendering flags. */
+#define PAL_RENDERING_FLAG_NONE 0               /**< No rendering flags. */
 #define PAL_RENDERING_FLAG_SUSPENDING (1U << 0) /**< The rendering pass is suspended at its end. */
-#define PAL_RENDERING_FLAG_RESUMING (1U << 1) /**< The rendering pass resumes a suspended pass. */
+#define PAL_RENDERING_FLAG_RESUMING (1U << 1)   /**< The rendering pass resumes a suspended pass. */
 /** @} */
 
 /**
@@ -496,9 +496,9 @@ typedef struct PalRayTracingCapabilities {
  * @ingroup pal_graphics
  */
 typedef struct PalDepthStencilCapabilities {
-    uint32_t supportedDepthResolveModes;   /**< Mask of supported depth resolve modes. */
-    uint32_t supportedStencilResolveModes; /**< Mask of supported stencil resolve modes. */
-    PalBool supportsIndependentResolve; /**< Whether independent resolve modes are supported. */
+    uint32_t supportedDepthResolveModes;    /**< Mask of supported depth resolve modes. */
+    uint32_t supportedStencilResolveModes;  /**< Mask of supported stencil resolve modes. */
+    PalBool supportsIndependentResolve;     /**< Whether independent resolve modes are supported. */
     PalBool supportsIndependentResolveNone; /**< Whether independent none resolve mode is supported. */
 } PalDepthStencilCapabilities;
 
@@ -685,7 +685,7 @@ typedef struct PalPipelineLayoutCreateInfo {
  *
  * This struct is used only during @ref palCreateGraphicsPipeline() and may be
  * discarded after the function returns.
- * 
+ *
  * Each shader in `shaders` must target a unique graphics pipeline stage
  * (at most one shader per stage).
  *
@@ -704,12 +704,12 @@ typedef struct PalGraphicsPipelineCreateInfo {
     PalDepthStencilState* depthStencilState;               /**< Depth stencil state. */
     PalFragmentShadingRateState* fragmentShadingRateState; /**< Fragment shading rate state. */
     PalRenderingLayoutInfo* renderingLayout;               /**< Rendering layout. */
-    PalBool primitiveRestartEnable; /**< Whether to enable primitive restart for indexed draw. */
-    uint32_t vertexLayoutCount;     /**< Number of vertex layouts. */
-    uint32_t colorBlendAttachmentCount; /**< Number of color blend attachments. */
-    uint32_t shaderCount;               /**< Number of shaders. */
-    PalIndexType indexType;        /**< Primitive restart index type. */
-    PalPrimitiveTopology topology; /**< Primitive topology. */
+    PalBool primitiveRestartEnable;                        /**< Whether to enable primitive restart for indexed draw. */
+    uint32_t vertexLayoutCount;                            /**< Number of vertex layouts. */
+    uint32_t colorBlendAttachmentCount;                    /**< Number of color blend attachments. */
+    uint32_t shaderCount;                                  /**< Number of shaders. */
+    PalIndexType indexType;                                /**< Primitive restart index type. */
+    PalPrimitiveTopology topology;                         /**< Primitive topology. */
 } PalGraphicsPipelineCreateInfo;
 
 /**
@@ -753,7 +753,7 @@ typedef struct PalRayTracingShaderGroupCreateInfo {
     uint32_t generalShaderEntryIndex;      /**< Index of the general shader entry. */
     uint32_t intersectionShaderIndex;      /**< Index of the intersection shader. */
     uint32_t intersectionShaderEntryIndex; /**< Index of the intersection shader entry. */
-    uint32_t maxDataSize; /**< Size in bytes of extra data associated with the shader group. */
+    uint32_t maxDataSize;                  /**< Size in bytes of extra data associated with the shader group. */
 } PalRayTracingShaderGroupCreateInfo;
 
 /**
@@ -793,7 +793,7 @@ typedef struct PalRayTracingPipelineCreateInfo {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -827,6 +827,13 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  *
  * The created pipeline must be destroyed using @ref palDestroyPipeline().
  *
+ * The corresponding adapter features must be supported and enabled by the device if any of
+ * the following optional features are used (otherwise behavior is undefined):
+ * - `PAL_ADAPTER_FEATURE_POLYGON_MODE_LINE` if `rasterizerState->polygonMode` is `PAL_POLYGON_MODE_LINE`.
+ * - `PAL_ADAPTER_FEATURE_SAMPLE_RATE_SHADING` if `multisampleState->enableSampleShading` is `PAL_TRUE`.
+ * - `PAL_ADAPTER_FEATURE_MULTI_VIEW` if `renderingLayout->viewCount > 1`.
+ * - `PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE` if `fragmentShadingRateState` is not `nullptr`.
+ *
  * @param[in] device Device that creates the graphics pipeline.
  * @param[in] info Pointer to a PalGraphicsPipelineCreateInfo struct that specifies parameters.
  * @param[out] pipeline Pointer to a PalPipeline to receive the created pipeline.
@@ -834,7 +841,7 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -861,7 +868,7 @@ PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -893,7 +900,7 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE

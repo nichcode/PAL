@@ -32,8 +32,22 @@ PalResult PAL_CALL palCreateSampler(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (info->minFilterMode >= PAL_FILTER_MODE_COUNT || info->magFilterMode >= PAL_FILTER_MODE_COUNT ||
+        info->mipmapMode >= PAL_SAMPLER_MIPMAP_MODE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->addressModeU >= PAL_SAMPLER_ADDRESS_MODE_COUNT || info->addressModeV >= PAL_SAMPLER_ADDRESS_MODE_COUNT ||
+        info->addressModeW >= PAL_SAMPLER_ADDRESS_MODE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->compareOp >= PAL_COMPARE_OP_COUNT || info->borderColor >= PAL_BORDER_COLOR_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalSampler* backendSampler = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createSampler(device, info, &backendSampler);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

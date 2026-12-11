@@ -37,13 +37,14 @@ PalResult PAL_CALL palCreateShader(
     }
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
-        if (info->entries[i].stage == PAL_SHADER_STAGE_UNDEFINED || info->entries[i].stage >= PAL_SHADER_STAGE_COUNT) {
+        if (!info->entries[i].entryName || info->entries[i].entryName[0] == '\0' ||
+            info->entries[i].stage == PAL_SHADER_STAGE_UNDEFINED || info->entries[i].stage >= PAL_SHADER_STAGE_COUNT) {
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     PalShader* backendShader = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createShader(device, info, &backendShader);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

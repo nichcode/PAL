@@ -32,7 +32,11 @@ PalResult PAL_CALL palCreateAccelerationstructure(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (!info->buffer || info->size == 0 || info->type >= PAL_ACCELERATION_STRUCTURE_TYPE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalAccelerationStructure* backendAs = nullptr;
     result = device->backend->vtbl1->createAccelerationstructure(device, info, &backendAs);
     if (result != PAL_RESULT_SUCCESS) {

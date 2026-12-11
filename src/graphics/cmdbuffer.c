@@ -33,7 +33,7 @@ PalResult PAL_CALL palCreateCommandPool(
     }
 
     PalCommandPool* backendPool = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createCommandPool(device, queue, &backendPool);
     if (result != PAL_RESULT_SUCCESS) {
         return result;
@@ -60,12 +60,12 @@ PalResult PAL_CALL palAllocateCommandBuffer(
     PalCommandBufferType type,
     PalCommandBuffer** cmdBuffer)
 {
-    if (!device || !pool || !cmdBuffer) {
+    if (!device || !pool || !cmdBuffer || type >= PAL_COMMAND_BUFFER_TYPE_COUNT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalCommandBuffer* backendCmdBuffer = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->allocateCommandBuffer(device, pool, type, &backendCmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

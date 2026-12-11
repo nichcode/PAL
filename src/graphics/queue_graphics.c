@@ -33,7 +33,7 @@ PalResult PAL_CALL palCreateQueue(
     }
 
     PalQueue* backendQueue = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createQueue(device, type, &backendQueue);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

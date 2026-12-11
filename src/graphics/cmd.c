@@ -237,6 +237,7 @@ void PAL_CALL palCmdBindIndexBuffer(
 {
     ASSERT(cmdBuffer != nullptr, "cmdBuffer parameter is nullptr");
     ASSERT(buffer != nullptr, "buffer parameter is nullptr");
+    ASSERT(type < PAL_INDEX_TYPE_COUNT, "invalid index type");
 
     cmdBuffer->backend->vtbl1->cmdBindIndexBuffer(cmdBuffer, buffer, offset, type);
 }
@@ -358,7 +359,11 @@ void PAL_CALL palCmdImageOwnershipTransfer(
     ASSERT(dstCmdBuffer != nullptr, "dstCmdBuffer parameter is nullptr");
     ASSERT(image != nullptr, "image parameter is nullptr");
     ASSERT(subresourceRange != nullptr, "subresourceRange parameter is nullptr");
-    ASSERT(srcCmdBuffer->backend->vtbl2 != nullptr, "PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 is not supported");
+    ASSERT(srcUsageState < PAL_USAGE_STATE_COUNT, "invalid srcUsageState");
+
+    if (srcCmdBuffer->backend != dstCmdBuffer->backend || !srcCmdBuffer->backend->vtbl2) {
+        return;
+    }
 
     srcCmdBuffer->backend->vtbl2->cmdImageOwnershipTransfer(
         srcCmdBuffer,
@@ -391,7 +396,11 @@ void PAL_CALL palCmdBufferOwnershipTransfer(
     ASSERT(srcCmdBuffer != nullptr, "srcCmdBuffer parameter is nullptr");
     ASSERT(dstCmdBuffer != nullptr, "dstCmdBuffer parameter is nullptr");
     ASSERT(buffer != nullptr, "buffer parameter is nullptr");
-    ASSERT(srcCmdBuffer->backend->vtbl2 != nullptr, "PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 is not supported");
+    ASSERT(srcUsageState < PAL_USAGE_STATE_COUNT, "invalid srcUsageState");
+
+    if (srcCmdBuffer->backend != dstCmdBuffer->backend || !srcCmdBuffer->backend->vtbl2) {
+        return;
+    }
 
     srcCmdBuffer->backend->vtbl2->cmdBufferOwnershipTransfer(
         srcCmdBuffer,

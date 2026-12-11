@@ -127,7 +127,7 @@ static PalBool testMapAndUnmapBuffer(GraphicsTestEnv* env)
 
     palUnmapBuffer(uploadBuffer);
 
-    // Mapping PAL_MEMORY_TYPE_GPU_ONLY must fail with PAL_RESULT_MEMORY_MAP_FAILED
+    // Mapping PAL_MEMORY_TYPE_GPU_ONLY must fail with PAL_RESULT_CODE_INVALID_OPERATION
     PalBufferCreateInfo gpuInfo = {0};
     gpuInfo.size = bufferSize;
     gpuInfo.usages = PAL_BUFFER_USAGE_STORAGE;

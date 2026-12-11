@@ -109,7 +109,7 @@ void PAL_CALL palGetMonitorInfo(
     PalMonitor* monitor,
     PalMonitorInfo* info)
 {
-    if (!g_VideoInitialized || !monitor || !info) {
+    if (!monitor || !info) {
         return;
     }
 
@@ -121,7 +121,7 @@ void PAL_CALL palEnumerateMonitorModes(
     uint32_t* count,
     PalMonitorMode* modes)
 {
-    if (!g_VideoInitialized || !monitor || !count || (modes && *count == 0)) {
+    if (!monitor || !count || (modes && *count == 0)) {
         return;
     }
 
@@ -135,7 +135,7 @@ void PAL_CALL palGetCurrentMonitorMode(
     PalMonitor* monitor,
     PalMonitorMode* mode)
 {
-    if (!g_VideoInitialized || !monitor || !mode) {
+    if (!monitor || !mode) {
         return;
     }
 
@@ -146,13 +146,6 @@ PalResult PAL_CALL palSetMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
-    if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
-    }
-
     if (!monitor || !mode) {
         return palMakeResult(
             PAL_RESULT_CODE_INVALID_ARGUMENT,
@@ -167,13 +160,6 @@ PalResult PAL_CALL palValidateMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
-    if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
-    }
-
     if (!monitor || !mode) {
         return palMakeResult(
             PAL_RESULT_CODE_INVALID_ARGUMENT,
@@ -188,13 +174,6 @@ PalResult PAL_CALL palSetMonitorOrientation(
     PalMonitor* monitor,
     PalOrientation orientation)
 {
-    if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
-    }
-
     if (!monitor || orientation >= PAL_ORIENTATION_COUNT) {
         return palMakeResult(
             PAL_RESULT_CODE_INVALID_ARGUMENT,

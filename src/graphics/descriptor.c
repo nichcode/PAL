@@ -32,7 +32,17 @@ PalResult PAL_CALL palCreateDescriptorSetLayout(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (info->bindingCount > 0 && !info->bindings) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    for (uint32_t i = 0; i < info->bindingCount; i++) {
+        if (info->bindings[i].descriptorType >= PAL_DESCRIPTOR_TYPE_COUNT) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        }
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalDescriptorSetLayout* backendLayout = nullptr;
     result = device->backend->vtbl1->createDescriptorSetLayout(device, info, &backendLayout);
     if (result != PAL_RESULT_SUCCESS) {
@@ -63,7 +73,18 @@ PalResult PAL_CALL palCreateDescriptorPool(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (info->maxDescriptorSets == 0 || info->bindingSizeCount == 0 || !info->bindingSizes) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    for (uint32_t i = 0; i < info->bindingSizeCount; i++) {
+        if (info->bindingSizes[i].bindingCount == 0 ||
+            info->bindingSizes[i].descriptorType >= PAL_DESCRIPTOR_TYPE_COUNT) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        }
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalDescriptorPool* backendPool = nullptr;
     result = device->backend->vtbl1->createDescriptorPool(device, info, &backendPool);
     if (result != PAL_RESULT_SUCCESS) {
@@ -104,7 +125,7 @@ PalResult PAL_CALL palAllocateDescriptorSet(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     PalDescriptorSet* backendSet = nullptr;
     result = device->backend->vtbl1->allocateDescriptorSet(device, pool, layout, &backendSet);
     if (result != PAL_RESULT_SUCCESS) {
@@ -130,15 +151,11 @@ PalResult PAL_CALL palUpdateDescriptorSet(
         return PAL_RESULT_SUCCESS;
     }
 
+    for (uint32_t i = 0; i < count; i++) {
+        if (!infos[i].descriptorSet || infos[i].descriptorType >= PAL_DESCRIPTOR_TYPE_COUNT) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        }
+    }
+
     return device->backend->vtbl1->updateDescriptorSet(device, count, infos);
-}
-
-void PAL_CALL palQueryDescriptorIndexingCapabilities(
-    PalDevice* device,
-    PalDescriptorIndexingCapabilities* caps)
-{
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
-    device->backend->vtbl1->queryDescriptorIndexingCapabilities(device, caps);
 }

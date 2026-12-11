@@ -70,7 +70,7 @@ void PAL_CALL palDestroyWindow(PalWindow* window)
 
 void PAL_CALL palMinimizeWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -79,7 +79,7 @@ void PAL_CALL palMinimizeWindow(PalWindow* window)
 
 void PAL_CALL palMaximizeWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -88,7 +88,7 @@ void PAL_CALL palMaximizeWindow(PalWindow* window)
 
 void PAL_CALL palRestoreWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -97,7 +97,7 @@ void PAL_CALL palRestoreWindow(PalWindow* window)
 
 void PAL_CALL palShowWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -106,7 +106,7 @@ void PAL_CALL palShowWindow(PalWindow* window)
 
 void PAL_CALL palHideWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -117,7 +117,7 @@ void PAL_CALL palFlashWindow(
     PalWindow* window,
     const PalFlashInfo* info)
 {
-    if (!g_VideoInitialized || !window || !info) {
+    if (!window || !info) {
         return;
     }
 
@@ -158,7 +158,7 @@ void PAL_CALL palGetWindowStyle(
     PalWindow* window,
     PalWindowStyle* style)
 {
-    if (!g_VideoInitialized || !window || !style) {
+    if (!window || !style) {
         return;
     }
 
@@ -169,7 +169,7 @@ void PAL_CALL palGetWindowMonitor(
     PalWindow* window,
     PalMonitor** monitor)
 {
-    if (!g_VideoInitialized || !window || !monitor) {
+    if (!window || !monitor) {
         return;
     }
 
@@ -182,7 +182,7 @@ void PAL_CALL palGetWindowTitle(
     size_t* size,
     char* buffer)
 {
-    if (!g_VideoInitialized || !window || (!size && !buffer) || (buffer && bufferSize == 0)) {
+    if (!window || (!size && !buffer) || (buffer && bufferSize == 0)) {
         if (size) {
             *size = 0;
         }
@@ -197,7 +197,7 @@ void PAL_CALL palGetWindowPos(
     int32_t* x,
     int32_t* y)
 {
-    if (!g_VideoInitialized || !window || (!x && !y)) {
+    if (!window || (!x && !y)) {
         return;
     }
 
@@ -209,7 +209,7 @@ void PAL_CALL palGetWindowSize(
     uint32_t* width,
     uint32_t* height)
 {
-    if (!g_VideoInitialized || !window || (!width && !height)) {
+    if (!window || (!width && !height)) {
         return;
     }
 
@@ -220,7 +220,7 @@ void PAL_CALL palGetWindowState(
     PalWindow* window,
     PalWindowState* state)
 {
-    if (!g_VideoInitialized || !window || !state) {
+    if (!window || !state) {
         return;
     }
 
@@ -229,7 +229,7 @@ void PAL_CALL palGetWindowState(
 
 PalBool PAL_CALL palIsWindowVisible(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return PAL_FALSE;
     }
 
@@ -249,7 +249,7 @@ void PAL_CALL palGetWindowHandleInfo(
     PalWindow* window,
     PalWindowHandleInfo* info)
 {
-    if (!g_VideoInitialized || !window || !info) {
+    if (!window || !info) {
         return;
     }
 
@@ -260,7 +260,7 @@ void PAL_CALL palSetWindowOpacity(
     PalWindow* window,
     float opacity)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -271,7 +271,7 @@ void PAL_CALL palSetWindowStyle(
     PalWindow* window,
     PalWindowStyle style)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -282,7 +282,7 @@ void PAL_CALL palSetWindowTitle(
     PalWindow* window,
     const char* title)
 {
-    if (!g_VideoInitialized || !window || !title) {
+    if (!window || !title) {
         return;
     }
 
@@ -294,7 +294,7 @@ void PAL_CALL palSetWindowPos(
     int32_t x,
     int32_t y)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -306,7 +306,7 @@ void PAL_CALL palSetWindowSize(
     uint32_t width,
     uint32_t height)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -315,7 +315,7 @@ void PAL_CALL palSetWindowSize(
 
 void PAL_CALL palSetFocusWindow(PalWindow* window)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 

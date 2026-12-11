@@ -1,6 +1,6 @@
 /**
  * @file format.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,8 +25,8 @@
 #ifndef PAL_GRAPHICS_FORMAT_H
 #define PAL_GRAPHICS_FORMAT_H
 
-#include "pal2/core/base.h"
 #include "adapter.h"
+#include "pal2/core/base.h"
 
 /**
  * @typedef PalSampleCount
@@ -92,13 +92,13 @@ typedef uint32_t PalFormat;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_IMAGE_USAGE_UNDEFINED 0 /**< Invalid image usage. */
+#define PAL_IMAGE_USAGE_UNDEFINED 0                 /**< Invalid image usage. */
 #define PAL_IMAGE_USAGE_COLOR_ATTACHEMENT (1U << 0) /**< Color attachment. */
 #define PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT (1U << 1) /**< Depth/stencil attachment. */
-#define PAL_IMAGE_USAGE_TRANSFER_SRC (1U << 2) /**< Source of a transfer (copy) operation. */
-#define PAL_IMAGE_USAGE_TRANSFER_DST (1U << 3) /**< Destination of a transfer (copy) operation. */
-#define PAL_IMAGE_USAGE_STORAGE (1U << 4) /**< Storage image. */
-#define PAL_IMAGE_USAGE_SAMPLED (1U << 5) /**< Sampled image. */
+#define PAL_IMAGE_USAGE_TRANSFER_SRC (1U << 2)      /**< Source of a transfer (copy) operation. */
+#define PAL_IMAGE_USAGE_TRANSFER_DST (1U << 3)      /**< Destination of a transfer (copy) operation. */
+#define PAL_IMAGE_USAGE_STORAGE (1U << 4)           /**< Storage image. */
+#define PAL_IMAGE_USAGE_SAMPLED (1U << 5)           /**< Sampled image. */
 /** @} */
 
 /**
@@ -200,9 +200,9 @@ typedef uint32_t PalFormat;
  * @ingroup pal_graphics
  */
 typedef struct PalFormatInfo {
-    PalImageUsages usages; /**< Bitmask of supported image usages. */
-    PalFormat format; /**< Format being described. */
-    PalSampleCount sampleCount; /**< Supported sample counts. */
+    PalImageUsages usages;      /**< Bitmask of supported image usages. */
+    PalFormat format;           /**< Format being described. */
+    PalSampleCount sampleCount; /**< Highest supported sample count. */
 } PalFormatInfo;
 
 /**

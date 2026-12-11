@@ -33,7 +33,7 @@ PalResult PAL_CALL palCreateFence(
     }
 
     PalFence* backendFence = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createFence(device, signaled, &backendFence);
     if (result != PAL_RESULT_SUCCESS) {
         return result;
@@ -91,7 +91,7 @@ PalResult PAL_CALL palCreateSemaphore(
     }
 
     PalSemaphore* backendSemaphore = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createSemaphore(device, enableTimeline, &backendSemaphore);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

@@ -34,7 +34,16 @@ PalResult PAL_CALL palCreateSwapchain(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (info->width == 0 || info->height == 0 || info->imageCount == 0 || info->imageArrayLayerCount == 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->presentMode >= PAL_PRESENT_MODE_COUNT || info->compositeAlpha >= PAL_COMPOSITE_ALPHA_COUNT ||
+        info->format >= PAL_SURFACE_FORMAT_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalSwapchain* backendSwapchain = nullptr;
     result = device->backend->vtbl1->createSwapchain(device, queue, surface, info, &backendSwapchain);
     if (result != PAL_RESULT_SUCCESS) {
@@ -80,7 +89,7 @@ PalResult PAL_CALL palGetNextSwapchainImage(
     const PalSwapchainNextImageInfo* info,
     uint32_t* index)
 {
-    if (!swapchain || !info || !index) {
+    if (!swapchain || !info || !index || (!info->signalSemaphore && !info->fence)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -104,7 +113,7 @@ PalResult PAL_CALL palResizeSwapchain(
     uint32_t newWidth,
     uint32_t newHeight)
 {
-    if (!swapchain) {
+    if (!swapchain || newWidth == 0 || newHeight == 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

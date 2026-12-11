@@ -57,7 +57,7 @@ void PAL_CALL palSetWindowIcon(
     PalWindow* window,
     PalIcon* icon)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 

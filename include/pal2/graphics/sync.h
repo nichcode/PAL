@@ -1,6 +1,6 @@
 /**
  * @file sync.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_SYNC_H
 #define PAL_GRAPHICS_SYNC_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 #include "queue.h"
 
 /**
@@ -54,15 +54,18 @@ typedef struct PalSemaphore PalSemaphore;
  * The created fence must be destroyed using @ref palDestroyFence().
  *
  * @param[in] device Device that creates the fence.
- * @param[in] signaled True if fence should be created signaled. If `PAL_TRUE`, the fence must be reset
- * before waiting for it to prevent waiting forever.
+ * @param[in] signaled `PAL_TRUE` if the fence should be created in the signaled state.
+ *                     If `PAL_TRUE`, reset the fence with @ref palResetFence() before
+ *                     submitting work so @ref palWaitFence() waits for completion instead
+ *                     of returning immediately.
  * @param[out] fence Output handle to receive the created fence.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
  *
- * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT.
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -164,9 +167,10 @@ PAL_API PalBool PAL_CALL palIsFenceSignaled(PalFence* fence);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -204,7 +208,7 @@ PAL_API void PAL_CALL palDestroySemaphore(PalSemaphore* semaphore);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `semaphore` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_TIMEOUT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
@@ -232,7 +236,7 @@ PAL_API PalResult PAL_CALL palWaitSemaphore(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `queue` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
@@ -258,7 +262,7 @@ PAL_API PalResult PAL_CALL palSignalSemaphore(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `semaphore` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *

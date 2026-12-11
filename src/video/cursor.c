@@ -80,7 +80,7 @@ void PAL_CALL palClipCursor(
     PalWindow* window,
     PalBool clip)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -92,7 +92,7 @@ void PAL_CALL palGetCursorPos(
     int32_t* x,
     int32_t* y)
 {
-    if (!g_VideoInitialized || !window || (!x && !y)) {
+    if (!window || (!x && !y)) {
         return;
     }
 
@@ -104,7 +104,7 @@ void PAL_CALL palSetCursorPos(
     int32_t x,
     int32_t y)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 
@@ -115,7 +115,7 @@ void PAL_CALL palSetWindowCursor(
     PalWindow* window,
     PalCursor* cursor)
 {
-    if (!g_VideoInitialized || !window) {
+    if (!window) {
         return;
     }
 

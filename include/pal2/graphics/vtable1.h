@@ -585,6 +585,9 @@ typedef PalResult(PAL_CALL* WaitFenceFn)(
  *
  * This function has the same semantics and rules as palResetFence().
  *
+ * Additional rules:
+ * - Must validate that `PAL_ADAPTER_FEATURE_FENCE_RESET` is enabled on the device.
+ *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -654,13 +657,15 @@ typedef PalResult(PAL_CALL* WaitSemaphoreFn)(
  * This function has the same semantics and rules as palSignalSemaphore().
  *
  * Additional rules:
- * - Must validate that semaphore is a timeline semaphore.
+ * - Must validate that `semaphore` is a timeline semaphore and belongs to the
+ *   same device as `queue`.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
 typedef PalResult(PAL_CALL* SignalSemaphoreFn)(
     PalSemaphore* semaphore,
+    PalQueue* queue,
     uint64_t value);
 
 /**
@@ -668,6 +673,9 @@ typedef PalResult(PAL_CALL* SignalSemaphoreFn)(
  * @brief Function pointer for @ref palGetSemaphoreValue().
  *
  * This function has the same semantics and rules as palGetSemaphoreValue().
+ *
+ * Additional rules:
+ * - Must validate that `semaphore` is a timeline semaphore.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1756,7 +1764,7 @@ typedef void(PAL_CALL* QueryFragmentShadingRateCapabilitiesFn)(
  * ========================================================================= */
 
 /**
- * @typedef CreateAccelerationstructureFn
+ * @typedef CreateAccelerationStructureFn
  * @brief Function pointer for @ref palCreateAccelerationstructure().
  *
  * This function has the same semantics and rules as palCreateAccelerationstructure().
@@ -1767,13 +1775,13 @@ typedef void(PAL_CALL* QueryFragmentShadingRateCapabilitiesFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef PalResult(PAL_CALL* CreateAccelerationstructureFn)(
+typedef PalResult(PAL_CALL* CreateAccelerationStructureFn)(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
     PalAccelerationStructure** as);
 
 /**
- * @typedef DestroyAccelerationstructureFn
+ * @typedef DestroyAccelerationStructureFn
  * @brief Function pointer for @ref palDestroyAccelerationStructure().
  *
  * This function has the same semantics and rules as palDestroyAccelerationStructure().
@@ -1781,7 +1789,7 @@ typedef PalResult(PAL_CALL* CreateAccelerationstructureFn)(
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef void(PAL_CALL* DestroyAccelerationstructureFn)(PalAccelerationStructure* as);
+typedef void(PAL_CALL* DestroyAccelerationStructureFn)(PalAccelerationStructure* as);
 
 /**
  * @typedef GetAccelerationStructureBuildSizeFn
@@ -2168,8 +2176,8 @@ typedef struct PalGraphicsBackendVtable1 {
     QueryDepthStencilCapabilitiesFn queryDepthStencilCapabilities;
     QueryFragmentShadingRateCapabilitiesFn queryFragmentShadingRateCapabilities;
 
-    CreateAccelerationstructureFn createAccelerationstructure;
-    DestroyAccelerationstructureFn destroyAccelerationstructure;
+    CreateAccelerationStructureFn createAccelerationstructure;
+    DestroyAccelerationStructureFn destroyAccelerationstructure;
     GetAccelerationStructureBuildSizeFn getAccelerationStructureBuildSize;
     ComputeInstanceStagingSizeFn computeInstanceStagingSize;
     WriteInstanceStagingFn writeInstanceStaging;

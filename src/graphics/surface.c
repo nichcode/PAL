@@ -51,6 +51,15 @@ PalResult PAL_CALL palCreateSurface(
     return PAL_RESULT_SUCCESS;
 }
 
+void PAL_CALL palDestroySurface(PalSurface* surface)
+{
+    if (!surface) {
+        return;
+    }
+
+    surface->backend->vtbl1->destroySurface(surface);
+}
+
 void PAL_CALL palGetSurfaceCapabilities(
     PalDevice* device,
     PalSurface* surface,

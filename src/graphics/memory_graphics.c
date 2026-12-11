@@ -35,7 +35,7 @@ PalResult PAL_CALL palAllocateMemory(
     }
 
     PalMemory* backendMemory = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->allocateMemory(device, type, memoryMask, size, &backendMemory);
     if (result != PAL_RESULT_SUCCESS) {
         return result;

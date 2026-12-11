@@ -111,9 +111,10 @@ typedef void(PAL_CALL* CmdBufferOwnershipTransferFn)(
  * @struct PalGraphicsBackendVtable2
  * @brief Function table for graphics backend vtable version 2.
  *
- * Every backend implementing vtable version 2 must implement every function
- * declared here. A function that says it has the same semantics and rules as
- * a public `pal*` function has only the backend requirements:
+ * Every backend implementing vtable version 2 must provide a valid `vtable1`
+ * pointer and implement every function declared here. A function that says it
+ * has the same semantics and rules as a public `pal*` function has only the
+ * backend requirements:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
  *   bounds (`< *_COUNT`) are validated by PAL before reaching the backend.

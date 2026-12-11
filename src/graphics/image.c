@@ -53,7 +53,7 @@ PalResult PAL_CALL palCreateImage(
     }
 
     PalImage* backendImage = nullptr;
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     result = device->backend->vtbl1->createImage(device, info, &backendImage);
     if (result != PAL_RESULT_SUCCESS) {
         return result;
@@ -141,6 +141,18 @@ PalResult PAL_CALL palCreateImageView(
     PalImageView** imageView)
 {
     if (!device || !image || !info || !imageView) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->format == PAL_FORMAT_UNDEFINED || info->format >= PAL_FORMAT_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->type >= PAL_IMAGE_VIEW_TYPE_COUNT || info->subresourceRange.aspect >= PAL_IMAGE_ASPECT_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->subresourceRange.mipLevelCount == 0 || info->subresourceRange.layerArrayCount == 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

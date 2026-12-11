@@ -205,6 +205,7 @@ typedef struct PalGraphicsBackendInfo {
  * If `debugger->callback` is `nullptr`, the function will succeed but debugging will be
  * disabled.
  *
+ * `backendCount` must not be greater than @ref PAL_MAX_CUSTOM_BACKENDS.
  * This function will fail if a custom backend vtable does not meet its version requirements.
  * The backend vtables are not copied and must remain valid until @ref palShutdownGraphics()
  * is called.
@@ -212,7 +213,7 @@ typedef struct PalGraphicsBackendInfo {
  * @param[in] debugger Debugger to use, or `nullptr` to disable debugging.
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] backendCount Number of custom backends.
- * @param[in] backends Custom backends array.
+ * @param[in] backends Custom backends array, or `nullptr` if `backendCount` is `0`.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *

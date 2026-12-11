@@ -32,7 +32,11 @@ PalResult PAL_CALL palCreatePipelineLayout(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (info->descriptorSetLayoutCount > 0 && !info->descriptorSetLayouts) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalPipelineLayout* backendLayout = nullptr;
     result = device->backend->vtbl1->createPipelineLayout(device, info, &backendLayout);
     if (result != PAL_RESULT_SUCCESS) {
@@ -63,11 +67,15 @@ PalResult PAL_CALL palCreateGraphicsPipeline(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (info->shaderCount > 7) {
+    if (!info->pipelineLayout || !info->renderingLayout || info->shaderCount == 0 || info->shaderCount > 7) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (!info->shaders || info->topology >= PAL_PRIMITIVE_TOPOLOGY_COUNT || info->indexType >= PAL_INDEX_TYPE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalPipeline* backendPipeline = nullptr;
     result = device->backend->vtbl1->createGraphicsPipeline(device, info, &backendPipeline);
     if (result != PAL_RESULT_SUCCESS) {
@@ -89,7 +97,7 @@ PalResult PAL_CALL palCreateComputePipeline(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     PalPipeline* backendPipeline = nullptr;
     result = device->backend->vtbl1->createComputePipeline(device, info, &backendPipeline);
     if (result != PAL_RESULT_SUCCESS) {
@@ -111,7 +119,15 @@ PalResult PAL_CALL palCreateRayTracingPipeline(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    if (!info->pipelineLayout || info->shaderCount == 0 || !info->shaders) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->shaderGroupCount == 0 || !info->shaderGroups) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = PAL_RESULT_SUCCESS;
     PalPipeline* backendPipeline = nullptr;
     result = device->backend->vtbl1->createRayTracingPipeline(device, info, &backendPipeline);
     if (result != PAL_RESULT_SUCCESS) {

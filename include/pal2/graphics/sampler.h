@@ -1,6 +1,6 @@
 /**
  * @file sampler.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_SAMPLER_H
 #define PAL_GRAPHICS_SAMPLER_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 
 /**
  * @typedef PalFilterMode
@@ -114,8 +114,8 @@ typedef struct PalSampler PalSampler;
  * @{
  */
 #define PAL_FILTER_MODE_NEAREST 0 /**< Nearest-neighbor filtering. */
-#define PAL_FILTER_MODE_LINEAR 1 /**< Linear filtering. */
-#define PAL_FILTER_MODE_COUNT 2 /**< Number of filter modes. */
+#define PAL_FILTER_MODE_LINEAR 1  /**< Linear filtering. */
+#define PAL_FILTER_MODE_COUNT 2   /**< Number of filter modes. */
 /** @} */
 
 /**
@@ -124,8 +124,8 @@ typedef struct PalSampler PalSampler;
  * @{
  */
 #define PAL_SAMPLER_MIPMAP_MODE_NEAREST 0 /**< Select the nearest mipmap level. */
-#define PAL_SAMPLER_MIPMAP_MODE_LINEAR 1 /**< Interpolate linearly between mipmap levels. */
-#define PAL_SAMPLER_MIPMAP_MODE_COUNT 2 /**< Number of sampler mipmap modes. */
+#define PAL_SAMPLER_MIPMAP_MODE_LINEAR 1  /**< Interpolate linearly between mipmap levels. */
+#define PAL_SAMPLER_MIPMAP_MODE_COUNT 2   /**< Number of sampler mipmap modes. */
 /** @} */
 
 /**
@@ -133,11 +133,11 @@ typedef struct PalSampler PalSampler;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_SAMPLER_ADDRESS_MODE_REPEAT 0 /**< Repeat the texture. */
+#define PAL_SAMPLER_ADDRESS_MODE_REPEAT 0          /**< Repeat the texture. */
 #define PAL_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT 1 /**< Repeat the texture, mirroring it on every repeat. */
-#define PAL_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE 2 /**< Clamp coordinates to the edge texels. */
+#define PAL_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE 2   /**< Clamp coordinates to the edge texels. */
 #define PAL_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER 3 /**< Use the border color outside the texture. */
-#define PAL_SAMPLER_ADDRESS_MODE_COUNT 4 /**< Number of sampler address modes. */
+#define PAL_SAMPLER_ADDRESS_MODE_COUNT 4           /**< Number of sampler address modes. */
 /** @} */
 
 /**
@@ -146,12 +146,12 @@ typedef struct PalSampler PalSampler;
  * @{
  */
 #define PAL_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK 0 /**< Transparent black as floating-point values. */
-#define PAL_BORDER_COLOR_INT_TRANSPARENT_BLACK 1 /**< Transparent black as integer values. */
-#define PAL_BORDER_COLOR_FLOAT_OPAQUE_BLACK 2 /**< Opaque black as floating-point values. */
-#define PAL_BORDER_COLOR_INT_OPAQUE_BLACK 3 /**< Opaque black as integer values. */
-#define PAL_BORDER_COLOR_FLOAT_OPAQUE_WHITE 4 /**< Opaque white as floating-point values. */
-#define PAL_BORDER_COLOR_INT_OPAQUE_WHITE 5 /**< Opaque white as integer values. */
-#define PAL_BORDER_COLOR_COUNT 6 /**< Number of sampler border colors. */
+#define PAL_BORDER_COLOR_INT_TRANSPARENT_BLACK 1   /**< Transparent black as integer values. */
+#define PAL_BORDER_COLOR_FLOAT_OPAQUE_BLACK 2      /**< Opaque black as floating-point values. */
+#define PAL_BORDER_COLOR_INT_OPAQUE_BLACK 3        /**< Opaque black as integer values. */
+#define PAL_BORDER_COLOR_FLOAT_OPAQUE_WHITE 4      /**< Opaque white as floating-point values. */
+#define PAL_BORDER_COLOR_INT_OPAQUE_WHITE 5        /**< Opaque white as integer values. */
+#define PAL_BORDER_COLOR_COUNT 6                   /**< Number of sampler border colors. */
 /** @} */
 
 /**
@@ -217,6 +217,9 @@ typedef struct PalSamplerCreateInfo {
  *
  * The created sampler must be destroyed using @ref palDestroySampler().
  *
+ * @ref PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY must be supported and enabled by the device
+ * if `info->enableAnisotropy` is `PAL_TRUE`. Otherwise behavior is undefined.
+ *
  * @param[in] device Device that creates the sampler.
  * @param[in] info Sampler creation parameters.
  * @param[out] sampler Output handle to receive the created sampler.
@@ -226,7 +229,7 @@ typedef struct PalSamplerCreateInfo {
  * @thread-safety `device` must be externally synchronized.
  *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
- * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY.
+ * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

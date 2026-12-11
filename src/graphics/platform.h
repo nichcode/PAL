@@ -36,9 +36,14 @@
  * See `pal2/graphics/vtable1.h` and `pal2/graphics/vtable2.h` for the vtable
  * validation contract. These rules apply to all of them:
  *
- * - Non-null required pointers, non-zero required sizes/counts, and enum
- *   bounds (`< *_COUNT`) are validated by the caller before reaching the
- *   backend. Do not re-validate them unless explicitly noted.
+ * - For `PalResult`-returning functions, non-null required pointers, non-zero
+ *   required sizes/counts, and enum bounds (`< *_COUNT`) are validated by the
+ *   caller at runtime before reaching the backend.
+ * - For `void` and query/getter hot-path functions, precondition checks use
+ *   debug-only `ASSERT`s so Release builds incur zero validation overhead.
+ * - Cross-handle backend compatibility (such as `srcCmdBuffer` and `dstCmdBuffer`
+ *   belonging to the same backend in ownership transfers, and `vtbl2` availability)
+ *   is validated by the caller before reaching the backend.
  * - The backend must validate anything that depends on native driver state,
  *   object state, hardware capabilities, or cross-parameter rules.
  */
@@ -51,12 +56,12 @@
  * - Must validate `debugger` if not `nullptr` and fail cleanly if the native
  *   graphics API is unavailable on the system.
  */
-typedef PalResult (*InitGraphicsFn)(
+typedef PalResult(PAL_CALL* InitGraphicsFn)(
     const PalGraphicsDebugger* debugger,
     const PalAllocator* allocator);
 
 /** Shuts down the graphics backend. */
-typedef void (*ShutdownGraphicsFn)(void);
+typedef void(PAL_CALL* ShutdownGraphicsFn)(void);
 
 typedef struct GraphicsBackend {
     PalBool isCore;

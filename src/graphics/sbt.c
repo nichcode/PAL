@@ -32,7 +32,7 @@ PalResult PAL_CALL palCreateShaderBindingTable(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalResult result;
+    PalResult result = PAL_RESULT_SUCCESS;
     PalShaderBindingTable* backendSbt = nullptr;
     result = device->backend->vtbl1->createShaderBindingTable(device, info, &backendSbt);
     if (result != PAL_RESULT_SUCCESS) {

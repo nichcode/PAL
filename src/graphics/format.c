@@ -41,6 +41,10 @@ PalBool PAL_CALL palIsFormatSupported(
 {
     ASSERT(adapter != nullptr, "adapter parameter is nullptr");
 
+    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+        return PAL_FALSE;
+    }
+
     return adapter->backend->vtbl1->isFormatSupported(adapter, format);
 }
 
@@ -50,6 +54,10 @@ PalImageUsages PAL_CALL palQueryFormatImageUsages(
 {
     ASSERT(adapter != nullptr, "adapter parameter is nullptr");
 
+    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+        return 0;
+    }
+
     return adapter->backend->vtbl1->queryFormatImageUsages(adapter, format);
 }
 
@@ -58,6 +66,10 @@ PalSampleCount PAL_CALL palQueryFormatSampleCount(
     PalFormat format)
 {
     ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-    
+
+    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+        return PAL_SAMPLE_COUNT_1;
+    }
+
     return adapter->backend->vtbl1->queryFormatSampleCount(adapter, format);
 }
