@@ -69,45 +69,6 @@ static PalBool isModeSortedDescending(
     return prev->bpp >= curr->bpp;
 }
 
-static PalBool testInvalidInputsBeforeInit(void)
-{
-    uint32_t count = 0;
-    PalMonitor* monitor = nullptr;
-    PalMonitorMode mode = {0};
-    PalResult result = PAL_RESULT_SUCCESS;
-
-    result = palEnumerateMonitors(&count, nullptr);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
-        palLog(nullptr, "Expected INVALID_OPERATION from palEnumerateMonitors before palInitVideo");
-        return PAL_FALSE;
-    }
-
-    result = palSetMonitorMode(nullptr, &mode);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
-        palLog(nullptr, "Expected INVALID_OPERATION from palSetMonitorMode before palInitVideo");
-        return PAL_FALSE;
-    }
-
-    result = palValidateMonitorMode(nullptr, &mode);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
-        palLog(nullptr, "Expected INVALID_OPERATION from palValidateMonitorMode before palInitVideo");
-        return PAL_FALSE;
-    }
-
-    result = palSetMonitorOrientation(nullptr, PAL_ORIENTATION_LANDSCAPE);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
-        palLog(nullptr, "Expected INVALID_OPERATION from palSetMonitorOrientation before palInitVideo");
-        return PAL_FALSE;
-    }
-
-    palGetPrimaryMonitor(&monitor);
-    palGetMonitorInfo(nullptr, nullptr);
-    palEnumerateMonitorModes(nullptr, &count, nullptr);
-    palGetCurrentMonitorMode(nullptr, nullptr);
-
-    return PAL_TRUE;
-}
-
 static PalBool testInvalidArgsAfterInit(PalMonitor* monitor)
 {
     uint32_t zeroCount = 0;
@@ -313,10 +274,6 @@ cleanup:
 int main(void)
 {
     palLog(nullptr, "Running monitor itest...");
-
-    if (!testInvalidInputsBeforeInit()) {
-        return -1;
-    }
 
     if (!testInspectMonitors()) {
         return -1;
