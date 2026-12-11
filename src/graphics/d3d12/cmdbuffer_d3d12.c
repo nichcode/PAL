@@ -89,13 +89,10 @@ PalResult PAL_CALL allocateCommandBufferD3D12(
     memset(cmdBufferDx, 0, sizeof(CommandBufferD3D12));
     cmdBufferDx->primary = PAL_TRUE;
 
-    cmdBufferDx->allocator.memory = (uint8_t*)palAllocate(g_D3D12.allocator, 4096, 0);
-    if (!cmdBufferDx->allocator.memory) {
+    if (!palLinearAlloc(&cmdBufferDx->allocator, 4096, 0)) {
         palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
         goto cleanup;
     }
-
-    cmdBufferDx->allocator.size = 4096;
     palLinearReset(&cmdBufferDx->allocator);
 
     D3D12_COMMAND_LIST_TYPE cmdBufferType = poolDx->type;
@@ -131,52 +128,54 @@ PalResult PAL_CALL allocateCommandBufferD3D12(
     }
     pollMessagesD3D12(deviceDx);
 
-    D3D12_HEAP_PROPERTIES heapProps = {0};
-    heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
-    heapProps.VisibleNodeMask = 1;
-    heapProps.CreationNodeMask = 1;
+    if (deviceDx->features & PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING) {
+        D3D12_HEAP_PROPERTIES heapProps = {0};
+        heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
+        heapProps.VisibleNodeMask = 1;
+        heapProps.CreationNodeMask = 1;
 
-    D3D12_RESOURCE_DESC bufferDesc = {0};
-    bufferDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-    bufferDesc.Width = sizeof(D3D12_DISPATCH_RAYS_DESC);
-    bufferDesc.Height = 1;
-    bufferDesc.DepthOrArraySize = 1;
-    bufferDesc.MipLevels = 1;
-    bufferDesc.SampleDesc.Count = 1;
-    bufferDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        D3D12_RESOURCE_DESC bufferDesc = {0};
+        bufferDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+        bufferDesc.Width = sizeof(D3D12_DISPATCH_RAYS_DESC);
+        bufferDesc.Height = 1;
+        bufferDesc.DepthOrArraySize = 1;
+        bufferDesc.MipLevels = 1;
+        bufferDesc.SampleDesc.Count = 1;
+        bufferDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 
-    result = deviceDx->handle->lpVtbl->CreateCommittedResource(
-        deviceDx->handle,
-        &heapProps,
-        0,
-        &bufferDesc,
-        D3D12_RESOURCE_STATE_COMMON,
-        nullptr,
-        &g_IID_Resource,
-        (void**)&cmdBufferDx->buffer);
+        result = deviceDx->handle->lpVtbl->CreateCommittedResource(
+            deviceDx->handle,
+            &heapProps,
+            0,
+            &bufferDesc,
+            D3D12_RESOURCE_STATE_COMMON,
+            nullptr,
+            &g_IID_Resource,
+            (void**)&cmdBufferDx->buffer);
 
-    if (FAILED(result)) {
-        palResult = makeResultD3D12(result);
-        goto cleanup;
+        if (FAILED(result)) {
+            palResult = makeResultD3D12(result);
+            goto cleanup;
+        }
+        pollMessagesD3D12(deviceDx);
+
+        heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
+        result = deviceDx->handle->lpVtbl->CreateCommittedResource(
+            deviceDx->handle,
+            &heapProps,
+            0,
+            &bufferDesc,
+            D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,
+            &g_IID_Resource,
+            (void**)&cmdBufferDx->stagingBuffer);
+
+        if (FAILED(result)) {
+            palResult = makeResultD3D12(result);
+            goto cleanup;
+        }
+        pollMessagesD3D12(deviceDx);
     }
-    pollMessagesD3D12(deviceDx);
-
-    heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
-    result = deviceDx->handle->lpVtbl->CreateCommittedResource(
-        deviceDx->handle,
-        &heapProps,
-        0,
-        &bufferDesc,
-        D3D12_RESOURCE_STATE_GENERIC_READ,
-        nullptr,
-        &g_IID_Resource,
-        (void**)&cmdBufferDx->stagingBuffer);
-
-    if (FAILED(result)) {
-        palResult = makeResultD3D12(result);
-        goto cleanup;
-    }
-    pollMessagesD3D12(deviceDx);
 
     result = cmdList->lpVtbl->QueryInterface(cmdList, &g_IID_CommandList6, (void**)&cmdBufferDx->handle);
     if (FAILED(result)) {
@@ -196,7 +195,7 @@ PalResult PAL_CALL allocateCommandBufferD3D12(
 
 cleanup:
     pollMessagesD3D12(deviceDx);
-    
+
     if (cmdList) {
         cmdList->lpVtbl->Release(cmdList);
     }
@@ -213,10 +212,7 @@ cleanup:
         cmdBufferDx->allocatorDx->lpVtbl->Release(cmdBufferDx->allocatorDx);
     }
 
-    if (cmdBufferDx->allocator.memory) {
-        palFree(g_D3D12.allocator, cmdBufferDx->allocator.memory);
-    }
-    
+    palLinearDestroy(&cmdBufferDx->allocator);
     palFree(g_D3D12.allocator, cmdBufferDx);
     return palResult;
 }
@@ -226,10 +222,16 @@ void PAL_CALL freeCommandBufferD3D12(PalCommandBuffer* cmdBuffer)
     CommandBufferD3D12* cmdBufferDx = (CommandBufferD3D12*)cmdBuffer;
     cmdBufferDx->handle->lpVtbl->Release(cmdBufferDx->handle);
     cmdBufferDx->allocatorDx->lpVtbl->Release(cmdBufferDx->allocatorDx);
-    cmdBufferDx->buffer->lpVtbl->Release(cmdBufferDx->buffer);
-    cmdBufferDx->stagingBuffer->lpVtbl->Release(cmdBufferDx->stagingBuffer);
 
-    palFree(g_D3D12.allocator, cmdBufferDx->allocator.memory);
+    if (cmdBufferDx->buffer) {
+        cmdBufferDx->buffer->lpVtbl->Release(cmdBufferDx->buffer);
+    }
+
+    if (cmdBufferDx->stagingBuffer) {
+        cmdBufferDx->stagingBuffer->lpVtbl->Release(cmdBufferDx->stagingBuffer);
+    }
+
+    palLinearDestroy(&cmdBufferDx->allocator);
     palFree(g_D3D12.allocator, cmdBufferDx);
 }
 
@@ -289,7 +291,7 @@ PalResult PAL_CALL submitCommandBufferD3D12(
     if (FAILED(ret)) {
         return makeResultD3D12(ret);
     }
-    
+
     if (info->fence) {
         FenceD3D12* fence = (FenceD3D12*)info->fence;
         fence->lastValue++;

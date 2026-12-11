@@ -131,6 +131,7 @@ PalResult PAL_CALL createBufferD3D12(
             heapProps.Type = D3D12_HEAP_TYPE_UPLOAD;
             state = D3D12_RESOURCE_STATE_GENERIC_READ;
             bufferDx->canStateChange = PAL_FALSE;
+            bufferDx->isMappable = PAL_TRUE;
 
             if (!(masks & (1u << PAL_MEMORY_TYPE_CPU_UPLOAD))) {
                 palFree(g_D3D12.allocator, bufferDx);
@@ -141,6 +142,7 @@ PalResult PAL_CALL createBufferD3D12(
             heapProps.Type = D3D12_HEAP_TYPE_READBACK;
             state = D3D12_RESOURCE_STATE_COPY_DEST;
             bufferDx->canStateChange = PAL_FALSE;
+            bufferDx->isMappable = PAL_TRUE;
 
             if (!(masks & (1u << PAL_MEMORY_TYPE_CPU_READBACK))) {
                 palFree(g_D3D12.allocator, bufferDx);
@@ -216,14 +218,22 @@ PalResult PAL_CALL bindBufferMemoryD3D12(
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
+    if (!(getSupportedMemoryTypes(bufferDx->usages) & (1u << memoryImpl->type))) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
     D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON;
     bufferDx->canStateChange = PAL_TRUE;
+    bufferDx->isMappable = PAL_FALSE;
     if (memoryImpl->type == PAL_MEMORY_TYPE_CPU_UPLOAD) {
         state = D3D12_RESOURCE_STATE_GENERIC_READ;
         bufferDx->canStateChange = PAL_FALSE;
+        bufferDx->isMappable = PAL_TRUE;
+
     } else if (memoryImpl->type == PAL_MEMORY_TYPE_CPU_READBACK) {
         state = D3D12_RESOURCE_STATE_COPY_DEST;
         bufferDx->canStateChange = PAL_FALSE;
+        bufferDx->isMappable = PAL_TRUE;
     }
 
     if (bufferDx->usages & PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE) {
@@ -260,10 +270,16 @@ PalResult PAL_CALL mapBufferD3D12(
     void** ptr)
 {
     BufferD3D12* bufferDx = (BufferD3D12*)buffer;
+    if (!bufferDx->handle || !bufferDx->isMappable) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
     void* memoryPtr = nullptr;
     D3D12_RANGE readRange = {0};
-    readRange.Begin = (SIZE_T)offset;
-    readRange.End = (SIZE_T)(offset + size);
+    if (bufferDx->usages & PAL_BUFFER_USAGE_TRANSFER_DST) {
+        readRange.Begin = (SIZE_T)offset;
+        readRange.End = (SIZE_T)(offset + size);
+    }
 
     HRESULT result = bufferDx->handle->lpVtbl->Map(bufferDx->handle, 0, &readRange, &memoryPtr);
     if (FAILED(result)) {
@@ -277,6 +293,10 @@ PalResult PAL_CALL mapBufferD3D12(
 void PAL_CALL unmapBufferD3D12(PalBuffer* buffer)
 {
     BufferD3D12* bufferDx = (BufferD3D12*)buffer;
+    if (!bufferDx->handle || !bufferDx->isMappable) {
+        return;
+    }
+
     bufferDx->handle->lpVtbl->Unmap(bufferDx->handle, 0, nullptr);
 }
 

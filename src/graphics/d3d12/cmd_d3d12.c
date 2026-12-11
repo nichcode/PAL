@@ -411,6 +411,14 @@ void PAL_CALL cmdBeginRenderingD3D12(
             stencilEnd->Resolve.ResolveMode = depthEnd->Resolve.ResolveMode;
             stencilEnd->Type = depthEnd->Type;
         }
+
+        PalBool hasStencil = (imageView->format == DXGI_FORMAT_D24_UNORM_S8_UINT ||
+                              imageView->format == DXGI_FORMAT_D32_FLOAT_S8X24_UINT);
+
+        if (!hasStencil) {
+            stencilBegin->Type = D3D12_RENDER_PASS_BEGINNING_ACCESS_TYPE_NO_ACCESS;
+            stencilEnd->Type = D3D12_RENDER_PASS_ENDING_ACCESS_TYPE_NO_ACCESS;
+        }
     }
 
     D3D12_CPU_DESCRIPTOR_HANDLE* tmpCpuHandle = nullptr;
@@ -1131,6 +1139,7 @@ void PAL_CALL cmdTraceRaysIndirectD3D12(
     PalDispatchIndirectData data = {0};
     memcpy(&data, ptr, sizeof(PalDispatchIndirectData));
     bufferDx->handle->lpVtbl->Unmap(bufferDx->handle, 0, nullptr);
+
     desc.Width = data.groupCountXOrWidth;
     desc.Height = data.groupCountXOrHeight;
     desc.Depth = data.groupCountXOrDepth;
@@ -1141,11 +1150,10 @@ void PAL_CALL cmdTraceRaysIndirectD3D12(
     raygenAddress.StartAddress = sbtDx->raygen.region.StartAddress + (raygenIndex * stride);
     desc.RayGenerationShaderRecord = raygenAddress;
     desc.HitGroupTable = sbtDx->hit.region;
-
     desc.MissShaderTable = sbtDx->miss.region;
     desc.CallableShaderTable = sbtDx->callable.region;
-    ptr = nullptr;
 
+    ptr = nullptr;
     result = cmdBufferDx->stagingBuffer->lpVtbl->Map(cmdBufferDx->stagingBuffer, 0, nullptr, &ptr);
     if (FAILED(result)) {
         return;
@@ -1153,6 +1161,17 @@ void PAL_CALL cmdTraceRaysIndirectD3D12(
 
     memcpy(ptr, &desc, sizeof(D3D12_DISPATCH_RAYS_DESC));
     cmdBufferDx->stagingBuffer->lpVtbl->Unmap(cmdBufferDx->stagingBuffer, 0, nullptr);
+
+    D3D12_RESOURCE_BARRIER barrier = {0};
+    barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    barrier.Transition.pResource = cmdBufferDx->buffer;
+
+    if (cmdBufferDx->bufferInIndirectState) {
+        barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT;
+        barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_DEST;
+        cmdBufferDx->handle->lpVtbl->ResourceBarrier(cmdBufferDx->handle, 1, &barrier);
+    }
 
     cmdBufferDx->handle->lpVtbl->CopyBufferRegion(
         cmdBufferDx->handle,
@@ -1162,14 +1181,10 @@ void PAL_CALL cmdTraceRaysIndirectD3D12(
         0,
         sizeof(D3D12_DISPATCH_RAYS_DESC));
 
-    D3D12_RESOURCE_BARRIER barrier = {0};
-    barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
     barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
-    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-
-    barrier.Transition.pResource = cmdBufferDx->buffer;
+    barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT;
     cmdBufferDx->handle->lpVtbl->ResourceBarrier(cmdBufferDx->handle, 1, &barrier);
+    cmdBufferDx->bufferInIndirectState = PAL_TRUE;
 
     cmdBufferDx->handle->lpVtbl->ExecuteIndirect(
         cmdBufferDx->handle,

@@ -569,9 +569,6 @@ uint32_t getFormatSizeD3D12(PalFormat formatMsg)
     case PAL_FORMAT_D24_UNORM_S8_UINT:
         return 4;
 
-    case PAL_FORMAT_D32_SFLOAT_S8_UINT:
-        return 5;
-
     case PAL_FORMAT_R16G16B16_UNORM:
     case PAL_FORMAT_R16G16B16_SNORM:
     case PAL_FORMAT_R16G16B16_UINT:
@@ -590,6 +587,7 @@ uint32_t getFormatSizeD3D12(PalFormat formatMsg)
     case PAL_FORMAT_R16G16B16A16_UINT:
     case PAL_FORMAT_R16G16B16A16_SINT:
     case PAL_FORMAT_R16G16B16A16_SFLOAT:
+    case PAL_FORMAT_D32_SFLOAT_S8_UINT:
         return 8;
 
     case PAL_FORMAT_R32G32B32_UINT:
@@ -981,7 +979,7 @@ void fillSubresourceD3D12(
             srvDesc->TextureCubeArray.MipLevels = range->mipLevelCount;
             srvDesc->TextureCubeArray.MostDetailedMip = range->startMipLevel;
             srvDesc->TextureCubeArray.First2DArrayFace = range->startArrayLayer;
-            srvDesc->TextureCubeArray.NumCubes = range->layerArrayCount;
+            srvDesc->TextureCubeArray.NumCubes = range->layerArrayCount / 6;
             srvDesc->ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBEARRAY;
         }
 

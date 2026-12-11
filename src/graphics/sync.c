@@ -129,7 +129,11 @@ PalResult PAL_CALL palSignalSemaphore(
     PalQueue* queue,
     uint64_t value)
 {
-    if (!semaphore || !queue) {
+    if (!semaphore) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (queue && semaphore->backend != queue->backend) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

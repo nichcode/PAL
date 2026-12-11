@@ -500,6 +500,8 @@ void fillBuildInfoVk(
 
 VkPipelineStageFlags2 pipelineStagesToVk(PalPipelineStages stages);
 
+PalAdapterFeatures PAL_CALL getAdapterFeaturesVk(PalAdapter* adapter);
+
 static inline uint64_t toNanosecondsVk(uint64_t timeout)
 {
     if (timeout == 0) {

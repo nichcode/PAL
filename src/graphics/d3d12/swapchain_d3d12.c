@@ -47,8 +47,21 @@ PalResult PAL_CALL createSwapchainD3D12(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
-    if (info->presentMode == PAL_PRESENT_MODE_MAILBOX && info->imageCount < 3) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+    BOOL allowTearing = FALSE;
+    g_D3D12.factory->lpVtbl->CheckFeatureSupport(
+        g_D3D12.factory,
+        DXGI_FEATURE_PRESENT_ALLOW_TEARING,
+        &allowTearing,
+        sizeof(allowTearing));
+
+    if (info->presentMode != PAL_PRESENT_MODE_FIFO) {
+        if (!allowTearing) {
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+        }
+
+        if (info->imageCount < 3) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+        }
     }
 
     swapchainDx = palAllocate(g_D3D12.allocator, sizeof(SwapchainD3D12), 0);
@@ -119,6 +132,8 @@ PalResult PAL_CALL createSwapchainD3D12(
         return makeResultD3D12(result);
     }
     pollMessagesD3D12(deviceDx);
+
+    g_D3D12.factory->lpVtbl->MakeWindowAssociation(g_D3D12.factory, surfaceDx->handle, DXGI_MWA_NO_ALT_ENTER);
 
     result = swapchain1->lpVtbl->QueryInterface(swapchain1, &g_IID_Swapchain, (void**)&swapchainDx->handle);
     swapchain1->lpVtbl->Release(swapchain1);

@@ -1014,6 +1014,11 @@ PalResult PAL_CALL createGraphicsPipelineD3D12(
         shaderStream->desc = tmp->byteCode;
     }
 
+    if (info->topology == PAL_PRIMITIVE_TOPOLOGY_PATCH && patchControlPoints == 0) {
+        palResult = palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_D3D12, 0);
+        goto cleanup;
+    }
+
     InputLayoutStream* inputLayoutStream = &graphicsStreamDesc.inputLayout;
     totalSize += sizeof(InputLayoutStream);
     inputLayoutStream->type = D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_INPUT_LAYOUT;
@@ -1140,6 +1145,10 @@ PalResult PAL_CALL createRayTracingPipelineD3D12(
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
     PipelineLayoutD3D12* layout = (PipelineLayoutD3D12*)info->pipelineLayout;
     PipelineD3D12* pipelineDx = nullptr;
+
+    if (!(deviceDx->features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+    }
 
     RayTracingBuild tmp = {0};
     if (info->maxAttributeSize > deviceDx->limits.maxHitAttributeSize) {

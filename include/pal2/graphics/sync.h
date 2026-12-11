@@ -225,26 +225,23 @@ PAL_API PalResult PAL_CALL palWaitSemaphore(
     uint64_t timeout);
 
 /**
- * @brief Signals a timeline semaphore from a queue.
+ * @brief Signals a timeline semaphore to a given value.
  *
- * The specified semaphore must be a timeline semaphore. Otherwise undefined behavior.
+ * If `queue` is `nullptr`, the semaphore is signaled immediately from the host (CPU).
+ * If `queue` is non-null, the signal is scheduled on the GPU queue (on backends that
+ * support queue-side signaling, or signaled from the host otherwise).
  *
- * @param[in] semaphore Semaphore to signal.
- * @param[in] queue Queue used to signal the semaphore.
- * @param[in] value Value to signal.
- * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
- *         Call @ref palFormatResult() for more information.
+ * @param[in] semaphore Pointer to the timeline semaphore to signal.
+ * @param[in] queue Optional pointer to a queue to signal on, or `nullptr` for host-side signaling.
+ * @param[in] value Target value to signal the semaphore to.
  *
- * @thread-safety `queue` must be externally synchronized.
- *
- * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
- * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ * @return `PAL_RESULT_SUCCESS` on success, or an error code on failure.
+ * @result-code `PAL_RESULT_CODE_INVALID_ARGUMENT` if `semaphore` is `nullptr`.
+ * @result-code `PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED` if `semaphore` is not a timeline semaphore
+ *              or timeline semaphores are not enabled on the device.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
- *
- * @sa palWaitSemaphore
- * @sa palGetSemaphoreValue
  */
 PAL_API PalResult PAL_CALL palSignalSemaphore(
     PalSemaphore* semaphore,

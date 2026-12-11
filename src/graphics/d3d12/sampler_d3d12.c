@@ -135,6 +135,10 @@ PalResult PAL_CALL createSamplerD3D12(
     PalSampler** sampler)
 {
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
+    if (info->enableAnisotropy && !(deviceDx->features & PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
     if (info->enableAnisotropy && info->maxAnisotropy > (float)deviceDx->limits.maxAnisotropy) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
     }

@@ -166,17 +166,17 @@ static PalBool testTimelineSemaphoreOperations(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    // signal timeline semaphore to value 1 from queue
-    result = palSignalSemaphore(timeline, env->queue, 1);
+    // 1. Signal timeline semaphore to value 1 from host (queue == nullptr)
+    result = palSignalSemaphore(timeline, nullptr, 1);
     if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to signal timeline semaphore from queue", result);
+        logResultError("Failed to signal timeline semaphore from host", result);
         palDestroySemaphore(timeline);
         return PAL_FALSE;
     }
 
     result = palWaitSemaphore(timeline, 1, PAL_INFINITE);
     if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed waiting on timeline semaphore", result);
+        logResultError("Failed waiting on host-signaled timeline semaphore", result);
         palDestroySemaphore(timeline);
         return PAL_FALSE;
     }
@@ -192,14 +192,29 @@ static PalBool testTimelineSemaphoreOperations(GraphicsTestEnv* env)
     if (signaledValue < 1) {
         palLog(
             nullptr,
-            "Expected timeline semaphore value >= 1 after signal, got %llu",
+            "Expected timeline semaphore value >= 1 after host signal, got %llu",
             (unsigned long long)signaledValue);
 
         palDestroySemaphore(timeline);
         return PAL_FALSE;
     }
 
-    // signal timeline semaphore via command buffer submission to value 2
+    // 2. Signal timeline semaphore to value 2 from queue (queue == env->queue)
+    result = palSignalSemaphore(timeline, env->queue, 2);
+    if (result != PAL_RESULT_SUCCESS) {
+        logResultError("Failed to signal timeline semaphore from queue", result);
+        palDestroySemaphore(timeline);
+        return PAL_FALSE;
+    }
+
+    result = palWaitSemaphore(timeline, 2, PAL_INFINITE);
+    if (result != PAL_RESULT_SUCCESS) {
+        logResultError("Failed waiting on queue-signaled timeline semaphore", result);
+        palDestroySemaphore(timeline);
+        return PAL_FALSE;
+    }
+
+    // 3. Signal timeline semaphore via command buffer submission from 2 to 3
     if (!beginOneTimeCommands(env)) {
         palDestroySemaphore(timeline);
         return PAL_FALSE;
@@ -215,10 +230,10 @@ static PalBool testTimelineSemaphoreOperations(GraphicsTestEnv* env)
     PalCommandBufferSubmitInfo submitInfo = {0};
     submitInfo.cmdBuffer = env->cmdBuffer;
     submitInfo.waitSemaphore = timeline;
-    submitInfo.waitValue = 1;
+    submitInfo.waitValue = 2;
     submitInfo.waitStages = PAL_PIPELINE_STAGE_TRANSFER;
     submitInfo.signalSemaphore = timeline;
-    submitInfo.signalValue = 2;
+    submitInfo.signalValue = 3;
     submitInfo.signalStages = PAL_PIPELINE_STAGE_TRANSFER;
 
     result = palSubmitCommandBuffer(env->queue, &submitInfo);
@@ -228,9 +243,9 @@ static PalBool testTimelineSemaphoreOperations(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    result = palWaitSemaphore(timeline, 2, PAL_INFINITE);
+    result = palWaitSemaphore(timeline, 3, PAL_INFINITE);
     if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed waiting for timeline semaphore value 2", result);
+        logResultError("Failed waiting for timeline semaphore value 3", result);
         palDestroySemaphore(timeline);
         return PAL_FALSE;
     }
@@ -287,7 +302,7 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    result = palSignalSemaphore(nullptr, env->queue, 1);
+    result = palSignalSemaphore(nullptr, nullptr, 1);
     if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
         palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for nullptr semaphore in palSignalSemaphore");
         return PAL_FALSE;

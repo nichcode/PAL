@@ -35,7 +35,7 @@ PalResult PAL_CALL createDescriptorSetLayoutD3D12(
     DescriptorSetBinding* bindings = nullptr;
     uint32_t count = info->bindingCount;
 
-    if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND) {
+    if (info->flags != 0 && !(deviceDx->features & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING)) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
@@ -187,7 +187,7 @@ PalResult PAL_CALL createDescriptorPoolD3D12(
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
     DescriptorPoolD3D12* poolDx = nullptr;
 
-    if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND) {
+    if (info->flags != 0 && !(deviceDx->features & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING)) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
@@ -504,7 +504,18 @@ PalResult PAL_CALL updateDescriptorSetD3D12(
 
                 if (info->imageViewInfos) {
                     ImageViewD3D12* imageView = (ImageViewD3D12*)info->imageViewInfos[j].imageView;
-                    desc.Format = imageView->format;
+                    DXGI_FORMAT srvFormat = imageView->format;
+                    if (srvFormat == DXGI_FORMAT_D32_FLOAT) {
+                        srvFormat = DXGI_FORMAT_R32_FLOAT;
+                    } else if (srvFormat == DXGI_FORMAT_D16_UNORM) {
+                        srvFormat = DXGI_FORMAT_R16_UNORM;
+                    } else if (srvFormat == DXGI_FORMAT_D24_UNORM_S8_UINT) {
+                        srvFormat = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
+                    } else if (srvFormat == DXGI_FORMAT_D32_FLOAT_S8X24_UINT) {
+                        srvFormat = DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS;
+                    }
+
+                    desc.Format = srvFormat;
                     type = imageView->type;
                     range = imageView->range;
                     handle = imageView->image->handle;
@@ -551,7 +562,7 @@ PalResult PAL_CALL updateDescriptorSetD3D12(
                 if (info->bufferInfos) {
                     const PalDescriptorBufferInfo* bufferInfo = &info->bufferInfos[j];
                     BufferD3D12* buffer = (BufferD3D12*)bufferInfo->buffer;
-                    desc.SizeInBytes = (UINT)bufferInfo->size;
+                    desc.SizeInBytes = (UINT)alignUp(bufferInfo->size, 256);
                     address = buffer->handle->lpVtbl->GetGPUVirtualAddress(buffer->handle);
                     desc.BufferLocation = address + bufferInfo->offset;
                 }

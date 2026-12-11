@@ -30,8 +30,8 @@
 #include "pal2/graphics/queue.h"
 #include "pal2/graphics/shader.h"
 
-#include "graphics/platform.h"
 #include "graphics/linear_allocator.h"
+#include "graphics/platform.h"
 #include "pal2/graphics/descriptor.h"
 #include "pal2/graphics/pipeline.h"
 
@@ -283,6 +283,7 @@ typedef struct SemaphoreD3D12 {
     void* reserved;
     PalBool isTimeline;
     UINT64 value;
+    DeviceD3D12* device;
     ID3D12Fence* handle;
 } SemaphoreD3D12;
 
@@ -301,6 +302,7 @@ typedef struct CommandPoolD3D12 {
 typedef struct CommandBufferD3D12 {
     void* reserved;
     PalBool primary;
+    PalBool bufferInIndirectState;
     ID3D12Resource* stagingBuffer;
     ID3D12Resource* buffer;
     ID3D12CommandAllocator* allocatorDx;
@@ -313,6 +315,7 @@ typedef struct CommandBufferD3D12 {
 typedef struct BufferD3D12 {
     void* reserved;
     PalBool isMemoryManaged;
+    PalBool isMappable;
     PalBool canStateChange;
     PalBufferUsages usages;
     uint64_t size;
@@ -452,6 +455,12 @@ uint64_t getDescriptorHandleD3D12(
     uint64_t baseOffset);
 
 void pollMessagesD3D12(DeviceD3D12* device);
+
+PalAdapterFeatures PAL_CALL getAdapterFeaturesD3D12(PalAdapter* adapter);
+
+uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
+    PalAdapter* adapter,
+    PalShaderFormats shaderFormat);
 
 static inline HANDLE win32CreateEvent(void)
 {

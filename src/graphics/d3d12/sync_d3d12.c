@@ -184,6 +184,7 @@ PalResult PAL_CALL createSemaphoreD3D12(
     pollMessagesD3D12(deviceDx);
 
     semaphoreDx->value = 0;
+    semaphoreDx->device = deviceDx;
     *semaphore = (PalSemaphore*)semaphoreDx;
     return PAL_RESULT_SUCCESS;
 }
@@ -258,8 +259,18 @@ PalResult PAL_CALL signalSemaphoreD3D12(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
-    QueueD3D12* queueDx = (QueueD3D12*)queue;
-    HRESULT result = queueDx->handle->lpVtbl->Signal(queueDx->handle, semaphoreDx->handle, value);
+    HRESULT result = S_OK;
+    if (queue) {
+        QueueD3D12* queueDx = (QueueD3D12*)queue;
+        if (queueDx->device != semaphoreDx->device) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+        }
+        result = queueDx->handle->lpVtbl->Signal(queueDx->handle, semaphoreDx->handle, value);
+
+    } else {
+        result = semaphoreDx->handle->lpVtbl->Signal(semaphoreDx->handle, value);
+    }
+
     if (FAILED(result)) {
         return makeResultD3D12(result);
     }

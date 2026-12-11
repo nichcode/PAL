@@ -329,7 +329,6 @@ cleanup:
 
 static PalBool testDescriptorIndexing(GraphicsTestEnv* env)
 {
-    PalAdapterFeatures features = palGetAdapterFeatures(env->adapter);
     if (!(env->enabledFeatures & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING)) {
         return PAL_TRUE;
     }

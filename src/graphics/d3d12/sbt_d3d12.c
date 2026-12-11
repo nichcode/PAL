@@ -35,30 +35,44 @@ static void writeSbtRecordDataD3D12(
     const PalShaderBindingTableRecordInfo* record)
 {
     const ShaderBindingTableInfo* sbtInfo = &pipelineDx->sbtInfo;
+    uint32_t totalGroups = sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount + sbtInfo->callableCount;
     uint32_t index = record->groupIndex;
+    if (index >= totalGroups) {
+        return;
+    }
+
     uint64_t offset = 0;
     uint64_t stride = 0;
     uint32_t startIndex = 0;
+    uint32_t maxDataSize = 0;
 
     if (index < sbtInfo->raygenCount) {
         offset = sbtDx->raygen.offset;
         stride = sbtDx->raygen.region.StrideInBytes;
         startIndex = sbtDx->raygen.startIndex;
+        maxDataSize = sbtInfo->raygenDataSize;
 
     } else if (index < sbtInfo->raygenCount + sbtInfo->missCount) {
         offset = sbtDx->miss.offset;
         stride = sbtDx->miss.region.StrideInBytes;
         startIndex = sbtDx->miss.startIndex;
+        maxDataSize = sbtInfo->missDataSize;
 
     } else if (index < sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount) {
         offset = sbtDx->hit.offset;
         stride = sbtDx->hit.region.StrideInBytes;
         startIndex = sbtDx->hit.startIndex;
+        maxDataSize = sbtInfo->hitDataSize;
 
     } else {
         offset = sbtDx->callable.offset;
         stride = sbtDx->callable.region.StrideInBytes;
         startIndex = sbtDx->callable.startIndex;
+        maxDataSize = sbtInfo->callableDataSize;
+    }
+
+    if (record->localDataSize > maxDataSize) {
+        return;
     }
 
     uint32_t localIndex = index - startIndex;
@@ -83,6 +97,10 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     ShaderBindingTableD3D12* sbt = nullptr;
     PipelineD3D12* pipeline = (PipelineD3D12*)info->rayTracingPipeline;
     ShaderBindingTableInfo* sbtInfo = &pipeline->sbtInfo;
+
+    if (!(deviceDx->features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+    }
 
     uint32_t totalGroups = sbtInfo->raygenCount + sbtInfo->hitCount + sbtInfo->missCount + sbtInfo->callableCount;
     if (totalGroups == 0 || info->recordCount != totalGroups) {
@@ -363,7 +381,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
 
 cleanup:
     pollMessagesD3D12(deviceDx);
-    
+
     if (props) {
         props->lpVtbl->Release(props);
     }

@@ -266,7 +266,7 @@ void PAL_CALL getAdapterCapabilitiesD3D12(
     imageCaps->maxMipLevels = levels;
 
     getDescriptorTierLimitsD3D12(adapterDx->tmpDevice, resourceCaps, nullptr);
-    resourceCaps->maxBoundSets = 32;
+    resourceCaps->maxBoundSets = MAX_BOUND_DESCRIPTOR_SETS;
 
     computeCaps->maxWorkGroupInvocations = D3D12_CS_THREAD_GROUP_MAX_THREADS_PER_GROUP;
     computeCaps->maxWorkGroupCount[0] = D3D12_CS_DISPATCH_MAX_THREAD_GROUPS_PER_DIMENSION;

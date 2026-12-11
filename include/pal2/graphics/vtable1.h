@@ -657,8 +657,11 @@ typedef PalResult(PAL_CALL* WaitSemaphoreFn)(
  * This function has the same semantics and rules as palSignalSemaphore().
  *
  * Additional rules:
- * - Must validate that `semaphore` is a timeline semaphore and belongs to the
- *   same device as `queue`.
+ * - `queue` may be `nullptr` (for host-side signaling) or non-null (for queue-side signaling).
+ *   If `queue` is non-null, the backend must validate that `queue` belongs to the same device
+ *   as `semaphore`.
+ * - Must validate that `semaphore` is a timeline semaphore and that
+ *   `PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE` is enabled on the device.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

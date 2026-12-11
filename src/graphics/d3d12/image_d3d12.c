@@ -197,15 +197,14 @@ void PAL_CALL computeImageStagingRequirementsD3D12(
     (void)device;
 
     uint32_t imageFormatSize = getFormatSizeD3D12(imageFormat);
-    uint32_t rowPitch = (uint32_t)alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
-    uint32_t bufferImageHeight = 0;
-    if (copyInfo->bufferImageHeight) {
-        bufferImageHeight = copyInfo->bufferImageHeight;
-    } else {
-        bufferImageHeight = copyInfo->imageHeight;
-    }
+    uint32_t rowPitch = copyInfo->bufferRowLength
+                            ? copyInfo->bufferRowLength
+                            : (uint32_t)alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
 
-    uint32_t sliceCount = copyInfo->ImageArrayLayerCount > 1 ? copyInfo->ImageArrayLayerCount : copyInfo->imageDepth;
+    uint32_t bufferImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+    uint32_t layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    uint32_t sliceCount = layerCount * copyInfo->imageDepth;
+
     requirements->bufferRowLength = rowPitch;
     requirements->bufferImageHeight = bufferImageHeight;
     requirements->bufferSize = (uint64_t)rowPitch * bufferImageHeight * sliceCount;
@@ -222,9 +221,16 @@ void PAL_CALL writeImageStagingD3D12(
 
     uint32_t imageFormatSize = getFormatSizeD3D12(imageFormat);
     uint32_t srcRowPitch = copyInfo->imageWidth * imageFormatSize;
-    const uint32_t dstSlicePitch = copyInfo->bufferRowLength * copyInfo->bufferImageHeight;
-    const uint32_t srcSlicePitch = srcRowPitch * copyInfo->imageHeight;
-    uint32_t sliceCount = copyInfo->ImageArrayLayerCount > 1 ? copyInfo->ImageArrayLayerCount : copyInfo->imageDepth;
+    uint32_t dstRowPitch = copyInfo->bufferRowLength
+                               ? copyInfo->bufferRowLength
+                               : (uint32_t)alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
+
+    uint32_t dstImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+
+    const size_t dstSlicePitch = (size_t)dstRowPitch * dstImageHeight;
+    const size_t srcSlicePitch = (size_t)srcRowPitch * copyInfo->imageHeight;
+    uint32_t layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    uint32_t sliceCount = layerCount * copyInfo->imageDepth;
 
     uint8_t* dst = (uint8_t*)ptr + copyInfo->bufferOffset;
     const uint8_t* src = (const uint8_t*)srcData;
@@ -232,8 +238,8 @@ void PAL_CALL writeImageStagingD3D12(
     for (uint32_t z = 0; z < sliceCount; z++) {
         for (uint32_t y = 0; y < copyInfo->imageHeight; y++) {
             memcpy(
-                dst + z * dstSlicePitch + y * copyInfo->bufferRowLength,
-                src + z * srcSlicePitch + y * srcRowPitch,
+                dst + (size_t)z * dstSlicePitch + (size_t)y * dstRowPitch,
+                src + (size_t)z * srcSlicePitch + (size_t)y * srcRowPitch,
                 srcRowPitch);
         }
     }

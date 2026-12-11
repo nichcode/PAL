@@ -29,7 +29,9 @@
  * Helper
  * ========================================================================= */
 
-static PalImageUsages getFormatUsages(const D3D12_FEATURE_DATA_FORMAT_SUPPORT* support)
+static PalImageUsages getFormatUsages(
+    ID3D12Device* device,
+    const D3D12_FEATURE_DATA_FORMAT_SUPPORT* support)
 {
     PalImageUsages usages = 0;
     if (support->Support1 & D3D12_FORMAT_SUPPORT1_RENDER_TARGET) {
@@ -51,6 +53,19 @@ static PalImageUsages getFormatUsages(const D3D12_FEATURE_DATA_FORMAT_SUPPORT* s
         (support->Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD)) {
         usages |= PAL_IMAGE_USAGE_STORAGE;
     }
+
+    if (support->Format == DXGI_FORMAT_R8_UINT) {
+        D3D12_FEATURE_DATA_D3D12_OPTIONS6 options6 = {0};
+        if (SUCCEEDED(device->lpVtbl->CheckFeatureSupport(
+                device,
+                D3D12_FEATURE_D3D12_OPTIONS6,
+                &options6,
+                sizeof(options6))) &&
+            options6.VariableShadingRateTier >= D3D12_VARIABLE_SHADING_RATE_TIER_2) {
+            usages |= PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE;
+        }
+    }
+
     return usages;
 }
 
@@ -136,7 +151,7 @@ void PAL_CALL enumerateFormatsD3D12(
             }
             PalFormatInfo* fmtInfo = &formats[fmtCount++];
             fmtInfo->format = (PalFormat)i;
-            fmtInfo->usages = getFormatUsages(&support);
+            fmtInfo->usages = getFormatUsages(device, &support);
             fmtInfo->sampleCount = getMaxFormatSampleCount(device, fmt);
 
         } else {
@@ -161,8 +176,13 @@ PalBool PAL_CALL isFormatSupportedD3D12(
     }
 
     support.Format = fmt;
-    device->lpVtbl->CheckFeatureSupport(device, D3D12_FEATURE_FORMAT_SUPPORT, &support, sizeof(support));
-    if (support.Support1 == 0 && support.Support2 == 0) {
+    HRESULT result = device->lpVtbl->CheckFeatureSupport(
+        device,
+        D3D12_FEATURE_FORMAT_SUPPORT,
+        &support,
+        sizeof(support));
+
+    if (FAILED(result) || (support.Support1 == 0 && support.Support2 == 0)) {
         return PAL_FALSE;
     }
 
@@ -193,7 +213,7 @@ PalImageUsages PAL_CALL queryFormatImageUsagesD3D12(
         return 0;
     }
 
-    return getFormatUsages(&support);
+    return getFormatUsages(device, &support);
 }
 
 PalSampleCount PAL_CALL queryFormatSampleCountD3D12(

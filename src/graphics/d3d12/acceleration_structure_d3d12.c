@@ -30,12 +30,18 @@ PalResult PAL_CALL createAccelerationStructureD3D12(
     const PalAccelerationStructureCreateInfo* info,
     PalAccelerationStructure** as)
 {
-    (void)device;
-
-    AccelerationStructureD3D12* asDx = nullptr;
+    DeviceD3D12* deviceDx = (DeviceD3D12*)device;
     BufferD3D12* bufferDx = (BufferD3D12*)info->buffer;
 
-    asDx = palAllocate(g_D3D12.allocator, sizeof(AccelerationStructureD3D12), 0);
+    if (!(deviceDx->features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    if (!(bufferDx->usages & PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE) || (info->offset % 256) != 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
+    }
+
+    AccelerationStructureD3D12* asDx = palAllocate(g_D3D12.allocator, sizeof(AccelerationStructureD3D12), 0);
     if (!asDx) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
     }

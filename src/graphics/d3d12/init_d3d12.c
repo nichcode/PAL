@@ -127,8 +127,15 @@ PalResult PAL_CALL initGraphicsD3D12(
                     g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_SHADER;
                     g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_RESOURCE_MANIPULATION;
                     g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_EXECUTION;
+                    g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_STATE_CREATION;
                     g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_STATE_GETTING;
                     g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_STATE_SETTING;
+                    g_D3D12.categories[g_D3D12.categoryCount++] = D3D12_MESSAGE_CATEGORY_CLEANUP;
+                }
+
+                if (!debugger->denyInfoSeverity) {
+                    g_D3D12.severities[g_D3D12.severityCount++] = D3D12_MESSAGE_SEVERITY_INFO;
+                    g_D3D12.severities[g_D3D12.severityCount++] = D3D12_MESSAGE_SEVERITY_MESSAGE;
                 }
 
                 if (!debugger->denyWarningSeverity) {
@@ -186,7 +193,7 @@ void PAL_CALL shutdownGraphicsD3D12(void)
             if (g_D3D12.adapters[i].tmpDevice) {
                 g_D3D12.adapters[i].tmpDevice->lpVtbl->Release(g_D3D12.adapters[i].tmpDevice);
             }
-            
+
             if (g_D3D12.adapters[i].handle) {
                 g_D3D12.adapters[i].handle->lpVtbl->Release(g_D3D12.adapters[i].handle);
             }
