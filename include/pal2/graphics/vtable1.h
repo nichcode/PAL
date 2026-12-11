@@ -873,6 +873,11 @@ typedef void(PAL_CALL* CmdDrawMeshTasksIndirectCountFn)(
  *
  * This function has the same semantics and rules as palCmdBuildAccelerationStructure().
  *
+ * Additional rules:
+ * - When `info->buildMode` is `PAL_ACCELERATION_STRUCTURE_BUILD_MODE_UPDATE`,
+ *   `info->src` must have been initially built with
+ *   `PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE`.
+ *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */

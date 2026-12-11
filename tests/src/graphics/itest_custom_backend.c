@@ -48,8 +48,17 @@ static PalResult PAL_CALL customEnumerateAdapters(
     PalAdapter** adapters)
 {
     if (adapters) {
-        adapters[0] = (PalAdapter*)&s_Vtable1Adapter;
-        adapters[1] = (PalAdapter*)&s_Vtable2Adapter;
+        if (*count >= 1) {
+            adapters[0] = (PalAdapter*)&s_Vtable1Adapter;
+        }
+
+        if (*count >= 2) {
+            adapters[1] = (PalAdapter*)&s_Vtable2Adapter;
+        }
+
+        if (*count > 2) {
+            *count = 2;
+        }
     } else {
         *count = 2;
     }
@@ -1162,14 +1171,17 @@ int main(void)
     PalResult result = palInitGraphics(nullptr, nullptr, 1, &backendInfo);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to initialize graphics system", result);
-        return PAL_FALSE;
+        return -1;
     }
+
+    int ret = 0;
 
     uint32_t adapterCount = 0;
     result = palEnumerateAdapters(&adapterCount, nullptr);
     if (result != PAL_RESULT_SUCCESS || adapterCount == 0) {
         palLog(nullptr, "No graphics adapters available");
-        return PAL_FALSE;
+        ret = -1;
+        goto cleanup;
     }
 
     if (adapterCount > PAL_MAX_CUSTOM_BACKENDS) {
@@ -1180,10 +1192,19 @@ int main(void)
     result = palEnumerateAdapters(&adapterCount, adapters);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to enumerate adapters", result);
-        return PAL_FALSE;
+        ret = -1;
+        goto cleanup;
     }
 
     for (uint32_t i = 0; i < adapterCount; i++) {
-        logAdapter(adapters[i]);
+        PalAdapterInfo info = {0};
+        palGetAdapterInfo(adapters[i], &info);
+        if (strcmp(info.backendName, "Custom") == 0) {
+            logAdapter(adapters[i]);
+        }
     }
+
+cleanup:
+    palShutdownGraphics();
+    return ret;
 }

@@ -35,6 +35,7 @@ typedef struct GraphicsTestEnv {
     PalCommandPool* cmdPool;
     PalCommandBuffer* cmdBuffer;
     PalFence* fence;
+    PalAdapterFeatures enabledFeatures;
     PalBool supported;
 } GraphicsTestEnv;
 
@@ -318,27 +319,25 @@ static inline PalBool createGraphicsTestEnv(
         env->adapter = candidate;
 
     } else {
-        PalAdapter* firstAdapter = nullptr;
+        PalAdapter* fallbackCpuAdapter = nullptr;
         for (uint32_t i = 0; i < matchingCount; i++) {
             PalAdapterFeatures features = palGetAdapterFeatures(matchingAdapters[i]);
             if ((features & info->requiredFeatures) == info->requiredFeatures) {
-                if (!firstAdapter) {
-                    firstAdapter = matchingAdapters[i];
-                    continue;
+                PalAdapterInfo adapterInfo = {0};
+                palGetAdapterInfo(matchingAdapters[i], &adapterInfo);
+                if (adapterInfo.type != PAL_ADAPTER_TYPE_CPU) {
+                    env->adapter = matchingAdapters[i];
+                    break;
+                }
 
-                } else {
-                    PalAdapterInfo adapterInfo = {0};
-                    palGetAdapterInfo(matchingAdapters[i], &adapterInfo);
-                    if (adapterInfo.type != PAL_ADAPTER_TYPE_CPU) {
-                        env->adapter = matchingAdapters[i];
-                        break;
-                    }
+                if (!fallbackCpuAdapter) {
+                    fallbackCpuAdapter = matchingAdapters[i];
                 }
             }
         }
 
         if (!env->adapter) {
-            env->adapter = firstAdapter;
+            env->adapter = fallbackCpuAdapter;
         }
 
         if (!env->adapter) {
@@ -360,6 +359,9 @@ static inline PalBool createGraphicsTestEnv(
         destroyGraphicsTestEnv(env);
         return PAL_FALSE;
     }
+
+    env->enabledFeatures = info->requiredFeatures;
+    env->supported = PAL_TRUE;
 
     if (info->createCommandResources) {
         PalAdapterCapabilities caps = {0};
@@ -444,9 +446,21 @@ static inline PalBool submitAndWaitCommands(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    PalAdapterFeatures enabledFeatures = palGetAdapterFeatures(env->adapter);
-    if (enabledFeatures & PAL_ADAPTER_FEATURE_FENCE_RESET) {
-        palResetFence(env->fence);
+    if (env->enabledFeatures & PAL_ADAPTER_FEATURE_FENCE_RESET) {
+        result = palResetFence(env->fence);
+        if (result != PAL_RESULT_SUCCESS) {
+            logResultError("Failed to reset fence", result);
+            return PAL_FALSE;
+        }
+    } else {
+        palDestroyFence(env->fence);
+        env->fence = nullptr;
+
+        result = palCreateFence(env->device, PAL_FALSE, &env->fence);
+        if (result != PAL_RESULT_SUCCESS) {
+            logResultError("Failed to recreate fence", result);
+            return PAL_FALSE;
+        }
     }
 
     return PAL_TRUE;

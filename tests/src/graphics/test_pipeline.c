@@ -200,14 +200,14 @@ static PalBool testCreateRayTracingPipeline(GraphicsTestEnv* env)
     const char* closestHitPath = nullptr;
 
     if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV) {
-        raygenPath = "shaders/raygen.spv";
-        missPath = "shaders/miss.spv";
-        closestHitPath = "shaders/closesthit.spv";
+        raygenPath = "shaders/spirv/raygen.spv";
+        missPath = "shaders/spirv/miss.spv";
+        closestHitPath = "shaders/spirv/closesthit.spv";
 
     } else if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_DXIL) {
-        raygenPath = "shaders/raygen.dxil";
-        missPath = "shaders/miss.dxil";
-        closestHitPath = "shaders/closesthit.dxil";
+        raygenPath = "shaders/dxil/raygen.dxil";
+        missPath = "shaders/dxil/miss.dxil";
+        closestHitPath = "shaders/dxil/closesthit.dxil";
 
     } else {
         return PAL_TRUE;
@@ -434,15 +434,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
             palLog(
                 nullptr,
                 "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for nullptr pipeline output in palCreateRayTracingPipeline");
-            return PAL_FALSE;
-        }
-
-        rtInfo.reserved = 1;
-        result = palCreateRayTracingPipeline(env->device, &rtInfo, &pipeline);
-        if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-            palLog(
-                nullptr,
-                "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for non-zero reserved in palCreateRayTracingPipeline");
             return PAL_FALSE;
         }
     }

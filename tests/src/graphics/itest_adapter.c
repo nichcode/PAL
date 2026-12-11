@@ -16,11 +16,31 @@ static PalBool testShaderTargetMacros(void)
     return PAL_TRUE;
 }
 
+static PalBool testPreInitEnumerateAdapters(void)
+{
+    uint32_t count = 0;
+    PalResult result = palEnumerateAdapters(&count, nullptr);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_OPERATION before palInitGraphics");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 static PalBool testEnumerateAdapters(void)
 {
     PalResult result = palEnumerateAdapters(nullptr, nullptr);
     if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
         palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT when count is nullptr");
+        return PAL_FALSE;
+    }
+
+    uint32_t zeroCount = 0;
+    PalAdapter* dummyAdapter = nullptr;
+    result = palEnumerateAdapters(&zeroCount, &dummyAdapter);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT when adapters is non-null and *count is 0");
         return PAL_FALSE;
     }
 
@@ -59,7 +79,6 @@ static PalBool verifyAndLogAdapter(PalAdapter* adapter)
 
     PalAdapterFeatures features = palGetAdapterFeatures(adapter);
 
-    // Contract: shaderFormat must be supported and have only a single bit set, otherwise returns 0
     if (palGetHighestSupportedShaderTarget(adapter, PAL_SHADER_FORMAT_UNKNOWN) != 0) {
         palLog(nullptr, "Expected 0 shader target for PAL_SHADER_FORMAT_UNKNOWN");
         return PAL_FALSE;
@@ -246,13 +265,35 @@ int main(void)
         return -1;
     }
 
-    PalResult result = palInitGraphics(nullptr, nullptr, 0, nullptr);
+    if (!testPreInitEnumerateAdapters()) {
+        return -1;
+    }
+
+    const char* requestedBackend = getNonEmptyEnv("PAL_TEST_BACKEND");
+    PalLibrary* customLib = nullptr;
+    PalGraphicsBackendInfo customInfo = {0};
+    uint32_t customCount = 0;
+    const PalGraphicsBackendInfo* customBackends = nullptr;
+
+    if (requestedBackend && findCustomBackendEntry(requestedBackend)) {
+        if (!loadCustomBackend(requestedBackend, &customLib, &customInfo)) {
+            return -1;
+        }
+        customCount = 1;
+        customBackends = &customInfo;
+    }
+
+    PalResult result = palInitGraphics(nullptr, nullptr, customCount, customBackends);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to initialize graphics system", result);
+        if (customLib) {
+            palFreeLibrary(customLib);
+        }
         return -1;
     }
 
     int ret = 0;
+    PalAdapter** adapters = nullptr;
 
     if (!testEnumerateAdapters()) {
         ret = -1;
@@ -272,7 +313,7 @@ int main(void)
         goto cleanup;
     }
 
-    PalAdapter** adapters = palAllocate(nullptr, sizeof(PalAdapter*) * count, 0);
+    adapters = palAllocate(nullptr, sizeof(PalAdapter*) * count, 0);
     if (!adapters) {
         palLog(nullptr, "Failed to allocate memory");
         ret = -1;
@@ -282,22 +323,27 @@ int main(void)
     result = palEnumerateAdapters(&count, adapters);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to enumerate adapters", result);
-        palFree(nullptr, adapters);
         ret = -1;
         goto cleanup;
     }
 
     for (uint32_t i = 0; i < count; i++) {
         if (!verifyAndLogAdapter(adapters[i])) {
-            palFree(nullptr, adapters);
             ret = -1;
             goto cleanup;
         }
     }
 
-    palFree(nullptr, adapters);
-
 cleanup:
+    if (adapters) {
+        palFree(nullptr, adapters);
+    }
+
     palShutdownGraphics();
+
+    if (customLib) {
+        palFreeLibrary(customLib);
+    }
+
     return ret;
 }

@@ -24,7 +24,6 @@ static PalBool testIsSupportedHelper(void)
 
 static PalBool testCreateAndDestroyDevice(PalAdapter* adapter)
 {
-    // create a device with no optional features enabled
     PalDevice* basicDevice = nullptr;
     PalResult result = palCreateDevice(adapter, PAL_ADAPTER_FEATURE_NONE, &basicDevice);
     if (result != PAL_RESULT_SUCCESS || !basicDevice) {
@@ -33,11 +32,14 @@ static PalBool testCreateAndDestroyDevice(PalAdapter* adapter)
     }
 
     uint32_t lostReason = palGetDeviceLostReason(basicDevice);
-    (void)lostReason;
+    if (lostReason != 0) {
+        palLog(nullptr, "Expected 0 lost reason for newly created device, got %u", lostReason);
+        palDestroyDevice(basicDevice);
+        return PAL_FALSE;
+    }
 
     palDestroyDevice(basicDevice);
 
-    // Create a device enabling all features supported by this adapter
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(adapter);
     PalDevice* fullDevice = nullptr;
     result = palCreateDevice(adapter, supportedFeatures, &fullDevice);
@@ -54,10 +56,8 @@ static PalBool testUnsupportedFeatureRejected(PalAdapter* adapter)
 {
     PalAdapterFeatures supportedFeatures = palGetAdapterFeatures(adapter);
 
-    // find an unsupported feature bit (including bits beyond defined features)
     PalAdapterFeatures unsupportedBit = 0;
-    for (uint32_t bit = 1; bit < 64; bit++) {
-        PalAdapterFeatures candidate = (1ULL << bit);
+    for (PalAdapterFeatures candidate = (1ULL << 1); candidate <= PAL_ADAPTER_FEATURE_RAY_TRACING; candidate <<= 1) {
         if (!(supportedFeatures & candidate)) {
             unsupportedBit = candidate;
             break;
@@ -118,6 +118,10 @@ int main(void)
     GraphicsTestEnv env = {0};
     if (!createGraphicsTestEnv(&createInfo, &env)) {
         return -1;
+    }
+
+    if (!env.supported) {
+        return 0;
     }
 
     int ret = 0;

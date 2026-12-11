@@ -54,6 +54,24 @@ static void PAL_CALL mockDebugCallback(
     }
 }
 
+static PalBool testInvalidInitArguments(void)
+{
+    PalResult result = palInitGraphics(nullptr, nullptr, 1, nullptr);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for non-zero backendCount with nullptr backends");
+        return PAL_FALSE;
+    }
+
+    PalGraphicsBackendInfo dummyBackends[PAL_MAX_CUSTOM_BACKENDS + 1] = {0};
+    result = palInitGraphics(nullptr, nullptr, PAL_MAX_CUSTOM_BACKENDS + 1, dummyBackends);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT when backendCount exceeds PAL_MAX_CUSTOM_BACKENDS");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 static PalBool testDefaultInitAndShutdown(void)
 {
     // shutdown before initialization should return silently
@@ -88,6 +106,15 @@ static PalBool testCustomAllocatorAndDebugger(void)
     allocator.free = mockFree;
     allocator.userData = &allocCtx;
 
+    // debugger with nullptr callback should succeed with debugging disabled
+    PalGraphicsDebugger nullCallbackDebugger = {0};
+    PalResult result = palInitGraphics(&nullCallbackDebugger, &allocator, 0, nullptr);
+    if (result != PAL_RESULT_SUCCESS) {
+        logResultError("Failed palInitGraphics with nullptr debugger callback", result);
+        return PAL_FALSE;
+    }
+    palShutdownGraphics();
+
     DebugContext debugCtx = {0};
     PalGraphicsDebugger debugger = {0};
     debugger.userData = &debugCtx;
@@ -101,7 +128,7 @@ static PalBool testCustomAllocatorAndDebugger(void)
     debugger.denyErrorSeverity = PAL_FALSE;
     debugger.reserved = 0;
 
-    PalResult result = palInitGraphics(&debugger, &allocator, 0, nullptr);
+    result = palInitGraphics(&debugger, &allocator, 0, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed palInitGraphics with custom allocator and debugger", result);
         return PAL_FALSE;
@@ -124,6 +151,10 @@ static PalBool testCustomAllocatorAndDebugger(void)
 int main(void)
 {
     palLog(nullptr, "Running graphics init test...");
+
+    if (!testInvalidInitArguments()) {
+        return -1;
+    }
 
     if (!testDefaultInitAndShutdown()) {
         return -1;

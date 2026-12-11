@@ -118,9 +118,17 @@ static PalBool testCreateQueryAndDestroySurface(
     PalSurfaceCapabilities caps = {0};
     palGetSurfaceCapabilities(env->device, surface, &caps);
 
-    if (env->queue) {
-        PalBool canPresent = palCanQueuePresent(env->queue, surface);
-        (void)canPresent;
+    if (caps.supportedFormats == 0 || caps.supportedPresentModes == 0 || caps.minImageCount == 0 ||
+        !palIsSupported(caps.supportedPresentModes, PAL_PRESENT_MODE_FIFO)) {
+        palLog(nullptr, "palGetSurfaceCapabilities returned invalid capabilities");
+        palDestroySurface(surface);
+        return PAL_FALSE;
+    }
+
+    if (env->queue && !palCanQueuePresent(env->queue, surface)) {
+        palLog(nullptr, "Expected graphics queue to support presentation on surface");
+        palDestroySurface(surface);
+        return PAL_FALSE;
     }
 
     palDestroySurface(surface);

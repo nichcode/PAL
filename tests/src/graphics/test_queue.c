@@ -117,7 +117,11 @@ static PalBool testVtable2QueueQueries(GraphicsTestEnv* env)
     const uint32_t stateCount = sizeof(testStates) / sizeof(testStates[0]);
     for (uint32_t i = 0; i < stateCount; i++) {
         PalBool supported = palCanQueueUseUsageState(queueA, testStates[i]);
-        (void)supported;
+        if (primaryType == PAL_QUEUE_TYPE_GRAPHICS && !supported) {
+            palLog(nullptr, "Expected graphics queue to support usage state %u", testStates[i]);
+            palDestroyQueue(queueA);
+            return PAL_FALSE;
+        }
     }
 
     const PalPipelineStages testStages[] = {
@@ -129,7 +133,11 @@ static PalBool testVtable2QueueQueries(GraphicsTestEnv* env)
     const uint32_t stageCount = sizeof(testStages) / sizeof(testStages[0]);
     for (uint32_t i = 0; i < stageCount; i++) {
         PalBool supported = palCanQueueUsePipelineStages(queueA, testStages[i]);
-        (void)supported;
+        if (primaryType == PAL_QUEUE_TYPE_GRAPHICS && !supported) {
+            palLog(nullptr, "Expected graphics queue to support pipeline stage 0x%x", testStages[i]);
+            palDestroyQueue(queueA);
+            return PAL_FALSE;
+        }
     }
 
     palDestroyQueue(queueA);

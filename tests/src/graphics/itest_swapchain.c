@@ -81,6 +81,7 @@ static PalPresentMode selectPresentMode(uint32_t supportedModesMask)
     if (palIsSupported(supportedModesMask, PAL_PRESENT_MODE_MAILBOX)) {
         return PAL_PRESENT_MODE_MAILBOX;
     }
+
     if (palIsSupported(supportedModesMask, PAL_PRESENT_MODE_FIFO)) {
         return PAL_PRESENT_MODE_FIFO;
     }
@@ -137,6 +138,24 @@ static PalBool createSwapchainImageViews(
     return PAL_TRUE;
 }
 
+static void clampSwapchainExtent(
+    const PalSurfaceCapabilities* caps,
+    uint32_t* width,
+    uint32_t* height)
+{
+    if (*width < caps->minImageWidth) {
+        *width = caps->minImageWidth;
+    } else if (caps->maxImageWidth > 0 && *width > caps->maxImageWidth) {
+        *width = caps->maxImageWidth;
+    }
+
+    if (*height < caps->minImageHeight) {
+        *height = caps->minImageHeight;
+    } else if (caps->maxImageHeight > 0 && *height > caps->maxImageHeight) {
+        *height = caps->maxImageHeight;
+    }
+}
+
 int main(void)
 {
     palLog(nullptr, "Running swapchain itest...");
@@ -159,7 +178,7 @@ int main(void)
     PalBool videoInitialized = PAL_FALSE;
 
     GraphicsTestCreateInfo createInfo = {
-        .requiredFeatures = PAL_ADAPTER_FEATURE_SWAPCHAIN,
+        .requiredFeatures = PAL_ADAPTER_FEATURE_SWAPCHAIN | PAL_ADAPTER_FEATURE_FENCE_RESET,
         .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
         .createCommandResources = PAL_TRUE,
         .enableDebugging = PAL_FALSE,
@@ -248,6 +267,7 @@ int main(void)
     if (videoFeatures & PAL_VIDEO_FEATURE_WINDOW_GET_SIZE) {
         palGetWindowSize(window, &currentWidth, &currentHeight);
     }
+    clampSwapchainExtent(&surfaceCaps, &currentWidth, &currentHeight);
 
     PalSwapchainCreateInfo swapchainInfo = {0};
     swapchainInfo.clipped = PAL_TRUE;
@@ -339,6 +359,17 @@ int main(void)
         }
 
         if (needsResize) {
+            if (videoFeatures & PAL_VIDEO_FEATURE_WINDOW_GET_SIZE) {
+                palGetWindowSize(window, &currentWidth, &currentHeight);
+            }
+
+            if (currentWidth == 0 || currentHeight == 0) {
+                continue;
+            }
+
+            palGetSurfaceCapabilities(env.device, surface, &surfaceCaps);
+            clampSwapchainExtent(&surfaceCaps, &currentWidth, &currentHeight);
+
             palWaitQueue(env.queue);
             destroySwapchainImageViews(swapchainViews, imageCount);
 
@@ -463,6 +494,13 @@ int main(void)
         result = palWaitFence(env.fence, PAL_INFINITE);
         if (result != PAL_RESULT_SUCCESS) {
             logResultError("Failed waiting on frame fence", result);
+            ret = -1;
+            goto cleanup;
+        }
+
+        result = palResetFence(env.fence);
+        if (result != PAL_RESULT_SUCCESS) {
+            logResultError("Failed to reset frame fence", result);
             ret = -1;
             goto cleanup;
         }

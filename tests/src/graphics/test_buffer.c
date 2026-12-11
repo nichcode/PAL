@@ -240,7 +240,10 @@ int main(void)
     }
 
     if (!env.supported) {
-        return 0;
+        createInfo.requiredFeatures = 0;
+        if (!createGraphicsTestEnv(&createInfo, &env) || !env.supported) {
+            return env.supported ? -1 : 0;
+        }
     }
 
     int ret = 0;

@@ -334,6 +334,13 @@ static PalBool testImageCopyAndBarriers(GraphicsTestEnv* env)
 
     palCmdCopyImageToBuffer(env->cmdBuffer, readbackBuffer, dstImage, &stagingCopyInfo);
 
+    PalBarrierInfo hostBarrier = {0};
+    hostBarrier.oldState = PAL_USAGE_STATE_TRANSFER_WRITE;
+    hostBarrier.newState = PAL_USAGE_STATE_HOST_READ;
+    hostBarrier.srcStages = PAL_PIPELINE_STAGE_TRANSFER;
+    hostBarrier.dstStages = PAL_PIPELINE_STAGE_HOST;
+    palCmdBufferBarrier(env->cmdBuffer, readbackBuffer, &hostBarrier);
+
     if (!submitAndWaitCommands(env)) {
         palDestroyBuffer(readbackBuffer);
         palDestroyBuffer(uploadBuffer);
@@ -413,22 +420,27 @@ static PalBool testSecondaryCommandBufferAndDynamicStates(GraphicsTestEnv* env)
     scissor.height = 480;
     palCmdSetScissors(secondary, 1, &scissor);
 
-    PalAdapterFeatures features = palGetAdapterFeatures(env->adapter);
+    PalAdapterFeatures features = env->enabledFeatures;
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE) {
         palCmdSetCullMode(secondary, PAL_CULL_MODE_BACK);
     }
+
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE) {
         palCmdSetFrontFace(secondary, PAL_FRONT_FACE_COUNTER_CLOCKWISE);
     }
+
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY) {
         palCmdSetPrimitiveTopology(secondary, PAL_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     }
+
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE) {
         palCmdSetDepthTestEnable(secondary, PAL_TRUE);
     }
+
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE) {
         palCmdSetDepthWriteEnable(secondary, PAL_TRUE);
     }
+
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP) {
         palCmdSetStencilOp(
             secondary,
@@ -496,27 +508,8 @@ int main(void)
                                           PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE |
                                           PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP;
 
-    // Request only optional features that the first graphics-capable adapter supports
-    PalResult result = palInitGraphics(nullptr, nullptr, 0, nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        logResultError("Failed to initialize graphics system", result);
-        return -1;
-    }
-
-    uint32_t adapterCount = 0;
-    result = palEnumerateAdapters(&adapterCount, nullptr);
-    PalAdapterFeatures supportedOptional = 0;
-    if (result == PAL_RESULT_SUCCESS && adapterCount > 0) {
-        PalAdapter* firstAdapter = nullptr;
-        uint32_t one = 1;
-        if (palEnumerateAdapters(&one, &firstAdapter) == PAL_RESULT_SUCCESS && firstAdapter) {
-            supportedOptional = palGetAdapterFeatures(firstAdapter) & optionalFeatures;
-        }
-    }
-    palShutdownGraphics();
-
     GraphicsTestCreateInfo createInfo = {
-        .requiredFeatures = supportedOptional,
+        .requiredFeatures = optionalFeatures | PAL_ADAPTER_FEATURE_FENCE_RESET,
         .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
         .createCommandResources = PAL_TRUE,
         .enableDebugging = PAL_FALSE,
@@ -528,7 +521,13 @@ int main(void)
     }
 
     if (!env.supported) {
-        return 0;
+        createInfo.requiredFeatures = PAL_ADAPTER_FEATURE_FENCE_RESET;
+        if (!createGraphicsTestEnv(&createInfo, &env)) {
+            return -1;
+        }
+        if (!env.supported) {
+            return 0;
+        }
     }
 
     int ret = 0;

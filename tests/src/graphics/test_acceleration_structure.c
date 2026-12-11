@@ -348,7 +348,8 @@ static PalBool testBuildAndUpdateExecution(GraphicsTestEnv* env)
     PalAccelerationStructureBuildInfo tlasBuildInfo = {0};
     tlasBuildInfo.type = PAL_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL;
     tlasBuildInfo.buildMode = PAL_ACCELERATION_STRUCTURE_BUILD_MODE_BUILD;
-    tlasBuildInfo.buildHints = PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD;
+    tlasBuildInfo.buildHints = PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD |
+                               PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE;
     tlasBuildInfo.instanceBufferAddress = instanceBufferAddr;
     tlasBuildInfo.count = 1;
 
@@ -423,8 +424,6 @@ static PalBool testBuildAndUpdateExecution(GraphicsTestEnv* env)
     tlasBuildInfo.src = tlas;
     tlasBuildInfo.dst = tlas;
     tlasBuildInfo.buildMode = PAL_ACCELERATION_STRUCTURE_BUILD_MODE_UPDATE;
-    tlasBuildInfo.buildHints = PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD |
-                               PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE;
 
     palCmdBuildAccelerationStructure(env->cmdBuffer, &tlasBuildInfo);
 
@@ -552,7 +551,8 @@ int main(void)
     palLog(nullptr, "Running acceleration structure test...");
 
     GraphicsTestCreateInfo createInfo = {
-        .requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS,
+        .requiredFeatures = PAL_ADAPTER_FEATURE_RAY_TRACING | PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS |
+                            PAL_ADAPTER_FEATURE_FENCE_RESET,
         .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
         .createCommandResources = PAL_TRUE,
         .enableDebugging = PAL_FALSE,
