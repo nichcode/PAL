@@ -72,7 +72,6 @@ ContextData* findContextData(PalGLContext* context)
     return nullptr;
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -81,12 +80,24 @@ PalResult eglCreateGLContext(
     const PalGLContextCreateInfo* info,
     PalGLContext** context)
 {
+    if (!info->window->instance || !info->window->window) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     if (info->window->instance != g_Egl.instance) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (info->profile != PAL_GL_PROFILE_NONE) {
+    if (info->shareContext && !findContextData(info->shareContext)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->profile == PAL_GL_PROFILE_CORE || info->profile == PAL_GL_PROFILE_COMPATIBILITY) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE)) {
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+        }
+    } else if (info->profile == PAL_GL_PROFILE_ES) {
+        if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2)) {
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
@@ -116,8 +127,9 @@ PalResult eglCreateGLContext(
     }
 
     // clang-format off
-    PalBool valid = info->major < g_GLInfo.major ||
-                    (info->major == g_GLInfo.major && info->minor <= g_GLInfo.minor);
+    PalBool valid = info->major > 0 &&
+                    (info->major < g_GLInfo.major ||
+                    (info->major == g_GLInfo.major && info->minor <= g_GLInfo.minor));
     // clang-format on
 
     if (!valid) {
@@ -125,8 +137,12 @@ PalResult eglCreateGLContext(
     }
 
     EGLint numConfigs = 0;
-    if (!g_Egl.getConfigs(g_Egl.display, nullptr, 0, &numConfigs)) {
+    if (!g_Egl.getConfigs(g_Egl.display, nullptr, 0, &numConfigs) || numConfigs <= 0) {
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+    }
+
+    if (info->fbConfig->index >= (uint32_t)numConfigs) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     size_t configSize = sizeof(EGLConfig) * (size_t)numConfigs;
@@ -135,7 +151,11 @@ PalResult eglCreateGLContext(
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    g_Egl.getConfigs(g_Egl.display, eglConfigs, numConfigs, &numConfigs);
+    if (!g_Egl.getConfigs(g_Egl.display, eglConfigs, numConfigs, &numConfigs)) {
+        palFree(g_Egl.allocator, eglConfigs);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+    }
+
     EGLConfig config = eglConfigs[info->fbConfig->index];
     palFree(g_Egl.allocator, eglConfigs);
 
@@ -168,6 +188,8 @@ PalResult eglCreateGLContext(
                 profile = EGL_CONTEXT_OPENGL_COMPATIBILITY_PROFILE_BIT_KHR;
             } else if (info->profile == PAL_GL_PROFILE_CORE) {
                 profile = EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT_KHR;
+            } else if (info->profile == PAL_GL_PROFILE_ES) {
+                profile = EGL_CONTEXT_OPENGL_ES2_PROFILE_BIT_EXT;
             }
 
             attribs[index++] = profile;
@@ -199,7 +221,7 @@ PalResult eglCreateGLContext(
 
     if (info->noError) {
         attribs[index++] = EGL_CONTEXT_OPENGL_NO_ERROR_KHR;
-        attribs[index++] = PAL_TRUE;
+        attribs[index++] = EGL_TRUE;
     }
 
     if (info->release != PAL_GL_RELEASE_BEHAVIOR_NONE) {
@@ -252,18 +274,6 @@ PalResult eglCreateGLContext(
         }
     }
 
-    // make the context current and swap for the first time
-    // this will make the window visible
-    if (g_Egl.makeCurrent(g_Egl.display, surface, surface, eglContext)) {
-        if (g_Egl.glClearColor && g_Egl.glClear) {
-            g_Egl.glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            g_Egl.glClear(0x00004000);
-        }
-
-        g_Egl.swapBuffers(g_Egl.display, surface);
-        g_Egl.makeCurrent(g_Egl.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    }
-
     data->context = (PalGLContext*)eglContext;
     data->surface = surface;
 
@@ -274,13 +284,13 @@ PalResult eglCreateGLContext(
 void eglDestroyGLContext(PalGLContext* context)
 {
     ContextData* data = findContextData(context);
-    g_Egl.makeCurrent(g_Egl.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    g_Egl.destroyContext(g_Egl.display, (EGLContext)context);
-
-    if (data) {
-        g_Egl.destroySurface(g_Egl.display, data->surface);
-        data->used = PAL_FALSE;
+    if (!data) {
+        return;
     }
+
+    g_Egl.destroySurface(g_Egl.display, data->surface);
+    g_Egl.destroyContext(g_Egl.display, (EGLContext)context);
+    data->used = PAL_FALSE;
 }
 
 PalResult eglMakeContextCurrent(

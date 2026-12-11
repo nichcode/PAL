@@ -31,8 +31,17 @@ PalResult wglCreateGLContext(
     const PalGLContextCreateInfo* info,
     PalGLContext** context)
 {
-    if (info->profile != PAL_GL_PROFILE_NONE) {
+    HWND hwnd = (HWND)info->window->window;
+    if (!hwnd || !IsWindow(hwnd)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->profile == PAL_GL_PROFILE_CORE || info->profile == PAL_GL_PROFILE_COMPATIBILITY) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE)) {
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+        }
+    } else if (info->profile == PAL_GL_PROFILE_ES) {
+        if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2)) {
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
@@ -62,21 +71,21 @@ PalResult wglCreateGLContext(
     }
 
     // clang-format off
-    PalBool valid = info->major < g_GLInfo.major ||
-                    (info->major == g_GLInfo.major && info->minor <= g_GLInfo.minor);
+    PalBool valid = info->major > 0 &&
+                    (info->major < g_GLInfo.major ||
+                    (info->major == g_GLInfo.major && info->minor <= g_GLInfo.minor));
     // clang-format on
 
     if (!valid) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    HWND hwnd = (HWND)info->window->window;
     HDC hdc = GetDC(hwnd);
     if (!hdc) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 
-    if (g_Gdi.getPixelFormat(hdc) != info->fbConfig->index) {
+    if (info->fbConfig->index == 0 || g_Gdi.getPixelFormat(hdc) != (int)info->fbConfig->index) {
         DWORD error = GetLastError();
         ReleaseDC(hwnd, hdc);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, error);
@@ -152,7 +161,7 @@ PalResult wglCreateGLContext(
         if (!wglContext) {
             DWORD error = GetLastError();
             ReleaseDC(hwnd, hdc);
-            if (error == ERROR_INVALID_PROFILE_ARB) {
+            if (error == ERROR_INVALID_PROFILE_ARB || error == ERROR_INVALID_VERSION_ARB) {
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, error);
             } else {
                 return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, error);
@@ -160,6 +169,13 @@ PalResult wglCreateGLContext(
         }
 
     } else {
+        if (info->profile != PAL_GL_PROFILE_NONE || info->forward || info->debug ||
+            info->reset != PAL_GL_CONTEXT_RESET_NONE || info->noError ||
+            info->release != PAL_GL_RELEASE_BEHAVIOR_NONE) {
+            ReleaseDC(hwnd, hdc);
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+        }
+
         wglContext = g_Wgl.createContext(hdc);
         if (!wglContext) {
             DWORD error = GetLastError();
@@ -194,27 +210,28 @@ PalResult wglMakeContextCurrent(
 {
     if (context && glWindow) {
         HWND hwnd = (HWND)glWindow->window;
+        if (!hwnd || !IsWindow(hwnd)) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
+        }
+
         HDC hdc = GetDC(hwnd);
         if (!hdc) {
-            return palMakeResult(
-                PAL_RESULT_CODE_INVALID_ARGUMENT,
-                PAL_RESULT_SOURCE_WIN32,
-                GetLastError());
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, GetLastError());
+        }
+
+        if (g_Gdi.getPixelFormat(hdc) == 0) {
+            DWORD error = GetLastError();
+            ReleaseDC(hwnd, hdc);
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, error);
         }
 
         if (!g_Wgl.makeCurrent(hdc, (HGLRC)context)) {
             DWORD error = GetLastError();
             ReleaseDC(hwnd, hdc);
-            if (error == ERROR_INVALID_HANDLE) {
-                return palMakeResult(
-                    PAL_RESULT_CODE_INVALID_ARGUMENT,
-                    PAL_RESULT_SOURCE_WIN32,
-                    error);
+            if (error == ERROR_INVALID_HANDLE || error == ERROR_INVALID_PIXEL_FORMAT) {
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, error);
             } else {
-                return palMakeResult(
-                    PAL_RESULT_CODE_PLATFORM_FAILURE,
-                    PAL_RESULT_SOURCE_WIN32,
-                    error);
+                return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, error);
             }
         }
         ReleaseDC(hwnd, hdc);
@@ -233,9 +250,19 @@ PalResult wglSwapBuffers(
     (void)context;
 
     HWND hwnd = (HWND)glWindow->window;
+    if (!hwnd || !IsWindow(hwnd)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     HDC hdc = GetDC(hwnd);
     if (!hdc) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, GetLastError());
+    }
+
+    if (g_Gdi.getPixelFormat(hdc) == 0) {
+        DWORD error = GetLastError();
+        ReleaseDC(hwnd, hdc);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_WIN32, error);
     }
 
     if (!g_Gdi.swapBuffers(hdc)) {

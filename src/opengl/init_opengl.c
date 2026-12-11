@@ -44,20 +44,23 @@ PalResult PAL_CALL palInitGL(
 
     uint32_t backendCount = 0;
     const GLBackend* const* backends = platformGetGLBackends(&backendCount);
-    if (backendCount == 0) {
+    if (!backends || backendCount == 0) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    const GLBackend* selectedBackend = backends[0];
-    PalResult result = selectedBackend->init(api, instance, allocator);
-    if (result != PAL_RESULT_SUCCESS) {
-        return result;
+    PalResult lastError = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    for (uint32_t i = 0; i < backendCount; i++) {
+        PalResult result = backends[i]->init(api, instance, allocator);
+        if (result == PAL_RESULT_SUCCESS) {
+            g_GLBackend = backends[i];
+            g_GLInitialized = PAL_TRUE;
+            return PAL_RESULT_SUCCESS;
+        }
+
+        lastError = result;
     }
 
-    g_GLBackend = selectedBackend;
-    g_GLInitialized = PAL_TRUE;
-
-    return PAL_RESULT_SUCCESS;
+    return lastError;
 }
 
 void PAL_CALL palShutdownGL(void)
@@ -103,9 +106,25 @@ const PalBool* PAL_CALL palGetSupportedGLAPIs(const void* instance)
 
     uint32_t backendCount = 0;
     const GLBackend* const* backends = platformGetGLBackends(&backendCount);
-    if (backendCount == 0) {
+    if (!backends || backendCount == 0) {
         return nullptr;
     }
 
-    return backends[0]->getSupportedAPIs(instance);
+    static PalBool s_SupportedAPIs[PAL_GL_API_COUNT];
+    memset(s_SupportedAPIs, 0, sizeof(s_SupportedAPIs));
+
+    PalBool anySuccess = PAL_FALSE;
+    for (uint32_t i = 0; i < backendCount; i++) {
+        const PalBool* supported = backends[i]->getSupportedAPIs(instance);
+        if (supported) {
+            anySuccess = PAL_TRUE;
+            for (uint32_t api = 0; api < PAL_GL_API_COUNT; api++) {
+                if (supported[api]) {
+                    s_SupportedAPIs[api] = PAL_TRUE;
+                }
+            }
+        }
+    }
+
+    return anySuccess ? s_SupportedAPIs : nullptr;
 }

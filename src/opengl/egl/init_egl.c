@@ -152,11 +152,6 @@ PalResult eglInitGL(
         goto cleanup;
     }
 
-    if (!g_Egl.bindAPI(g_Egl.apiType)) {
-        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
-        goto cleanup;
-    }
-
     EGLDisplay display = g_Egl.getDisplay((EGLNativeDisplayType)instance);
     if (display == EGL_NO_DISPLAY) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
@@ -168,6 +163,18 @@ PalResult eglInitGL(
         goto cleanup;
     }
     g_Egl.display = display;
+
+    const char* clientAPIs = g_Egl.queryString(display, EGL_CLIENT_APIS);
+    const char* targetAPI = (api == PAL_GL_API_OPENGL) ? "OpenGL" : "OpenGL_ES";
+    if (!clientAPIs || !checkString(targetAPI, clientAPIs)) {
+        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+        goto cleanup;
+    }
+
+    if (!g_Egl.bindAPI(g_Egl.apiType)) {
+        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+        goto cleanup;
+    }
 
     EGLDisplay tmpDisplay = EGL_NO_DISPLAY;
     EGLConfig config = nullptr;
@@ -210,7 +217,7 @@ PalResult eglInitGL(
         if (tmpDisplay != display) {
             g_Egl.terminate(tmpDisplay);
         }
-        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
         goto cleanup;
     }
 
@@ -224,7 +231,6 @@ PalResult eglInitGL(
         goto cleanup;
     }
 
-    // create a dummy context
     EGLContext context = EGL_NO_CONTEXT;
     if (g_Egl.apiType == EGL_OPENGL_API) {
         EGLint contextAttrib[] = {
@@ -297,8 +303,13 @@ PalResult eglInitGL(
             g_GLInfo.extensions |= PAL_GL_EXTENSION_FLUSH_CONTROL;
         }
 
-        if (checkString("EGL_EXT_swap_control", extensions) || checkString("EGL_EXT_swap_control_tear", extensions)) {
+        if (checkString("EGL_EXT_swap_control", extensions)) {
             g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
+        }
+
+        if (checkString("EGL_EXT_swap_control_tear", extensions)) {
+            g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
+            g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL_TEAR;
         }
     }
 

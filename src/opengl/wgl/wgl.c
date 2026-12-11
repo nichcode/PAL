@@ -28,7 +28,7 @@
 PalResult wglInitGL(PalGLAPI, const void*, const PalAllocator*);
 void wglShutdownGL(void);
 void* wglGetGLProcAddress(const char*);
-const PalBool* wglGetSupportedGLAPIs(void*);
+const PalBool* wglGetSupportedGLAPIs(const void*);
 PalResult wglEnumerateGLFBConfigs(uint32_t*, PalGLFBConfig*);
 PalResult wglCreateGLContext(const PalGLContextCreateInfo*, PalGLContext**);
 void wglDestroyGLContext(PalGLContext*);

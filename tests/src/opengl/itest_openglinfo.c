@@ -2,6 +2,25 @@
 #include "pal2/opengl/init.h"
 #include "pal2/video/init.h"
 
+typedef struct ExtensionEntry {
+    PalGLExtensions flag;
+    const char* label;
+} ExtensionEntry;
+
+static const ExtensionEntry s_ExtensionEntries[] = {
+    {PAL_GL_EXTENSION_CREATE_CONTEXT, "GL modern context creation"},
+    {PAL_GL_EXTENSION_CONTEXT_PROFILE, "GL context profile"},
+    {PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2, "GL context profile (es2)"},
+    {PAL_GL_EXTENSION_ROBUSTNESS, "GL robustness"},
+    {PAL_GL_EXTENSION_NO_ERROR, "GL no error"},
+    {PAL_GL_EXTENSION_PIXEL_FORMAT, "GL pixel format selection"},
+    {PAL_GL_EXTENSION_MULTISAMPLE, "GL multisample"},
+    {PAL_GL_EXTENSION_SWAP_CONTROL, "GL swap control"},
+    {PAL_GL_EXTENSION_SWAP_CONTROL_TEAR, "GL swap control tear"},
+    {PAL_GL_EXTENSION_FLUSH_CONTROL, "GL flush control"},
+    {PAL_GL_EXTENSION_COLORSPACE_SRGB, "GL colorspace sRGB"},
+};
+
 static const char* getBackendName(PalGLBackend backend)
 {
     switch (backend) {
@@ -28,51 +47,8 @@ static const char* getAPIName(PalGLAPI api)
     }
 }
 
-int main(void)
+static void logGLInfo(const PalGLInfo* info)
 {
-    palLog(nullptr, "Running openglinfo itest...");
-
-    PalResult result = palInitVideo(nullptr, nullptr, nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to initialize video");
-        return -1;
-    }
-
-    PalGLAPI openglAPI;
-    const void* videoInstance = palGetInstance();
-    const PalBool* supportedAPIs = palGetSupportedGLAPIs(videoInstance);
-    if (supportedAPIs) {
-        if (supportedAPIs[PAL_GL_API_OPENGL]) {
-            openglAPI = PAL_GL_API_OPENGL;
-        } else if (supportedAPIs[PAL_GL_API_OPENGL_ES]) {
-            openglAPI = PAL_GL_API_OPENGL_ES;
-        } else {
-            palLog(nullptr, "No supported OpenGL APIs found");
-            palShutdownVideo();
-            return -1;
-        }
-        
-    } else {
-        palLog(nullptr, "Failed to get supported opengl apis");
-        palShutdownVideo();
-        return -1;
-    }
-
-    result = palInitGL(openglAPI, videoInstance, nullptr);
-    if (result != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to initialize opengl");
-        palShutdownVideo();
-        return -1;
-    }
-
-    const PalGLInfo* info = palGetGLInfo();
-    if (!info) {
-        palLog(nullptr, "Failed to get opengl info");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
-    }
-
     palLog(nullptr, "GL Backend: %s", getBackendName(info->backend));
     palLog(nullptr, "GL API: %s", getAPIName(info->api));
     palLog(nullptr, "GL Version: (%u.%u)", info->major, info->minor);
@@ -83,52 +59,83 @@ int main(void)
     palLog(nullptr, "");
     palLog(nullptr, "Supported OpenGL Extensions:");
 
-    if (info->extensions & PAL_GL_EXTENSION_CREATE_CONTEXT) {
-        palLog(nullptr, " GL modern context creation");
+    uint32_t entryCount = sizeof(s_ExtensionEntries) / sizeof(s_ExtensionEntries[0]);
+    for (uint32_t i = 0; i < entryCount; i++) {
+        if (info->extensions & s_ExtensionEntries[i].flag) {
+            palLog(nullptr, " %s", s_ExtensionEntries[i].label);
+        }
+    }
+}
+
+static PalBool testInteractiveGLInfo(void)
+{
+    PalBool videoInitialized = PAL_FALSE;
+    PalBool glInitialized = PAL_FALSE;
+    PalBool ok = PAL_TRUE;
+    PalResult result = PAL_RESULT_SUCCESS;
+
+    result = palInitVideo(nullptr, nullptr, nullptr);
+    if (result != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to initialize video");
+        return PAL_FALSE;
+    }
+    videoInitialized = PAL_TRUE;
+
+    const void* videoInstance = palGetInstance();
+    const PalBool* supportedAPIs = palGetSupportedGLAPIs(videoInstance);
+    if (!supportedAPIs) {
+        palLog(nullptr, "Failed to get supported OpenGL APIs");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
-    if (info->extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE) {
-        palLog(nullptr, " GL context profile");
+    PalGLAPI openglAPI = PAL_GL_API_OPENGL;
+    if (supportedAPIs[PAL_GL_API_OPENGL]) {
+        openglAPI = PAL_GL_API_OPENGL;
+    } else if (supportedAPIs[PAL_GL_API_OPENGL_ES]) {
+        openglAPI = PAL_GL_API_OPENGL_ES;
+    } else {
+        palLog(nullptr, "No supported OpenGL APIs found");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
-    if (info->extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2) {
-        palLog(nullptr, " GL context profile (es2)");
+    result = palInitGL(openglAPI, videoInstance, nullptr);
+    if (result != PAL_RESULT_SUCCESS) {
+        palLog(nullptr, "Failed to initialize OpenGL");
+        ok = PAL_FALSE;
+        goto cleanup;
+    }
+    glInitialized = PAL_TRUE;
+
+    const PalGLInfo* info = palGetGLInfo();
+    if (!info) {
+        palLog(nullptr, "Failed to get OpenGL info");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
-    if (info->extensions & PAL_GL_EXTENSION_ROBUSTNESS) {
-        palLog(nullptr, " GL robustness");
+    logGLInfo(info);
+
+cleanup:
+    if (glInitialized) {
+        palShutdownGL();
     }
 
-    if (info->extensions & PAL_GL_EXTENSION_NO_ERROR) {
-        palLog(nullptr, " GL no error");
+    if (videoInitialized) {
+        palShutdownVideo();
     }
 
-    if (info->extensions & PAL_GL_EXTENSION_PIXEL_FORMAT) {
-        palLog(nullptr, " GL pixel format selection");
-    }
+    return ok;
+}
 
-    if (info->extensions & PAL_GL_EXTENSION_MULTISAMPLE) {
-        palLog(nullptr, " GL multisample");
-    }
+int main(void)
+{
+    palLog(nullptr, "Running openglinfo itest...");
 
-    if (info->extensions & PAL_GL_EXTENSION_SWAP_CONTROL) {
-        palLog(nullptr, " GL swap control");
+    if (!testInteractiveGLInfo()) {
+        return -1;
     }
-
-    if (info->extensions & PAL_GL_EXTENSION_SWAP_CONTROL_TEAR) {
-        palLog(nullptr, " GL swap control tear");
-    }
-
-    if (info->extensions & PAL_GL_EXTENSION_FLUSH_CONTROL) {
-        palLog(nullptr, " GL flush control");
-    }
-
-    if (info->extensions & PAL_GL_EXTENSION_COLORSPACE_SRGB) {
-        palLog(nullptr, " GL colorspace sRGB");
-    }
-
-    palShutdownGL();
-    palShutdownVideo();
 
     return 0;
 }

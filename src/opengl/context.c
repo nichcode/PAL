@@ -35,12 +35,20 @@ PalResult PAL_CALL palCreateGLContext(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (info->profile >= PAL_GL_PROFILE_COUNT || info->reset >= PAL_GL_CONTEXT_RESET_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->release >= PAL_GL_RELEASE_BEHAVIOR_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     return g_GLBackend->createContext(info, context);
 }
 
 void PAL_CALL palDestroyGLContext(PalGLContext* context)
 {
-    if (!context) {
+    if (!g_GLInitialized || !context) {
         return;
     }
 
@@ -51,6 +59,10 @@ PalResult PAL_CALL palMakeContextCurrent(
     const PalGLWindow* window,
     PalGLContext* context)
 {
+    if (!g_GLInitialized) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     if (context && !window) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
@@ -62,6 +74,10 @@ PalResult PAL_CALL palSwapBuffers(
     const PalGLWindow* window,
     PalGLContext* context)
 {
+    if (!g_GLInitialized) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     if (!window || !context) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
@@ -71,7 +87,9 @@ PalResult PAL_CALL palSwapBuffers(
 
 void PAL_CALL palSetSwapInterval(int32_t interval)
 {
-    ASSERT(g_GLInitialized != PAL_FALSE, "GL system not initialized");
+    if (!g_GLInitialized) {
+        return;
+    }
 
     g_GLBackend->setSwapInterval(interval);
 }

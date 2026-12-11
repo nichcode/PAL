@@ -22,8 +22,8 @@
 
 #ifdef _WIN32
 
-#include "wgl.h"
 #include "pal2/opengl/fbconfig.h"
+#include "wgl.h"
 
 PalResult wglEnumerateGLFBConfigs(
     uint32_t* count,
@@ -40,10 +40,7 @@ PalResult wglEnumerateGLFBConfigs(
 
     if (g_Wgl.getPixelFormatAttribivARB) {
         if (!g_Wgl.getPixelFormatAttribivARB(g_Wgl.hdc, 0, 0, 1, &configAttrib, &nativeCount)) {
-            return palMakeResult(
-                PAL_RESULT_CODE_PLATFORM_FAILURE,
-                PAL_RESULT_SOURCE_WIN32,
-                GetLastError());
+            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
         }
 
         int32_t attributes[] = {
@@ -60,8 +57,7 @@ PalResult wglEnumerateGLFBConfigs(
             WGL_SAMPLES_ARB,
             WGL_STEREO_ARB,
             WGL_DOUBLE_BUFFER_ARB,
-            WGL_FRAMEBUFFER_SRGB_CAPABLE_ARB
-        };
+            WGL_FRAMEBUFFER_SRGB_CAPABLE_ARB};
 
         int32_t values[sizeof(attributes) / sizeof(attributes[0])];
         for (int32_t i = 1; i <= nativeCount; i++) {
@@ -132,10 +128,6 @@ PalResult wglEnumerateGLFBConfigs(
             }
 
             if (pfd.iPixelType != PFD_TYPE_RGBA) {
-                continue;
-            }
-
-            if (!(pfd.dwFlags & PFD_GENERIC_ACCELERATED) && (pfd.dwFlags & PFD_GENERIC_FORMAT)) {
                 continue;
             }
 

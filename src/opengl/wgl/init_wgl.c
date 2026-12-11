@@ -22,9 +22,9 @@
 
 #ifdef _WIN32
 
-#include "wgl.h"
 #include "opengl/platform.h"
 #include "pal2/opengl/init.h"
+#include "wgl.h"
 #include <stdio.h>
 
 #define GL_CLASS L"PALGLClass"
@@ -134,7 +134,6 @@ static void loadProcs(PalBool loadExtensions)
     // clang-format on
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -196,8 +195,18 @@ PalResult wglInitGL(
     }
 
     loadProcs(PAL_FALSE);
+    if (!g_Wgl.getProcAddress || !g_Wgl.createContext || !g_Wgl.deleteContext || !g_Wgl.makeCurrent ||
+        !g_Gdi.choosePixelFormat || !g_Gdi.setPixelFormat || !g_Gdi.getPixelFormat || !g_Gdi.describePixelFormat ||
+        !g_Gdi.swapBuffers) {
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
+        goto cleanup;
+    }
 
     g_Wgl.hdc = GetDC(g_Wgl.window);
+    if (!g_Wgl.hdc) {
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
+        goto cleanup;
+    }
 
     PIXELFORMATDESCRIPTOR pfd = {0};
     pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
@@ -211,8 +220,16 @@ PalResult wglInitGL(
     pfd.cStencilBits = 8;
 
     int32_t pixelFormat = g_Gdi.choosePixelFormat(g_Wgl.hdc, &pfd);
-    g_Gdi.setPixelFormat(g_Wgl.hdc, pixelFormat, &pfd);
+    if (pixelFormat == 0 || !g_Gdi.setPixelFormat(g_Wgl.hdc, pixelFormat, &pfd)) {
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
+        goto cleanup;
+    }
+
     context = g_Wgl.createContext(g_Wgl.hdc);
+    if (!context) {
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
+        goto cleanup;
+    }
 
     if (!g_Wgl.makeCurrent(g_Wgl.hdc, context)) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
@@ -254,8 +271,7 @@ PalResult wglInitGL(
         }
 
         if (checkString("WGL_ARB_framebuffer_sRGB", extensions) ||
-            checkString("WGL_EXT_framebuffer_sRGB", extensions) ||
-            checkString("WGL_EXT_colorspace", extensions)) {
+            checkString("WGL_EXT_framebuffer_sRGB", extensions) || checkString("WGL_EXT_colorspace", extensions)) {
             g_GLInfo.extensions |= PAL_GL_EXTENSION_COLORSPACE_SRGB;
         }
 
@@ -283,6 +299,11 @@ PalResult wglInitGL(
             g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
         }
 
+        if (checkString("WGL_EXT_swap_control_tear", extensions)) {
+            g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
+            g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL_TEAR;
+        }
+
         if (checkString("WGL_ARB_context_flush_control", extensions)) {
             g_GLInfo.extensions |= PAL_GL_EXTENSION_FLUSH_CONTROL;
         }
@@ -298,32 +319,49 @@ PalResult wglInitGL(
     return PAL_RESULT_SUCCESS;
 
 cleanup:
+    if (context && g_Wgl.makeCurrent && g_Wgl.deleteContext) {
+        g_Wgl.makeCurrent(nullptr, nullptr);
+        g_Wgl.deleteContext(context);
+    }
+
     wglShutdownGL();
-    
+
     return result;
 }
 
 void wglShutdownGL()
 {
-    g_Wgl.makeCurrent(g_Wgl.hdc, nullptr);
+    if (g_Wgl.makeCurrent) {
+        g_Wgl.makeCurrent(nullptr, nullptr);
+    }
 
     if (g_Wgl.window) {
-        ReleaseDC(g_Wgl.window, g_Wgl.hdc);
+        if (g_Wgl.hdc) {
+            ReleaseDC(g_Wgl.window, g_Wgl.hdc);
+        }
         DestroyWindow(g_Wgl.window);
         UnregisterClassW(GL_CLASS, g_Wgl.instance);
     }
 
-    palFreeLibrary(g_Wgl.opengl);
-    palFreeLibrary(g_Gdi.gdi);
+    if (g_Wgl.opengl) {
+        palFreeLibrary(g_Wgl.opengl);
+    }
+
+    if (g_Gdi.gdi) {
+        palFreeLibrary(g_Gdi.gdi);
+    }
 
     memset(&g_Wgl, 0, sizeof(WGL));
+    memset(&g_Gdi, 0, sizeof(GDI));
 }
 
 void* wglGetGLProcAddress(const char* name)
 {
     WGLSymbol sym;
     sym.proc = g_Wgl.getProcAddress(name);
-    if (!sym.proc) {
+
+    uintptr_t addr = (uintptr_t)sym.raw;
+    if (addr == 0 || addr == 1 || addr == 2 || addr == 3 || addr == (uintptr_t)-1) {
         sym.farProc = GetProcAddress((HMODULE)g_Wgl.opengl, name);
     }
 

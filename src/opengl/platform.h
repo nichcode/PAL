@@ -51,7 +51,6 @@
  * This function has the same semantics and rules as palInitGL().
  *
  * Additional rules:
- * - `allocator` may be `nullptr` (use default allocator).
  * - Must validate that `api` is supported for `instance`.
  * - On success, must populate `g_GLInfo`.
  */
@@ -67,7 +66,9 @@ typedef void (*ShutdownGLFn)(void);
  * This function has the same semantics and rules as palGetSupportedGLAPIs().
  *
  * Additional rules:
- * - Must work before `InitGLFn` is called.
+ * - Must work before `InitGLFn` is called (no allocator is available yet).
+ * - The returned array must point to static storage valid until the next call;
+ *   do not heap-allocate.
  */
 typedef const PalBool* (*GetSupportedGLAPIsFn)(const void* instance);
 
@@ -78,12 +79,7 @@ typedef void* (*GetGLProcAddressFn)(const char* name);
  * Framebuffer Configuration
  * ========================================================================= */
 
-/**
- * This function has the same semantics and rules as palEnumerateGLFBConfigs().
- *
- * Additional rules:
- * - `configs` may be `nullptr`.
- */
+/** This function has the same semantics and rules as palEnumerateGLFBConfigs(). */
 typedef PalResult (*EnumerateGLFBConfigsFn)(
     uint32_t* count,
     PalGLFBConfig* configs);
@@ -98,8 +94,8 @@ typedef PalResult (*EnumerateGLFBConfigsFn)(
  * Additional rules:
  * - `info->shareContext` may be `nullptr`.
  * - Must validate `info->fbConfig` (and its `index`), `info->window` handles,
- *   `info->profile`, requested `major`/`minor` version, `info->flags`, and
- *   that `info->shareContext` (if non-null) belongs to the same backend/display.
+ *   `info->profile`, requested `major`/`minor` version, and
+ *   that `info->shareContext` (if non-null) belongs to the same instance/display.
  */
 typedef PalResult (*CreateGLContextFn)(
     const PalGLContextCreateInfo* info,

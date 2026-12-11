@@ -1,4 +1,5 @@
 #include "pal2/core/log.h"
+#include "pal2/core/memory.h"
 #include "pal2/opengl/fbconfig.h"
 #include "pal2/opengl/init.h"
 #include "pal2/video/init.h"
@@ -20,75 +21,75 @@ static void logConfig(const PalGLFBConfig* config)
     palLog(nullptr, "");
 }
 
-int main(void)
+static PalBool testInteractiveFBConfig(void)
 {
-    palLog(nullptr, "Running fbconfig itest...");
+    PalGLFBConfig* fbConfigs = nullptr;
+    PalBool videoInitialized = PAL_FALSE;
+    PalBool glInitialized = PAL_FALSE;
+    PalBool ok = PAL_TRUE;
+    PalResult result = PAL_RESULT_SUCCESS;
 
-    PalResult result = palInitVideo(nullptr, nullptr, nullptr);
+    result = palInitVideo(nullptr, nullptr, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
         palLog(nullptr, "Failed to initialize video");
-        return -1;
+        return PAL_FALSE;
     }
+    videoInitialized = PAL_TRUE;
 
-    PalGLAPI openglAPI;
     const void* videoInstance = palGetInstance();
     const PalBool* supportedAPIs = palGetSupportedGLAPIs(videoInstance);
-    if (supportedAPIs) {
-        if (supportedAPIs[PAL_GL_API_OPENGL]) {
-            openglAPI = PAL_GL_API_OPENGL;
-        } else if (supportedAPIs[PAL_GL_API_OPENGL_ES]) {
-            openglAPI = PAL_GL_API_OPENGL_ES;
-        } else {
-            palLog(nullptr, "No supported OpenGL APIs found");
-            palShutdownVideo();
-            return -1;
-        }
-        
+    if (!supportedAPIs) {
+        palLog(nullptr, "Failed to get supported OpenGL APIs");
+        ok = PAL_FALSE;
+        goto cleanup;
+    }
+
+    PalGLAPI openglAPI = PAL_GL_API_OPENGL;
+    if (supportedAPIs[PAL_GL_API_OPENGL]) {
+        openglAPI = PAL_GL_API_OPENGL;
+    } else if (supportedAPIs[PAL_GL_API_OPENGL_ES]) {
+        openglAPI = PAL_GL_API_OPENGL_ES;
     } else {
-        palLog(nullptr, "Failed to get supported opengl apis");
-        palShutdownVideo();
-        return -1;
+        palLog(nullptr, "No supported OpenGL APIs found");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
     result = palInitGL(openglAPI, videoInstance, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to initialize opengl");
-        palShutdownVideo();
-        return -1;
+        palLog(nullptr, "Failed to initialize OpenGL");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
+    glInitialized = PAL_TRUE;
 
     uint32_t fbCount = 0;
     result = palEnumerateGLFBConfigs(&fbCount, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
-        palLog(nullptr, "Failed to query GL FBConfigs");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
+        palLog(nullptr, "Failed to query GL FBConfig count");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
     palLog(nullptr, "GL FBConfig count: %u", fbCount);
     if (fbCount == 0) {
         palLog(nullptr, "No supported FBConfig found");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
-    PalGLFBConfig* fbConfigs = palAllocate(nullptr, sizeof(PalGLFBConfig) * fbCount, 0);
+    fbConfigs = palAllocate(nullptr, sizeof(PalGLFBConfig) * fbCount, 0);
     if (!fbConfigs) {
         palLog(nullptr, "Failed to allocate memory");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
     result = palEnumerateGLFBConfigs(&fbCount, fbConfigs);
     if (result != PAL_RESULT_SUCCESS) {
-        palFree(nullptr, fbConfigs);
-        palLog(nullptr, "Failed to query GL FBConfigs");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
+        palLog(nullptr, "Failed to enumerate GL FBConfigs");
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
     palLog(nullptr, "");
@@ -96,25 +97,24 @@ int main(void)
         logConfig(&fbConfigs[i]);
     }
 
-    PalGLFBConfig desired = {0};
-    desired.redBits = 8;
-    desired.greenBits = 8;
-    desired.blueBits = 8;
-    desired.alphaBits = 8;
-    desired.depthBits = 24;
-    desired.stencilBits = 8;
-    desired.samples = 2;
-    desired.stereo = PAL_FALSE;
-    desired.sRGB = PAL_TRUE;
-    desired.doubleBuffer = PAL_TRUE;
+    PalGLFBConfig desired = {
+        .redBits = 8,
+        .greenBits = 8,
+        .blueBits = 8,
+        .alphaBits = 8,
+        .depthBits = 24,
+        .stencilBits = 8,
+        .samples = 2,
+        .stereo = PAL_FALSE,
+        .sRGB = PAL_TRUE,
+        .doubleBuffer = PAL_TRUE,
+    };
 
     const PalGLFBConfig* closest = palGetClosestGLFBConfig(fbConfigs, fbCount, &desired);
     if (!closest) {
-        palFree(nullptr, fbConfigs);
         palLog(nullptr, "Failed to find closest GL FBConfig");
-        palShutdownGL();
-        palShutdownVideo();
-        return -1;
+        ok = PAL_FALSE;
+        goto cleanup;
     }
 
     palLog(nullptr, "Desired GL FBConfig:");
@@ -123,9 +123,29 @@ int main(void)
     palLog(nullptr, "Closest GL FBConfig:");
     logConfig(closest);
 
-    palFree(nullptr, fbConfigs);
-    palShutdownGL();
-    palShutdownVideo();
+cleanup:
+    if (fbConfigs) {
+        palFree(nullptr, fbConfigs);
+    }
+
+    if (glInitialized) {
+        palShutdownGL();
+    }
+
+    if (videoInitialized) {
+        palShutdownVideo();
+    }
+
+    return ok;
+}
+
+int main(void)
+{
+    palLog(nullptr, "Running fbconfig itest...");
+
+    if (!testInteractiveFBConfig()) {
+        return -1;
+    }
 
     return 0;
 }

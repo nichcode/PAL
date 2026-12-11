@@ -44,7 +44,7 @@ const PalGLFBConfig* PAL_CALL palGetClosestGLFBConfig(
     uint32_t count,
     const PalGLFBConfig* desired)
 {
-    if (!configs || !desired) {
+    if (!configs || count == 0 || !desired) {
         return nullptr;
     }
 
@@ -66,12 +66,12 @@ const PalGLFBConfig* PAL_CALL palGetClosestGLFBConfig(
         score = 0;
 
         // score color bits
-        score += abs(tmp->redBits - desired->redBits);
-        score += abs(tmp->greenBits - desired->greenBits);
-        score += abs(tmp->blueBits - desired->blueBits);
-        score += abs(tmp->alphaBits - desired->alphaBits);
-        score += abs(tmp->depthBits - desired->depthBits);
-        score += abs(tmp->stencilBits - desired->stencilBits);
+        score += abs((int32_t)tmp->redBits - (int32_t)desired->redBits);
+        score += abs((int32_t)tmp->greenBits - (int32_t)desired->greenBits);
+        score += abs((int32_t)tmp->blueBits - (int32_t)desired->blueBits);
+        score += abs((int32_t)tmp->alphaBits - (int32_t)desired->alphaBits);
+        score += abs((int32_t)tmp->depthBits - (int32_t)desired->depthBits);
+        score += abs((int32_t)tmp->stencilBits - (int32_t)desired->stencilBits);
 
         // score soft constraints
         if (desired->samples != tmp->samples) {
