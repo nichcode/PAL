@@ -92,10 +92,6 @@ workspace(workspaceName)
         runtime "Release"
         optimize "full"
         defines { "NDEBUG" }
-        linktimeoptimization "On"
-
-    filter { "configurations:release", "toolset:gcc or clang" }
-        buildoptions { "-fvisibility=hidden" }
 
     filter {}
 
@@ -156,6 +152,17 @@ workspace(workspaceName)
             "-Werror",
             "-Wno-cast-function-type"
         }
+
+        filter "configurations:release"
+            buildoptions { "-fvisibility=hidden" }
+            if _OPTIONS["compiler"] == "clang" then
+                buildoptions { "-flto" }
+                linkoptions { "-flto" }
+            else
+                buildoptions { "-flto=auto" }
+                linkoptions { "-flto=auto" }
+            end
+        filter {}
     end
 
     if _ACTION == "vs2022" or _ACTION == "vs2026" then
@@ -176,6 +183,10 @@ workspace(workspaceName)
             "4133",
             "4101"
         }
+
+        filter "configurations:release"
+            linktimeoptimization "On"
+        filter {}
     end
 
     filter {}
