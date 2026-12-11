@@ -80,6 +80,10 @@ static PalImageUsages imageUsageFromVk(VkFormatFeatureFlags flags)
         usages |= PAL_IMAGE_USAGE_SAMPLED;
     }
 
+    if (flags & VK_FORMAT_FEATURE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR) {
+        usages |= PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE;
+    }
+
     return usages;
 }
 
@@ -138,10 +142,10 @@ void PAL_CALL enumerateFormatsVk(
 
                     if (result != VK_SUCCESS) {
                         fmtInfo->sampleCount = PAL_SAMPLE_COUNT_1;
+                    } else {
+                        fmtInfo->sampleCount = samplesFromVk(formatProps.sampleCounts);
                     }
-
-                    fmtInfo->sampleCount = samplesFromVk(formatProps.sampleCounts);
-                }                
+                }
             }
             fmtCount++;
         }

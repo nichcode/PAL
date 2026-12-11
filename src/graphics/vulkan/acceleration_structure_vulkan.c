@@ -64,10 +64,19 @@ PalResult PAL_CALL createAccelerationStructureVk(
     DeviceVk* deviceVk = (DeviceVk*)device;
     BufferVk* bufferVk = (BufferVk*)info->buffer;
 
+    if (!(deviceVk->features & PAL_ADAPTER_FEATURE_RAY_TRACING) || !deviceVk->createAccelerationStructure) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (!(bufferVk->usages & PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE) || (info->offset % 256) != 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     AccelerationStructureVk* asVk = palAllocate(g_Vk.allocator, sizeof(AccelerationStructureVk), 0);
     if (!asVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
+    memset(asVk, 0, sizeof(AccelerationStructureVk));
 
     VkAccelerationStructureCreateInfoKHR createInfo = {0};
     createInfo.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_CREATE_INFO_KHR;

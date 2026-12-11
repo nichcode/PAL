@@ -166,6 +166,10 @@ static VkImageUsageFlags imageUsageToVk(PalImageUsages usages)
         flags |= VK_IMAGE_USAGE_SAMPLED_BIT;
     }
 
+    if (usages & PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE) {
+        flags |= VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR;
+    }
+
     return flags;
 }
 
@@ -244,6 +248,8 @@ PalResult PAL_CALL createImageVk(
         createInfo.imageType = VK_IMAGE_TYPE_3D;
     } else if (info->type == PAL_IMAGE_TYPE_1D) {
         createInfo.imageType = VK_IMAGE_TYPE_1D;
+    } else if (info->arrayLayerCount >= 6 && info->width == info->height) {
+        createInfo.flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
     }
 
     VkResult result = g_Vk.createImage(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &imageVk->handle);
@@ -261,7 +267,7 @@ PalResult PAL_CALL createImageVk(
 
         uint32_t memoryMask = deviceVk->memoryClassMask[memoryType] & memReq.memoryTypeBits;
         uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, memoryMask);
-        if (!(memoryMask & (1u << memoryIndex))) {
+        if (memoryIndex == UINT32_MAX) {
             palResult = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
@@ -319,7 +325,7 @@ cleanup:
         palFree(g_Vk.allocator, imageVk);
     }
 
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroyImageVk(PalImage* image)
@@ -404,11 +410,12 @@ void PAL_CALL computeImageStagingRequirementsVk(
     uint32_t imageFormatSize = getFormatSize(imageFormat);
     uint32_t length = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
     uint32_t height = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+    uint32_t layers = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
     uint64_t rowPitch = (uint64_t)length * imageFormatSize;
 
     requirements->bufferRowLength = length;
     requirements->bufferImageHeight = height;
-    requirements->bufferSize = rowPitch * height * copyInfo->imageDepth;
+    requirements->bufferSize = rowPitch * height * copyInfo->imageDepth * layers;
 }
 
 void PAL_CALL writeImageStagingVk(
@@ -423,21 +430,26 @@ void PAL_CALL writeImageStagingVk(
     uint32_t imageFormatSize = getFormatSize(imageFormat);
     uint32_t rowLength = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
     uint32_t imageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+    uint32_t layers = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
 
     size_t dstRowPitch = (size_t)rowLength * imageFormatSize;
     size_t srcRowPitch = (size_t)copyInfo->imageWidth * imageFormatSize;
     size_t dstSlicePitch = dstRowPitch * imageHeight;
     size_t srcSlicePitch = srcRowPitch * copyInfo->imageHeight;
+    size_t dstLayerPitch = dstSlicePitch * copyInfo->imageDepth;
+    size_t srcLayerPitch = srcSlicePitch * copyInfo->imageDepth;
 
     uint8_t* dst = (uint8_t*)ptr + copyInfo->bufferOffset;
     const uint8_t* src = (const uint8_t*)srcData;
 
-    for (uint32_t z = 0; z < copyInfo->imageDepth; z++) {
-        for (uint32_t y = 0; y < copyInfo->imageHeight; y++) {
-            memcpy(
-                dst + (size_t)z * dstSlicePitch + (size_t)y * dstRowPitch,
-                src + (size_t)z * srcSlicePitch + (size_t)y * srcRowPitch,
-                srcRowPitch);
+    for (uint32_t layer = 0; layer < layers; layer++) {
+        for (uint32_t z = 0; z < copyInfo->imageDepth; z++) {
+            for (uint32_t y = 0; y < copyInfo->imageHeight; y++) {
+                memcpy(
+                    dst + (size_t)layer * dstLayerPitch + (size_t)z * dstSlicePitch + (size_t)y * dstRowPitch,
+                    src + (size_t)layer * srcLayerPitch + (size_t)z * srcSlicePitch + (size_t)y * srcRowPitch,
+                    srcRowPitch);
+            }
         }
     }
 }

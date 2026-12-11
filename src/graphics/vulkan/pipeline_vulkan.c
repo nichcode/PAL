@@ -168,12 +168,11 @@ static PalBool formatHasStencilVk(VkFormat format)
 }
 
 static inline uint32_t findMax(
-    uint32_t a, 
-    uint32_t b) 
+    uint32_t a,
+    uint32_t b)
 {
     return (a > b) ? a : b;
 }
-
 
 /* =========================================================================
  * API
@@ -267,31 +266,26 @@ PalResult PAL_CALL createGraphicsPipelineVk(
 
     VkPipelineInputAssemblyStateCreateInfo inputAssemblyState = {0};
     inputAssemblyState.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-
     VkPipelineDynamicStateCreateInfo dynamicState = {0};
     dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
 
     VkPipelineRasterizationStateCreateInfo rasterizerState = {0};
     rasterizerState.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
-
     VkPipelineMultisampleStateCreateInfo multisampleState = {0};
     multisampleState.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
 
     VkPipelineDepthStencilStateCreateInfo depthStencilState = {0};
     depthStencilState.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-
     VkPipelineColorBlendStateCreateInfo colorBlendState = {0};
     colorBlendState.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
 
     VkPipelineTessellationStateCreateInfo tessellationState = {0};
     tessellationState.sType = VK_STRUCTURE_TYPE_PIPELINE_TESSELLATION_STATE_CREATE_INFO;
-
     VkPipelineViewportStateCreateInfo viewportState = {0};
     viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
 
     VkPipelineFragmentShadingRateStateCreateInfoKHR fsrState = {0};
     fsrState.sType = VK_STRUCTURE_TYPE_PIPELINE_FRAGMENT_SHADING_RATE_STATE_CREATE_INFO_KHR;
-
     VkPipelineRenderingCreateInfoKHR dynRendering = {0};
     dynRendering.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO_KHR;
 
@@ -339,6 +333,11 @@ PalResult PAL_CALL createGraphicsPipelineVk(
             stageInfo->pName = entry->entryName;
             stageInfo->stage = entry->stage;
         }
+    }
+
+    if (info->topology == PAL_PRIMITIVE_TOPOLOGY_PATCH && !createInfo.pTessellationState) {
+        palResult = palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
+        goto cleanup;
     }
 
     createInfo.stageCount = stageCount;
@@ -626,7 +625,10 @@ PalResult PAL_CALL createGraphicsPipelineVk(
 
     PalRenderingLayoutInfo* renderingLayout = info->renderingLayout;
     if (renderingLayout->colorAttachentCount > 0) {
-        colorAttachments = palAllocate(g_Vk.allocator, sizeof(VkFormat) * (size_t)renderingLayout->colorAttachentCount, 0);
+        colorAttachments = palAllocate(
+            g_Vk.allocator,
+            sizeof(VkFormat) * (size_t)renderingLayout->colorAttachentCount,
+            0);
         if (!colorAttachments) {
             palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
@@ -641,8 +643,11 @@ PalResult PAL_CALL createGraphicsPipelineVk(
     dynRendering.pColorAttachmentFormats = colorAttachments;
 
     VkFormat depthStencilFormat = formatToVk(renderingLayout->depthStencilAttachmentFormat);
-    dynRendering.depthAttachmentFormat = depthStencilFormat;
-    dynRendering.stencilAttachmentFormat = formatHasStencilVk(depthStencilFormat) ? depthStencilFormat : VK_FORMAT_UNDEFINED;
+    dynRendering.depthAttachmentFormat = (renderingLayout->depthStencilAttachmentFormat == PAL_FORMAT_S8_UINT)
+                                             ? VK_FORMAT_UNDEFINED
+                                             : depthStencilFormat;
+    dynRendering.stencilAttachmentFormat = formatHasStencilVk(depthStencilFormat) ? depthStencilFormat
+                                                                                  : VK_FORMAT_UNDEFINED;
 
     if (renderingLayout->viewCount <= 1) {
         dynRendering.viewMask = 0;
@@ -697,7 +702,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-   return palResult;
+    return palResult;
 }
 
 PalResult PAL_CALL createComputePipelineVk(
@@ -752,6 +757,10 @@ PalResult PAL_CALL createRayTracingPipelineVk(
     DeviceVk* deviceVk = (DeviceVk*)device;
     PipelineLayoutVk* layout = (PipelineLayoutVk*)info->pipelineLayout;
 
+    if (!(deviceVk->features & PAL_ADAPTER_FEATURE_RAY_TRACING) || !deviceVk->createRayTracingPipeline) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     if (info->maxPayloadSize > deviceVk->limits.maxPayloadSize) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
     }
@@ -768,7 +777,10 @@ PalResult PAL_CALL createRayTracingPipelineVk(
     }
 
     pipelineVk = palAllocate(g_Vk.allocator, sizeof(PipelineVk), 0);
-    groups = palAllocate(g_Vk.allocator, sizeof(VkRayTracingShaderGroupCreateInfoKHR) * (size_t)info->shaderGroupCount, 0);
+    groups = palAllocate(
+        g_Vk.allocator,
+        sizeof(VkRayTracingShaderGroupCreateInfoKHR) * (size_t)info->shaderGroupCount,
+        0);
     shaderStages = palAllocate(g_Vk.allocator, sizeof(VkPipelineShaderStageCreateInfo) * (size_t)stageCount, 0);
     shaderStageOffsets = palAllocate(g_Vk.allocator, sizeof(uint32_t) * (size_t)info->shaderCount, 0);
 
@@ -847,13 +859,15 @@ PalResult PAL_CALL createRayTracingPipelineVk(
             }
 
             if (tmp->closestHitShaderIndex != PAL_UNUSED_SHADER_INDEX) {
-                group->closestHitShader = shaderStageOffsets[tmp->closestHitShaderIndex] + tmp->closestHitShaderEntryIndex;
+                group->closestHitShader = shaderStageOffsets[tmp->closestHitShaderIndex] +
+                                          tmp->closestHitShaderEntryIndex;
             } else {
                 group->closestHitShader = VK_SHADER_UNUSED_KHR;
             }
 
             if (tmp->intersectionShaderIndex != PAL_UNUSED_SHADER_INDEX) {
-                group->intersectionShader = shaderStageOffsets[tmp->intersectionShaderIndex] + tmp->intersectionShaderEntryIndex;
+                group->intersectionShader = shaderStageOffsets[tmp->intersectionShaderIndex] +
+                                            tmp->intersectionShaderEntryIndex;
             } else {
                 group->intersectionShader = VK_SHADER_UNUSED_KHR;
             }
@@ -912,7 +926,7 @@ cleanup:
         palFree(g_Vk.allocator, pipelineVk);
     }
 
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroyPipelineVk(PalPipeline* pipeline)

@@ -34,6 +34,7 @@ typedef struct FeatureChain {
     VkPhysicalDeviceMeshShaderFeaturesEXT mesh;
     VkPhysicalDeviceRayTracingPipelineFeaturesKHR ray;
     VkPhysicalDeviceAccelerationStructureFeaturesKHR acc;
+    VkPhysicalDeviceRayQueryFeaturesKHR rayQuery;
     VkPhysicalDeviceFragmentShadingRateFeaturesKHR fsr;
     VkPhysicalDeviceDescriptorIndexingFeatures descIndex;
     VkPhysicalDeviceMultiviewFeatures multiView;
@@ -272,6 +273,14 @@ static void buildFeatureChain(
         chain->core.shaderFloat64 = PAL_TRUE;
     }
 
+    if (features & PAL_ADAPTER_FEATURE_POLYGON_MODE_LINE) {
+        chain->core.fillModeNonSolid = PAL_TRUE;
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_INDIRECT_DRAW) {
+        chain->core.multiDrawIndirect = PAL_TRUE;
+    }
+
     void* next = nullptr;
 
     if (apiVersion < VK_API_VERSION_1_3) {
@@ -324,6 +333,11 @@ static void buildFeatureChain(
     }
 
     if (features & PAL_ADAPTER_FEATURE_RAY_TRACING) {
+        if (apiVersion < VK_API_VERSION_1_2) {
+            pushExtension(extensions, extCount, "VK_KHR_spirv_1_4");
+            pushExtension(extensions, extCount, "VK_KHR_shader_float_controls");
+        }
+
         pushExtension(extensions, extCount, "VK_KHR_ray_tracing_pipeline");
         pushExtension(extensions, extCount, "VK_KHR_acceleration_structure");
         pushExtension(extensions, extCount, "VK_KHR_deferred_host_operations");
@@ -336,6 +350,14 @@ static void buildFeatureChain(
         chain->acc.accelerationStructure = PAL_TRUE;
         chain->acc.pNext = &chain->ray;
         next = &chain->acc;
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_RAY_QUERY) {
+        pushExtension(extensions, extCount, "VK_KHR_ray_query");
+        chain->rayQuery.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR;
+        chain->rayQuery.rayQuery = PAL_TRUE;
+        chain->rayQuery.pNext = next;
+        next = &chain->rayQuery;
     }
 
     if (features & PAL_ADAPTER_FEATURE_MESH_SHADER) {
@@ -469,6 +491,11 @@ PalResult PAL_CALL createDeviceVk(
     VkPhysicalDeviceProperties props = {0};
     AdapterVk* adapterVk = (AdapterVk*)adapter;
     VkPhysicalDevice phyDevice = (VkPhysicalDevice)adapterVk->handle;
+
+    PalAdapterFeatures supportedFeatures = getAdapterFeaturesVk(adapter);
+    if ((features & supportedFeatures) != features) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
 
     g_Vk.getPhysicalDeviceProperties(phyDevice, &props);
     g_Vk.getPhysicalDeviceQueueFamilyProperties(phyDevice, &queueFamilyCount, nullptr);
@@ -637,7 +664,7 @@ cleanup:
         palFree(g_Vk.allocator, deviceVk);
     }
 
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroyDeviceVk(PalDevice* device)

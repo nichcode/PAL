@@ -114,7 +114,7 @@ PalResult PAL_CALL createSurfaceVk(
 
 cleanup:
     palFree(g_Vk.allocator, surfaceVk);
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroySurfaceVk(PalSurface* surface)
@@ -202,6 +202,10 @@ void PAL_CALL getSurfaceCapabilitiesVk(
 
     if (alpha & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR) {
         caps->supportedCompositeAlphas |= (1u << PAL_COMPOSITE_ALPHA_PRE_MULTIPLIED);
+    }
+
+    if (caps->supportedCompositeAlphas == 0 && (alpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR)) {
+        caps->supportedCompositeAlphas |= (1u << PAL_COMPOSITE_ALPHA_OPAQUE);
     }
 
     caps->supportedPresentModes |= (1u << PAL_PRESENT_MODE_FIFO);

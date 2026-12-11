@@ -82,6 +82,10 @@ PalResult PAL_CALL createShaderBindingTableVk(
     PipelineVk* pipelineVk = (PipelineVk*)info->rayTracingPipeline;
     ShaderBindingTableInfo* sbtInfo = &pipelineVk->sbtInfo;
 
+    if (!(deviceVk->features & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     uint32_t totalGroups = sbtInfo->raygenCount + sbtInfo->hitCount + sbtInfo->missCount + sbtInfo->callableCount;
     if (totalGroups == 0 || info->recordCount != totalGroups) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);

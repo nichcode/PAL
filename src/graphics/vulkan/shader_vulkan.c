@@ -93,6 +93,10 @@ PalResult PAL_CALL createShaderVk(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
+    if ((info->codeSize % 4) != 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     ShaderVk* shaderVk = palAllocate(g_Vk.allocator, sizeof(ShaderVk), 0);
     if (!shaderVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);

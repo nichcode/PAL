@@ -255,11 +255,20 @@ PalResult PAL_CALL mapBufferVk(
     uint64_t size,
     void** ptr)
 {
-    VkResult result;
     BufferVk* bufferVk = (BufferVk*)buffer;
-    DeviceVk* device = bufferVk->device;
+    if (!bufferVk->memory || bufferVk->memory->type == PAL_MEMORY_TYPE_GPU_ONLY) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
-    result = g_Vk.mapMemory(device->handle, bufferVk->memory->handle, bufferVk->memoryOffset + offset, size, 0, ptr);
+    DeviceVk* device = bufferVk->device;
+    VkResult result = g_Vk.mapMemory(
+        device->handle,
+        bufferVk->memory->handle,
+        bufferVk->memoryOffset + offset,
+        size,
+        0,
+        ptr);
+
     if (result != VK_SUCCESS) {
         return makeResultVk(result);
     }
@@ -270,13 +279,17 @@ PalResult PAL_CALL mapBufferVk(
 void PAL_CALL unmapBufferVk(PalBuffer* buffer)
 {
     BufferVk* bufferVk = (BufferVk*)buffer;
+    if (!bufferVk->memory || bufferVk->memory->type == PAL_MEMORY_TYPE_GPU_ONLY) {
+        return;
+    }
+
     g_Vk.unmapMemory(bufferVk->device->handle, bufferVk->memory->handle);
 }
 
 PalDeviceAddress PAL_CALL getBufferDeviceAddressVk(PalBuffer* buffer)
 {
     BufferVk* bufferVk = (BufferVk*)buffer;
-    if (!(bufferVk->usages & PAL_BUFFER_USAGE_DEVICE_ADDRESS)) {
+    if (!(bufferVk->usages & PAL_BUFFER_USAGE_DEVICE_ADDRESS) || !bufferVk->device->getBufferAddress) {
         return 0;
     }
 

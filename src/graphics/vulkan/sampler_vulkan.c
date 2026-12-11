@@ -120,6 +120,10 @@ PalResult PAL_CALL createSamplerVk(
     SamplerVk* samplerVk = nullptr;
     DeviceVk* deviceVk = (DeviceVk*)device;
 
+    if (info->enableAnisotropy && !(deviceVk->features & PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     samplerVk = palAllocate(g_Vk.allocator, sizeof(SamplerVk), 0);
     if (!samplerVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);

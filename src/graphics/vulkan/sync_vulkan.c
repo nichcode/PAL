@@ -82,6 +82,10 @@ PalResult PAL_CALL waitFenceVk(
 PalResult PAL_CALL resetFenceVk(PalFence* fence)
 {
     FenceVk* fenceVk = (FenceVk*)fence;
+    if (!(fenceVk->device->features & PAL_ADAPTER_FEATURE_FENCE_RESET)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     VkResult result = g_Vk.resetFence(fenceVk->device->handle, 1, &fenceVk->handle);
     if (result != VK_SUCCESS) {
         return makeResultVk(result);

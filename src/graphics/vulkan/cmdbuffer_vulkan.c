@@ -30,23 +30,25 @@ PalResult PAL_CALL createCommandPoolVk(
     PalQueue* queue,
     PalCommandPool** outPool)
 {
-    VkResult result;
-    CommandPoolVk* poolVk = nullptr;
     DeviceVk* deviceVk = (DeviceVk*)device;
     QueueVk* queueVk = (QueueVk*)queue;
-    PhysicalQueue* phyQueue = queueVk->phyQueue;
+    if (queueVk->device != deviceVk) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
-    poolVk = palAllocate(g_Vk.allocator, sizeof(CommandPoolVk), 0);
+    PhysicalQueue* phyQueue = queueVk->phyQueue;
+    CommandPoolVk* poolVk = palAllocate(g_Vk.allocator, sizeof(CommandPoolVk), 0);
     if (!poolVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
+    memset(poolVk, 0, sizeof(CommandPoolVk));
 
     VkCommandPoolCreateInfo cInfo = {0};
     cInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
     cInfo.queueFamilyIndex = phyQueue->familyIndex;
     cInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
-    result = g_Vk.createCommandPool(deviceVk->handle, &cInfo, &g_Vk.allocatorVk, &poolVk->handle);
+    VkResult result = g_Vk.createCommandPool(deviceVk->handle, &cInfo, &g_Vk.allocatorVk, &poolVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, poolVk);
         return makeResultVk(result);
@@ -72,22 +74,22 @@ PalResult PAL_CALL allocateCommandBufferVk(
     PalCommandBufferType type,
     PalCommandBuffer** cmdBuffer)
 {
-    VkResult result;
-    CommandBufferVk* cmdBufferVk = nullptr;
     DeviceVk* deviceVk = (DeviceVk*)device;
     CommandPoolVk* cmdPoolVk = (CommandPoolVk*)pool;
+    if (cmdPoolVk->device != deviceVk) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
-    cmdBufferVk = palAllocate(g_Vk.allocator, sizeof(CommandBufferVk), 0);
+    CommandBufferVk* cmdBufferVk = palAllocate(g_Vk.allocator, sizeof(CommandBufferVk), 0);
     if (!cmdBufferVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
+    memset(cmdBufferVk, 0, sizeof(CommandBufferVk));
 
-    cmdBufferVk->allocator.memory = (uint8_t*)palAllocate(g_Vk.allocator, 4096, 0);
-    if (!cmdBufferVk->allocator.memory) {
+    if (!palLinearAlloc(&cmdBufferVk->allocator, 4096, 0)) {
+        palFree(g_Vk.allocator, cmdBufferVk);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
-
-    cmdBufferVk->allocator.size = 4096;
     palLinearReset(&cmdBufferVk->allocator);
 
     VkCommandBufferAllocateInfo allocateInfo = {0};
@@ -102,41 +104,68 @@ PalResult PAL_CALL allocateCommandBufferVk(
         cmdBufferVk->primary = PAL_FALSE;
     }
 
-    result = g_Vk.allocateCommandBuffer(deviceVk->handle, &allocateInfo, &cmdBufferVk->handle);
+    VkResult result = g_Vk.allocateCommandBuffer(deviceVk->handle, &allocateInfo, &cmdBufferVk->handle);
     if (result != VK_SUCCESS) {
-        palFree(g_Vk.allocator, (void*)cmdBufferVk->allocator.memory);
+        palLinearDestroy(&cmdBufferVk->allocator);
         palFree(g_Vk.allocator, cmdBufferVk);
         return makeResultVk(result);
     }
 
-    VkBufferCreateInfo bufCreateInfo = {0};
-    bufCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    bufCreateInfo.size = sizeof(VkTraceRaysIndirectCommandKHR);
-    bufCreateInfo.usage = VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
-    bufCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    if (deviceVk->features & PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING) {
+        VkBufferCreateInfo bufCreateInfo = {0};
+        bufCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+        bufCreateInfo.size = sizeof(VkTraceRaysIndirectCommandKHR);
+        bufCreateInfo.usage = VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+                              VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+        bufCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-    result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, &g_Vk.allocatorVk, &cmdBufferVk->buffer);
-    if (result != VK_SUCCESS) {
-        return makeResultVk(result);
+        result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, &g_Vk.allocatorVk, &cmdBufferVk->buffer);
+        if (result != VK_SUCCESS) {
+            g_Vk.freeCommandBuffer(deviceVk->handle, cmdPoolVk->handle, 1, &cmdBufferVk->handle);
+            palLinearDestroy(&cmdBufferVk->allocator);
+            palFree(g_Vk.allocator, cmdBufferVk);
+            return makeResultVk(result);
+        }
+
+        VkMemoryRequirements memReq = {0};
+        g_Vk.getBufferMemoryRequirements(deviceVk->handle, cmdBufferVk->buffer, &memReq);
+
+        uint32_t mask = deviceVk->memoryClassMask[PAL_MEMORY_TYPE_GPU_ONLY] & memReq.memoryTypeBits;
+        uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, mask);
+        if (memoryIndex == UINT32_MAX) {
+            g_Vk.destroyBuffer(deviceVk->handle, cmdBufferVk->buffer, &g_Vk.allocatorVk);
+            g_Vk.freeCommandBuffer(deviceVk->handle, cmdPoolVk->handle, 1, &cmdBufferVk->handle);
+            palLinearDestroy(&cmdBufferVk->allocator);
+            palFree(g_Vk.allocator, cmdBufferVk);
+            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
+
+        VkMemoryAllocateFlagsInfo allocateFlagsInfo = {0};
+        allocateFlagsInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO;
+        allocateFlagsInfo.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT_KHR;
+
+        VkMemoryAllocateInfo bufferAllocateInfo = {0};
+        bufferAllocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+        bufferAllocateInfo.pNext = &allocateFlagsInfo;
+        bufferAllocateInfo.allocationSize = memReq.size;
+        bufferAllocateInfo.memoryTypeIndex = memoryIndex;
+
+        result = g_Vk.allocateMemory(
+            deviceVk->handle,
+            &bufferAllocateInfo,
+            &g_Vk.allocatorVk,
+            &cmdBufferVk->bufferMemory);
+
+        if (result != VK_SUCCESS) {
+            g_Vk.destroyBuffer(deviceVk->handle, cmdBufferVk->buffer, &g_Vk.allocatorVk);
+            g_Vk.freeCommandBuffer(deviceVk->handle, cmdPoolVk->handle, 1, &cmdBufferVk->handle);
+            palLinearDestroy(&cmdBufferVk->allocator);
+            palFree(g_Vk.allocator, cmdBufferVk);
+            return makeResultVk(result);
+        }
+
+        g_Vk.bindBufferMemory(deviceVk->handle, cmdBufferVk->buffer, cmdBufferVk->bufferMemory, 0);
     }
-
-    VkMemoryRequirements memReq = {0};
-    g_Vk.getBufferMemoryRequirements(deviceVk->handle, cmdBufferVk->buffer, &memReq);
-
-    VkMemoryAllocateInfo bufferAllocateInfo = {0};
-    bufferAllocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    bufferAllocateInfo.allocationSize = memReq.size;
-
-    uint32_t mask = deviceVk->memoryClassMask[PAL_MEMORY_TYPE_GPU_ONLY] & memReq.memoryTypeBits;
-    uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, mask);
-    bufferAllocateInfo.memoryTypeIndex = memoryIndex;
-
-    result = g_Vk.allocateMemory(deviceVk->handle, &bufferAllocateInfo, &g_Vk.allocatorVk, &cmdBufferVk->bufferMemory);
-    if (result != VK_SUCCESS) {
-        return makeResultVk(result);
-    }
-
-    g_Vk.bindBufferMemory(deviceVk->handle, cmdBufferVk->buffer, cmdBufferVk->bufferMemory, 0);
 
     cmdBufferVk->device = deviceVk;
     cmdBufferVk->pool = cmdPoolVk;
@@ -149,8 +178,14 @@ void PAL_CALL freeCommandBufferVk(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferVk* cmdBufferVk = (CommandBufferVk*)cmdBuffer;
     g_Vk.freeCommandBuffer(cmdBufferVk->device->handle, cmdBufferVk->pool->handle, 1, &cmdBufferVk->handle);
-    g_Vk.destroyBuffer(cmdBufferVk->device->handle, cmdBufferVk->buffer, &g_Vk.allocatorVk);
-    g_Vk.freeMemory(cmdBufferVk->device->handle, cmdBufferVk->bufferMemory, &g_Vk.allocatorVk);
+
+    if (cmdBufferVk->buffer != VK_NULL_HANDLE) {
+        g_Vk.destroyBuffer(cmdBufferVk->device->handle, cmdBufferVk->buffer, &g_Vk.allocatorVk);
+    }
+
+    if (cmdBufferVk->bufferMemory != VK_NULL_HANDLE) {
+        g_Vk.freeMemory(cmdBufferVk->device->handle, cmdBufferVk->bufferMemory, &g_Vk.allocatorVk);
+    }
 
     palLinearDestroy(&cmdBufferVk->allocator);
     palFree(g_Vk.allocator, cmdBufferVk);

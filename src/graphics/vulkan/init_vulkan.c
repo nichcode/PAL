@@ -320,10 +320,6 @@ static void loadProcs(void)
         g_Vk.libvulkan,
         "vkUnmapMemory");
 
-    g_Vk.getBufferDeviceAddress = (PFN_vkGetBufferDeviceAddress)palGetSymbol(
-        g_Vk.libvulkan,
-        "vkGetBufferDeviceAddress");
-
     g_Vk.getBufferMemoryRequirements = (PFN_vkGetBufferMemoryRequirements)palGetSymbol(
         g_Vk.libvulkan,
         "vkGetBufferMemoryRequirements");
@@ -599,6 +595,33 @@ PalResult PAL_CALL initGraphicsVk(
         g_Vk.callback = debugger->callback;
     }
 
+    PalBool hasValidationFeatures = PAL_FALSE;
+    if (hasValidationLayer && wantDebug && debugger->enableGPUValidation) {
+        uint32_t layerExtCount = 0;
+        VkResult ret = g_Vk.enumerateInstanceExtensionProperties(
+            "VK_LAYER_KHRONOS_validation",
+            &layerExtCount,
+            nullptr);
+
+        if (ret == VK_SUCCESS && layerExtCount > 0) {
+            VkExtensionProperties* layerExts = palAllocate(
+                g_Vk.allocator,
+                sizeof(VkExtensionProperties) * (size_t)layerExtCount,
+                0);
+
+            if (layerExts) {
+                g_Vk.enumerateInstanceExtensionProperties("VK_LAYER_KHRONOS_validation", &layerExtCount, layerExts);
+                for (uint32_t i = 0; i < layerExtCount; i++) {
+                    if (strcmp(layerExts[i].extensionName, "VK_EXT_validation_features") == 0) {
+                        hasValidationFeatures = PAL_TRUE;
+                        break;
+                    }
+                }
+                palFree(g_Vk.allocator, layerExts);
+            }
+        }
+    }
+
     uint32_t extCount = 0;
     VkResult result = g_Vk.enumerateInstanceExtensionProperties(nullptr, &extCount, nullptr);
     if (result != VK_SUCCESS) {
@@ -623,6 +646,7 @@ PalResult PAL_CALL initGraphicsVk(
     PalBool hasWin32 = PAL_FALSE;
     PalBool hasSurface = PAL_FALSE;
     PalBool hasExtDebug = PAL_FALSE;
+    PalBool hasGetPhysicalDeviceProps2 = PAL_FALSE;
     g_Vk.enumerateInstanceExtensionProperties(nullptr, &extCount, extensionProps);
 
     for (uint32_t i = 0; i < extCount; i++) {
@@ -644,11 +668,14 @@ PalResult PAL_CALL initGraphicsVk(
 
         } else if (strcmp(extName, "VK_EXT_debug_utils") == 0) {
             hasExtDebug = PAL_TRUE;
+
+        } else if (strcmp(extName, "VK_KHR_get_physical_device_properties2") == 0) {
+            hasGetPhysicalDeviceProps2 = PAL_TRUE;
         }
     }
     palFree(g_Vk.allocator, extensionProps);
 
-    const char* extensions[8] = {0};
+    const char* extensions[9] = {0};
     uint32_t extensionCount = 0;
     if (hasSurface) {
         extensions[extensionCount++] = "VK_KHR_surface";
@@ -669,6 +696,18 @@ PalResult PAL_CALL initGraphicsVk(
         }
     }
 
+    // clang-format off
+    PalBool enableGPUValidation = (hasValidationLayer && 
+                                   wantDebug && 
+                                   debugger->enableGPUValidation &&
+                                   hasValidationFeatures)
+                                      ? PAL_TRUE
+                                      : PAL_FALSE;
+    // clang-format on
+    if (enableGPUValidation) {
+        extensions[extensionCount++] = "VK_EXT_validation_features";
+    }
+
     const char* layers[2] = {0};
     layerCount = 0;
     PalBool enableDebugUtils = (wantDebug && hasExtDebug) ? PAL_TRUE : PAL_FALSE;
@@ -679,9 +718,19 @@ PalResult PAL_CALL initGraphicsVk(
         }
     }
 
-    if (versionFallback) {
+    if (versionFallback && hasGetPhysicalDeviceProps2) {
         extensions[extensionCount++] = "VK_KHR_get_physical_device_properties2";
     }
+
+    VkValidationFeatureEnableEXT validationEnables[] = {
+        VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_EXT,
+        VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_RESERVE_BINDING_SLOT_EXT,
+    };
+
+    VkValidationFeaturesEXT validationFeatures = {0};
+    validationFeatures.sType = VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT;
+    validationFeatures.enabledValidationFeatureCount = 2;
+    validationFeatures.pEnabledValidationFeatures = validationEnables;
 
     VkApplicationInfo appInfo = {0};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -700,7 +749,13 @@ PalResult PAL_CALL initGraphicsVk(
     instanceCreateInfo.ppEnabledLayerNames = layers;
 
     if (enableDebugUtils && debugCreateInfo.messageType != 0 && debugCreateInfo.messageSeverity != 0) {
+        debugCreateInfo.pNext = instanceCreateInfo.pNext;
         instanceCreateInfo.pNext = &debugCreateInfo;
+    }
+
+    if (enableGPUValidation) {
+        validationFeatures.pNext = instanceCreateInfo.pNext;
+        instanceCreateInfo.pNext = &validationFeatures;
     }
 
     g_Vk.allocatorVk.pfnAllocation = allocateVk;
@@ -716,7 +771,7 @@ PalResult PAL_CALL initGraphicsVk(
 
     g_Vk.instance = instance;
 
-    if (versionFallback) {
+    if (versionFallback && hasGetPhysicalDeviceProps2) {
         g_Vk.getPhysicalDeviceFeatures2 = (PFN_vkGetPhysicalDeviceFeatures2KHR)g_Vk.getInstanceProcAddr(
             instance,
             "vkGetPhysicalDeviceFeatures2KHR");
@@ -810,12 +865,12 @@ void PAL_CALL shutdownGraphicsVk(void)
         g_Vk.destroyInstance(g_Vk.instance, &g_Vk.allocatorVk);
     }
 
-    if (g_Vk.libvulkan) {
-        palFreeLibrary(g_Vk.libvulkan);
-    }
-
     if (g_Vk.adapters) {
         palFree(g_Vk.allocator, g_Vk.adapters);
+    }
+
+    if (g_Vk.libvulkan) {
+        palFreeLibrary(g_Vk.libvulkan);
     }
 
     memset(&g_Vk, 0, sizeof(Vulkan));

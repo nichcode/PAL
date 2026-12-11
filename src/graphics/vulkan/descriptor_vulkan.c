@@ -68,6 +68,10 @@ PalResult PAL_CALL createDescriptorSetLayoutVk(
     VkDescriptorSetLayoutBinding* bindings = nullptr;
     VkDescriptorBindingFlags* bindingFlags = nullptr;
 
+    if (info->flags != 0 && !(deviceVk->features & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     uint32_t count = info->bindingCount;
     VkDescriptorSetLayoutBindingFlagsCreateInfoEXT flagsCreateInfo = {0};
     flagsCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO_EXT;
@@ -176,8 +180,8 @@ PalResult PAL_CALL createDescriptorPoolVk(
     VkDescriptorPoolCreateInfo createInfo = {0};
     createInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
 
-    if (info->flags & PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND) {
-        createInfo.flags = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT_EXT;
+    if (info->flags != 0 && !(deviceVk->features & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     poolVk = palAllocate(g_Vk.allocator, sizeof(DescriptorPoolVk), 0);

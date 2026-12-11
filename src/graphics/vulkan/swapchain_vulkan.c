@@ -37,6 +37,10 @@ PalResult PAL_CALL createSwapchainVk(
     QueueVk* queueVk = (QueueVk*)queue;
     SurfaceVk* surfaceVk = (SurfaceVk*)surface;
 
+    if (!(deviceVk->features & PAL_ADAPTER_FEATURE_SWAPCHAIN)) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+
     if (queueVk->usage != VK_QUEUE_GRAPHICS_BIT) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_VULKAN, 0);
     }
@@ -66,11 +70,19 @@ PalResult PAL_CALL createSwapchainVk(
         createInfo.presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
     }
 
+    VkSurfaceCapabilitiesKHR surfaceCaps = {0};
+    g_Vk.getSurfaceCapabilities(deviceVk->phyDevice, surfaceVk->handle, &surfaceCaps);
+
     createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
     if (info->compositeAlpha == PAL_COMPOSITE_ALPHA_POST_MULTIPLIED) {
         createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR;
+
     } else if (info->compositeAlpha == PAL_COMPOSITE_ALPHA_PRE_MULTIPLIED) {
         createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+
+    } else if (!(surfaceCaps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR) &&
+               (surfaceCaps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR)) {
+        createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
     }
 
     createInfo.imageFormat = VK_FORMAT_B8G8R8A8_UNORM;
@@ -94,7 +106,6 @@ PalResult PAL_CALL createSwapchainVk(
     }
 
     VkResult result = deviceVk->createSwapchain(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &swapchainVk->handle);
-
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, swapchainVk);
         return makeResultVk(result);
@@ -118,7 +129,6 @@ PalResult PAL_CALL createSwapchainVk(
     }
 
     deviceVk->getSwapchainImages(deviceVk->handle, swapchainVk->handle, &count, images);
-
     for (uint32_t i = 0; i < count; i++) {
         ImageVk* image = &swapchainVk->images[i];
         image->device = deviceVk;
@@ -158,7 +168,7 @@ cleanup:
     deviceVk->destroySwapchain(deviceVk->handle, swapchainVk->handle, &g_Vk.allocatorVk);
 
     palFree(g_Vk.allocator, swapchainVk);
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroySwapchainVk(PalSwapchain* swapchain)
@@ -174,6 +184,10 @@ PalImage* PAL_CALL getSwapchainImageVk(
     uint32_t index)
 {
     SwapchainVk* swapchainVk = (SwapchainVk*)swapchain;
+    if (index >= swapchainVk->imageCount) {
+        return nullptr;
+    }
+
     return (PalImage*)&swapchainVk->images[index];
 }
 

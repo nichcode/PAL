@@ -136,7 +136,7 @@ PalBool PAL_CALL canQueuePresentVk(
     PhysicalQueue* phyQueue = queueVk->phyQueue;
     SurfaceVk* surfaceVk = (SurfaceVk*)surface;
 
-    if (queueVk->usage != VK_QUEUE_GRAPHICS_BIT) {
+    if (!g_Vk.checkSurfaceSupport || queueVk->usage != VK_QUEUE_GRAPHICS_BIT) {
         return PAL_FALSE;
     }
 

@@ -29,7 +29,7 @@ PalResult PAL_CALL enumerateAdaptersVk(
     uint32_t* count,
     PalAdapter** adapters)
 {
-    if (!g_Vk.instance) {
+    if (!g_Vk.instance || !g_Vk.getPhysicalDeviceFeatures2) {
         if (!adapters) {
             *count = 0;
         }
@@ -669,9 +669,15 @@ PalAdapterFeatures PAL_CALL getAdapterFeaturesVk(PalAdapter* adapter)
         adapterFeatures |= PAL_ADAPTER_FEATURE_POLYGON_MODE_LINE;
     }
 
-    adapterFeatures |= PAL_ADAPTER_FEATURE_IMAGE_VIEW_CUBE_ARRAY;
+    if (features.imageCubeArray) {
+        adapterFeatures |= PAL_ADAPTER_FEATURE_IMAGE_VIEW_CUBE_ARRAY;
+    }
+
+    if (features.multiDrawIndirect) {
+        adapterFeatures |= PAL_ADAPTER_FEATURE_INDIRECT_DRAW;
+    }
+
     adapterFeatures |= PAL_ADAPTER_FEATURE_FENCE_RESET;
-    adapterFeatures |= PAL_ADAPTER_FEATURE_INDIRECT_DRAW;
     adapterFeatures |= PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH;
 
     return adapterFeatures;

@@ -455,7 +455,6 @@ typedef struct Vulkan {
     PFN_vkBindBufferMemory bindBufferMemory;
     PFN_vkMapMemory mapMemory;
     PFN_vkUnmapMemory unmapMemory;
-    PFN_vkGetBufferDeviceAddress getBufferDeviceAddress;
 
     PFN_vkCreateDescriptorSetLayout createDescriptorSetLayout;
     PFN_vkDestroyDescriptorSetLayout destroyDescriptorSetLayout;

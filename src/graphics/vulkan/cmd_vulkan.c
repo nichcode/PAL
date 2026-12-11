@@ -254,7 +254,6 @@ PalResult PAL_CALL cmdBeginVk(
 
     VkCommandBufferInheritanceInfo inheritanceInfo = {0};
     inheritanceInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
-
     VkCommandBufferInheritanceRenderingInfoKHR layout = {0};
     layout.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_RENDERING_INFO_KHR;
 
@@ -273,7 +272,7 @@ PalResult PAL_CALL cmdBeginVk(
                     &cmdBufferVk->allocator,
                     sizeof(VkFormat) * (size_t)info->colorAttachentCount,
                     0);
-                    
+
                 if (!colorAttachments) {
                     return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
                 }
@@ -286,8 +285,18 @@ PalResult PAL_CALL cmdBeginVk(
             layout.colorAttachmentCount = info->colorAttachentCount;
             layout.pColorAttachmentFormats = colorAttachments;
 
-            layout.depthAttachmentFormat = formatToVk(info->depthStencilAttachmentFormat);
-            layout.stencilAttachmentFormat = formatToVk(info->depthStencilAttachmentFormat);
+            VkFormat dsFormat = formatToVk(info->depthStencilAttachmentFormat);
+            if (info->depthStencilAttachmentFormat == PAL_FORMAT_S8_UINT) {
+                layout.depthAttachmentFormat = VK_FORMAT_UNDEFINED;
+                layout.stencilAttachmentFormat = dsFormat;
+            } else if (info->depthStencilAttachmentFormat == PAL_FORMAT_D16_UNORM ||
+                       info->depthStencilAttachmentFormat == PAL_FORMAT_D32_SFLOAT) {
+                layout.depthAttachmentFormat = dsFormat;
+                layout.stencilAttachmentFormat = VK_FORMAT_UNDEFINED;
+            } else {
+                layout.depthAttachmentFormat = dsFormat;
+                layout.stencilAttachmentFormat = dsFormat;
+            }
 
             layout.rasterizationSamples = samplesToVk(info->sampleCount);
             layout.flags = renderingFlagToVk(info->flags);
@@ -520,9 +529,9 @@ void PAL_CALL cmdBeginRenderingVk(
         stencilAttachment.imageView = imageView->handle;
         if (resolveImageView) {
             attachment->resolveImageView = resolveImageView->handle;
-            attachment->resolveImageLayout = layout;
+            attachment->resolveImageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
             stencilAttachment.resolveImageView = resolveImageView->handle;
-            stencilAttachment.resolveImageLayout = layout;
+            stencilAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL;
         }
 
         if (desc->loadOp == PAL_LOAD_OP_CLEAR) {
@@ -558,8 +567,15 @@ void PAL_CALL cmdBeginRenderingVk(
         stencilAttachment.resolveMode = resolveModeToVk(desc->resolveMode);
         stencilAttachment.imageLayout = VK_IMAGE_LAYOUT_STENCIL_ATTACHMENT_OPTIMAL;
 
-        rendering.pDepthAttachment = &depthAttachment;
-        rendering.pStencilAttachment = &stencilAttachment;
+        PalFormat dsFormat = imageView->image ? imageView->image->info.format : PAL_FORMAT_UNDEFINED;
+        if (dsFormat == PAL_FORMAT_S8_UINT) {
+            rendering.pStencilAttachment = &stencilAttachment;
+        } else if (dsFormat == PAL_FORMAT_D16_UNORM || dsFormat == PAL_FORMAT_D32_SFLOAT) {
+            rendering.pDepthAttachment = &depthAttachment;
+        } else {
+            rendering.pDepthAttachment = &depthAttachment;
+            rendering.pStencilAttachment = &stencilAttachment;
+        }
     }
 
     if (info->fragmentShadingRateImageView) {
