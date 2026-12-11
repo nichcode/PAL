@@ -404,51 +404,9 @@ static PalBool testSecondaryCommandBufferAndDynamicStates(GraphicsTestEnv* env)
         return PAL_FALSE;
     }
 
-    PalViewport viewport = {0};
-    viewport.x = 0.0f;
-    viewport.y = 0.0f;
-    viewport.width = 640.0f;
-    viewport.height = 480.0f;
-    viewport.minDepth = 0.0f;
-    viewport.maxDepth = 1.0f;
-    palCmdSetViewport(secondary, 1, &viewport);
-
-    PalRect2D scissor = {0};
-    scissor.x = 0;
-    scissor.y = 0;
-    scissor.width = 640;
-    scissor.height = 480;
-    palCmdSetScissors(secondary, 1, &scissor);
-
     PalAdapterFeatures features = env->enabledFeatures;
-    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE) {
-        palCmdSetCullMode(secondary, PAL_CULL_MODE_BACK);
-    }
-
-    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE) {
-        palCmdSetFrontFace(secondary, PAL_FRONT_FACE_COUNTER_CLOCKWISE);
-    }
-
     if (features & PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY) {
         palCmdSetPrimitiveTopology(secondary, PAL_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
-    }
-
-    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE) {
-        palCmdSetDepthTestEnable(secondary, PAL_TRUE);
-    }
-
-    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE) {
-        palCmdSetDepthWriteEnable(secondary, PAL_TRUE);
-    }
-
-    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP) {
-        palCmdSetStencilOp(
-            secondary,
-            PAL_STENCIL_FACE_FLAG_BOTH,
-            PAL_STENCIL_OP_KEEP,
-            PAL_STENCIL_OP_REPLACE,
-            PAL_STENCIL_OP_KEEP,
-            PAL_COMPARE_OP_ALWAYS);
     }
 
     result = palCmdEnd(secondary);
@@ -461,6 +419,48 @@ static PalBool testSecondaryCommandBufferAndDynamicStates(GraphicsTestEnv* env)
     if (!beginOneTimeCommands(env)) {
         palFreeCommandBuffer(secondary);
         return PAL_FALSE;
+    }
+
+    PalViewport viewport = {0};
+    viewport.x = 0.0f;
+    viewport.y = 0.0f;
+    viewport.width = 640.0f;
+    viewport.height = 480.0f;
+    viewport.minDepth = 0.0f;
+    viewport.maxDepth = 1.0f;
+    palCmdSetViewport(env->cmdBuffer, 1, &viewport);
+
+    PalRect2D scissor = {0};
+    scissor.x = 0;
+    scissor.y = 0;
+    scissor.width = 640;
+    scissor.height = 480;
+    palCmdSetScissors(env->cmdBuffer, 1, &scissor);
+
+    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE) {
+        palCmdSetCullMode(env->cmdBuffer, PAL_CULL_MODE_BACK);
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE) {
+        palCmdSetFrontFace(env->cmdBuffer, PAL_FRONT_FACE_COUNTER_CLOCKWISE);
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE) {
+        palCmdSetDepthTestEnable(env->cmdBuffer, PAL_TRUE);
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE) {
+        palCmdSetDepthWriteEnable(env->cmdBuffer, PAL_TRUE);
+    }
+
+    if (features & PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP) {
+        palCmdSetStencilOp(
+            env->cmdBuffer,
+            PAL_STENCIL_FACE_FLAG_BOTH,
+            PAL_STENCIL_OP_KEEP,
+            PAL_STENCIL_OP_REPLACE,
+            PAL_STENCIL_OP_KEEP,
+            PAL_COMPARE_OP_ALWAYS);
     }
 
     palCmdExecuteCommandBuffer(env->cmdBuffer, secondary);

@@ -412,8 +412,9 @@ void PAL_CALL cmdBeginRenderingD3D12(
             stencilEnd->Type = depthEnd->Type;
         }
 
-        PalBool hasStencil = (imageView->format == DXGI_FORMAT_D24_UNORM_S8_UINT ||
-                              imageView->format == DXGI_FORMAT_D32_FLOAT_S8X24_UINT);
+        PalBool hasStencil =
+            (imageView->format == DXGI_FORMAT_D24_UNORM_S8_UINT ||
+             imageView->format == DXGI_FORMAT_D32_FLOAT_S8X24_UINT);
 
         if (!hasStencil) {
             stencilBegin->Type = D3D12_RENDER_PASS_BEGINNING_ACCESS_TYPE_NO_ACCESS;
@@ -479,45 +480,40 @@ void PAL_CALL cmdCopyBufferToImageD3D12(
     ImageD3D12* dst = (ImageD3D12*)dstImage;
     BufferD3D12* src = (BufferD3D12*)srcBuffer;
 
+    StagingLayoutD3D12 layout = getStagingLayoutD3D12(dst->info.format, copyInfo);
+
     D3D12_TEXTURE_COPY_LOCATION dstLocation = {0};
     dstLocation.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     dstLocation.pResource = dst->handle;
 
     D3D12_TEXTURE_COPY_LOCATION srcLocation = {0};
-    srcLocation.pResource = src->handle;
     srcLocation.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+    srcLocation.pResource = src->handle;
 
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT* footPrint = &srcLocation.PlacedFootprint;
-    footPrint->Offset = copyInfo->bufferOffset;
-    footPrint->Footprint.Width = copyInfo->imageWidth;
-    footPrint->Footprint.Height = copyInfo->imageHeight;
-    footPrint->Footprint.Depth = copyInfo->imageDepth;
-
     footPrint->Footprint.Format = formatToD3D12(dst->info.format);
-    uint32_t imageFormatSize = getFormatSizeD3D12(dst->info.format);
-    uint64_t rowPitch = alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
-    footPrint->Footprint.RowPitch = (UINT)rowPitch;
-
-    uint32_t planeCount = 1;
-    if (copyInfo->imageAspect == PAL_IMAGE_ASPECT_DEPTH_STENCIL) {
-        planeCount = 2;
-    }
+    footPrint->Footprint.Width = layout.rowTexels;
+    footPrint->Footprint.Height = layout.bufferImageHeight;
+    footPrint->Footprint.Depth = layout.depth;
+    footPrint->Footprint.RowPitch = layout.rowPitch;
 
     D3D12_BOX box = {0};
     box.right = copyInfo->imageWidth;
     box.bottom = copyInfo->imageHeight;
-    box.back = copyInfo->imageDepth;
+    box.back = layout.depth;
 
     uint32_t level = copyInfo->ImageMipLevel;
     uint32_t startLayer = copyInfo->ImageStartArrayLayer;
-    uint32_t layerCount = copyInfo->ImageArrayLayerCount;
     uint32_t maxLayers = dst->info.arrayLayerCount;
     uint32_t maxLevels = dst->info.mipLevelCount;
 
-    for (uint32_t plane = 0; plane < planeCount; plane++) {
-        for (uint32_t layer = startLayer; layer < startLayer + layerCount; layer++) {
+    uint64_t currentOffset = copyInfo->bufferOffset;
+
+    for (uint32_t plane = 0; plane < layout.planeCount; plane++) {
+        for (uint32_t layer = startLayer; layer < startLayer + layout.layerCount; layer++) {
             uint32_t index = level + (layer * maxLevels) + (plane * maxLevels * maxLayers);
             dstLocation.SubresourceIndex = index;
+            footPrint->Offset = currentOffset;
 
             cmdBufferDx->handle->lpVtbl->CopyTextureRegion(
                 cmdBufferDx->handle,
@@ -527,6 +523,8 @@ void PAL_CALL cmdCopyBufferToImageD3D12(
                 (UINT)copyInfo->imageOffsetZ,
                 &srcLocation,
                 &box);
+
+            currentOffset += layout.sliceStride;
         }
     }
 }
@@ -604,23 +602,23 @@ void PAL_CALL cmdCopyImageToBufferD3D12(
     CommandBufferD3D12* cmdBufferDx = (CommandBufferD3D12*)cmdBuffer;
     BufferD3D12* dst = (BufferD3D12*)dstBuffer;
     ImageD3D12* src = (ImageD3D12*)srcImage;
+
+    StagingLayoutD3D12 layout = getStagingLayoutD3D12(src->info.format, copyInfo);
+
     D3D12_TEXTURE_COPY_LOCATION dstLocation = {0};
     dstLocation.pResource = dst->handle;
     dstLocation.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
 
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT* footPrint = &dstLocation.PlacedFootprint;
-    footPrint->Offset = copyInfo->bufferOffset;
-    footPrint->Footprint.Width = copyInfo->imageWidth;
-    footPrint->Footprint.Height = copyInfo->imageHeight;
-    footPrint->Footprint.Depth = copyInfo->imageDepth;
     footPrint->Footprint.Format = formatToD3D12(src->info.format);
+    footPrint->Footprint.Width = layout.rowTexels;
+    footPrint->Footprint.Height = layout.bufferImageHeight;
+    footPrint->Footprint.Depth = layout.depth;
+    footPrint->Footprint.RowPitch = layout.rowPitch;
 
     D3D12_TEXTURE_COPY_LOCATION srcLocation = {0};
     srcLocation.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     srcLocation.pResource = src->handle;
-    uint32_t imageFormatSize = getFormatSizeD3D12(src->info.format);
-    uint64_t rowPitch = alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
-    footPrint->Footprint.RowPitch = (UINT)rowPitch;
 
     D3D12_BOX box = {0};
     box.left = (UINT)copyInfo->imageOffsetX;
@@ -628,23 +626,20 @@ void PAL_CALL cmdCopyImageToBufferD3D12(
     box.front = (UINT)copyInfo->imageOffsetZ;
     box.right = (UINT)copyInfo->imageOffsetX + copyInfo->imageWidth;
     box.bottom = (UINT)copyInfo->imageOffsetY + copyInfo->imageHeight;
-    box.back = (UINT)copyInfo->imageOffsetZ + copyInfo->imageDepth;
-
-    uint32_t planeCount = 1;
-    if (copyInfo->imageAspect == PAL_IMAGE_ASPECT_DEPTH_STENCIL) {
-        planeCount = 2;
-    }
+    box.back = (UINT)copyInfo->imageOffsetZ + layout.depth;
 
     uint32_t level = copyInfo->ImageMipLevel;
     uint32_t startLayer = copyInfo->ImageStartArrayLayer;
-    uint32_t layerCount = copyInfo->ImageArrayLayerCount;
     uint32_t maxLayers = src->info.arrayLayerCount;
     uint32_t maxLevels = src->info.mipLevelCount;
 
-    for (uint32_t plane = 0; plane < planeCount; plane++) {
-        for (uint32_t layer = startLayer; layer < startLayer + layerCount; layer++) {
+    uint64_t currentOffset = copyInfo->bufferOffset;
+
+    for (uint32_t plane = 0; plane < layout.planeCount; plane++) {
+        for (uint32_t layer = startLayer; layer < startLayer + layout.layerCount; layer++) {
             uint32_t index = level + (layer * maxLevels) + (plane * maxLevels * maxLayers);
             srcLocation.SubresourceIndex = index;
+            footPrint->Offset = currentOffset;
 
             cmdBufferDx->handle->lpVtbl->CopyTextureRegion(
                 cmdBufferDx->handle,
@@ -654,6 +649,8 @@ void PAL_CALL cmdCopyImageToBufferD3D12(
                 0,
                 &srcLocation,
                 &box);
+
+            currentOffset += layout.sliceStride;
         }
     }
 }

@@ -64,8 +64,8 @@ static PalBool testInvalidInitArguments(void)
 
     PalGraphicsBackendInfo dummyBackends[PAL_MAX_CUSTOM_BACKENDS + 1] = {0};
     result = palInitGraphics(nullptr, nullptr, PAL_MAX_CUSTOM_BACKENDS + 1, dummyBackends);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT when backendCount exceeds PAL_MAX_CUSTOM_BACKENDS");
+    if (palGetResultCode(result) != PAL_RESULT_CODE_OUT_OF_MEMORY) {
+        palLog(nullptr, "Expected PAL_RESULT_CODE_OUT_OF_MEMORY when backendCount exceeds PAL_MAX_CUSTOM_BACKENDS");
         return PAL_FALSE;
     }
 

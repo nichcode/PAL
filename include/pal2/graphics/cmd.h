@@ -293,17 +293,33 @@ typedef struct PalWorkGroupInfo {
  * `nullptr`.
  *
  * When beginning a secondary command buffer:
+ * - Secondary command buffers cannot begin or end rendering passes
+ *   (`palCmdBeginRendering` / `palCmdEndRendering`).
  * - If the secondary command buffer will be executed inside an active
- *   rendering pass (`palCmdBeginRendering`), `info` must be valid and
- *   its attachment formats, sample count, view count, and flags must match the
+ *   rendering pass on a primary command buffer, `info` must be valid and its
+ *   attachment formats, sample count, view count, and flags must match the
  *   active rendering pass.
  * - If the secondary command buffer will be executed outside a rendering
- *   pass (e.g., for compute, transfer, or standalone rendering commands),
- *   `info` must be `nullptr`.
+ *   pass (for compute workloads), `info` must be `nullptr`.
+ * - Only the following commands may be recorded into a secondary command
+ *   buffer; all other `palCmd**` commands must be recorded on a primary
+ *   command buffer:
+ *   - `palCmdBindPipeline`
+ *   - `palCmdBindDescriptorSets`
+ *   - `palCmdPushConstants`
+ *   - `palCmdBindVertexBuffers`
+ *   - `palCmdBindIndexBuffer`
+ *   - `palCmdSetPrimitiveTopology`
+ *   - `palCmdDraw`
+ *   - `palCmdDrawIndexed`
+ *   - `palCmdDrawIndirect`
+ *   - `palCmdDrawIndexedIndirect`
+ *   - `palCmdDispatch`
+ *   - `palCmdDispatchIndirect`
  *
  * @param[in] cmdBuffer Command buffer to begin recording.
- * @param[in] info Optional rendering layout information for secondary
- *                 command buffers executed inside a rendering pass, or `nullptr`.
+ * @param[in] info Rendering layout information for secondary command buffers
+ *                 executed inside an active rendering pass, or `nullptr`.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -348,7 +364,22 @@ PAL_API PalResult PAL_CALL palCmdEnd(PalCommandBuffer* cmdBuffer);
 /**
  * @brief Executes a secondary command buffer within a primary command buffer.
  *
- * The `secondaryCmdBuffer` must be created with the type `PAL_COMMAND_BUFFER_TYPE_SECONDARY`.
+ * `primaryCmdBuffer` must be created with `PAL_COMMAND_BUFFER_TYPE_PRIMARY` and
+ * be in the recording state. `secondaryCmdBuffer` must be created with
+ * `PAL_COMMAND_BUFFER_TYPE_SECONDARY` and be in the executable state (ended
+ * via @ref palCmdEnd).
+ *
+ * Execution rules:
+ * - If `secondaryCmdBuffer` was begun with a valid `PalRenderingLayoutInfo`,
+ *   `primaryCmdBuffer` must have an active rendering pass (`palCmdBeginRendering`)
+ *   whose attachment formats, sample count, view count, and flags match.
+ * - If `secondaryCmdBuffer` was begun with `nullptr`, `primaryCmdBuffer` must
+ *   not be inside an active rendering pass.
+ * - `secondaryCmdBuffer` inherits viewport, scissor, and dynamic pipeline state
+ *   from `primaryCmdBuffer`.
+ * - After this call, bound pipeline, vertex/index buffer, and descriptor set
+ *   bindings on `primaryCmdBuffer` are undefined and must be rebound before
+ *   recording further draws or dispatches.
  *
  * @param[in] primaryCmdBuffer Primary command buffer. Must be in recording state.
  * @param[in] secondaryCmdBuffer Secondary command buffer.
@@ -357,6 +388,10 @@ PAL_API PalResult PAL_CALL palCmdEnd(PalCommandBuffer* cmdBuffer);
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
+ *
+ * @sa palCmdBegin
+ * @sa palCmdEnd
+ * @sa palCmdBeginRendering
  */
 PAL_API void PAL_CALL palCmdExecuteCommandBuffer(
     PalCommandBuffer* primaryCmdBuffer,

@@ -59,6 +59,8 @@
 #define PAL_D3D12_HEAP_MASK_ALLOW_ONLY_RT_DS_TEXTURES (1ULL << 10)
 #define PAL_D3D12_HEAP_MASK_MSAA_ALIGNMENT (1ULL << 11)
 
+#define TEXTURE_PLACEMENT_ALIGNMENT 512ULL
+
 // clang-format off
 #define PAL_D3D12_HEAP_MASK_CATEGORY_BITS                  \
     (PAL_D3D12_HEAP_MASK_ALLOW_ONLY_BUFFERS |              \
@@ -168,6 +170,19 @@ typedef struct DescriptorHeapLimits {
     uint32_t usedStorageImages;
     uint32_t usedAs;
 } DescriptorHeapLimits;
+
+typedef struct StagingLayoutD3D12 {
+    uint32_t formatSize;
+    uint32_t rowTexels;
+    uint32_t rowPitch;
+    uint32_t bufferImageHeight;
+    uint32_t depth;
+    uint32_t layerCount;
+    uint32_t planeCount;
+    uint32_t sliceCount;
+    uint64_t sliceStride;
+    uint64_t totalSize;
+} StagingLayoutD3D12;
 
 typedef struct DescriptorSetBinding {
     PalDescriptorType type;
@@ -456,8 +471,14 @@ uint64_t getDescriptorHandleD3D12(
 
 void pollMessagesD3D12(DeviceD3D12* device);
 
+StagingLayoutD3D12 getStagingLayoutD3D12(
+    PalFormat format,
+    const PalBufferImageCopyInfo* copyInfo);
+
+// forward declared
 PalAdapterFeatures PAL_CALL getAdapterFeaturesD3D12(PalAdapter* adapter);
 
+// forward declared
 uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
     PalAdapter* adapter,
     PalShaderFormats shaderFormat);

@@ -159,7 +159,7 @@ void PAL_CALL palFormatResult(
     formatMsg(
         buffer,
         bufferSize,
-        "Source: %s\n PAL Code: %s\n Native Code: 0x%08X\n PAL Description: "
+        "\n Source: %s\n PAL Code: %s\n Native Code: 0x%08X\n PAL Description: "
         "%s\n Native Description: %s",
         sourceString,
         baseString,

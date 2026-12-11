@@ -1203,3 +1203,27 @@ void pollMessagesD3D12(DeviceD3D12* device)
         device->loggedDRED = PAL_TRUE;
     }
 }
+
+StagingLayoutD3D12 getStagingLayoutD3D12(
+    PalFormat format,
+    const PalBufferImageCopyInfo* copyInfo)
+{
+    StagingLayoutD3D12 layout = {0};
+    layout.formatSize = getFormatSizeD3D12(format);
+
+    uint32_t requestedTexels = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
+    layout.rowPitch = (uint32_t)alignUp((uint64_t)requestedTexels * layout.formatSize, TEXTURE_PITCH);
+    layout.rowTexels = layout.rowPitch / layout.formatSize;
+
+    layout.bufferImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+    layout.depth = copyInfo->imageDepth ? copyInfo->imageDepth : 1;
+    layout.layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    layout.planeCount = (copyInfo->imageAspect == PAL_IMAGE_ASPECT_DEPTH_STENCIL) ? 2 : 1;
+    layout.sliceCount = layout.layerCount * layout.planeCount;
+
+    uint64_t rawSliceBytes = (uint64_t)layout.rowPitch * layout.bufferImageHeight * layout.depth;
+    layout.sliceStride = (layout.sliceCount > 1) ? alignUp(rawSliceBytes, TEXTURE_PLACEMENT_ALIGNMENT) : rawSliceBytes;
+
+    layout.totalSize = layout.sliceStride * layout.sliceCount;
+    return layout;
+}

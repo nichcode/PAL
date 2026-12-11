@@ -196,18 +196,10 @@ void PAL_CALL computeImageStagingRequirementsD3D12(
 {
     (void)device;
 
-    uint32_t imageFormatSize = getFormatSizeD3D12(imageFormat);
-    uint32_t rowPitch = copyInfo->bufferRowLength
-                            ? copyInfo->bufferRowLength
-                            : (uint32_t)alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
-
-    uint32_t bufferImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
-    uint32_t layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
-    uint32_t sliceCount = layerCount * copyInfo->imageDepth;
-
-    requirements->bufferRowLength = rowPitch;
-    requirements->bufferImageHeight = bufferImageHeight;
-    requirements->bufferSize = (uint64_t)rowPitch * bufferImageHeight * sliceCount;
+    StagingLayoutD3D12 layout = getStagingLayoutD3D12(imageFormat, copyInfo);
+    requirements->bufferRowLength = layout.rowTexels;
+    requirements->bufferImageHeight = layout.bufferImageHeight;
+    requirements->bufferSize = layout.totalSize;
 }
 
 void PAL_CALL writeImageStagingD3D12(
@@ -219,28 +211,27 @@ void PAL_CALL writeImageStagingD3D12(
 {
     (void)device;
 
-    uint32_t imageFormatSize = getFormatSizeD3D12(imageFormat);
-    uint32_t srcRowPitch = copyInfo->imageWidth * imageFormatSize;
-    uint32_t dstRowPitch = copyInfo->bufferRowLength
-                               ? copyInfo->bufferRowLength
-                               : (uint32_t)alignUp((uint64_t)copyInfo->imageWidth * imageFormatSize, TEXTURE_PITCH);
+    StagingLayoutD3D12 layout = getStagingLayoutD3D12(imageFormat, copyInfo);
 
-    uint32_t dstImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
+    size_t dstDepthPitch = (size_t)layout.rowPitch * layout.bufferImageHeight;
+    size_t srcRowPitch = (size_t)copyInfo->imageWidth * layout.formatSize;
+    size_t srcDepthPitch = srcRowPitch * copyInfo->imageHeight;
+    size_t srcSlicePitch = srcDepthPitch * layout.depth;
 
-    const size_t dstSlicePitch = (size_t)dstRowPitch * dstImageHeight;
-    const size_t srcSlicePitch = (size_t)srcRowPitch * copyInfo->imageHeight;
-    uint32_t layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
-    uint32_t sliceCount = layerCount * copyInfo->imageDepth;
+    uint8_t* dstBase = (uint8_t*)ptr + copyInfo->bufferOffset;
+    const uint8_t* srcBase = (const uint8_t*)srcData;
 
-    uint8_t* dst = (uint8_t*)ptr + copyInfo->bufferOffset;
-    const uint8_t* src = (const uint8_t*)srcData;
+    for (uint32_t s = 0; s < layout.sliceCount; s++) {
+        uint8_t* dstSlice = dstBase + (size_t)s * layout.sliceStride;
+        const uint8_t* srcSlice = srcBase + (size_t)s * srcSlicePitch;
 
-    for (uint32_t z = 0; z < sliceCount; z++) {
-        for (uint32_t y = 0; y < copyInfo->imageHeight; y++) {
-            memcpy(
-                dst + (size_t)z * dstSlicePitch + (size_t)y * dstRowPitch,
-                src + (size_t)z * srcSlicePitch + (size_t)y * srcRowPitch,
-                srcRowPitch);
+        for (uint32_t z = 0; z < layout.depth; z++) {
+            for (uint32_t y = 0; y < copyInfo->imageHeight; y++) {
+                memcpy(
+                    dstSlice + (size_t)z * dstDepthPitch + (size_t)y * layout.rowPitch,
+                    srcSlice + (size_t)z * srcDepthPitch + (size_t)y * srcRowPitch,
+                    srcRowPitch);
+            }
         }
     }
 }

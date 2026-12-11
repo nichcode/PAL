@@ -1,6 +1,6 @@
 /**
  * @file image.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,11 +25,11 @@
 #ifndef PAL_GRAPHICS_IMAGE_H
 #define PAL_GRAPHICS_IMAGE_H
 
+#include "device.h"
+#include "format.h"
+#include "memory.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
-#include "memory.h"
-#include "format.h"
 
 /**
  * @typedef PalImageType
@@ -110,9 +110,9 @@ typedef struct PalImageView PalImageView;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_IMAGE_TYPE_1D 0 /**< 1D image. */
-#define PAL_IMAGE_TYPE_2D 1 /**< 2D image. */
-#define PAL_IMAGE_TYPE_3D 2 /**< 3D image. */
+#define PAL_IMAGE_TYPE_1D 0    /**< 1D image. */
+#define PAL_IMAGE_TYPE_2D 1    /**< 2D image. */
+#define PAL_IMAGE_TYPE_3D 2    /**< 3D image. */
 #define PAL_IMAGE_TYPE_COUNT 3 /**< Number of image types. */
 /** @} */
 
@@ -121,11 +121,11 @@ typedef struct PalImageView PalImageView;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_IMAGE_ASPECT_COLOR 0 /**< Color aspect. */
-#define PAL_IMAGE_ASPECT_DEPTH 1 /**< Depth aspect. */
-#define PAL_IMAGE_ASPECT_STENCIL 2 /**< Stencil aspect. */
+#define PAL_IMAGE_ASPECT_COLOR 0         /**< Color aspect. */
+#define PAL_IMAGE_ASPECT_DEPTH 1         /**< Depth aspect. */
+#define PAL_IMAGE_ASPECT_STENCIL 2       /**< Stencil aspect. */
 #define PAL_IMAGE_ASPECT_DEPTH_STENCIL 3 /**< Depth and stencil aspects. */
-#define PAL_IMAGE_ASPECT_COUNT 4 /**< Number of image aspects. */
+#define PAL_IMAGE_ASPECT_COUNT 4         /**< Number of image aspects. */
 /** @} */
 
 /**
@@ -133,14 +133,14 @@ typedef struct PalImageView PalImageView;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_IMAGE_VIEW_TYPE_1D 0 /**< 1D image view. */
-#define PAL_IMAGE_VIEW_TYPE_1D_ARRAY 1 /**< 1D array image view. */
-#define PAL_IMAGE_VIEW_TYPE_2D 2 /**< 2D image view. */
-#define PAL_IMAGE_VIEW_TYPE_2D_ARRAY 3 /**< 2D array image view. */
-#define PAL_IMAGE_VIEW_TYPE_3D 4 /**< 3D image view. */
-#define PAL_IMAGE_VIEW_TYPE_CUBE 5 /**< Cube map image view. */
+#define PAL_IMAGE_VIEW_TYPE_1D 0         /**< 1D image view. */
+#define PAL_IMAGE_VIEW_TYPE_1D_ARRAY 1   /**< 1D array image view. */
+#define PAL_IMAGE_VIEW_TYPE_2D 2         /**< 2D image view. */
+#define PAL_IMAGE_VIEW_TYPE_2D_ARRAY 3   /**< 2D array image view. */
+#define PAL_IMAGE_VIEW_TYPE_3D 4         /**< 3D image view. */
+#define PAL_IMAGE_VIEW_TYPE_CUBE 5       /**< Cube map image view. */
 #define PAL_IMAGE_VIEW_TYPE_CUBE_ARRAY 6 /**< Cube map array image view. */
-#define PAL_IMAGE_VIEW_TYPE_COUNT 7 /**< Number of image view types. */
+#define PAL_IMAGE_VIEW_TYPE_COUNT 7      /**< Number of image view types. */
 /** @} */
 
 /**
@@ -148,9 +148,9 @@ typedef struct PalImageView PalImageView;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_IMAGE_MEMORY_USAGE_MANUAL 0 /**< PAL should not allocate memory for the image. */
+#define PAL_IMAGE_MEMORY_USAGE_MANUAL 0        /**< PAL should not allocate memory for the image. */
 #define PAL_IMAGE_MEMORY_USAGE_AUTO_GPU_ONLY 1 /**< PAL allocates GPU memory for the image. */
-#define PAL_IMAGE_MEMORY_USAGE_COUNT 2 /**< Number of image memory usages. */
+#define PAL_IMAGE_MEMORY_USAGE_COUNT 2         /**< Number of image memory usages. */
 /** @} */
 
 /**
@@ -163,7 +163,7 @@ typedef struct PalImageView PalImageView;
  * @ingroup pal_graphics
  */
 typedef struct PalImageInfo {
-    PalImageUsages usages; /**< Bitmask of image usages. */
+    PalImageUsages usages;      /**< Bitmask of image usages. */
     uint32_t width;             /**< Image width in pixels. */
     uint32_t height;            /**< Image height in pixels. */
     uint32_t depth;             /**< Image depth in pixels. */
@@ -284,12 +284,12 @@ typedef struct PalImageSubresourceRange {
  * @ingroup pal_graphics
  */
 typedef struct PalImageCreateInfo {
-    PalImageUsages usages;    /**< Bitmask of image usages. */
-    uint32_t width;           /**< Image width in pixels. */
-    uint32_t height;          /**< Image height in pixels. */
-    uint32_t depth;           /**< Image depth in pixels. */
-    uint32_t arrayLayerCount; /**< Number of array layers. */
-    uint32_t mipLevelCount;   /**< Number of mipmap levels. */
+    PalImageUsages usages;           /**< Bitmask of image usages. */
+    uint32_t width;                  /**< Image width in pixels. */
+    uint32_t height;                 /**< Image height in pixels. */
+    uint32_t depth;                  /**< Image depth in pixels. */
+    uint32_t arrayLayerCount;        /**< Number of array layers. */
+    uint32_t mipLevelCount;          /**< Number of mipmap levels. */
     PalSampleCount sampleCount;      /**< Number of samples per pixel. */
     PalImageType type;               /**< Image type. */
     PalFormat format;                /**< Image format. */
@@ -336,7 +336,7 @@ typedef struct PalImageViewCreateInfo {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  *
@@ -409,7 +409,7 @@ PAL_API void PAL_CALL palGetImageMemoryRequirements(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `image` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
@@ -424,20 +424,23 @@ PAL_API PalResult PAL_CALL palBindImageMemory(
     uint64_t offset);
 
 /**
- * @brief Computes requirements for an image staging buffer.
+ * @brief Computes staging buffer requirements for a buffer-to-image or image-to-buffer copy.
  *
- * This does not allocate memory for the buffer. This function is required for all
- * image copy staging buffers.
+ * This function does not allocate memory. Call this before allocating or writing to an
+ * image staging buffer to ensure backend row-pitch and slice-placement alignment rules are met.
  *
  * `PalBufferImageCopyInfo::bufferRowLength` and `PalBufferImageCopyInfo::bufferImageHeight`
- * are hints. The driver might used it defaults if the requested is not supported. After this call,
- * set those values to the required ones from `requirements`.
- * If the driver supports the provided, the values will be the same.
+ * act as hints in texels (`0` indicates tightly packed dimensions matching `imageWidth` and
+ * `imageHeight`). The backend may increase these values to satisfy hardware alignment
+ * requirements (for example, 256-byte row pitch alignment on D3D12). After calling this
+ * function, update `copyInfo->bufferRowLength` and `copyInfo->bufferImageHeight` with the
+ * values returned in `requirements` before calling `palWriteImageStaging` or
+ * `palCmdCopyBufferToImage`.
  *
  * @param[in] device The device to use.
- * @param[in] imageFormat Destination image format.
- * @param[in] copyInfo Pointer to a PalBufferImageCopyInfo struct that specifies parameters.
- * @param[out] requirements Pointer to a PalImageStagingRequirements to receive the requirements.
+ * @param[in] imageFormat Image format.
+ * @param[in] copyInfo Pointer to a PalBufferImageCopyInfo struct specifying the copy region.
+ * @param[out] requirements Pointer to a PalImageStagingRequirements struct to receive the layout.
  *
  * @thread-safety Thread safe.
  *
@@ -445,6 +448,7 @@ PAL_API PalResult PAL_CALL palBindImageMemory(
  * @ingroup pal_graphics
  *
  * @sa palWriteImageStaging
+ * @sa palCmdCopyBufferToImage
  */
 PAL_API void PAL_CALL palComputeImageStagingRequirements(
     PalDevice* device,
@@ -453,13 +457,19 @@ PAL_API void PAL_CALL palComputeImageStagingRequirements(
     PalImageStagingRequirements* requirements);
 
 /**
- * @brief Writes data to an image staging buffer.
+ * @brief Writes tightly packed CPU image data into a mapped staging buffer using backend alignment.
+ *
+ * Copies texels from tightly packed `srcData` (with row stride `imageWidth * texelSize`) into
+ * the mapped staging buffer at `ptr + copyInfo->bufferOffset`, applying the padded row stride
+ * (`copyInfo->bufferRowLength`) and slice stride (`copyInfo->bufferImageHeight`) required by
+ * the backend.
  *
  * @param[in] device The device to use.
- * @param[in] imageFormat Destination image format.
- * @param[in] copyInfo Pointer to a PalBufferImageCopyInfo struct that specifies parameters.
- * @param[in] srcData Pointer to the CPU visible memory with the data.
- * @param[out] ptr Pointer to the CPU visible memory. Must be mapped.
+ * @param[in] imageFormat Image format.
+ * @param[in] copyInfo Pointer to a PalBufferImageCopyInfo struct populated with requirements from
+ *                     `palComputeImageStagingRequirements`.
+ * @param[in] srcData Pointer to tightly packed source pixel data in CPU memory.
+ * @param[out] ptr Pointer to mapped CPU-visible staging buffer memory.
  *
  * @thread-safety Thread safe.
  *
@@ -467,6 +477,7 @@ PAL_API void PAL_CALL palComputeImageStagingRequirements(
  * @ingroup pal_graphics
  *
  * @sa palComputeImageStagingRequirements
+ * @sa palCmdCopyBufferToImage
  */
 PAL_API void PAL_CALL palWriteImageStaging(
     PalDevice* device,
@@ -500,7 +511,7 @@ PAL_API void PAL_CALL palWriteImageStaging(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
