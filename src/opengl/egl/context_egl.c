@@ -72,6 +72,17 @@ ContextData* findContextData(PalGLContext* context)
     return nullptr;
 }
 
+static ContextData* findContextDataByWindow(const void* window)
+{
+    for (uint32_t i = 0; i < g_Egl.maxContextData; ++i) {
+        if (g_Egl.contextData[i].used && g_Egl.contextData[i].window == window) {
+            return &g_Egl.contextData[i];
+        }
+    }
+
+    return nullptr;
+}
+
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -96,6 +107,7 @@ PalResult eglCreateGLContext(
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE)) {
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
+
     } else if (info->profile == PAL_GL_PROFILE_ES) {
         if (!(g_GLInfo.extensions & PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2)) {
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
@@ -163,6 +175,8 @@ PalResult eglCreateGLContext(
     if (!data) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
+    memset(data, 0, sizeof(*data));
+    data->used = PAL_TRUE;
 
     EGLContext share = EGL_NO_CONTEXT;
     if (info->shareContext) {
@@ -198,10 +212,14 @@ PalResult eglCreateGLContext(
         if (info->forward) {
             flags |= EGL_CONTEXT_OPENGL_FORWARD_COMPATIBLE_BIT_KHR;
         }
-
     } else {
         attribs[index++] = EGL_CONTEXT_CLIENT_VERSION;
         attribs[index++] = (int32_t)info->major;
+
+        if (info->minor > 0 && (g_GLInfo.extensions & PAL_GL_EXTENSION_CREATE_CONTEXT)) {
+            attribs[index++] = EGL_CONTEXT_MINOR_VERSION_KHR;
+            attribs[index++] = (int32_t)info->minor;
+        }
     }
 
     if (info->debug) {
@@ -242,40 +260,44 @@ PalResult eglCreateGLContext(
 
         if (error == EGL_BAD_CONFIG || error == EGL_BAD_ATTRIBUTE) {
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
-        } else {
-            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
         }
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
     }
 
-    EGLint surfaceAttribs[3];
-    surfaceAttribs[0] = EGL_GL_COLORSPACE;
-    if (info->fbConfig->sRGB) {
-        surfaceAttribs[1] = EGL_GL_COLORSPACE_SRGB_KHR;
+    EGLSurface surface = EGL_NO_SURFACE;
+    ContextData* existing = findContextDataByWindow(info->window->window);
+    if (existing) {
+        surface = existing->surface;
     } else {
-        surfaceAttribs[1] = EGL_GL_COLORSPACE_LINEAR_KHR;
-    }
-    surfaceAttribs[2] = EGL_NONE;
+        EGLint surfaceAttribs[3];
+        int32_t sIdx = 0;
+        if (g_GLInfo.extensions & PAL_GL_EXTENSION_COLORSPACE_SRGB) {
+            surfaceAttribs[sIdx++] = EGL_GL_COLORSPACE;
+            surfaceAttribs[sIdx++] = info->fbConfig->sRGB ? EGL_GL_COLORSPACE_SRGB_KHR : EGL_GL_COLORSPACE_LINEAR_KHR;
+        }
+        surfaceAttribs[sIdx] = EGL_NONE;
 
-    EGLSurface surface = g_Egl.createWindowSurface(
-        g_Egl.display,
-        config,
-        (EGLNativeWindowType)info->window->window,
-        surfaceAttribs);
+        surface = g_Egl.createWindowSurface(
+            g_Egl.display,
+            config,
+            (EGLNativeWindowType)info->window->window,
+            surfaceAttribs);
 
-    if (surface == EGL_NO_SURFACE) {
-        g_Egl.destroyContext(g_Egl.display, eglContext);
-        data->used = PAL_FALSE;
-        EGLint error = g_Egl.getError();
+        if (surface == EGL_NO_SURFACE) {
+            g_Egl.destroyContext(g_Egl.display, eglContext);
+            data->used = PAL_FALSE;
+            EGLint error = g_Egl.getError();
 
-        if (error == EGL_BAD_CONFIG) {
-            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
-        } else {
+            if (error == EGL_BAD_CONFIG) {
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
+            }
             return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)error);
         }
     }
 
     data->context = (PalGLContext*)eglContext;
     data->surface = surface;
+    data->window = info->window->window;
 
     *context = (PalGLContext*)eglContext;
     return PAL_RESULT_SUCCESS;
@@ -288,9 +310,24 @@ void eglDestroyGLContext(PalGLContext* context)
         return;
     }
 
-    g_Egl.destroySurface(g_Egl.display, data->surface);
-    g_Egl.destroyContext(g_Egl.display, (EGLContext)context);
+    EGLSurface surface = data->surface;
     data->used = PAL_FALSE;
+    data->context = nullptr;
+    data->surface = EGL_NO_SURFACE;
+    data->window = nullptr;
+
+    PalBool surfaceInUse = PAL_FALSE;
+    for (uint32_t i = 0; i < g_Egl.maxContextData; ++i) {
+        if (g_Egl.contextData[i].used && g_Egl.contextData[i].surface == surface) {
+            surfaceInUse = PAL_TRUE;
+            break;
+        }
+    }
+
+    g_Egl.destroyContext(g_Egl.display, (EGLContext)context);
+    if (surface != EGL_NO_SURFACE && !surfaceInUse) {
+        g_Egl.destroySurface(g_Egl.display, surface);
+    }
 }
 
 PalResult eglMakeContextCurrent(

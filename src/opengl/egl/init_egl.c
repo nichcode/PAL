@@ -120,12 +120,16 @@ PalResult eglInitGL(
     const void* instance,
     const PalAllocator* allocator)
 {
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
+    memset(&g_GLInfo, 0, sizeof(g_GLInfo));
     g_GLInfo.api = api;
     g_GLInfo.backend = PAL_GL_BACKEND_EGL;
     g_Egl.allocator = allocator;
 
-    g_Egl.libegl = palLoadLibrary("libEGL.so");
+    g_Egl.libegl = palLoadLibrary("libEGL.so.1");
+    if (!g_Egl.libegl) {
+        g_Egl.libegl = palLoadLibrary("libEGL.so");
+    }
     if (!g_Egl.libegl) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
         goto cleanup;
@@ -172,11 +176,17 @@ PalResult eglInitGL(
     }
 
     if (!g_Egl.bindAPI(g_Egl.apiType)) {
-        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+        result = palMakeResult(
+            PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED,
+            PAL_RESULT_SOURCE_EGL,
+            (uint32_t)g_Egl.getError());
         goto cleanup;
     }
 
-    EGLDisplay tmpDisplay = EGL_NO_DISPLAY;
+    const char* extensions = g_Egl.queryString(display, EGL_EXTENSIONS);
+    PalBool surfaceless = (extensions && checkString("EGL_KHR_surfaceless_context", extensions)) ? PAL_TRUE : PAL_FALSE;
+    PalBool noConfig = (extensions && checkString("EGL_KHR_no_config_context", extensions)) ? PAL_TRUE : PAL_FALSE;
+
     EGLConfig config = nullptr;
     EGLint numConfigs = 0;
     EGLint type = 0;
@@ -185,77 +195,65 @@ PalResult eglInitGL(
         EGL_RENDERABLE_TYPE,
         g_Egl.apiTypeBit,
         EGL_SURFACE_TYPE,
-        EGL_PBUFFER_BIT,
+        surfaceless ? EGL_DONT_CARE : EGL_PBUFFER_BIT,
         EGL_NONE,
     };
 
-    g_Egl.chooseConfig(display, attribs, &config, 1, &numConfigs);
-    if (!config || numConfigs == 0) {
-        tmpDisplay = g_Egl.getDisplay(EGL_DEFAULT_DISPLAY);
-        if (tmpDisplay == EGL_NO_DISPLAY) {
-            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
-            goto cleanup;
-        }
-
-        if (!g_Egl.initialize(tmpDisplay, nullptr, nullptr)) {
-            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
-            goto cleanup;
-        }
-
-        g_Egl.chooseConfig(tmpDisplay, attribs, &config, 1, &numConfigs);
-        if (!config || numConfigs == 0) {
-            g_Egl.terminate(tmpDisplay);
-            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
-            goto cleanup;
-        }
-    } else {
-        tmpDisplay = display;
-    }
-
-    g_Egl.getConfigAttrib(tmpDisplay, config, EGL_RENDERABLE_TYPE, &type);
-    if (!(type & g_Egl.apiTypeBit)) {
-        if (tmpDisplay != display) {
-            g_Egl.terminate(tmpDisplay);
-        }
-        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
-        goto cleanup;
-    }
-
-    EGLint pBufferAttribs[] = {EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE};
-    EGLSurface surface = g_Egl.createPbufferSurface(tmpDisplay, config, pBufferAttribs);
-    if (surface == EGL_NO_SURFACE) {
-        if (tmpDisplay != display) {
-            g_Egl.terminate(tmpDisplay);
-        }
+    if (!g_Egl.chooseConfig(display, attribs, &config, 1, &numConfigs)) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
         goto cleanup;
+    }
+
+    if (numConfigs == 0 && !(surfaceless && noConfig)) {
+        result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+        goto cleanup;
+    }
+
+    if (numConfigs > 0) {
+        g_Egl.getConfigAttrib(display, config, EGL_RENDERABLE_TYPE, &type);
+        if (!(type & g_Egl.apiTypeBit)) {
+            result = palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+            goto cleanup;
+        }
+    }
+
+    EGLSurface surface = EGL_NO_SURFACE;
+    if (!surfaceless) {
+        EGLint pBufferAttribs[] = {EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE};
+        surface = g_Egl.createPbufferSurface(display, config, pBufferAttribs);
+        if (surface == EGL_NO_SURFACE) {
+            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+            goto cleanup;
+        }
     }
 
     EGLContext context = EGL_NO_CONTEXT;
+    EGLConfig ctxConfig = (numConfigs > 0) ? config : EGL_NO_CONFIG_KHR;
     if (g_Egl.apiType == EGL_OPENGL_API) {
-        EGLint contextAttrib[] = {
-            EGL_CONTEXT_MAJOR_VERSION,
-            2,
-            EGL_CONTEXT_MINOR_VERSION,
-            1,
-            EGL_NONE,
-        };
-        context = g_Egl.createContext(tmpDisplay, config, EGL_NO_CONTEXT, contextAttrib);
+        EGLint contextAttrib[] = {EGL_NONE};
+        context = g_Egl.createContext(display, ctxConfig, EGL_NO_CONTEXT, contextAttrib);
     } else {
         EGLint contextAttrib[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
-        context = g_Egl.createContext(tmpDisplay, config, EGL_NO_CONTEXT, contextAttrib);
+        context = g_Egl.createContext(display, ctxConfig, EGL_NO_CONTEXT, contextAttrib);
     }
 
     if (context == EGL_NO_CONTEXT) {
-        g_Egl.destroySurface(tmpDisplay, surface);
-        if (tmpDisplay != display) {
-            g_Egl.terminate(tmpDisplay);
+        if (surface != EGL_NO_SURFACE) {
+            g_Egl.destroySurface(display, surface);
         }
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
         goto cleanup;
     }
 
-    g_Egl.makeCurrent(tmpDisplay, surface, surface, context);
+    if (!g_Egl.makeCurrent(display, surface, surface, context)) {
+        g_Egl.destroyContext(display, context);
+        if (surface != EGL_NO_SURFACE) {
+            g_Egl.destroySurface(display, surface);
+        }
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_EGL, (uint32_t)g_Egl.getError());
+        goto cleanup;
+    }
+
     g_Egl.glGetString = (glGetStringFn)loadEGLProc("glGetString");
 
     if (g_Egl.glGetString) {
@@ -280,7 +278,6 @@ PalResult eglInitGL(
         }
     }
 
-    const char* extensions = g_Egl.queryString(tmpDisplay, EGL_EXTENSIONS);
     if (extensions) {
         if (checkString("EGL_KHR_gl_colorspace", extensions)) {
             g_GLInfo.extensions |= PAL_GL_EXTENSION_COLORSPACE_SRGB;
@@ -311,13 +308,14 @@ PalResult eglInitGL(
             g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
             g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL_TEAR;
         }
+
+        if (checkString("EGL_EXT_create_context_es2_profile", extensions) ||
+            checkString("EGL_EXT_create_context_es_profile", extensions)) {
+            g_GLInfo.extensions |= PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2;
+        }
     }
 
     g_GLInfo.extensions |= PAL_GL_EXTENSION_MULTISAMPLE;
-    if (type & EGL_OPENGL_ES_BIT || type & EGL_OPENGL_ES2_BIT) {
-        g_GLInfo.extensions |= PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2;
-    }
-
     if (g_Egl.swapInterval) {
         g_GLInfo.extensions |= PAL_GL_EXTENSION_SWAP_CONTROL;
     }
@@ -328,16 +326,15 @@ PalResult eglInitGL(
             g_GLInfo.extensions &= ~PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2;
         }
 
-        if (type & EGL_OPENGL_ES3_BIT) {
+        if ((type & EGL_OPENGL_ES3_BIT) || g_GLInfo.major >= 3) {
             g_Egl.apiTypeBit = EGL_OPENGL_ES3_BIT;
         }
     }
 
-    g_Egl.makeCurrent(tmpDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    g_Egl.destroyContext(tmpDisplay, context);
-    g_Egl.destroySurface(tmpDisplay, surface);
-    if (tmpDisplay != display) {
-        g_Egl.terminate(tmpDisplay);
+    g_Egl.makeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    g_Egl.destroyContext(display, context);
+    if (surface != EGL_NO_SURFACE) {
+        g_Egl.destroySurface(display, surface);
     }
 
     g_Egl.instance = instance;

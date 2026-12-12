@@ -1,3 +1,5 @@
+#define _POSIX_C_SOURCE 200112L
+
 #include "pal2/core/log.h"
 #include "pal2/core/time.h"
 

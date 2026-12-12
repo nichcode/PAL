@@ -244,5 +244,6 @@ void platformGetCPUInfo(
             snprintf(info->model, sizeof(info->model), "Unknown");
         }
     }
+}
 
 #endif // __linux__

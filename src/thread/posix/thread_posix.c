@@ -33,45 +33,134 @@
 #include <time.h>
 #include <unistd.h>
 
-#define TO_PAL_HANDLE(type, val) ((type*)(uintptr_t)(val))
-#define FROM_PAL_HANDLE(type, handle) ((type)(uintptr_t)(handle))
+#define THREAD_STATE_JOINABLE 0
+#define THREAD_STATE_DETACHED 1
+#define THREAD_STATE_EXITED 2
+
+struct PalThread {
+    pthread_t pthread;
+    PalBool hasAllocator;
+    PalAllocator allocator;
+    PalThreadFn entry;
+    void* arg;
+    pthread_mutex_t stateMutex;
+    int state;
+};
+
+static pthread_once_t s_CurrentThreadKeyOnce = PTHREAD_ONCE_INIT;
+static pthread_key_t s_CurrentThreadKey;
+static int s_CurrentThreadKeyStatus = 0;
+
+static void initCurrentThreadKey(void)
+{
+    s_CurrentThreadKeyStatus = pthread_key_create(&s_CurrentThreadKey, nullptr);
+}
+
+static PalBool ensureCurrentThreadKey(void)
+{
+    int ret = pthread_once(&s_CurrentThreadKeyOnce, initCurrentThreadKey);
+    return (ret == 0 && s_CurrentThreadKeyStatus == 0) ? PAL_TRUE : PAL_FALSE;
+}
+
+static void freeThread(PalThread* thread)
+{
+    pthread_mutex_destroy(&thread->stateMutex);
+    const PalAllocator* allocator = thread->hasAllocator ? &thread->allocator : nullptr;
+    palFree(allocator, thread);
+}
+
+static void* threadTrampoline(void* raw)
+{
+    PalThread* thread = raw;
+    if (ensureCurrentThreadKey()) {
+        pthread_setspecific(s_CurrentThreadKey, thread);
+    }
+
+    void* retval = thread->entry(thread->arg);
+
+    if (ensureCurrentThreadKey()) {
+        pthread_setspecific(s_CurrentThreadKey, nullptr);
+    }
+
+    PalBool shouldFree = PAL_FALSE;
+    pthread_mutex_lock(&thread->stateMutex);
+    if (thread->state == THREAD_STATE_DETACHED) {
+        shouldFree = PAL_TRUE;
+    } else {
+        thread->state = THREAD_STATE_EXITED;
+    }
+    pthread_mutex_unlock(&thread->stateMutex);
+
+    if (shouldFree) {
+        freeThread(thread);
+    }
+
+    return retval;
+}
 
 PalResult platformCreateThread(
     const PalThreadCreateInfo* info,
     PalThread** thread)
 {
-    (void)info->allocator;
+    if (!ensureCurrentThreadKey()) {
+        return palMakeResult(
+            PAL_RESULT_CODE_PLATFORM_FAILURE,
+            PAL_RESULT_SOURCE_POSIX,
+            (uint32_t)s_CurrentThreadKeyStatus);
+    }
 
-    pthread_t pthread;
+    PalThread* handle = palAllocate(info->allocator, sizeof(PalThread), 0);
+    if (!handle) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    memset(handle, 0, sizeof(*handle));
+    if (info->allocator) {
+        handle->hasAllocator = PAL_TRUE;
+        handle->allocator = *info->allocator;
+    }
+    handle->entry = info->entry;
+    handle->arg = info->arg;
+    handle->state = THREAD_STATE_JOINABLE;
+
+    int mutexRet = pthread_mutex_init(&handle->stateMutex, nullptr);
+    if (mutexRet != 0) {
+        const PalAllocator* allocator = handle->hasAllocator ? &handle->allocator : nullptr;
+        palFree(allocator, handle);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)mutexRet);
+    }
+
     int ret = 0;
-
     if (info->stackSize == 0) {
-        ret = pthread_create(&pthread, nullptr, info->entry, info->arg);
+        ret = pthread_create(&handle->pthread, nullptr, threadTrampoline, handle);
     } else {
         pthread_attr_t attr;
         ret = pthread_attr_init(&attr);
         if (ret != 0) {
+            freeThread(handle);
             return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
         }
 
         ret = pthread_attr_setstacksize(&attr, info->stackSize);
         if (ret != 0) {
             pthread_attr_destroy(&attr);
+            freeThread(handle);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
         }
 
-        ret = pthread_create(&pthread, &attr, info->entry, info->arg);
+        ret = pthread_create(&handle->pthread, &attr, threadTrampoline, handle);
         pthread_attr_destroy(&attr);
     }
 
     if (ret != 0) {
+        freeThread(handle);
         PalResultCode code = (ret == EAGAIN)   ? PAL_RESULT_CODE_OUT_OF_MEMORY
                              : (ret == EINVAL) ? PAL_RESULT_CODE_INVALID_ARGUMENT
                                                : PAL_RESULT_CODE_PLATFORM_FAILURE;
         return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
-    *thread = TO_PAL_HANDLE(PalThread, pthread);
+    *thread = handle;
     return PAL_RESULT_SUCCESS;
 }
 
@@ -79,20 +168,33 @@ PalResult platformJoinThread(
     PalThread* thread,
     void** retval)
 {
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    int ret = pthread_join(pthread, retval);
+    int ret = pthread_join(thread->pthread, retval);
     if (ret != 0) {
         PalResultCode code = (ret == EDEADLK || ret == EINVAL) ? PAL_RESULT_CODE_INVALID_HANDLE
                                                                : PAL_RESULT_CODE_PLATFORM_FAILURE;
         return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
+    freeThread(thread);
     return PAL_RESULT_SUCCESS;
 }
 
 void platformDetachThread(PalThread* thread)
 {
-    pthread_detach(FROM_PAL_HANDLE(pthread_t, thread));
+    pthread_detach(thread->pthread);
+
+    PalBool shouldFree = PAL_FALSE;
+    pthread_mutex_lock(&thread->stateMutex);
+    if (thread->state == THREAD_STATE_EXITED) {
+        shouldFree = PAL_TRUE;
+    } else {
+        thread->state = THREAD_STATE_DETACHED;
+    }
+    pthread_mutex_unlock(&thread->stateMutex);
+
+    if (shouldFree) {
+        freeThread(thread);
+    }
 }
 
 void platformSleep(uint64_t milliseconds)
@@ -114,7 +216,11 @@ void platformYield(void)
 
 PalThread* platformGetCurrentThread(void)
 {
-    return TO_PAL_HANDLE(PalThread, pthread_self());
+    if (!ensureCurrentThreadKey()) {
+        return nullptr;
+    }
+
+    return (PalThread*)pthread_getspecific(s_CurrentThreadKey);
 }
 
 PalThreadFeatures platformGetThreadFeatures(void)
@@ -143,8 +249,7 @@ uint64_t platformGetThreadAffinity(PalThread* thread)
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
 
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    if (pthread_getaffinity_np(pthread, sizeof(cpuset), &cpuset) != 0) {
+    if (pthread_getaffinity_np(thread->pthread, sizeof(cpuset), &cpuset) != 0) {
         return 0;
     }
 
@@ -168,10 +273,9 @@ void platformGetThreadName(
     char* buffer)
 {
 #ifdef __linux__
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
     char tmp[16] = {0};
 
-    if (pthread_getname_np(pthread, tmp, sizeof(tmp)) != 0) {
+    if (pthread_getname_np(thread->pthread, tmp, sizeof(tmp)) != 0) {
         if (size) {
             *size = 0;
         }
@@ -226,8 +330,7 @@ PalResult platformSetThreadAffinity(
         }
     }
 
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    int ret = pthread_setaffinity_np(pthread, sizeof(cpuset), &cpuset);
+    int ret = pthread_setaffinity_np(thread->pthread, sizeof(cpuset), &cpuset);
     if (ret != 0) {
         PalResultCode code = (ret == EINVAL) ? PAL_RESULT_CODE_INVALID_ARGUMENT : PAL_RESULT_CODE_INVALID_HANDLE;
         return palMakeResult(code, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
@@ -254,8 +357,7 @@ PalResult platformSetThreadName(
     }
     truncated[i] = '\0';
 
-    pthread_t pthread = FROM_PAL_HANDLE(pthread_t, thread);
-    int ret = pthread_setname_np(pthread, truncated);
+    int ret = pthread_setname_np(thread->pthread, truncated);
     if (ret != 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }

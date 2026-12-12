@@ -58,10 +58,10 @@ typedef void* EGLNativeDisplayType;
 #define EGL_OPENGL_ES_BIT 0x0001
 #define EGL_OPENGL_ES_API 0x30A0
 #define EGL_CLIENT_APIS 0x308D
-#define EGL_NO_CONTEXT ((EGLContext)nullptr)
-#define EGL_NO_DISPLAY ((EGLDisplay)nullptr)
-#define EGL_NO_SURFACE ((EGLSurface)nullptr)
-#define EGL_DEFAULT_DISPLAY ((EGLNativeDisplayType)nullptr)
+#define EGL_NO_CONTEXT ((EGLContext) nullptr)
+#define EGL_NO_DISPLAY ((EGLDisplay) nullptr)
+#define EGL_NO_SURFACE ((EGLSurface) nullptr)
+#define EGL_DEFAULT_DISPLAY ((EGLNativeDisplayType) nullptr)
 #define EGL_GL_COLORSPACE 0x309D
 #define EGL_COLORSPACE_sRGB 0x3089
 #define EGL_COLORSPACE_LINEAR 0x308A
@@ -110,6 +110,11 @@ typedef void* EGLNativeDisplayType;
 #define EGL_CONTEXT_OPENGL_ROBUST_ACCESS_BIT_KHR 0x00000004
 #define EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT_KHR 0x00000001
 #define EGL_CONTEXT_OPENGL_COMPATIBILITY_PROFILE_BIT_KHR 0x00000002
+#define EGL_CONTEXT_OPENGL_ES2_PROFILE_BIT_EXT 0x00000004
+#define EGL_FALSE 0
+#define EGL_TRUE 1
+#define EGL_DONT_CARE -1
+#define EGL_NO_CONFIG_KHR (EGLConfig)0
 #define EGL_OPENGL_ES3_BIT_KHR 0x00000040
 #define EGL_CONTEXT_OPENGL_NO_ERROR_KHR 0x31B3
 #define EGL_CONTEXT_RELEASE_BEHAVIOR_KHR 0x2097
@@ -208,6 +213,7 @@ typedef void (*glClearColorFn)(
 typedef struct ContextData {
     PalBool used;
     EGLSurface surface;
+    const void* window;
     PalGLContext* context;
 } ContextData;
 

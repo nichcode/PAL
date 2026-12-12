@@ -30,6 +30,10 @@
 #include <sys/statvfs.h>
 #include <sys/sysinfo.h>
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
 static void parseOSReleaseValue(
     const char* src,
     char* dst,
@@ -51,6 +55,56 @@ static void parseOSReleaseValue(
     dst[i] = '\0';
 }
 
+static void copyString(
+    char* dst,
+    size_t dstSize,
+    const char* src)
+{
+    if (dstSize == 0) {
+        return;
+    }
+
+    size_t len = strlen(src);
+    if (len >= dstSize) {
+        len = dstSize - 1;
+    }
+
+    if (len > 0) {
+        memcpy(dst, src, len);
+    }
+    dst[len] = '\0';
+}
+
+static void appendString(
+    char* dst,
+    size_t dstSize,
+    const char* src)
+{
+    if (dstSize == 0) {
+        return;
+    }
+
+    size_t dstLen = strlen(dst);
+    if (dstLen >= dstSize - 1) {
+        return;
+    }
+
+    size_t avail = dstSize - 1 - dstLen;
+    size_t srcLen = strlen(src);
+    if (srcLen > avail) {
+        srcLen = avail;
+    }
+
+    if (srcLen > 0) {
+        memcpy(dst + dstLen, src, srcLen);
+    }
+    dst[dstLen + srcLen] = '\0';
+}
+
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
 void platformGetPlatformInfo(PalPlatformInfo* info)
 {
     info->type = PAL_PLATFORM_TYPE_LINUX;
@@ -70,7 +124,7 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
 
     } else if (x11Display && x11Display[0] != '\0') {
         info->apiType = PAL_PLATFORM_API_TYPE_X11;
-        
+
     } else {
         info->apiType = PAL_PLATFORM_API_TYPE_HEADLESS;
     }
@@ -91,12 +145,16 @@ void platformGetPlatformInfo(PalPlatformInfo* info)
         fclose(file);
     }
 
-    if (name[0] != '\0' && version[0] != '\0') {
-        snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%s %s", name, version);
-    } else if (name[0] != '\0') {
-        snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "%s", name);
+    if (name[0] != '\0') {
+        copyString(info->name, sizeof(info->name), name);
+        if (version[0] != '\0' && strstr(name, version) == NULL) {
+            appendString(info->name, sizeof(info->name), " ");
+            appendString(info->name, sizeof(info->name), version);
+        }
+    } else if (version[0] != '\0') {
+        copyString(info->name, sizeof(info->name), version);
     } else {
-        snprintf(info->name, PAL_PLATFORM_NAME_SIZE, "Linux");
+        copyString(info->name, sizeof(info->name), "Linux");
     }
 
     if (version[0] != '\0') {

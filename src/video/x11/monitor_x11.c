@@ -139,6 +139,35 @@ static uint32_t estimateDpi(uint32_t width)
     return (uint32_t)(closest * 96.0f);
 }
 
+static PalBool modeMatches(
+    const XRRModeInfo* info,
+    const PalMonitorMode* mode)
+{
+    PalMonitorMode candidate;
+    fillMonitorMode(info, &candidate);
+
+    return (candidate.width == mode->width && candidate.height == mode->height && candidate.bpp == mode->bpp &&
+            candidate.refreshRate == mode->refreshRate)
+               ? PAL_TRUE
+               : PAL_FALSE;
+}
+
+static RRMode findOutputMode(
+    const XRRScreenResources* resources,
+    const XRROutputInfo* outputInfo,
+    const PalMonitorMode* mode)
+{
+    for (int i = 0; i < outputInfo->nmode; ++i) {
+        RRMode id = outputInfo->modes[i];
+        const XRRModeInfo* info = findModeById(resources, id);
+        if (info && modeMatches(info, mode)) {
+            return id;
+        }
+    }
+
+    return None;
+}
+
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -288,15 +317,19 @@ PalResult x11SetMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
+    if (!mode) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     MonitorContext ctx;
     if (!acquireMonitorContext(monitor, PAL_TRUE, &ctx)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    RRMode displayMode = x11FindMode(ctx.resources, mode);
+    RRMode displayMode = findOutputMode(ctx.resources, ctx.outputInfo, mode);
     if (displayMode == None) {
         releaseMonitorContext(&ctx);
-        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     int ret = g_X11.setCrtcConfig(
@@ -312,38 +345,28 @@ PalResult x11SetMonitorMode(
         1);
 
     releaseMonitorContext(&ctx);
-    return (ret == Success) ? PAL_RESULT_SUCCESS : PAL_RESULT_CODE_PLATFORM_FAILURE;
+    return (ret == Success) ? PAL_RESULT_SUCCESS
+                            : palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
 }
 
-PalResult x11SetMonitorMode(
+PalResult x11ValidateMonitorMode(
     PalMonitor* monitor,
     const PalMonitorMode* mode)
 {
+    if (!mode) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     MonitorContext ctx;
-    if (!acquireMonitorContext(monitor, PAL_TRUE, &ctx)) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    if (!acquireMonitorContext(monitor, PAL_FALSE, &ctx)) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    RRMode displayMode = x11FindMode(ctx.resources, mode);
-    if (displayMode == None) {
-        releaseMonitorContext(&ctx);
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
-    int ret = g_X11.setCrtcConfig(
-        g_X11.display,
-        ctx.resources,
-        ctx.outputInfo->crtc,
-        CurrentTime,
-        ctx.crtc->x,
-        ctx.crtc->y,
-        displayMode,
-        ctx.crtc->rotation,
-        &ctx.output,
-        1);
-
+    RRMode displayMode = findOutputMode(ctx.resources, ctx.outputInfo, mode);
     releaseMonitorContext(&ctx);
-    return (ret == Success) ? PAL_RESULT_SUCCESS : PAL_RESULT_CODE_PLATFORM_FAILURE;
+
+    return (displayMode != None) ? PAL_RESULT_SUCCESS
+                                 : palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 PalResult x11SetMonitorOrientation(
