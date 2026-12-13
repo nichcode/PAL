@@ -1,4 +1,3 @@
-
 /**
  * @file pal_core.h
  *
