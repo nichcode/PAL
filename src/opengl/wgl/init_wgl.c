@@ -147,7 +147,7 @@ PalResult wglInitGL(
 {
     (void)allocator;
 
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
     g_GLInfo.api = PAL_GL_API_OPENGL;
     g_GLInfo.backend = PAL_GL_BACKEND_WGL;
     HGLRC context = nullptr;

@@ -414,7 +414,8 @@ PalResult x11SetMonitorOrientation(
         1);
 
     releaseMonitorContext(&ctx);
-    return (ret == Success) ? PAL_RESULT_SUCCESS : PAL_RESULT_CODE_PLATFORM_FAILURE;
+    return (ret == Success) ? PAL_RESULT_SUCCESS
+                            : palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
 }
 
 #endif // PAL_HAS_X11_BACKEND

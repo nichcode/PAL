@@ -937,7 +937,7 @@ PalResult win32InitVideo(
     const void* preferredInstance,
     void** selectedInstance)
 {
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
     g_Win32.allocator = allocator;
     g_Win32.eventDriver = eventDriver;
 
@@ -956,7 +956,7 @@ PalResult win32InitVideo(
     g_Win32.maxWindowData = 32;
     g_Win32.windowData = palAllocate(allocator, sizeof(WindowData) * g_Win32.maxWindowData, 0);
     if (!g_Win32.windowData) {
-        result = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        result = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
     memset(g_Win32.windowData, 0, sizeof(WindowData) * g_Win32.maxWindowData);
@@ -968,7 +968,7 @@ PalResult win32InitVideo(
     } else {
         g_Win32.instance = GetModuleHandleW(nullptr);
         if (!g_Win32.instance) {
-            result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
             goto cleanup;
         }
         *selectedInstance = (void*)g_Win32.instance;

@@ -628,7 +628,7 @@ PalResult wlInitVideo(
     const void* preferredInstance,
     void** selectedInstance)
 {
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
     g_Wl.allocator = allocator;
     g_Wl.eventDriver = eventDriver;
 
@@ -669,7 +669,7 @@ PalResult wlInitVideo(
     g_Wl.monitorData = palAllocate(allocator, sizeof(MonitorData) * g_Wl.maxMonitorData, 0);
 
     if (!g_Wl.monitorData || !g_Wl.windowData) {
-        result = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        result = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
@@ -685,7 +685,7 @@ PalResult wlInitVideo(
     } else {
         g_Wl.display = g_Wl.displayConnect(nullptr);
         if (!g_Wl.display) {
-            result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
             goto cleanup;
         }
         g_Wl.ownsDisplay = PAL_TRUE;
@@ -698,7 +698,7 @@ PalResult wlInitVideo(
     g_Wl.displayRoundtrip(g_Wl.display);
 
     if (!g_Wl.compositor || !g_Wl.xdgBase || !g_Wl.shm) {
-        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
@@ -706,13 +706,13 @@ PalResult wlInitVideo(
 
     g_Wl.inputContext = g_Wl.xkbContextNew(XKB_CONTEXT_NO_FLAGS);
     if (!g_Wl.inputContext) {
-        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
     getCursorTheme();
     if (!g_Wl.cursorTheme) {
-        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 

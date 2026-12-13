@@ -115,7 +115,7 @@ PalResult wlCreateWindow(
     const PalWindowCreateInfo* info,
     PalWindow** window)
 {
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
     struct wl_surface* surface = nullptr;
     struct xdg_surface* xdgSurface = nullptr;
     struct xdg_toplevel* xdgToplevel = nullptr;
@@ -230,11 +230,11 @@ PalResult wlCreateWindow(
 
         if (backend == PAL_FBCONFIG_BACKEND_EGL) {
             if (!eglWlBackend(info->fbConfigIndex)) {
-                result = PAL_RESULT_CODE_INVALID_ARGUMENT;
+                result = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
                 goto cleanup;
             }
         } else {
-            result = PAL_RESULT_CODE_INVALID_ARGUMENT;
+            result = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
             goto cleanup;
         }
 

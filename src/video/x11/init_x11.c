@@ -819,7 +819,7 @@ PalResult x11InitVideo(
     const void* preferredInstance,
     void** selectedInstance)
 {
-    PalResult result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+    PalResult result = PAL_RESULT_SUCCESS;
     g_X11.allocator = allocator;
     g_X11.eventDriver = eventDriver;
 
@@ -854,7 +854,7 @@ PalResult x11InitVideo(
     g_X11.monitorData = palAllocate(allocator, sizeof(MonitorData) * g_X11.maxMonitorData, 0);
 
     if (!g_X11.monitorData || !g_X11.windowData) {
-        result = PAL_RESULT_CODE_OUT_OF_MEMORY;
+        result = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
@@ -870,7 +870,7 @@ PalResult x11InitVideo(
     } else {
         g_X11.display = g_X11.openDisplay(nullptr);
         if (!g_X11.display) {
-            result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+            result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
             goto cleanup;
         }
         g_X11.ownsDisplay = PAL_TRUE;
@@ -903,7 +903,7 @@ PalResult x11InitVideo(
     g_X11.setLocaleModifiers("");
     g_X11.im = g_X11.openIM(g_X11.display, nullptr, nullptr, nullptr);
     if (g_X11.im == None) {
-        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
@@ -923,7 +923,7 @@ PalResult x11InitVideo(
         
     g_X11.freePixmap(g_X11.display, blankPixmap);
     if (g_X11.hiddenCursor == None) {
-        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
         goto cleanup;
     }
 
