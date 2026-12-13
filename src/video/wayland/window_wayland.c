@@ -211,6 +211,8 @@ PalResult wlCreateWindow(
     } else {
         data->w = info->width;
         data->h = info->height;
+        data->savedW = data->w;
+        data->savedH = data->h;
     }
 
     data->buffer = nullptr;
@@ -345,20 +347,34 @@ void wlDestroyWindow(PalWindow* window)
 void wlMaximizeWindow(PalWindow* window)
 {
     WindowData* data = wlFindWindowData(window);
+    if (data->state != PAL_WINDOW_STATE_MAXIMIZED) {
+        data->savedW = data->w;
+        data->savedH = data->h;
+    }
+
+    if (!data->resizable) {
+        xdgToplevelSetMinSize(data->xdgToplevel, 0, 0);
+        xdgToplevelSetMaxSize(data->xdgToplevel, 0, 0);
+    }
+
     xdgToplevelSetMaximized(data->xdgToplevel);
+    wlSurfaceCommit((struct wl_surface*)data->window);
+    g_Wl.displayFlush(g_Wl.display);
 }
 
 void wlMinimizeWindow(PalWindow* window)
 {
     WindowData* data = wlFindWindowData(window);
     xdgToplevelSetMinimized(data->xdgToplevel);
+    g_Wl.displayFlush(g_Wl.display);
 }
 
 void wlRestoreWindow(PalWindow* window)
 {
     WindowData* data = wlFindWindowData(window);
-    // we can only restore from a maximized state
     xdgToplevelUnsetMaximized(data->xdgToplevel);
+    wlSurfaceCommit((struct wl_surface*)data->window);
+    g_Wl.displayFlush(g_Wl.display);
 }
 
 void wlShowWindow(PalWindow* window)

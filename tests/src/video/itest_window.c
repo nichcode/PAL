@@ -236,6 +236,7 @@ static PalBool testInteractiveWindow(void)
 
     if ((features & PAL_VIDEO_FEATURE_WINDOW_SET_TITLE)) {
         palSetWindowTitle(window, buffer);
+        palLog(nullptr, buffer);
     }
 
     for (uint32_t e = 0; e < PAL_EVENT_TYPE_COUNT; e++) {

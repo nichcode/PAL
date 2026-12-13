@@ -160,6 +160,8 @@ typedef struct WindowData {
     int y;
     uint32_t w;
     uint32_t h;
+    uint32_t savedW;
+    uint32_t savedH;
     uint32_t dpi;
     uint32_t monitorCount;
     PalWindowState state;

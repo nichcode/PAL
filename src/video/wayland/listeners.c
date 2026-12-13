@@ -586,9 +586,15 @@ static void keyboardHandleLeave(
     (void)userData;
     (void)keyboard;
     (void)serial;
-    (void)surface;
 
     if (g_Wl.keyboardSurface == surface) {
+        g_WlKeyboard.repeatKey = 0;
+        g_WlKeyboard.repeatScancode = 0;
+        g_WlKeyboard.timer = 0;
+
+        memset(g_Keyboard.scancodeState, 0, sizeof(g_Keyboard.scancodeState));
+        memset(g_Keyboard.keycodeState, 0, sizeof(g_Keyboard.keycodeState));
+
         g_Wl.keyboardSurface = nullptr;
     }
 }
@@ -959,6 +965,7 @@ static void xdgToplevelHandleConfigure(
         }
     }
 
+    PalBool wasMaximized = (winData->state == PAL_WINDOW_STATE_MAXIMIZED);
     if (maximized && winData->state != PAL_WINDOW_STATE_MAXIMIZED) {
         winData->state = PAL_WINDOW_STATE_MAXIMIZED;
         winData->pushStateEvent = PAL_TRUE;
@@ -968,13 +975,37 @@ static void xdgToplevelHandleConfigure(
         winData->pushStateEvent = PAL_TRUE;
     }
 
-    if (winData->resizable && width > 0 && height > 0) {
-        if ((uint32_t)width != winData->w || (uint32_t)height != winData->h) {
-            winData->pushConfigureEvent = PAL_TRUE;
-        }
+    if (maximized && !wasMaximized) {
+        winData->state = PAL_WINDOW_STATE_MAXIMIZED;
+        winData->pushStateEvent = PAL_TRUE;
+    } else if (!maximized && wasMaximized) {
+        winData->state = PAL_WINDOW_STATE_NORMAL;
+        winData->pushStateEvent = PAL_TRUE;
+    }
 
-        winData->w = (uint32_t)width;
-        winData->h = (uint32_t)height;
+    uint32_t targetW = winData->w;
+    uint32_t targetH = winData->h;
+
+    if (width > 0 && height > 0) {
+        if (winData->resizable || maximized || wasMaximized) {
+            targetW = (uint32_t)width;
+            targetH = (uint32_t)height;
+        }
+        // Only update savedW/savedH during normal resizing (never on maximize or restore)
+        if (!maximized && !wasMaximized) {
+            winData->savedW = targetW;
+            winData->savedH = targetH;
+        }
+    } else if (!maximized && winData->savedW > 0 && winData->savedH > 0) {
+        // Compositor sent (0, 0) after unset_maximized -> restore previous size
+        targetW = winData->savedW;
+        targetH = winData->savedH;
+    }
+
+    if (targetW != winData->w || targetH != winData->h) {
+        winData->w = targetW;
+        winData->h = targetH;
+        winData->pushConfigureEvent = PAL_TRUE;
     }
 
     if (activated && !winData->focused) {
