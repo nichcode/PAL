@@ -28,6 +28,36 @@ static PalBool testPreInitEnumerateAdapters(void)
     return PAL_TRUE;
 }
 
+static PalBool testNativeHandleValidation(PalAdapter* adapter)
+{
+    PalNativeHandle nativeHandle = 0;
+
+    if (palGetNativeHandleCapabilities(nullptr) != 0) {
+        palLog(nullptr, "Expected 0 for null adapter in palGetNativeHandleCapabilities");
+        return PAL_FALSE;
+    }
+
+    PalResult result = palGetNativeHandle(PAL_NATIVE_HANDLE_TYPE_ADAPTER, nullptr, &nativeHandle);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT for null handle");
+        return PAL_FALSE;
+    }
+
+    result = palGetNativeHandle(PAL_NATIVE_HANDLE_TYPE_ADAPTER, adapter, nullptr);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT for null nativeHandle");
+        return PAL_FALSE;
+    }
+
+    result = palGetNativeHandle(PAL_NATIVE_HANDLE_TYPE_COUNT, adapter, &nativeHandle);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palLog(nullptr, "Expected INVALID_ARGUMENT for invalid handle type");
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 static PalBool testEnumerateAdapters(void)
 {
     PalResult result = palEnumerateAdapters(nullptr, nullptr);
@@ -328,6 +358,21 @@ int main(void)
     }
 
     for (uint32_t i = 0; i < count; i++) {
+        if (!testNativeHandleValidation(adapters[i])) {
+            ret = -1;
+            goto cleanup;
+        }
+
+        uint64_t caps = palGetNativeHandleCapabilities(adapters[i]);
+        if (caps == 0) {
+            return PAL_TRUE;
+        }
+
+        if (!verifyNativeHandle(caps, PAL_NATIVE_HANDLE_TYPE_ADAPTER, adapters[i], "Adapter")) {
+            ret = -1;
+            goto cleanup;
+        }
+
         if (!verifyAndLogAdapter(adapters[i])) {
             ret = -1;
             goto cleanup;

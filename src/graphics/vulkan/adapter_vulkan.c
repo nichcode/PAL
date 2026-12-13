@@ -712,7 +712,32 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetVk(
 
 uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter)
 {
-    
+    (void)adapter;
+
+    uint64_t supportedMask = (1ULL << PAL_NATIVE_HANDLE_TYPE_ADAPTER);
+
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DEVICE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_QUEUE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_BUFFER);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_IMAGE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SAMPLER);
+
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_PIPELINE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_POOL);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET_LAYOUT);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_FENCE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SEMAPHORE);
+
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SURFACE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SHADER);
+
+    return supportedMask;
 }
 
 PalResult PAL_CALL getNativeHandleVk(
@@ -720,7 +745,127 @@ PalResult PAL_CALL getNativeHandleVk(
     const void* handle,
     PalNativeHandle* nativeHandle)
 {
+    switch (type) {
+    case PAL_NATIVE_HANDLE_TYPE_ADAPTER: {
+        const AdapterVk* adapter = (const AdapterVk*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)adapter->handle;
+        break;
+    }
 
+    case PAL_NATIVE_HANDLE_TYPE_DEVICE: {
+        const DeviceVk* device = (const DeviceVk*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)device->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_QUEUE: {
+        const QueueVk* queue = (const QueueVk*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)queue->phyQueue->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL: {
+        const CommandPoolVk* pool = (const CommandPoolVk*)handle;
+        *nativeHandle = (uint64_t)pool->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER: {
+        const CommandBufferVk* cmd = (const CommandBufferVk*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)cmd->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_BUFFER: {
+        const BufferVk* buffer = (const BufferVk*)handle;
+        *nativeHandle = (uint64_t)buffer->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_IMAGE: {
+        const ImageVk* image = (const ImageVk*)handle;
+        *nativeHandle = (uint64_t)image->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW: {
+        const ImageViewVk* view = (const ImageViewVk*)handle;
+        *nativeHandle = (uint64_t)view->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SAMPLER: {
+        const SamplerVk* sampler = (const SamplerVk*)handle;
+        *nativeHandle = (uint64_t)sampler->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_PIPELINE: {
+        const PipelineVk* pipeline = (const PipelineVk*)handle;
+        *nativeHandle = (uint64_t)pipeline->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT: {
+        const PipelineLayoutVk* layout = (const PipelineLayoutVk*)handle;
+        *nativeHandle = (uint64_t)layout->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET: {
+        const DescriptorSetVk* set = (const DescriptorSetVk*)handle;
+        *nativeHandle = (uint64_t)set->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_POOL: {
+        const DescriptorPoolVk* pool = (const DescriptorPoolVk*)handle;
+        *nativeHandle = (uint64_t)pool->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET_LAYOUT: {
+        const DescriptorSetLayoutVk* layout = (const DescriptorSetLayoutVk*)handle;
+        *nativeHandle = (uint64_t)layout->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_FENCE: {
+        const FenceVk* fence = (const FenceVk*)handle;
+        *nativeHandle = (uint64_t)fence->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SEMAPHORE: {
+        const SemaphoreVk* semaphore = (const SemaphoreVk*)handle;
+        *nativeHandle = (uint64_t)semaphore->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SURFACE: {
+        const SurfaceVk* surface = (const SurfaceVk*)handle;
+        *nativeHandle = (uint64_t)surface->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN: {
+        const SwapchainVk* swapchain = (const SwapchainVk*)handle;
+        *nativeHandle = (uint64_t)swapchain->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SHADER: {
+        const ShaderVk* shader = (const ShaderVk*)handle;
+        *nativeHandle = (uint64_t)shader->handle;
+        break;
+    }
+
+    default: {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 #endif // PAL_HAS_VULKAN_BACKEND

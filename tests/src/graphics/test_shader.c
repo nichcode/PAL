@@ -3,7 +3,6 @@
 typedef struct ShaderFileConfig {
     const char* spvPath;
     const char* dxilPath;
-    const char* entryName;
     PalShaderStage stage;
     PalAdapterFeatures requiredFeature;
 } ShaderFileConfig;
@@ -12,42 +11,36 @@ static const ShaderFileConfig s_ShaderConfigs[] = {
     {
         .spvPath = "shaders/spirv/compute.spv",
         .dxilPath = "shaders/dxil/compute.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_COMPUTE,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
         .spvPath = "shaders/spirv/triangle.vert.spv",
         .dxilPath = "shaders/dxil/triangle.vert.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_VERTEX,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
         .spvPath = "shaders/spirv/triangle.frag.spv",
         .dxilPath = "shaders/dxil/triangle.frag.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_FRAGMENT,
         .requiredFeature = PAL_ADAPTER_FEATURE_NONE,
     },
     {
         .spvPath = "shaders/spirv/raygen.spv",
         .dxilPath = "shaders/dxil/raygen.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_RAYGEN,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
     },
     {
         .spvPath = "shaders/spirv/miss.spv",
         .dxilPath = "shaders/dxil/miss.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_MISS,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
     },
     {
         .spvPath = "shaders/spirv/closesthit.spv",
         .dxilPath = "shaders/dxil/closesthit.dxil",
-        .entryName = "main",
         .stage = PAL_SHADER_STAGE_CLOSEST_HIT,
         .requiredFeature = PAL_ADAPTER_FEATURE_RAY_TRACING,
     },
@@ -95,7 +88,7 @@ static PalBool testCreateAndDestroyShaders(GraphicsTestEnv* env)
         }
 
         PalShaderEntryInfo entry = {0};
-        entry.entryName = config->entryName;
+        entry.entryName = "main";
         entry.stage = config->stage;
         entry.patchControlPoints = 0;
 

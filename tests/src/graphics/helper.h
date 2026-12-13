@@ -621,5 +621,25 @@ static inline PalBool createTestShaderFromFile(
     return PAL_TRUE;
 }
 
+PalBool verifyNativeHandle(
+    uint64_t caps,
+    PalNativeHandleType type,
+    const void* handle,
+    const char* label)
+{
+    if (!(caps & (1ULL << type)) || !handle) {
+        return PAL_TRUE;
+    }
+
+    PalNativeHandle native = 0;
+    PalResult result = palGetNativeHandle(type, handle, &native);
+    if (result != PAL_RESULT_SUCCESS || native == 0) {
+        palLog(nullptr, "Failed to extract native handle: %s", label);
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 #undef TEST_BACKEND_PATH
 #endif // GRAPHICS_TEST_HELPER_H
