@@ -1,0 +1,83 @@
+/**
+ * @file vtable3.h
+ *
+ * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty.  In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+#ifndef PAL_GRAPHICS_VTABLE3_H
+#define PAL_GRAPHICS_VTABLE3_H
+
+#include "vtable2.h"
+
+/* =========================================================================
+ * Adapter
+ * ========================================================================= */
+
+/**
+ * @typedef GetNativeHandleCapabilitiesFn
+ * @brief Function pointer for @ref palGetNativeHandleCapabilities().
+ *
+ * This function has the same semantics and rules as palGetNativeHandleCapabilities().
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef uint64_t(PAL_CALL* GetNativeHandleCapabilitiesFn)(PalAdapter* adapter);
+
+/**
+ * @typedef GetNativeHandleFn
+ * @brief Function pointer for @ref palGetNativeHandle().
+ *
+ * This function has the same semantics and rules as palGetNativeHandle().
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef PalResult(PAL_CALL* GetNativeHandleFn)(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle);
+
+/**
+ * @struct PalGraphicsBackendVtable3
+ * @brief Function table for graphics backend vtable version 3.
+ *
+ * Every backend implementing vtable version 3 must provide a valid `vtable2`
+ * pointer and implement every function declared here. A function that says it
+ * has the same semantics and rules as a public `pal*` function has only the
+ * backend requirements:
+ *
+ * - Non-null required pointers, non-zero required sizes/counts, and enum
+ *   bounds (`< *_COUNT`) are validated by PAL before reaching the backend.
+ *   Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native driver state,
+ *   object state, hardware capabilities, or cross-parameter rules.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef struct PalGraphicsBackendVtable3 {
+    const PalGraphicsBackendVtable2* vtable2;
+    GetNativeHandleCapabilitiesFn getNativeHandleCapabilities;
+    GetNativeHandleFn getNativeHandle;
+} PalGraphicsBackendVtable3;
+
+#endif // PAL_GRAPHICS_VTABLE3_H

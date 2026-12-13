@@ -651,6 +651,18 @@ PalBool PAL_CALL canQueueUsePipelineStagesVk(
 
 
 /* =========================================================================
+ * Vtable3
+ * ========================================================================= */
+
+uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter);
+
+PalResult PAL_CALL getNativeHandleVk(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle);
+
+
+/* =========================================================================
  * Backend Table
  * ========================================================================= */
 
@@ -797,12 +809,18 @@ static const PalGraphicsBackendVtable2 s_VkBackend2 = {
     .cmdImageOwnershipTransfer = cmdImageOwnershipTransferVk,
     .cmdBufferOwnershipTransfer = cmdBufferOwnershipTransferVk};
 
+static const PalGraphicsBackendVtable3 s_VkBackend3 = {
+    .vtable2 = &s_VkBackend2,
+    .getNativeHandleCapabilities = getNativeHandleCapabilitiesVk,
+    .getNativeHandle = getNativeHandleVk};
+
 const GraphicsBackend g_VkBackend = {
     .init = initGraphicsVk,
     .shutdown = shutdownGraphicsVk,
     .isCore = PAL_TRUE,
     .vtbl1 = &s_VkBackend1,
-    .vtbl2 = &s_VkBackend2
+    .vtbl2 = &s_VkBackend2,
+    .vtbl3 = &s_VkBackend3
 };
 
 // clang-format on

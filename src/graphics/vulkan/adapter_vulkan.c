@@ -710,4 +710,17 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetVk(
     return 0;
 }
 
+uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter)
+{
+    
+}
+
+PalResult PAL_CALL getNativeHandleVk(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle)
+{
+
+}
+
 #endif // PAL_HAS_VULKAN_BACKEND

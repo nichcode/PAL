@@ -23,6 +23,10 @@
 #include "pal2/graphics/adapter.h"
 #include "platform.h"
 
+typedef struct GraphicsHandleBase {
+    const GraphicsBackend* backend;
+} GraphicsHandleBase;
+
 PalResult PAL_CALL palEnumerateAdapters(
     uint32_t* count,
     PalAdapter** adapters)
@@ -108,7 +112,9 @@ void PAL_CALL palGetAdapterCapabilities(
 
 PalAdapterFeatures PAL_CALL palGetAdapterFeatures(PalAdapter* adapter)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
+    if (!adapter) {
+        return 0;
+    }
 
     return adapter->backend->vtbl1->getAdapterFeatures(adapter);
 }
@@ -117,7 +123,31 @@ uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
     PalAdapter* adapter,
     PalShaderFormats shaderFormat)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
+    if (!adapter) {
+        return 0;
+    }
 
     return adapter->backend->vtbl1->getHighestSupportedShaderTarget(adapter, shaderFormat);
+}
+
+uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter)
+{
+    if (!adapter) {
+        return 0;
+    }
+
+    return adapter->backend->vtbl3->getNativeHandleCapabilities(adapter);
+}
+
+PalResult PAL_CALL palGetNativeHandle(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle)
+{
+    if (!handle || !nativeHandle || type >= PAL_NATIVE_HANDLE_TYPE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    const GraphicsBackend* backend = ((const GraphicsHandleBase*)handle)->backend;
+    return backend->vtbl3->getNativeHandle(type, handle, nativeHandle);
 }

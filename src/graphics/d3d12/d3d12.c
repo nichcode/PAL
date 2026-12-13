@@ -649,6 +649,17 @@ PalBool PAL_CALL canQueueUsePipelineStagesD3D12(
     PalQueue* queue,
     PalPipelineStages stages);
 
+/* =========================================================================
+ * Vtable3
+ * ========================================================================= */
+
+uint64_t PAL_CALL getNativeHandleCapabilitiesD3D12(PalAdapter* adapter);
+
+PalResult PAL_CALL getNativeHandleD3D12(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle);
+
 
 /* =========================================================================
  * Backend Table
@@ -797,12 +808,18 @@ static const PalGraphicsBackendVtable2 s_D3D12Backend2 = {
     .cmdImageOwnershipTransfer = cmdImageOwnershipTransferD3D12,
     .cmdBufferOwnershipTransfer = cmdBufferOwnershipTransferD3D12};
 
+static const PalGraphicsBackendVtable3 s_D3D12Backend3 = {
+    .vtable2 = &s_D3D12Backend2,
+    .getNativeHandleCapabilities = getNativeHandleCapabilitiesD3D12,
+    .getNativeHandle = getNativeHandleD3D12};
+
 const GraphicsBackend g_D3D12Backend = {
     .init = initGraphicsD3D12,
     .shutdown = shutdownGraphicsD3D12,
     .isCore = PAL_TRUE,
     .vtbl1 = &s_D3D12Backend1,
-    .vtbl2 = &s_D3D12Backend2
+    .vtbl2 = &s_D3D12Backend2,
+    .vtbl3 = &s_D3D12Backend3
 };
 
 // clang-format on

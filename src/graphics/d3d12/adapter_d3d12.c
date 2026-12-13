@@ -421,4 +421,17 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
     return 0;
 }
 
+uint64_t PAL_CALL getNativeHandleCapabilitiesD3D12(PalAdapter* adapter)
+{
+    // TODO:
+}
+
+PalResult PAL_CALL getNativeHandleD3D12(
+    PalNativeHandleType type,
+    const void* handle,
+    PalNativeHandle* nativeHandle)
+{
+    // TODO:
+}
+
 #endif // PAL_HAS_D3D12_BACKEND

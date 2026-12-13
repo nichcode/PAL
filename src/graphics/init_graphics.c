@@ -154,6 +154,19 @@ static PalBool validateVtable2(const PalGraphicsBackendVtable2* vtable)
     return PAL_TRUE;
 }
 
+static PalBool validateVtable3(const PalGraphicsBackendVtable3* vtable)
+{
+    if (!vtable || !validateVtable2(vtable->vtable2)) {
+        return PAL_FALSE;
+    }
+
+    if (!vtable->getNativeHandleCapabilities || !vtable->getNativeHandle) {
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
 static PalBool addBackend(
     const PalGraphicsBackendInfo* info,
     PalBool isCore,
@@ -181,6 +194,15 @@ static PalBool addBackend(
         }
         backend.vtbl1 = vtable->vtable1;
         backend.vtbl2 = vtable;
+
+    } else if (info->version == PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3) {
+        const PalGraphicsBackendVtable3* vtable = (const PalGraphicsBackendVtable3*)info->vtable;
+        if (!validateVtable3(vtable)) {
+            return PAL_FALSE;
+        }
+        backend.vtbl1 = vtable->vtable2->vtable1;
+        backend.vtbl2 = vtable->vtable2;
+        backend.vtbl3 = vtable;
 
     } else {
         return PAL_FALSE;

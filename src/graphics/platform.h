@@ -25,7 +25,7 @@
 
 #include "pal2/core/memory.h"
 #include "pal2/graphics/init.h"
-#include "pal2/graphics/vtable2.h"
+#include "pal2/graphics/vtable3.h"
 #include "shared.h"
 
 /**
@@ -70,6 +70,7 @@ typedef struct GraphicsBackend {
 
     const PalGraphicsBackendVtable1* vtbl1;
     const PalGraphicsBackendVtable2* vtbl2;
+    const PalGraphicsBackendVtable3* vtbl3;
 } GraphicsBackend;
 
 #define GRAPHICS_HANDLE(name)                                                                                          \

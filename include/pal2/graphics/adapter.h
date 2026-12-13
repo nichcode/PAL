@@ -289,6 +289,7 @@ typedef struct PalAdapter PalAdapter;
 #define PAL_NATIVE_HANDLE_TYPE_FENCE 13           /**< Native fence handle. */
 #define PAL_NATIVE_HANDLE_TYPE_SEMAPHORE 14       /**< Native semaphore handle. */
 #define PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN 15       /**< Native swapchain handle. */
+#define PAL_NATIVE_HANDLE_TYPE_COUNT 16           /**< Number of native handle types. */
 /** @} */
 
 /**
@@ -540,11 +541,57 @@ PAL_API uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
     PalAdapter* adapter,
     PalShaderFormats shaderFormat);
 
+/**
+ * @brief Gets native handle capabilities of an adapter.
+ *
+ * Valid Usage:
+ * - `adapter` must not be `nullptr`.
+ *
+ * @param[in] adapter Adapter to qet its native handle capabilities.
+ * @return Adapter native handle capabilities on success or `0` on failure.
+ *
+ * @thread-safety Thread safe.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ *
+ * @sa palIsSupported
+ * @sa palGetNativeHandle
+ */
 PAL_API uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter);
 
+/**
+ * @brief Gets the underlying backend native handle for a PAL graphics object.
+ *
+ * This function extracts the backend-specific handle (such as a Vulkan handle,
+ * Direct3D 12 COM, etc.) from the specified PAL handle. Use @ref PAL_HANDLE_TO_PTR
+ * to convert the returned @ref PalNativeHandle to a pointer if needed.
+ *
+ * Valid Usage:
+ * - `type` must be a valid @ref PalNativeHandleType supported by the object's
+ *   adapter (see @ref palGetNativeHandleCapabilities).
+ * - `handle` must be a valid PAL handle matching the specified `type`.
+ * - `nativeHandle` must not be `nullptr`.
+ *
+ * @param[in] type Type of native handle to extract.
+ * @param[in] handle PAL object handle matching `type`.
+ * @param[out] nativeHandle Pointer to receive the extracted `PalNativeHandle`.
+ * @return `PAL_RESULT_SUCCESS` on success, or an error result code on failure.
+ *
+ * @thread-safety Thread safe.
+ *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ *
+ * @sa palGetNativeHandleCapabilities
+ * @sa PAL_HANDLE_TO_PTR
+ */
 PAL_API PalResult PAL_CALL palGetNativeHandle(
     PalNativeHandleType type,
-    const void* palHandle,
+    const void* handle,
     PalNativeHandle* nativeHandle);
 
 #endif // PAL_GRAPHICS_ADAPTER_H
