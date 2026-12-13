@@ -36,6 +36,10 @@ PalResult PAL_CALL palCreateAccelerationstructure(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (!device->backend->vtbl1->createAccelerationstructure) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalResult result = PAL_RESULT_SUCCESS;
     PalAccelerationStructure* backendAs = nullptr;
     result = device->backend->vtbl1->createAccelerationstructure(device, info, &backendAs);

@@ -127,6 +127,10 @@ PalResult PAL_CALL palCreateRayTracingPipeline(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (!device->backend->vtbl1->createRayTracingPipeline) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalResult result = PAL_RESULT_SUCCESS;
     PalPipeline* backendPipeline = nullptr;
     result = device->backend->vtbl1->createRayTracingPipeline(device, info, &backendPipeline);

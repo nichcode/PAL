@@ -132,7 +132,7 @@ uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
 
 uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter)
 {
-    if (!adapter) {
+    if (!adapter || !adapter->backend->vtbl3 || !adapter->backend->vtbl3->getNativeHandleCapabilities) {
         return 0;
     }
 
@@ -149,5 +149,9 @@ PalResult PAL_CALL palGetNativeHandle(
     }
 
     const GraphicsBackend* backend = ((const GraphicsHandleBase*)handle)->backend;
+    if (!backend->vtbl3 || !backend->vtbl3->getNativeHandle) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     return backend->vtbl3->getNativeHandle(type, handle, nativeHandle);
 }

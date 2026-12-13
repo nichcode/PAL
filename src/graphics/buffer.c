@@ -104,8 +104,9 @@ void PAL_CALL palUnmapBuffer(PalBuffer* buffer)
 
 PalDeviceAddress PAL_CALL palGetBufferDeviceAddress(PalBuffer* buffer)
 {
-    if (buffer) {
+    if (buffer && buffer->backend->vtbl1->getBufferDeviceAddress) {
         return buffer->backend->vtbl1->getBufferDeviceAddress(buffer);
     }
+
     return 0;
 }
