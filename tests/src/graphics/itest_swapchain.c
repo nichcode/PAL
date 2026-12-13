@@ -245,6 +245,16 @@ int main(void)
         goto cleanup;
     }
 
+    uint64_t caps = palGetNativeHandleCapabilities(env.adapter);
+    if (caps == 0) {
+        return PAL_TRUE;
+    }
+
+    if (!verifyNativeHandle(caps, PAL_NATIVE_HANDLE_TYPE_SURFACE, surface, "Surface")) {
+        ret = -1;
+        goto cleanup;
+    }
+
     if (!palCanQueuePresent(env.queue, surface)) {
         palLog(nullptr, "Graphics queue does not support presentation to this surface");
         ret = -1;
@@ -282,6 +292,11 @@ int main(void)
     result = palCreateSwapchain(env.device, env.queue, surface, &swapchainInfo, &swapchain);
     if (result != PAL_RESULT_SUCCESS || !swapchain) {
         logResultError("Failed to create swapchain", result);
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!verifyNativeHandle(caps, PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN, swapchain, "Swapchain")) {
         ret = -1;
         goto cleanup;
     }

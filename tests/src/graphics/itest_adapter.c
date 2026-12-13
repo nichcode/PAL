@@ -363,16 +363,6 @@ int main(void)
             goto cleanup;
         }
 
-        uint64_t caps = palGetNativeHandleCapabilities(adapters[i]);
-        if (caps == 0) {
-            return PAL_TRUE;
-        }
-
-        if (!verifyNativeHandle(caps, PAL_NATIVE_HANDLE_TYPE_ADAPTER, adapters[i], "Adapter")) {
-            ret = -1;
-            goto cleanup;
-        }
-
         if (!verifyAndLogAdapter(adapters[i])) {
             ret = -1;
             goto cleanup;

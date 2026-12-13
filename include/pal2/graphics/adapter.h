@@ -273,26 +273,28 @@ typedef struct PalAdapter PalAdapter;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_NATIVE_HANDLE_TYPE_ADAPTER 0                /**< Native adapter handle. */
-#define PAL_NATIVE_HANDLE_TYPE_DEVICE 1                 /**< Native device handle. */
-#define PAL_NATIVE_HANDLE_TYPE_QUEUE 2                  /**< Native queue handle. */
-#define PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL 3           /**< Native command pool handle. */
-#define PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER 4         /**< Native command buffer handle. */
-#define PAL_NATIVE_HANDLE_TYPE_BUFFER 5                 /**< Native buffer handle. */
-#define PAL_NATIVE_HANDLE_TYPE_IMAGE 6                  /**< Native image handle. */
-#define PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW 7             /**< Native image view handle. */
-#define PAL_NATIVE_HANDLE_TYPE_SAMPLER 8                /**< Native sampler handle. */
-#define PAL_NATIVE_HANDLE_TYPE_PIPELINE 9               /**< Native pipeline handle. */
-#define PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT 10       /**< Native pipeline layout handle. */
-#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET 11        /**< Native descriptor set handle. */
-#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_POOL 12       /**< Native descriptor pool handle. */
-#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET_LAYOUT 13 /**< Native descriptor set layout handle. */
-#define PAL_NATIVE_HANDLE_TYPE_FENCE 14                 /**< Native fence handle. */
-#define PAL_NATIVE_HANDLE_TYPE_SEMAPHORE 15             /**< Native semaphore handle. */
-#define PAL_NATIVE_HANDLE_TYPE_SURFACE 16               /**< Native surface handle. */
-#define PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN 17             /**< Native swapchain handle. */
-#define PAL_NATIVE_HANDLE_TYPE_SHADER 18                /**< Native shader handle. */
-#define PAL_NATIVE_HANDLE_TYPE_COUNT 19                 /**< Number of native handle types. */
+#define PAL_NATIVE_HANDLE_TYPE_ADAPTER 0                 /**< Native adapter handle. */
+#define PAL_NATIVE_HANDLE_TYPE_DEVICE 1                  /**< Native device handle. */
+#define PAL_NATIVE_HANDLE_TYPE_QUEUE 2                   /**< Native queue handle. */
+#define PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL 3            /**< Native command pool handle. */
+#define PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER 4          /**< Native command buffer handle. */
+#define PAL_NATIVE_HANDLE_TYPE_BUFFER 5                  /**< Native buffer handle. */
+#define PAL_NATIVE_HANDLE_TYPE_IMAGE 6                   /**< Native image handle. */
+#define PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW 7              /**< Native image view handle. */
+#define PAL_NATIVE_HANDLE_TYPE_SAMPLER 8                 /**< Native sampler handle. */
+#define PAL_NATIVE_HANDLE_TYPE_PIPELINE 9                /**< Native pipeline handle. */
+#define PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT 10        /**< Native pipeline layout handle. */
+#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET 11         /**< Native descriptor set handle. */
+#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_POOL 12        /**< Native descriptor pool handle. */
+#define PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET_LAYOUT 13  /**< Native descriptor set layout handle. */
+#define PAL_NATIVE_HANDLE_TYPE_FENCE 14                  /**< Native fence handle. */
+#define PAL_NATIVE_HANDLE_TYPE_SEMAPHORE 15              /**< Native semaphore handle. */
+#define PAL_NATIVE_HANDLE_TYPE_SURFACE 16                /**< Native surface handle. */
+#define PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN 17              /**< Native swapchain handle. */
+#define PAL_NATIVE_HANDLE_TYPE_SHADER 18                 /**< Native shader handle. */
+#define PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE 19 /**< Native acceleration structure handle. */
+#define PAL_NATIVE_HANDLE_TYPE_MEMORY 20                 /**< Native memory handle. */
+#define PAL_NATIVE_HANDLE_TYPE_COUNT 21                  /**< Number of native handle types. */
 /** @} */
 
 /**

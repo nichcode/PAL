@@ -736,6 +736,8 @@ uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter)
     supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SURFACE);
     supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN);
     supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SHADER);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_MEMORY);
 
     return supportedMask;
 }
@@ -857,6 +859,18 @@ PalResult PAL_CALL getNativeHandleVk(
     case PAL_NATIVE_HANDLE_TYPE_SHADER: {
         const ShaderVk* shader = (const ShaderVk*)handle;
         *nativeHandle = (uint64_t)shader->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE: {
+        const AccelerationStructureVk* as = (const AccelerationStructureVk*)handle;
+        *nativeHandle = (uint64_t)as->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_MEMORY: {
+        const MemoryVk* memory = (const MemoryVk*)handle;
+        *nativeHandle = (uint64_t)memory->handle;
         break;
     }
 
