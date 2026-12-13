@@ -8,6 +8,48 @@
 #include "pal2/video/mouse.h"
 #include "pal2/video/window.h"
 
+#include "pal2/core/time.h"
+#include <stdio.h>
+
+typedef struct WindowNameBuildInfo {
+    PalVideoFeatures feature;
+    const char* label;
+} WindowNameBuildInfo;
+
+static inline uint64_t getCurrentTime(void)
+{
+    uint64_t now = palGetPerformanceCounter();
+    uint64_t freq = palGetPerformanceFrequency();
+    return (now / freq) * 1000 + ((now % freq) * 1000) / freq;
+}
+
+static void buildWindowTitle(
+    char* buffer,
+    size_t size,
+    PalVideoFeatures features)
+{
+    int pos = snprintf(buffer, size, "Window (");
+    PalBool hasFeature = PAL_FALSE;
+
+    WindowNameBuildInfo infos[] = {
+        {PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION | PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY, "F1: Flash"},
+        {PAL_VIDEO_FEATURE_WINDOW_SET_POS | PAL_VIDEO_FEATURE_WINDOW_SET_SIZE, "F2: Move/Resize"},
+        {PAL_VIDEO_FEATURE_WINDOW_SET_STATE, "F3: Max/Restore"},
+        {PAL_VIDEO_FEATURE_WINDOW_SET_STATE, "F4: Min"},
+    };
+
+    for (size_t i = 0; i < sizeof(infos) / sizeof(infos[0]); ++i) {
+        if ((features & infos[i].feature) && pos > 0 && (size_t)pos < size) {
+            pos += snprintf(buffer + pos, size - (size_t)pos, "%s%s", hasFeature ? ", " : "", infos[i].label);
+            hasFeature = PAL_TRUE;
+        }
+    }
+
+    if (pos > 0 && (size_t)pos < size) {
+        snprintf(buffer + pos, size - (size_t)pos, "%sESC: Exit)", hasFeature ? ", " : "");
+    }
+}
+
 static PalBool testInvalidInputsBeforeInit(void)
 {
     PalWindow* window = nullptr;
@@ -144,6 +186,8 @@ static PalBool testInteractiveWindow(void)
     PalResult result = PAL_RESULT_SUCCESS;
     PalBool ok = PAL_TRUE;
     PalBool maximized = PAL_FALSE;
+    PalBool pendingFlash = PAL_FALSE;
+    uint64_t flashStartTimeMs = 0;
 
     PalEventDriverCreateInfo eventDriverCreateInfo = {0};
 
@@ -167,9 +211,13 @@ static PalBool testInteractiveWindow(void)
     windowCreateInfo.height = 480;
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
-    windowCreateInfo.title = "Window (F1: Flash, F2: Move/Resize, F3: Max/Restore, F4: Min, ESC: Exit)";
-    windowCreateInfo.style = PAL_WINDOW_STYLE_RESIZABLE;
 
+    char buffer[80];
+    uint32_t bufferSize = sizeof(buffer) / sizeof(char);
+    buildWindowTitle(buffer, bufferSize, features);
+    windowCreateInfo.title = buffer;
+
+    windowCreateInfo.style = PAL_WINDOW_STYLE_RESIZABLE;
     if (!(features & PAL_VIDEO_FEATURE_DECORATED_WINDOW)) {
         windowCreateInfo.style = PAL_WINDOW_STYLE_BORDERLESS;
     }
@@ -184,6 +232,10 @@ static PalBool testInteractiveWindow(void)
     if (!testWindowPropertiesAndQueries(window, features)) {
         ok = PAL_FALSE;
         goto cleanup;
+    }
+
+    if ((features & PAL_VIDEO_FEATURE_WINDOW_SET_TITLE)) {
+        palSetWindowTitle(window, buffer);
     }
 
     for (uint32_t e = 0; e < PAL_EVENT_TYPE_COUNT; e++) {
@@ -290,16 +342,14 @@ static PalBool testInteractiveWindow(void)
 
                 if (keycode == PAL_KEYCODE_ESCAPE) {
                     running = PAL_FALSE;
+
                 } else if (keycode == PAL_KEYCODE_F1) {
-                    PalFlashInfo flashInfo = {0};
-                    if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION) {
-                        flashInfo.flags |= PAL_FLASH_FLAG_CAPTION;
+                    if (features & (PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION | PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY)) {
+                        palLog(nullptr, "Unfocus window now - flashing in 3 seconds...");
+                        pendingFlash = PAL_TRUE;
+                        flashStartTimeMs = getCurrentTime();
                     }
-                    if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY) {
-                        flashInfo.flags |= PAL_FLASH_FLAG_TRAY;
-                    }
-                    flashInfo.count = 3;
-                    palFlashWindow(window, &flashInfo);
+
                 } else if (keycode == PAL_KEYCODE_F2) {
                     if (features & PAL_VIDEO_FEATURE_WINDOW_SET_POS) {
                         palSetWindowPos(window, 120, 120);
@@ -307,6 +357,7 @@ static PalBool testInteractiveWindow(void)
                     if (features & PAL_VIDEO_FEATURE_WINDOW_SET_SIZE) {
                         palSetWindowSize(window, 800, 600);
                     }
+
                 } else if (keycode == PAL_KEYCODE_F3 && (features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
                     maximized = !maximized;
                     if (maximized) {
@@ -314,6 +365,7 @@ static PalBool testInteractiveWindow(void)
                     } else {
                         palRestoreWindow(window);
                     }
+
                 } else if (keycode == PAL_KEYCODE_F4 && (features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
                     palMinimizeWindow(window);
                 }
@@ -379,6 +431,20 @@ static PalBool testInteractiveWindow(void)
                 break;
             }
             }
+        }
+
+        if (pendingFlash && (getCurrentTime() - flashStartTimeMs) >= 3000) {
+            pendingFlash = PAL_FALSE;
+            PalFlashInfo flashInfo = {0};
+            if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION) {
+                flashInfo.flags |= PAL_FLASH_FLAG_CAPTION;
+            }
+            if (features & PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY) {
+                flashInfo.flags |= PAL_FLASH_FLAG_TRAY;
+            }
+            flashInfo.count = 3;
+            palFlashWindow(window, &flashInfo);
+            palLog(nullptr, "Window flashed");
         }
     }
 

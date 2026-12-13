@@ -128,6 +128,41 @@ static PalResult failCreateWindow(
     return result;
 }
 
+static void waitForWindowMapped(Window xWin)
+{
+    g_X11.flush(g_X11.display);
+
+    for (;;) {
+        XEvent event;
+        g_X11.nextEvent(g_X11.display, &event);
+        if (event.type == MapNotify && event.xmap.window == xWin) {
+            break;
+        }
+    }
+
+    // Wait for reparenting WM to finish mapping ancestor frame
+    XWindowAttributes attr;
+    for (;;) {
+        g_X11.sync(g_X11.display, False);
+        if (g_X11.getWindowAttributes(g_X11.display, xWin, &attr) && attr.map_state == IsViewable) {
+            break;
+        }
+    }
+}
+
+static void waitForWindowUnmapped(Window xWin)
+{
+    g_X11.flush(g_X11.display);
+
+    for (;;) {
+        XEvent event;
+        g_X11.nextEvent(g_X11.display, &event);
+        if (event.type == UnmapNotify && event.xunmap.window == xWin) {
+            break;
+        }
+    }
+}
+
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -276,7 +311,8 @@ PalResult x11CreateWindow(
         g_X11.freeScreenResources(resources);
     }
 
-    int32_t x, y = 0;
+    int32_t x = 0;
+    int32_t y = 0;
     // the position and size must be scaled with the dpi before this call
     if (info->center) {
         x = monitorX + (int)(monitorW - info->width) / 2;
@@ -291,6 +327,16 @@ PalResult x11CreateWindow(
     // check and set transparency
     if (info->style & PAL_WINDOW_STYLE_TRANSPARENT) {
         if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW)) {
+            return failCreateWindow(
+                data,
+                _window,
+                palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0));
+        }
+    }
+
+    // check initial window state feature support early
+    if (info->state == PAL_WINDOW_STATE_MAXIMIZED || info->state == PAL_WINDOW_STATE_MINIMIZED) {
+        if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
             return failCreateWindow(
                 data,
                 _window,
@@ -455,42 +501,39 @@ PalResult x11CreateWindow(
         wmHints.min_height = wmHints.max_height = (int)info->height;
     }
 
-    // show window
     g_X11.setWMNormalHints(g_X11.display, _window, &wmHints);
-    if (info->show) {
-        g_X11.mapWindow(g_X11.display, _window);
-        g_X11.flush(g_X11.display);
+    g_X11.setWMProtocols(g_X11.display, _window, &g_X11Atoms.WM_DELETE_WINDOW, 1);
+
+    // tell WM to start iconic if minimized (avoids flashing on screen)
+    if (info->state == PAL_WINDOW_STATE_MINIMIZED) {
+        XWMHints* stateHints = g_X11.allocWMHints();
+        if (stateHints) {
+            stateHints->flags = StateHint;
+            stateHints->initial_state = IconicState;
+            g_X11.setWMHints(g_X11.display, _window, stateHints);
+            g_X11.free(stateHints);
+        }
     }
 
-    // check if the window has been mapped
-    // we use this to minimize or maximize
-    XWindowAttributes attr;
-    g_X11.getWindowAttributes(g_X11.display, _window, &attr);
-    PalBool windowMapped = (attr.map_state == IsViewable);
+    // show window
+    PalBool windowMapped = PAL_FALSE;
+    if (info->show) {
+        g_X11.mapWindow(g_X11.display, _window);
+
+        if (info->state == PAL_WINDOW_STATE_MINIMIZED) {
+            g_X11.sync(g_X11.display, False);
+
+        } else {
+            waitForWindowMapped(_window);
+            windowMapped = PAL_TRUE;
+        }
+    }
 
     // maximize
     if (info->state == PAL_WINDOW_STATE_MAXIMIZED) {
-        if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
-            return failCreateWindow(
-                data,
-                _window,
-                palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0));
-        }
-
         if (!windowMapped) {
-            if (!info->show) {
-                g_X11.mapWindow(g_X11.display, _window);
-                g_X11.flush(g_X11.display);
-            }
-
-            for (;;) {
-                XEvent event;
-                g_X11.nextEvent(g_X11.display, &event);
-                if (event.type == MapNotify && event.xmap.window == _window) {
-                    windowMapped = PAL_TRUE;
-                    break;
-                }
-            }
+            g_X11.mapWindow(g_X11.display, _window);
+            waitForWindowMapped(_window);
         }
 
         x11SendWMEvent(
@@ -503,34 +546,6 @@ PalResult x11CreateWindow(
             PAL_TRUE); // _NET_WM_STATE_ADD
     }
 
-    // minimize
-    if (info->state == PAL_WINDOW_STATE_MINIMIZED) {
-        if (!(g_X11Driver.features & PAL_VIDEO_FEATURE_WINDOW_SET_STATE)) {
-            return failCreateWindow(
-                data,
-                _window,
-                palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0));
-        }
-
-        if (!windowMapped) {
-            if (!info->show) {
-                g_X11.mapWindow(g_X11.display, _window);
-                g_X11.flush(g_X11.display);
-            }
-
-            for (;;) {
-                XEvent event;
-                g_X11.nextEvent(g_X11.display, &event);
-                if (event.type == MapNotify && event.xmap.window == _window) {
-                    windowMapped = PAL_TRUE;
-                    break;
-                }
-            }
-        }
-        g_X11.iconifyWindow(g_X11.display, _window, g_X11.screen);
-    }
-
-    g_X11.setWMProtocols(g_X11.display, _window, &g_X11Atoms.WM_DELETE_WINDOW, 1);
     g_X11.flush(g_X11.display);
 
     // attach the window data to the window
@@ -628,13 +643,25 @@ void x11RestoreWindow(PalWindow* window)
 void x11ShowWindow(PalWindow* window)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
+    XWindowAttributes attr;
+    if (g_X11.getWindowAttributes(g_X11.display, xWin, &attr) && attr.map_state == IsViewable) {
+        return;
+    }
+
     g_X11.mapWindow(g_X11.display, xWin);
+    waitForWindowMapped(xWin);
 }
 
 void x11HideWindow(PalWindow* window)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
+    XWindowAttributes attr;
+    if (g_X11.getWindowAttributes(g_X11.display, xWin, &attr) && attr.map_state == IsUnmapped) {
+        return;
+    }
+
     g_X11.unmapWindow(g_X11.display, xWin);
+    waitForWindowUnmapped(xWin);
 }
 
 void x11FlashWindow(
@@ -645,22 +672,21 @@ void x11FlashWindow(
     PalBool add = (info->flags & PAL_FLASH_FLAG_TRAY) ? PAL_TRUE : PAL_FALSE;
 
     if (g_X11Atoms._NET_WM_STATE_DEMANDS_ATTENTION) {
-        x11SendWMEvent(xWin, g_X11Atoms._NET_WM_STATE, (long)g_X11Atoms._NET_WM_STATE_DEMANDS_ATTENTION, 0, 0, 0, add);
+        x11SendWMEvent(xWin, g_X11Atoms._NET_WM_STATE, (long)g_X11Atoms._NET_WM_STATE_DEMANDS_ATTENTION, 0, 1, 0, add);
+    }
 
-    } else {
-        XWMHints* hints = g_X11.getWMHints(g_X11.display, xWin);
-        if (!hints) {
-            hints = g_X11.allocWMHints();
-            if (!hints) {
-                return;
-            }
-        }
+    XWMHints* hints = g_X11.getWMHints(g_X11.display, xWin);
+    if (!hints) {
+        hints = g_X11.allocWMHints();
+    }
 
+    if (hints) {
         if (add) {
             hints->flags |= XUrgencyHint;
         } else {
             hints->flags &= ~XUrgencyHint;
         }
+
         g_X11.setWMHints(g_X11.display, xWin, hints);
         g_X11.free(hints);
     }
@@ -1121,11 +1147,12 @@ void x11SetFocusWindow(PalWindow* window)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
     if (g_X11Atoms._NET_ACTIVE_WINDOW) {
-        x11SendWMEvent(xWin, g_X11Atoms._NET_ACTIVE_WINDOW, CurrentTime, 0, 0, 0, PAL_TRUE);
-
+        x11SendWMEvent(xWin, g_X11Atoms._NET_ACTIVE_WINDOW, (long)CurrentTime, 0, 0, 0, PAL_TRUE);
     } else {
         g_X11.setInputFocus(g_X11.display, xWin, RevertToParent, CurrentTime);
     }
+
+    g_X11.flush(g_X11.display);
 }
 
 #endif // PAL_HAS_X11_BACKEND

@@ -211,8 +211,8 @@ static PalBool testInteractiveCursor(void)
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
 
-    uint32_t bufferSize = 64;
     char buffer[64];
+    uint32_t bufferSize = sizeof(buffer) / sizeof(char);
     buildWindowTitle(buffer, bufferSize, features);
     windowCreateInfo.title = buffer;
 
