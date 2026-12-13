@@ -131,7 +131,7 @@ PalResult PAL_CALL createShaderVk(
     createInfo.codeSize = info->codeSize;
     createInfo.pCode = (const uint32_t*)info->code;
 
-    VkResult result = g_Vk.createShader(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &shaderVk->handle);
+    VkResult result = g_Vk.createShader(deviceVk->handle, &createInfo, nullptr, &shaderVk->handle);
     if (result != VK_SUCCESS) {
         if (shaderVk->entries) {
             palFree(g_Vk.allocator, shaderVk->entries);
@@ -150,7 +150,7 @@ PalResult PAL_CALL createShaderVk(
 void PAL_CALL destroyShaderVk(PalShader* shader)
 {
     ShaderVk* shaderVk = (ShaderVk*)shader;
-    g_Vk.destroyShader(shaderVk->device->handle, shaderVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyShader(shaderVk->device->handle, shaderVk->handle, nullptr);
     palFree(g_Vk.allocator, shaderVk->entries);
     palFree(g_Vk.allocator, shaderVk);
 }

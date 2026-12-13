@@ -222,7 +222,7 @@ PalResult PAL_CALL createPipelineLayoutVk(
         createInfo.pPushConstantRanges = &pushConstantRange;
     }
 
-    VkResult result = g_Vk.createPipelineLayout(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &layoutVk->handle);
+    VkResult result = g_Vk.createPipelineLayout(deviceVk->handle, &createInfo, nullptr, &layoutVk->handle);
     if (descriptorLayouts) {
         palFree(g_Vk.allocator, descriptorLayouts);
     }
@@ -240,7 +240,7 @@ PalResult PAL_CALL createPipelineLayoutVk(
 void PAL_CALL destroyPipelineLayoutVk(PalPipelineLayout* layout)
 {
     PipelineLayoutVk* layoutVk = (PipelineLayoutVk*)layout;
-    g_Vk.destroyPipelineLayout(layoutVk->device->handle, layoutVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyPipelineLayout(layoutVk->device->handle, layoutVk->handle, nullptr);
     palFree(g_Vk.allocator, layout);
 }
 
@@ -663,7 +663,7 @@ PalResult PAL_CALL createGraphicsPipelineVk(
         VK_NULL_HANDLE,
         1,
         &createInfo,
-        &g_Vk.allocatorVk,
+        nullptr,
         &pipelineVk->handle);
 
     if (result != VK_SUCCESS) {
@@ -733,7 +733,7 @@ PalResult PAL_CALL createComputePipelineVk(
         VK_NULL_HANDLE,
         1,
         &createInfo,
-        &g_Vk.allocatorVk,
+        nullptr,
         &pipelineVk->handle);
 
     if (result != VK_SUCCESS) {
@@ -895,7 +895,7 @@ PalResult PAL_CALL createRayTracingPipelineVk(
         VK_NULL_HANDLE,
         1,
         &createInfo,
-        &g_Vk.allocatorVk,
+        nullptr,
         &pipelineVk->handle);
 
     if (result != VK_SUCCESS) {
@@ -932,7 +932,7 @@ cleanup:
 void PAL_CALL destroyPipelineVk(PalPipeline* pipeline)
 {
     PipelineVk* pipelineVk = (PipelineVk*)pipeline;
-    g_Vk.destroyPipeline(pipelineVk->device->handle, pipelineVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyPipeline(pipelineVk->device->handle, pipelineVk->handle, nullptr);
     palFree(g_Vk.allocator, pipeline);
 }
 

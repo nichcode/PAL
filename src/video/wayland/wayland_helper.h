@@ -286,11 +286,12 @@ extern Wayland g_Wl;
 extern WaylandKeyboard g_WlKeyboard;
 extern WaylandMouse g_WlMouse;
 
-struct wl_buffer* wlCreateShmBuffer(
+PalBool wlCreateShmBuffer(
     int width,
     int height,
     const uint8_t* pixels,
-    PalBool cursor);
+    PalBool cursor,
+    struct wl_buffer** buffer);
 
 MonitorData* wlGetFreeMonitorData(void);
 MonitorData* wlFindMonitorData(PalMonitor* monitor);

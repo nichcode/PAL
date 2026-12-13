@@ -173,7 +173,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
     bufCreateInfo.usage |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
     bufCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-    VkResult result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, &g_Vk.allocatorVk, &sbtVk->buffer);
+    VkResult result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, nullptr, &sbtVk->buffer);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -181,7 +181,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
 
     bufCreateInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
     sbtVk->stagingBufferSize = bufferSize;
-    result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, &g_Vk.allocatorVk, &sbtVk->stagingBuffer);
+    result = g_Vk.createBuffer(deviceVk->handle, &bufCreateInfo, nullptr, &sbtVk->stagingBuffer);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -207,7 +207,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
     allocateInfo.memoryTypeIndex = memoryIndex;
     allocateInfo.pNext = &allocateFlagsInfo;
 
-    result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, &g_Vk.allocatorVk, &sbtVk->bufferMemory);
+    result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, nullptr, &sbtVk->bufferMemory);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -226,7 +226,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
     allocateInfo.memoryTypeIndex = memoryIndex;
     allocateInfo.pNext = nullptr;
 
-    result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, &g_Vk.allocatorVk, &sbtVk->stagingBufferMemory);
+    result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, nullptr, &sbtVk->stagingBufferMemory);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -343,19 +343,19 @@ cleanup:
     }
 
     if (sbtVk->stagingBuffer) {
-        g_Vk.destroyBuffer(deviceVk->handle, sbtVk->stagingBuffer, &g_Vk.allocatorVk);
+        g_Vk.destroyBuffer(deviceVk->handle, sbtVk->stagingBuffer, nullptr);
     }
 
     if (sbtVk->buffer) {
-        g_Vk.destroyBuffer(deviceVk->handle, sbtVk->buffer, &g_Vk.allocatorVk);
+        g_Vk.destroyBuffer(deviceVk->handle, sbtVk->buffer, nullptr);
     }
 
     if (sbtVk->stagingBufferMemory) {
-        g_Vk.freeMemory(deviceVk->handle, sbtVk->stagingBufferMemory, &g_Vk.allocatorVk);
+        g_Vk.freeMemory(deviceVk->handle, sbtVk->stagingBufferMemory, nullptr);
     }
 
     if (sbtVk->bufferMemory) {
-        g_Vk.freeMemory(deviceVk->handle, sbtVk->bufferMemory, &g_Vk.allocatorVk);
+        g_Vk.freeMemory(deviceVk->handle, sbtVk->bufferMemory, nullptr);
     }
 
     palFree(g_Vk.allocator, sbtVk);
@@ -368,10 +368,10 @@ void PAL_CALL destroyShaderBindingTableVk(PalShaderBindingTable* sbt)
     DeviceVk* deviceVk = sbtVk->device;
     g_Vk.unmapMemory(deviceVk->handle, sbtVk->stagingBufferMemory);
 
-    g_Vk.destroyBuffer(deviceVk->handle, sbtVk->buffer, &g_Vk.allocatorVk);
-    g_Vk.destroyBuffer(deviceVk->handle, sbtVk->stagingBuffer, &g_Vk.allocatorVk);
-    g_Vk.freeMemory(deviceVk->handle, sbtVk->bufferMemory, &g_Vk.allocatorVk);
-    g_Vk.freeMemory(deviceVk->handle, sbtVk->stagingBufferMemory, &g_Vk.allocatorVk);
+    g_Vk.destroyBuffer(deviceVk->handle, sbtVk->buffer, nullptr);
+    g_Vk.destroyBuffer(deviceVk->handle, sbtVk->stagingBuffer, nullptr);
+    g_Vk.freeMemory(deviceVk->handle, sbtVk->bufferMemory, nullptr);
+    g_Vk.freeMemory(deviceVk->handle, sbtVk->stagingBufferMemory, nullptr);
     palFree(g_Vk.allocator, sbtVk);
 }
 

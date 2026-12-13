@@ -42,36 +42,33 @@ PalResult PAL_CALL enumerateAdaptersVk(
         return makeResultVk(ret);
     }
 
-    if (g_Vk.adapters) {
-        palFree(g_Vk.allocator, g_Vk.adapters);
-        g_Vk.adapters = nullptr;
-    }
-
     if (deviceCount == 0) {
         *count = 0;
         return PAL_RESULT_SUCCESS;
     }
 
     VkPhysicalDevice* devices = palAllocate(g_Vk.allocator, sizeof(VkPhysicalDevice) * (size_t)deviceCount, 0);
-    g_Vk.adapters = palAllocate(g_Vk.allocator, sizeof(AdapterVk) * (size_t)deviceCount, 0);
-
-    if (!devices || !g_Vk.adapters) {
-        if (devices) {
-            palFree(g_Vk.allocator, devices);
-        }
-        if (g_Vk.adapters) {
-            palFree(g_Vk.allocator, g_Vk.adapters);
-            g_Vk.adapters = nullptr;
-        }
+    if (!devices) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
     ret = g_Vk.enumeratePhysicalDevices(g_Vk.instance, &deviceCount, devices);
     if (ret != VK_SUCCESS) {
         palFree(g_Vk.allocator, devices);
-        palFree(g_Vk.allocator, g_Vk.adapters);
-        g_Vk.adapters = nullptr;
         return makeResultVk(ret);
+    }
+
+    if (adapters) {
+        if (g_Vk.adapters) {
+            palFree(g_Vk.allocator, g_Vk.adapters);
+            g_Vk.adapters = nullptr;
+        }
+
+        g_Vk.adapters = palAllocate(g_Vk.allocator, sizeof(AdapterVk) * (size_t)deviceCount, 0);
+        if (!g_Vk.adapters) {
+            palFree(g_Vk.allocator, devices);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
+        }
     }
 
     uint32_t adapterCount = 0;
@@ -94,8 +91,10 @@ PalResult PAL_CALL enumerateAdaptersVk(
                 0);
             if (!exts) {
                 palFree(g_Vk.allocator, devices);
-                palFree(g_Vk.allocator, g_Vk.adapters);
-                g_Vk.adapters = nullptr;
+                if (g_Vk.adapters) {
+                    palFree(g_Vk.allocator, g_Vk.adapters);
+                    g_Vk.adapters = nullptr;
+                }
                 return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             }
 

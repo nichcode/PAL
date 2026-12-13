@@ -874,24 +874,19 @@ static void xdgSurfaceHandleConfigure(
 
             } else {
                 // create a new buffer with the new size
-                struct wl_buffer* buffer = nullptr;
-                buffer = wlCreateShmBuffer((int)winData->w, (int)winData->h, nullptr, PAL_FALSE);
+                if (winData->buffer) {
+                    wlBufferDestroy(winData->buffer);
+                    winData->buffer = nullptr;
+                }
 
-                if (!buffer) {
+                if (!wlCreateShmBuffer((int)winData->w, (int)winData->h, nullptr, PAL_FALSE, &winData->buffer)) {
                     return;
                 }
 
-                if (winData->buffer) {
-                    wlBufferDestroy(winData->buffer);
-                }
-
-                struct wl_surface* wlSurface = nullptr;
-                wlSurface = (struct wl_surface*)winData->window;
-                wlSurfaceAttach(wlSurface, buffer, 0, 0);
+                struct wl_surface* wlSurface = (struct wl_surface*)winData->window;
+                wlSurfaceAttach(wlSurface, winData->buffer, 0, 0);
                 wlSurfaceDamageBuffer(wlSurface, 0, 0, (int)winData->w, (int)winData->h);
                 wlSurfaceCommit(wlSurface);
-
-                winData->buffer = buffer;
             }
 
 #if PAL_HAS_EVENT_MODULE

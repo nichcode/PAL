@@ -138,7 +138,7 @@ PalResult PAL_CALL createDescriptorSetLayoutVk(
         }
     }
 
-    result = g_Vk.createDescriptorSetLayout(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &layout->handle);
+    result = g_Vk.createDescriptorSetLayout(deviceVk->handle, &createInfo, nullptr, &layout->handle);
 
     if (bindingFlags) {
         palFree(g_Vk.allocator, bindingFlags);
@@ -162,7 +162,7 @@ PalResult PAL_CALL createDescriptorSetLayoutVk(
 void PAL_CALL destroyDescriptorSetLayoutVk(PalDescriptorSetLayout* layout)
 {
     DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
-    g_Vk.destroyDescriptorSetLayout(layoutVk->device->handle, layoutVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyDescriptorSetLayout(layoutVk->device->handle, layoutVk->handle, nullptr);
     palFree(g_Vk.allocator, layoutVk);
 }
 
@@ -207,7 +207,7 @@ PalResult PAL_CALL createDescriptorPoolVk(
     createInfo.poolSizeCount = bindingSizeCount;
     createInfo.pPoolSizes = poolSizes;
 
-    result = g_Vk.createDescriptorPool(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &poolVk->handle);
+    result = g_Vk.createDescriptorPool(deviceVk->handle, &createInfo, nullptr, &poolVk->handle);
     if (poolSizes) {
         palFree(g_Vk.allocator, poolSizes);
     }
@@ -227,7 +227,7 @@ PalResult PAL_CALL createDescriptorPoolVk(
 void PAL_CALL destroyDescriptorPoolVk(PalDescriptorPool* pool)
 {
     DescriptorPoolVk* poolVk = (DescriptorPoolVk*)pool;
-    g_Vk.destroyDescriptorPool(poolVk->device->handle, poolVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyDescriptorPool(poolVk->device->handle, poolVk->handle, nullptr);
     palFree(g_Vk.allocator, pool);
 }
 

@@ -62,7 +62,7 @@ PalResult PAL_CALL allocateMemoryVk(
         allocateInfo.pNext = &allocateFlagsInfo;
     }
 
-    VkResult result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, &g_Vk.allocatorVk, &memoryVk->handle);
+    VkResult result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, nullptr, &memoryVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, memoryVk);
         return makeResultVk(result);
@@ -78,7 +78,7 @@ PalResult PAL_CALL allocateMemoryVk(
 void PAL_CALL freeMemoryVk(PalMemory* memory)
 {
     MemoryVk* memoryVk = (MemoryVk*)memory;
-    g_Vk.freeMemory(memoryVk->device->handle, memoryVk->handle, &g_Vk.allocatorVk);
+    g_Vk.freeMemory(memoryVk->device->handle, memoryVk->handle, nullptr);
     palFree(g_Vk.allocator, memoryVk);
 }
 

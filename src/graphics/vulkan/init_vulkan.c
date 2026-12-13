@@ -31,11 +31,6 @@
 #define VK_LIB_NAME "libvulkan.so"
 #endif // _WIN32
 
-typedef struct AllocHeaderVk {
-    size_t size;
-    size_t offset;
-} AllocHeaderVk;
-
 /* =========================================================================
  * Helper
  * ========================================================================= */
@@ -417,79 +412,6 @@ VkBool32 VKAPI_CALL debugCallbackVk(
     return VK_FALSE;
 }
 
-static void* VKAPI_CALL allocateVk(
-    void* pUserData,
-    size_t size,
-    size_t alignment,
-    VkSystemAllocationScope allocationScope)
-{
-    (void)pUserData;
-    (void)allocationScope;
-
-    if (size == 0) {
-        return nullptr;
-    }
-
-    size_t align = alignment < sizeof(void*) ? sizeof(void*) : alignment;
-    size_t totalSize = size + sizeof(AllocHeaderVk) + align;
-    uint8_t* raw = palAllocate(g_Vk.allocator, totalSize, align);
-    if (!raw) {
-        return nullptr;
-    }
-
-    uintptr_t rawAddr = (uintptr_t)raw + sizeof(AllocHeaderVk);
-    uintptr_t alignedAddr = (rawAddr + (align - 1)) & ~(uintptr_t)(align - 1);
-    AllocHeaderVk* header = (AllocHeaderVk*)(alignedAddr - sizeof(AllocHeaderVk));
-    header->size = size;
-    header->offset = (size_t)(alignedAddr - (uintptr_t)raw);
-
-    return (void*)alignedAddr;
-}
-
-static void VKAPI_CALL freeVk(
-    void* pUserData,
-    void* ptr)
-{
-    (void)pUserData;
-
-    if (!ptr) {
-        return;
-    }
-
-    AllocHeaderVk* header = (AllocHeaderVk*)((uint8_t*)ptr - sizeof(AllocHeaderVk));
-    void* raw = (uint8_t*)ptr - header->offset;
-    palFree(g_Vk.allocator, raw);
-}
-
-static void* VKAPI_CALL reallocVk(
-    void* pUserData,
-    void* pOriginal,
-    size_t size,
-    size_t alignment,
-    VkSystemAllocationScope allocationScope)
-{
-    if (!pOriginal) {
-        return allocateVk(pUserData, size, alignment, allocationScope);
-    }
-
-    if (size == 0) {
-        freeVk(pUserData, pOriginal);
-        return nullptr;
-    }
-
-    AllocHeaderVk* oldHeader = (AllocHeaderVk*)((uint8_t*)pOriginal - sizeof(AllocHeaderVk));
-    void* newPtr = allocateVk(pUserData, size, alignment, allocationScope);
-    if (!newPtr) {
-        return nullptr;
-    }
-
-    size_t copySize = oldHeader->size < size ? oldHeader->size : size;
-    memcpy(newPtr, pOriginal, copySize);
-    freeVk(pUserData, pOriginal);
-
-    return newPtr;
-}
-
 static void reportInitError(
     const PalGraphicsDebugger* debugger,
     const char* message)
@@ -758,12 +680,8 @@ PalResult PAL_CALL initGraphicsVk(
         instanceCreateInfo.pNext = &validationFeatures;
     }
 
-    g_Vk.allocatorVk.pfnAllocation = allocateVk;
-    g_Vk.allocatorVk.pfnFree = freeVk;
-    g_Vk.allocatorVk.pfnReallocation = reallocVk;
-
     VkInstance instance = nullptr;
-    result = g_Vk.createInstance(&instanceCreateInfo, &g_Vk.allocatorVk, &instance);
+    result = g_Vk.createInstance(&instanceCreateInfo, nullptr, &instance);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -839,7 +757,7 @@ PalResult PAL_CALL initGraphicsVk(
             "vkDestroyDebugUtilsMessengerEXT");
 
         if (g_Vk.createMessenger) {
-            g_Vk.createMessenger(instance, &debugCreateInfo, &g_Vk.allocatorVk, &g_Vk.messenger);
+            g_Vk.createMessenger(instance, &debugCreateInfo, nullptr, &g_Vk.messenger);
         }
     }
 
@@ -858,11 +776,11 @@ cleanup:
 void PAL_CALL shutdownGraphicsVk(void)
 {
     if (g_Vk.messenger && g_Vk.destroyMessenger) {
-        g_Vk.destroyMessenger(g_Vk.instance, g_Vk.messenger, &g_Vk.allocatorVk);
+        g_Vk.destroyMessenger(g_Vk.instance, g_Vk.messenger, nullptr);
     }
 
     if (g_Vk.instance && g_Vk.destroyInstance) {
-        g_Vk.destroyInstance(g_Vk.instance, &g_Vk.allocatorVk);
+        g_Vk.destroyInstance(g_Vk.instance, nullptr);
     }
 
     if (g_Vk.adapters) {

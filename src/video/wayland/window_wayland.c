@@ -88,21 +88,20 @@ PalBool wlResizeSurfaceBuffer(
         return PAL_TRUE;
     }
 
-    struct wl_buffer* buffer = wlCreateShmBuffer((int)w, (int)h, nullptr, PAL_FALSE);
-    if (!buffer) {
+    if (winData->buffer) {
+        wlBufferDestroy(winData->buffer);
+        winData->buffer = nullptr;
+    }
+
+    if (!wlCreateShmBuffer((int)w, (int)h, nullptr, PAL_FALSE, &winData->buffer)) {
         return PAL_FALSE;
     }
 
-    if (winData->buffer) {
-        wlBufferDestroy(winData->buffer);
-    }
-
     struct wl_surface* wlSurface = (struct wl_surface*)winData->window;
-    wlSurfaceAttach(wlSurface, buffer, 0, 0);
+    wlSurfaceAttach(wlSurface, winData->buffer, 0, 0);
     wlSurfaceDamageBuffer(wlSurface, 0, 0, (int)w, (int)h);
     wlSurfaceCommit(wlSurface);
 
-    winData->buffer = buffer;
     return PAL_TRUE;
 }
 
@@ -122,7 +121,6 @@ PalResult wlCreateWindow(
     struct xdg_toplevel* xdgToplevel = nullptr;
 
     struct zxdg_toplevel_decoration_v1* decoration = nullptr;
-    struct wl_buffer* buffer = nullptr;
     struct wl_egl_window* eglWindow = nullptr;
 
     if (info->style & PAL_WINDOW_STYLE_TOPMOST) {
@@ -252,17 +250,15 @@ PalResult wlCreateWindow(
         data->eglWindow = eglWindow;
 
     } else {
-        buffer = wlCreateShmBuffer((int)data->w, (int)data->h, nullptr, PAL_FALSE);
-        if (!buffer) {
+        if (!wlCreateShmBuffer((int)data->w, (int)data->h, nullptr, PAL_FALSE, &data->buffer)) {
             result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
 
             goto cleanup;
         }
 
-        wlSurfaceAttach(surface, buffer, 0, 0);
+        wlSurfaceAttach(surface, data->buffer, 0, 0);
         wlSurfaceDamageBuffer(surface, 0, 0, (int)data->w, (int)data->h);
         wlSurfaceCommit(surface);
-        data->buffer = buffer;
     }
 
     struct wl_region* region = wlCompositorCreateRegion(g_Wl.compositor);
@@ -323,12 +319,6 @@ void wlDestroyWindow(PalWindow* window)
         zxdgToplevelDecorationV1Destroy(data->decoration);
     }
 
-    if (data->eglWindow) {
-        g_Wl.eglWindowDestroy(data->eglWindow);
-    } else if (data->buffer) {
-        wlBufferDestroy(data->buffer);
-    }
-
     if (data->xdgToplevel) {
         xdgToplevelDestroy(data->xdgToplevel);
     }
@@ -339,6 +329,13 @@ void wlDestroyWindow(PalWindow* window)
 
     if (window) {
         wlSurfaceDestroy((struct wl_surface*)window);
+    }
+
+    if (data->eglWindow) {
+        g_Wl.eglWindowDestroy(data->eglWindow);
+    } else if (data->buffer) {
+        wlBufferDestroy(data->buffer);
+        data->buffer = nullptr;
     }
 
     g_Wl.displayFlush(g_Wl.display);

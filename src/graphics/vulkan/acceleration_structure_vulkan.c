@@ -90,7 +90,7 @@ PalResult PAL_CALL createAccelerationStructureVk(
     VkResult result = deviceVk->createAccelerationStructure(
         deviceVk->handle,
         &createInfo,
-        &g_Vk.allocatorVk,
+        nullptr,
         &asVk->handle);
 
     if (result != VK_SUCCESS) {
@@ -112,7 +112,7 @@ PalResult PAL_CALL createAccelerationStructureVk(
 void PAL_CALL destroyAccelerationStructureVk(PalAccelerationStructure* as)
 {
     AccelerationStructureVk* asVk = (AccelerationStructureVk*)as;
-    asVk->device->destroyAccelerationStructure(asVk->device->handle, asVk->handle, &g_Vk.allocatorVk);
+    asVk->device->destroyAccelerationStructure(asVk->device->handle, asVk->handle, nullptr);
 
     palFree(g_Vk.allocator, asVk);
 }

@@ -372,7 +372,6 @@ typedef struct Vulkan {
     PalDebugCallback callback;
     const PalAllocator* allocator;
     AdapterVk* adapters;
-    VkAllocationCallbacks allocatorVk;
 
     PFN_vkEnumerateInstanceVersion enumerateInstanceVersion;
     PFN_vkEnumerateInstanceExtensionProperties enumerateInstanceExtensionProperties;

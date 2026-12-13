@@ -22,10 +22,10 @@
 
 #if PAL_HAS_WAYLAND_BACKEND
 
-#include "wayland_helper.h"
+#include "client_protocol.h"
 #include "pal2/core/memory.h"
 #include "pal2/video/cursor.h"
-#include "client_protocol.h"
+#include "wayland_helper.h"
 #include <errno.h>
 
 /* =========================================================================
@@ -53,7 +53,6 @@ void wlApplyWindowCursor(WindowData* data)
     g_Wl.displayFlush(g_Wl.display);
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -73,14 +72,10 @@ PalResult wlCreateCursor(
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    cursorData->buffer = wlCreateShmBuffer((int)info->width, (int)info->height, info->pixels, PAL_TRUE);
-    if (!cursorData->buffer) {
+    if (!wlCreateShmBuffer((int)info->width, (int)info->height, info->pixels, PAL_TRUE, &cursorData->buffer)) {
         wlSurfaceDestroy(cursorData->surface);
         palFree(g_Wl.allocator, cursorData);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)errno);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
     }
 
     wlSurfaceAttach(cursorData->surface, cursorData->buffer, 0, 0);
@@ -97,7 +92,7 @@ PalResult wlCreateCursorFrom(
     PalCursorType type,
     PalCursor** cursor)
 {
-    const char *names[4] = { "left_ptr", nullptr, nullptr, nullptr };
+    const char* names[4] = {"left_ptr", nullptr, nullptr, nullptr};
     switch (type) {
     case PAL_CURSOR_TYPE_HAND:
         names[0] = "pointer";
@@ -130,10 +125,7 @@ PalResult wlCreateCursorFrom(
     }
 
     if (!wlCursor || wlCursor->image_count == 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)errno);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
     }
 
     WaylandCursor* cursorData = palAllocate(g_Wl.allocator, sizeof(WaylandCursor), 0);
@@ -144,10 +136,7 @@ PalResult wlCreateCursorFrom(
     cursorData->surface = wlCompositorCreateSurface(g_Wl.compositor);
     if (!cursorData->surface) {
         palFree(g_Wl.allocator, cursorData);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)errno);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)errno);
     }
 
     cursorData->buffer = g_Wl.cursorImageGetBuffer(wlCursor->images[0]);
@@ -164,11 +153,13 @@ PalResult wlCreateCursorFrom(
 void wlDestroyCursor(PalCursor* cursor)
 {
     WaylandCursor* waylandCursor = (WaylandCursor*)cursor;
+    wlSurfaceDestroy(waylandCursor->surface);
+
     if (waylandCursor->isCustom && waylandCursor->buffer) {
         wlBufferDestroy(waylandCursor->buffer);
+        waylandCursor->buffer = nullptr;
     }
 
-    wlSurfaceDestroy(waylandCursor->surface);
     palFree(g_Wl.allocator, waylandCursor);
 }
 

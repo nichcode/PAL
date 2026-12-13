@@ -149,7 +149,7 @@ PalResult PAL_CALL createSamplerVk(
     createInfo.addressModeW = addressModeToVk(info->addressModeW);
     createInfo.borderColor = borderColorToVk(info->borderColor);
 
-    result = g_Vk.createSampler(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &samplerVk->handle);
+    result = g_Vk.createSampler(deviceVk->handle, &createInfo, nullptr, &samplerVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, samplerVk);
         return makeResultVk(result);
@@ -164,7 +164,7 @@ PalResult PAL_CALL createSamplerVk(
 void PAL_CALL destroySamplerVk(PalSampler* sampler)
 {
     SamplerVk* samplerVk = (SamplerVk*)sampler;
-    g_Vk.destroySampler(samplerVk->device->handle, samplerVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroySampler(samplerVk->device->handle, samplerVk->handle, nullptr);
     palFree(g_Vk.allocator, samplerVk);
 }
 

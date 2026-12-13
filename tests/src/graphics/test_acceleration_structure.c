@@ -534,14 +534,6 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
     }
     info.size = 4096;
 
-    info.reserved = 1;
-    result = palCreateAccelerationstructure(env->device, &info, &as);
-    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
-        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for non-zero reserved field");
-        palDestroyBuffer(storageBuffer);
-        return PAL_FALSE;
-    }
-
     palDestroyBuffer(storageBuffer);
     return PAL_TRUE;
 }

@@ -415,11 +415,10 @@ void PAL_CALL cmdBuildAccelerationStructureVk(
 
     VkAccelerationStructureGeometryKHR* geometries = nullptr;
     VkAccelerationStructureBuildRangeInfoKHR* rangeInfos = nullptr;
-    const VkAccelerationStructureBuildRangeInfoKHR** tmpRangeInfos = nullptr;
     VkAccelerationStructureBuildGeometryInfoKHR buildInfo = {0};
 
-    tmpRangeInfos = palLinearAlloc(&cmdBufferVk->allocator, sizeof(void*) * (size_t)count, 0);
     geometries = palLinearAlloc(&cmdBufferVk->allocator, sizeof(VkAccelerationStructureGeometryKHR) * (size_t)count, 0);
+
     rangeInfos = palLinearAlloc(
         &cmdBufferVk->allocator,
         sizeof(VkAccelerationStructureBuildRangeInfoKHR) * (size_t)count,
@@ -429,11 +428,8 @@ void PAL_CALL cmdBuildAccelerationStructureVk(
     memset(rangeInfos, 0, sizeof(VkAccelerationStructureBuildRangeInfoKHR) * (size_t)count);
     fillBuildInfoVk(PAL_FALSE, info, geometries, &buildInfo, rangeInfos);
 
-    for (uint32_t i = 0; i < count; i++) {
-        tmpRangeInfos[i] = &rangeInfos[i];
-    }
-
-    cmdBufferVk->device->cmdBuildAccelerationStructures(cmdBufferVk->handle, 1, &buildInfo, tmpRangeInfos);
+    const VkAccelerationStructureBuildRangeInfoKHR* pRangeInfos = rangeInfos;
+    cmdBufferVk->device->cmdBuildAccelerationStructures(cmdBufferVk->handle, 1, &buildInfo, &pRangeInfos);
 }
 
 void PAL_CALL cmdBeginRenderingVk(

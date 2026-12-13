@@ -45,7 +45,7 @@ PalResult PAL_CALL createFenceVk(
         createInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
     }
 
-    result = g_Vk.createFence(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &fenceVk->handle);
+    result = g_Vk.createFence(deviceVk->handle, &createInfo, nullptr, &fenceVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, fenceVk);
         return makeResultVk(result);
@@ -60,7 +60,7 @@ PalResult PAL_CALL createFenceVk(
 void PAL_CALL destroyFenceVk(PalFence* fence)
 {
     FenceVk* fenceVk = (FenceVk*)fence;
-    g_Vk.destroyFence(fenceVk->device->handle, fenceVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyFence(fenceVk->device->handle, fenceVk->handle, nullptr);
     palFree(g_Vk.allocator, fenceVk);
 }
 
@@ -134,7 +134,7 @@ PalResult PAL_CALL createSemaphoreVk(
         semaphoreVk->isTimeline = PAL_TRUE;
     }
 
-    VkResult result = g_Vk.createSemaphore(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &semaphoreVk->handle);
+    VkResult result = g_Vk.createSemaphore(deviceVk->handle, &createInfo, nullptr, &semaphoreVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, semaphoreVk);
         return makeResultVk(result);
@@ -149,7 +149,7 @@ PalResult PAL_CALL createSemaphoreVk(
 void PAL_CALL destroySemaphoreVk(PalSemaphore* semaphore)
 {
     SemaphoreVk* semaphoreVk = (SemaphoreVk*)semaphore;
-    g_Vk.destroySemaphore(semaphoreVk->device->handle, semaphoreVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroySemaphore(semaphoreVk->device->handle, semaphoreVk->handle, nullptr);
     palFree(g_Vk.allocator, semaphoreVk);
 }
 

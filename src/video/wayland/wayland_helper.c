@@ -50,10 +50,13 @@ static int createShmFile(uint64_t size)
 }
 
 static void bufferHandleRelease(
-    void* data, 
+    void* data,
     struct wl_buffer* buffer)
 {
-    (void)data;
+    struct wl_buffer** bufferPtr = (struct wl_buffer**)data;
+    if (bufferPtr && *bufferPtr == buffer) {
+        *bufferPtr = nullptr;
+    }
     wlBufferDestroy(buffer);
 }
 
@@ -61,27 +64,30 @@ static const struct wl_buffer_listener s_BufferListener = {
     .release = bufferHandleRelease,
 };
 
-struct wl_buffer* wlCreateShmBuffer(
+PalBool wlCreateShmBuffer(
     int width,
     int height,
     const uint8_t* pixels,
-    PalBool cursor)
+    PalBool cursor,
+    struct wl_buffer** buffer)
 {
     int stride = width * 4;
     uint64_t size = (uint64_t)stride * (uint64_t)height;
-    struct wl_buffer* buffer = nullptr;
+    struct wl_buffer* wlBuffer = nullptr;
     struct wl_shm_pool* pool = nullptr;
     void* data = MAP_FAILED;
 
+    *buffer = nullptr;
+
     int fd = createShmFile(size);
     if (fd == -1) {
-        return nullptr;
+        return PAL_FALSE;
     }
 
     data = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (data == MAP_FAILED) {
         close(fd);
-        return nullptr;
+        return PAL_FALSE;
     }
 
     enum wl_shm_format format = WL_SHM_FORMAT_XRGB8888;
@@ -120,17 +126,20 @@ struct wl_buffer* wlCreateShmBuffer(
     if (!pool) {
         munmap(data, size);
         close(fd);
-        return nullptr;
+        return PAL_FALSE;
     }
 
-    buffer = wlShmPoolCreateBuffer(pool, 0, width, height, stride, format);
-    wlBufferAddListener(buffer, &s_BufferListener, nullptr);
+    wlBuffer = wlShmPoolCreateBuffer(pool, 0, width, height, stride, format);
+    if (wlBuffer) {
+        *buffer = wlBuffer;
+        wlBufferAddListener(wlBuffer, &s_BufferListener, buffer);
+    }
 
     wlShmPoolDestroy(pool);
     munmap(data, size);
     close(fd);
 
-    return buffer;
+    return wlBuffer != nullptr;
 }
 
 MonitorData* wlGetFreeMonitorData(void)

@@ -252,7 +252,7 @@ PalResult PAL_CALL createImageVk(
         createInfo.flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
     }
 
-    VkResult result = g_Vk.createImage(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &imageVk->handle);
+    VkResult result = g_Vk.createImage(deviceVk->handle, &createInfo, nullptr, &imageVk->handle);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -277,7 +277,7 @@ PalResult PAL_CALL createImageVk(
         allocateInfo.allocationSize = memReq.size;
         allocateInfo.memoryTypeIndex = memoryIndex;
 
-        result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, &g_Vk.allocatorVk, &memory->handle);
+        result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, nullptr, &memory->handle);
         if (result != VK_SUCCESS) {
             palResult = makeResultVk(result);
             goto cleanup;
@@ -313,14 +313,14 @@ PalResult PAL_CALL createImageVk(
 cleanup:
     if (memory) {
         if (memory->handle) {
-            g_Vk.freeMemory(deviceVk->handle, memory->handle, &g_Vk.allocatorVk);
+            g_Vk.freeMemory(deviceVk->handle, memory->handle, nullptr);
         }
         palFree(g_Vk.allocator, memory);
     }
 
     if (imageVk) {
         if (imageVk->handle) {
-            g_Vk.destroyImage(deviceVk->handle, imageVk->handle, &g_Vk.allocatorVk);
+            g_Vk.destroyImage(deviceVk->handle, imageVk->handle, nullptr);
         }
         palFree(g_Vk.allocator, imageVk);
     }
@@ -335,9 +335,9 @@ void PAL_CALL destroyImageVk(PalImage* image)
         return;
     }
 
-    g_Vk.destroyImage(imageVk->device->handle, imageVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyImage(imageVk->device->handle, imageVk->handle, nullptr);
     if (imageVk->isMemoryManaged) {
-        g_Vk.freeMemory(imageVk->device->handle, imageVk->memory->handle, &g_Vk.allocatorVk);
+        g_Vk.freeMemory(imageVk->device->handle, imageVk->memory->handle, nullptr);
         palFree(g_Vk.allocator, imageVk->memory);
     }
 
@@ -482,7 +482,7 @@ PalResult PAL_CALL createImageViewVk(
     createInfo.subresourceRange.levelCount = info->subresourceRange.mipLevelCount;
     createInfo.subresourceRange.layerCount = info->subresourceRange.layerArrayCount;
 
-    result = g_Vk.createImageView(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &imageViewVk->handle);
+    result = g_Vk.createImageView(deviceVk->handle, &createInfo, nullptr, &imageViewVk->handle);
 
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, imageViewVk);
@@ -500,7 +500,7 @@ PalResult PAL_CALL createImageViewVk(
 void PAL_CALL destroyImageViewVk(PalImageView* imageView)
 {
     ImageViewVk* imageViewVk = (ImageViewVk*)imageView;
-    g_Vk.destroyImageView(imageViewVk->device->handle, imageViewVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyImageView(imageViewVk->device->handle, imageViewVk->handle, nullptr);
     palFree(g_Vk.allocator, imageViewVk);
 }
 

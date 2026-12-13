@@ -57,7 +57,7 @@ PalResult PAL_CALL createSurfaceVk(
     cInfo.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
     cInfo.hinstance = windowInstance;
     cInfo.hwnd = window;
-    result = g_Vk.createWin32Surface(g_Vk.instance, &cInfo, &g_Vk.allocatorVk, &tmp);
+    result = g_Vk.createWin32Surface(g_Vk.instance, &cInfo, nullptr, &tmp);
 
 #else
     if (instanceType == PAL_WINDOW_INSTANCE_TYPE_WAYLAND) {
@@ -70,7 +70,7 @@ PalResult PAL_CALL createSurfaceVk(
         cInfo.sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR;
         cInfo.display = windowInstance;
         cInfo.surface = window;
-        result = g_Vk.createWaylandSurface(g_Vk.instance, &cInfo, &g_Vk.allocatorVk, &tmp);
+        result = g_Vk.createWaylandSurface(g_Vk.instance, &cInfo, nullptr, &tmp);
 
     } else if (instanceType == PAL_WINDOW_INSTANCE_TYPE_X11) {
         if (!g_Vk.createXlibSurface) {
@@ -82,7 +82,7 @@ PalResult PAL_CALL createSurfaceVk(
         cInfo.sType = VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR;
         cInfo.dpy = windowInstance;
         cInfo.window = (Window)(uintptr_t)window;
-        result = g_Vk.createXlibSurface(g_Vk.instance, &cInfo, &g_Vk.allocatorVk, &tmp);
+        result = g_Vk.createXlibSurface(g_Vk.instance, &cInfo, nullptr, &tmp);
 
     } else if (instanceType == PAL_WINDOW_INSTANCE_TYPE_XCB) {
         if (!g_Vk.createXcbSurface) {
@@ -94,7 +94,7 @@ PalResult PAL_CALL createSurfaceVk(
         cInfo.sType = VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR;
         cInfo.connection = windowInstance;
         cInfo.window = (xcb_window_t)(uintptr_t)window;
-        result = g_Vk.createXcbSurface(g_Vk.instance, &cInfo, &g_Vk.allocatorVk, &tmp);
+        result = g_Vk.createXcbSurface(g_Vk.instance, &cInfo, nullptr, &tmp);
 
     } else {
         palResult = palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_VULKAN, 0);
@@ -120,7 +120,7 @@ cleanup:
 void PAL_CALL destroySurfaceVk(PalSurface* surface)
 {
     SurfaceVk* surfaceVk = (SurfaceVk*)surface;
-    g_Vk.destroySurface(g_Vk.instance, surfaceVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroySurface(g_Vk.instance, surfaceVk->handle, nullptr);
     palFree(g_Vk.allocator, surfaceVk);
 }
 

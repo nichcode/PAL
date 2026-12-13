@@ -115,7 +115,7 @@ PalResult PAL_CALL createBufferVk(
     createInfo.size = info->size;
     createInfo.usage = bufferUsageToVk(info->usages);
 
-    result = g_Vk.createBuffer(deviceVk->handle, &createInfo, &g_Vk.allocatorVk, &bufferVk->handle);
+    result = g_Vk.createBuffer(deviceVk->handle, &createInfo, nullptr, &bufferVk->handle);
     if (result != VK_SUCCESS) {
         if (memoryVk) {
             palFree(g_Vk.allocator, memoryVk);
@@ -139,7 +139,7 @@ PalResult PAL_CALL createBufferVk(
         uint32_t memoryMask = deviceVk->memoryClassMask[memoryType] & memReq.memoryTypeBits;
         uint32_t memoryIndex = findBestMemoryIndexVk(deviceVk->phyDevice, memoryMask);
         if (memoryIndex == UINT32_MAX) {
-            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, &g_Vk.allocatorVk);
+            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, nullptr);
             palFree(g_Vk.allocator, memoryVk);
             palFree(g_Vk.allocator, bufferVk);
             return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_VULKAN, 0);
@@ -157,9 +157,9 @@ PalResult PAL_CALL createBufferVk(
             allocateInfo.pNext = &allocateFlagsInfo;
         }
 
-        result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, &g_Vk.allocatorVk, &memoryVk->handle);
+        result = g_Vk.allocateMemory(deviceVk->handle, &allocateInfo, nullptr, &memoryVk->handle);
         if (result != VK_SUCCESS) {
-            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, &g_Vk.allocatorVk);
+            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, nullptr);
             palFree(g_Vk.allocator, memoryVk);
             palFree(g_Vk.allocator, bufferVk);
             return makeResultVk(result);
@@ -167,8 +167,8 @@ PalResult PAL_CALL createBufferVk(
 
         result = g_Vk.bindBufferMemory(deviceVk->handle, bufferVk->handle, memoryVk->handle, 0);
         if (result != VK_SUCCESS) {
-            g_Vk.freeMemory(deviceVk->handle, memoryVk->handle, &g_Vk.allocatorVk);
-            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, &g_Vk.allocatorVk);
+            g_Vk.freeMemory(deviceVk->handle, memoryVk->handle, nullptr);
+            g_Vk.destroyBuffer(deviceVk->handle, bufferVk->handle, nullptr);
             palFree(g_Vk.allocator, memoryVk);
             palFree(g_Vk.allocator, bufferVk);
             return makeResultVk(result);
@@ -189,10 +189,10 @@ PalResult PAL_CALL createBufferVk(
 void PAL_CALL destroyBufferVk(PalBuffer* buffer)
 {
     BufferVk* bufferVk = (BufferVk*)buffer;
-    g_Vk.destroyBuffer(bufferVk->device->handle, bufferVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyBuffer(bufferVk->device->handle, bufferVk->handle, nullptr);
 
     if (bufferVk->isMemoryManaged) {
-        g_Vk.freeMemory(bufferVk->device->handle, bufferVk->memory->handle, &g_Vk.allocatorVk);
+        g_Vk.freeMemory(bufferVk->device->handle, bufferVk->memory->handle, nullptr);
         palFree(g_Vk.allocator, bufferVk->memory);
     }
 

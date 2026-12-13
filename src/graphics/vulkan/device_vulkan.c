@@ -559,7 +559,7 @@ PalResult PAL_CALL createDeviceVk(
     createInfo.queueCreateInfoCount = queueFamilyCount;
     createInfo.pNext = featureChain.head;
 
-    VkResult result = g_Vk.createDevice(phyDevice, &createInfo, &g_Vk.allocatorVk, &deviceVk->handle);
+    VkResult result = g_Vk.createDevice(phyDevice, &createInfo, nullptr, &deviceVk->handle);
     if (result != VK_SUCCESS) {
         palResult = makeResultVk(result);
         goto cleanup;
@@ -670,7 +670,7 @@ cleanup:
 void PAL_CALL destroyDeviceVk(PalDevice* device)
 {
     DeviceVk* deviceVk = (DeviceVk*)device;
-    g_Vk.destroyDevice(deviceVk->handle, &g_Vk.allocatorVk);
+    g_Vk.destroyDevice(deviceVk->handle, nullptr);
     palFree(g_Vk.allocator, deviceVk->phyQueues);
     palFree(g_Vk.allocator, deviceVk);
 }
