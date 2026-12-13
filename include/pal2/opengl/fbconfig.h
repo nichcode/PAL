@@ -1,6 +1,6 @@
 /**
  * @file fbconfig.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -41,16 +41,16 @@
  */
 typedef struct PalGLFBConfig {
     PalBool doubleBuffer; /**< Whether double buffering is supported. */
-    PalBool stereo; /**< Whether stereo is supported. */
-    PalBool sRGB; /**< Whether sRGB colorspace is supported. */
-    uint16_t index; /**< Driver configuration index. */
-    uint16_t redBits; /**< Number of bits in the red channel. */
-    uint16_t greenBits; /**< Number of bits in the green channel. */
-    uint16_t blueBits; /**< Number of bits in the blue channel. */
-    uint16_t alphaBits; /**< Number of bits in the alpha channel. */
-    uint16_t depthBits; /**< Number of depth buffer bits. */
+    PalBool stereo;       /**< Whether stereo is supported. */
+    PalBool sRGB;         /**< Whether sRGB colorspace is supported. */
+    uint16_t index;       /**< Driver configuration index. */
+    uint16_t redBits;     /**< Number of bits in the red channel. */
+    uint16_t greenBits;   /**< Number of bits in the green channel. */
+    uint16_t blueBits;    /**< Number of bits in the blue channel. */
+    uint16_t alphaBits;   /**< Number of bits in the alpha channel. */
+    uint16_t depthBits;   /**< Number of depth buffer bits. */
     uint16_t stencilBits; /**< Number of stencil buffer bits. */
-    uint16_t samples; /**< Number of samples per pixel. */
+    uint16_t samples;     /**< Number of samples per pixel. */
 } PalGLFBConfig;
 
 /**
@@ -65,8 +65,10 @@ typedef struct PalGLFBConfig {
  * If the specified count is less than the number of supported framebuffer configurations,
  * only the configurations that fit in the array will be written.
  *
- * The configurations are copied into the array. The OpenGL system must be initialized
- * before this call.
+ * The configurations are copied into the array.
+ *
+ * Valid Usage:
+ * - The OpenGL system must be initialized before this call.
  *
  * @param[in, out] count Capacity of the framebuffer configuration array.
  * @param[out] configs Output array to receive the framebuffer configurations, or `nullptr` to get the number of
@@ -95,10 +97,12 @@ PAL_API PalResult PAL_CALL palEnumerateGLFBConfigs(
  * the desired configuration and returns the closest matching configuration according
  * to the OpenGL framebuffer configuration rules.
  *
- * `configs` array must have been obtained from @ref palEnumerateGLFBConfigs().
  * The returned pointer, if not `nullptr`, is an element in the configuration
  * array and must not be freed separately. The contents of the configuration
  * array will not be modified by this function.
+ *
+ * Valid Usage:
+ * - `configs` array must have been obtained from @ref palEnumerateGLFBConfigs().
  *
  * @param[in] configs Framebuffer configuration array.
  * @param[in] count Number of elements in the `configs` array.

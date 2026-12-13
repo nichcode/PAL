@@ -1,6 +1,6 @@
 /**
  * @file log.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -54,7 +54,7 @@ typedef void(PAL_CALL* PalLogCallback)(
     const char* msg);
 
 /**
- * @brief Maximum size of the log message buffer in bytes including 
+ * @brief Maximum size of the log message buffer in bytes including
  * the NULL terminator.
  * @ingroup pal_core
  */
@@ -75,7 +75,7 @@ typedef void(PAL_CALL* PalLogCallback)(
  */
 typedef struct PalLogger {
     PalLogCallback callback; /**< Log callback */
-    void* userData; /**< User-defined data passed to callback or `nullptr` */
+    void* userData;          /**< User-defined data passed to callback or `nullptr` */
 } PalLogger;
 
 /**

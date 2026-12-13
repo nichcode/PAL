@@ -827,12 +827,14 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  *
  * The created pipeline must be destroyed using @ref palDestroyPipeline().
  *
- * The corresponding adapter features must be supported and enabled by the device if any of
- * the following optional features are used (otherwise behavior is undefined):
- * - `PAL_ADAPTER_FEATURE_POLYGON_MODE_LINE` if `rasterizerState->polygonMode` is `PAL_POLYGON_MODE_LINE`.
- * - `PAL_ADAPTER_FEATURE_SAMPLE_RATE_SHADING` if `multisampleState->enableSampleShading` is `PAL_TRUE`.
- * - `PAL_ADAPTER_FEATURE_MULTI_VIEW` if `renderingLayout->viewCount > 1`.
- * - `PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE` if `fragmentShadingRateState` is not `nullptr`.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_POLYGON_MODE_LINE` must be supported and enabled by the device if
+ *   `rasterizerState->polygonMode` is `PAL_POLYGON_MODE_LINE`.
+ * - `PAL_ADAPTER_FEATURE_SAMPLE_RATE_SHADING` must be supported and enabled by the device if
+ *   `multisampleState->enableSampleShading` is `PAL_TRUE`.
+ * - `PAL_ADAPTER_FEATURE_MULTI_VIEW` must be supported and enabled by the device if `renderingLayout->viewCount > 1`.
+ * - `PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE` must be supported and enabled by the device if
+ *   `fragmentShadingRateState` is not `nullptr`.
  *
  * @param[in] device Device that creates the graphics pipeline.
  * @param[in] info Pointer to a PalGraphicsPipelineCreateInfo struct that specifies parameters.
@@ -890,8 +892,8 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
  *
  * The created pipeline must be destroyed using @ref palDestroyPipeline().
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
  *
  * @param[in] device Device that creates the ray tracing pipeline.
  * @param[in] info Pointer to a PalRayTracingPipelineCreateInfo struct that specifies parameters.
@@ -934,8 +936,9 @@ PAL_API void PAL_CALL palDestroyPipeline(PalPipeline* pipeline);
 /**
  * @brief Gets multi view feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_MULTI_VIEW feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_MULTI_VIEW feature must be supported and enabled when creating the device or this function
+ *   results in undefined behavior.
  *
  * @param[in] device Device to get its multi view capabilities.
  * @param[out] caps Output struct to receive the multi view capabilities.
@@ -952,8 +955,9 @@ PAL_API void PAL_CALL palQueryMultiViewCapabilities(
 /**
  * @brief Gets multi viewport feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_MULTI_VIEWPORT feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_MULTI_VIEWPORT feature must be supported and enabled when creating the device or this
+ *   function results in undefined behavior.
  *
  * @param[in] device Device to get its multi viewport capabilities.
  * @param[out] caps Output struct to receive the multi viewport capabilities.
@@ -970,8 +974,9 @@ PAL_API void PAL_CALL palQueryMultiViewportCapabilities(
 /**
  * @brief Gets ray tracing feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature must be supported and enabled when creating the device or this
+ *   function results in undefined behavior.
  *
  * @param[in] device Device to get its ray tracing capabilities.
  * @param[out] caps Output struct to receive the ray tracing capabilities.
@@ -988,8 +993,9 @@ PAL_API void PAL_CALL palQueryRayTracingCapabilities(
 /**
  * @brief Gets depth stencil feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_DEPTH_STENCIL_RESOLVE feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_DEPTH_STENCIL_RESOLVE feature must be supported and enabled when creating the device or
+ *   this function results in undefined behavior.
  *
  * @param[in] device Device to get its depth stencil capabilities.
  * @param[out] caps Output struct to receive the depth stencil capabilities.
@@ -1006,8 +1012,9 @@ PAL_API void PAL_CALL palQueryDepthStencilCapabilities(
 /**
  * @brief Gets fragment (variable) shading rate feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE feature must be supported and enabled when creating the device or
+ *   this function results in undefined behavior.
  *
  * @param[in] device Device to get its fragment shading rate capabilities.
  * @param[out] caps Output struct to receive the fragment shading rate capabilities.

@@ -1,7 +1,7 @@
 
 /**
  * @file thread.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -27,8 +27,8 @@
 #define PAL_THREAD_THREAD_H
 
 #include "pal2/core/base.h"
-#include "pal2/core/result.h"
 #include "pal2/core/memory.h"
+#include "pal2/core/result.h"
 
 /**
  * @typedef PalThreadFeatures
@@ -73,9 +73,9 @@ typedef struct PalThread PalThread;
  * @{
  */
 #define PAL_THREAD_FEATURE_STACK_SIZE (1U << 0) /**< Set thread stack size. */
-#define PAL_THREAD_FEATURE_PRIORITY (1U << 1) /**< Get and set thread priority. */
-#define PAL_THREAD_FEATURE_AFFINITY (1U << 2) /**< Get and set thread affinity. */
-#define PAL_THREAD_FEATURE_NAME (1U << 3) /**< Get and set thread name. */
+#define PAL_THREAD_FEATURE_PRIORITY (1U << 1)   /**< Get and set thread priority. */
+#define PAL_THREAD_FEATURE_AFFINITY (1U << 2)   /**< Get and set thread affinity. */
+#define PAL_THREAD_FEATURE_NAME (1U << 3)       /**< Get and set thread name. */
 /** @} */
 
 /**
@@ -83,10 +83,10 @@ typedef struct PalThread PalThread;
  * @ingroup pal_thread
  * @{
  */
-#define PAL_THREAD_PRIORITY_LOW 0 /**< Lower than normal priority. */
+#define PAL_THREAD_PRIORITY_LOW 0    /**< Lower than normal priority. */
 #define PAL_THREAD_PRIORITY_NORMAL 1 /**< Default priority of newly created threads. */
-#define PAL_THREAD_PRIORITY_HIGH 2 /**< Higher than normal priority. */
-#define PAL_THREAD_PRIORITY_COUNT 3 /**< Number of thread priorities. */
+#define PAL_THREAD_PRIORITY_HIGH 2   /**< Higher than normal priority. */
+#define PAL_THREAD_PRIORITY_COUNT 3  /**< Number of thread priorities. */
 /** @} */
 
 /**
@@ -109,7 +109,7 @@ typedef struct PalThread PalThread;
  * @since Added in version 2.0
  * @ingroup pal_thread
  */
-typedef void* (PAL_CALL* PalThreadFn)(void* arg);
+typedef void*(PAL_CALL* PalThreadFn)(void* arg);
 
 /**
  * @struct PalThreadCreateInfo
@@ -129,10 +129,10 @@ typedef void* (PAL_CALL* PalThreadFn)(void* arg);
  * @ingroup pal_thread
  */
 typedef struct PalThreadCreateInfo {
-    size_t stackSize; /**< Thread stack size in bytes, or `0` for the platform default. */
+    size_t stackSize;              /**< Thread stack size in bytes, or `0` for the platform default. */
     const PalAllocator* allocator; /**< Allocator to use, or `nullptr` for the default. */
-    PalThreadFn entry; /**< Thread entry function. */
-    void* arg; /**< User-defined data passed to `entry`, or `nullptr`. */
+    PalThreadFn entry;             /**< Thread entry function. */
+    void* arg;                     /**< User-defined data passed to `entry`, or `nullptr`. */
 } PalThreadCreateInfo;
 
 /**
@@ -142,12 +142,9 @@ typedef struct PalThreadCreateInfo {
  * released with @ref palDetachThread().
  *
  * This function creates a thread using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents.
  *
- * `info->allocator` is not copied. The allocator and any state referenced
- * by it must remain valid until the thread is done executing and has been
- * joined or detached.
+ * `info->allocator` is not copied.
  *
  * The created thread starts execution from the `info->entry` function. Thread
  * creation fails if the entry function is `nullptr`. The thread is created with
@@ -157,6 +154,11 @@ typedef struct PalThreadCreateInfo {
  * A thread that is joined with @ref palJoinThread() is freed automatically once
  * it finishes executing. A thread that is not joined must be released with
  * @ref palDetachThread() after it has finished executing.
+ *
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
+ * - The allocator and any state referenced by it must remain valid until the thread is done executing and has been
+ *   joined or detached.
  *
  * @param[in] info Thread creation parameters.
  * @param[out] thread Output handle to receive the created thread.
@@ -209,9 +211,12 @@ PAL_API PalResult PAL_CALL palJoinThread(
  * @brief Releases a thread.
  *
  * This function releases the specified thread's resources and destroys it.
- * It must not be used with a thread that was joined with @ref palJoinThread().
  * Calling this function on a thread that has not finished executing is
  * undefined behavior. After this call, the thread must not be used.
+ *
+ * Valid Usage:
+ * - It must not be used with a thread that was joined with @ref palJoinThread().
+ * - `thread` must have finished executing before calling this function.
  *
  * @param[in] thread Thread to detach.
  *
@@ -284,7 +289,8 @@ PAL_API PalThreadFeatures PAL_CALL palGetThreadFeatures(void);
 /**
  * @brief Gets the priority of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_PRIORITY feature must be supported.
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_PRIORITY feature must be supported.
  *
  * @param[in] thread Thread to get the priority from.
  * @return The thread priority on success or @ref PAL_THREAD_PRIORITY_NORMAL on failure.
@@ -301,7 +307,8 @@ PAL_API PalThreadPriority PAL_CALL palGetThreadPriority(PalThread* thread);
 /**
  * @brief Gets the affinity of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_AFFINITY feature must be supported.
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_AFFINITY feature must be supported.
  *
  * @param[in] thread Thread to get the affinity from.
  * @return The thread affinity bitmask on success or `0` on failure.
@@ -318,10 +325,12 @@ PAL_API uint64_t PAL_CALL palGetThreadAffinity(PalThread* thread);
 /**
  * @brief Gets the name of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_NAME feature must be supported or this function
- * results in undefined behavior. Set `buffer` to `nullptr` to get the size
- * of the thread name in bytes. If `bufferSize` is smaller than the size of the
- * thread name, the name is truncated to fit the buffer.
+ * Set `buffer` to `nullptr` to get the size of the thread name in bytes.
+ * If `bufferSize` is smaller than the size of the thread name, the name
+ * is truncated to fit the buffer.
+ *
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_NAME feature must be supported or this function results in undefined behavior.
  *
  * @param[in] thread Thread to get the name from.
  * @param[in] bufferSize Size of `buffer` in bytes.
@@ -346,7 +355,8 @@ PAL_API void PAL_CALL palGetThreadName(
 /**
  * @brief Sets the priority of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_PRIORITY feature must be supported.
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_PRIORITY feature must be supported.
  *
  * @param[in] thread Thread to set the priority of.
  * @param[in] priority New thread priority (`PAL_THREAD_PRIORITY_*`).
@@ -370,9 +380,11 @@ PAL_API PalResult PAL_CALL palSetThreadPriority(
 /**
  * @brief Sets the affinity of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_AFFINITY feature must be supported.
  * `mask` is the set of logical processors (hardware threads) the thread is permitted to run on.
  * The first logical processor is `(1ULL << 0)`.
+ *
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_AFFINITY feature must be supported.
  *
  * @param[in] thread Thread to set the affinity of.
  * @param[in] mask Logical processor bitmask. Bit `n` set means the thread may run on logical processor `n`.
@@ -396,8 +408,10 @@ PAL_API PalResult PAL_CALL palSetThreadAffinity(
 /**
  * @brief Sets the name of a thread.
  *
- * The @ref PAL_THREAD_FEATURE_NAME feature must be supported.
  * The thread name is visible in debugger.
+ *
+ * Valid Usage:
+ * - The @ref PAL_THREAD_FEATURE_NAME feature must be supported.
  *
  * @param[in] thread Thread to set the name of.
  * @param[in] name New thread name (NULL-terminated UTF-8 string).

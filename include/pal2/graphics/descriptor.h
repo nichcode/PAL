@@ -1,6 +1,6 @@
 /**
  * @file descriptor.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,11 +25,11 @@
 #ifndef PAL_GRAPHICS_DESCRIPTOR_H
 #define PAL_GRAPHICS_DESCRIPTOR_H
 
-#include "pal2/core/base.h"
-#include "pal2/core/result.h"
+#include "buffer.h"
 #include "device.h"
 #include "image.h"
-#include "buffer.h"
+#include "pal2/core/base.h"
+#include "pal2/core/result.h"
 
 #include "acceleration_structure.h"
 #include "sampler.h"
@@ -94,9 +94,9 @@ typedef struct PalDescriptorSet PalDescriptorSet;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_DESCRIPTOR_INDEXING_FLAG_NONE 0 /**< No descriptor indexing flags. */
+#define PAL_DESCRIPTOR_INDEXING_FLAG_NONE 0                      /**< No descriptor indexing flags. */
 #define PAL_DESCRIPTOR_INDEXING_FLAG_UPDATE_AFTER_BIND (1U << 0) /**< Update after bind. */
-#define PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND (1U << 1) /**< Unused descriptors can be left uninitialized. */
+#define PAL_DESCRIPTOR_INDEXING_FLAG_PARTIALLY_BOUND (1U << 1)   /**< Unused descriptors can be left uninitialized. */
 #define PAL_DESCRIPTOR_INDEXING_FLAG_NON_UNIFORM_INDEXING (1U << 2) /**< Non-uniform descriptor access. */
 /** @} */
 
@@ -105,13 +105,13 @@ typedef struct PalDescriptorSet PalDescriptorSet;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER 0 /**< Storage buffer. */
-#define PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER 1 /**< Uniform buffer. */
-#define PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE 2 /**< Sampled image. */
-#define PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE 3 /**< Storage image. */
-#define PAL_DESCRIPTOR_TYPE_SAMPLER 4 /**< Sampler. */
+#define PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER 0         /**< Storage buffer. */
+#define PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER 1         /**< Uniform buffer. */
+#define PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE 2          /**< Sampled image. */
+#define PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE 3          /**< Storage image. */
+#define PAL_DESCRIPTOR_TYPE_SAMPLER 4                /**< Sampler. */
 #define PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE 5 /**< Acceleration structure. */
-#define PAL_DESCRIPTOR_TYPE_COUNT 6 /**< Number of descriptor types. */
+#define PAL_DESCRIPTOR_TYPE_COUNT 6                  /**< Number of descriptor types. */
 /** @} */
 
 /**
@@ -133,19 +133,19 @@ typedef struct PalDescriptorSet PalDescriptorSet;
  * @ingroup pal_graphics
  */
 typedef struct PalDescriptorIndexingCapabilities {
-    PalDescriptorIndexingFlags flags;   /**< Descriptor indexing flags. */
-    uint32_t maxPerStageSampledImages;  /**< Maximum sampled images per shader stage. */
-    uint32_t maxPerSetSampledImages;    /**< Maximum sampled images per descriptor set. */
-    uint32_t maxPerStageStorageImages;  /**< Maximum storage images per shader stage. */
-    uint32_t maxPerSetStorageImages;    /**< Maximum storage images per descriptor set. */
-    uint32_t maxPerStageSamplers;       /**< Maximum samplers per shader stage. */
-    uint32_t maxPerSetSamplers;         /**< Maximum samplers per descriptor set. */
-    uint32_t maxPerStageStorageBuffers; /**< Maximum storage buffers per shader stage. */
-    uint32_t maxPerSetStorageBuffers;   /**< Maximum storage buffers per descriptor set. */
-    uint32_t maxPerStageUniformBuffers; /**< Maximum uniform buffers per shader stage. */
-    uint32_t maxPerSetUniformBuffers;   /**< Maximum uniform buffers per descriptor set. */
+    PalDescriptorIndexingFlags flags;          /**< Descriptor indexing flags. */
+    uint32_t maxPerStageSampledImages;         /**< Maximum sampled images per shader stage. */
+    uint32_t maxPerSetSampledImages;           /**< Maximum sampled images per descriptor set. */
+    uint32_t maxPerStageStorageImages;         /**< Maximum storage images per shader stage. */
+    uint32_t maxPerSetStorageImages;           /**< Maximum storage images per descriptor set. */
+    uint32_t maxPerStageSamplers;              /**< Maximum samplers per shader stage. */
+    uint32_t maxPerSetSamplers;                /**< Maximum samplers per descriptor set. */
+    uint32_t maxPerStageStorageBuffers;        /**< Maximum storage buffers per shader stage. */
+    uint32_t maxPerSetStorageBuffers;          /**< Maximum storage buffers per descriptor set. */
+    uint32_t maxPerStageUniformBuffers;        /**< Maximum uniform buffers per shader stage. */
+    uint32_t maxPerSetUniformBuffers;          /**< Maximum uniform buffers per descriptor set. */
     uint32_t maxPerStageAccelerationStructure; /**< Maximum acceleration structures per shader stage. */
-    uint32_t maxPerSetAccelerationStructure; /**< Maximum acceleration structures per descriptor set. */
+    uint32_t maxPerSetAccelerationStructure;   /**< Maximum acceleration structures per descriptor set. */
 } PalDescriptorIndexingCapabilities;
 
 /**
@@ -247,9 +247,9 @@ typedef struct PalDescriptorSetWriteInfo {
     PalDescriptorSamplerInfo* samplerInfos;     /**< Used with sampler descriptors. */
     PalDescriptorTLASInfo* tlasInfos;           /**< Used with TLAS descriptors. */
     PalDescriptorType descriptorType;           /**< Descriptor type. */
-    uint32_t layoutBindingIndex; /**< Index into the descriptor set layout bindings array. */
-    uint32_t arrayElement;       /**< First array element within the binding to write. */
-    uint32_t descriptorCount;    /**< Number of descriptors to write. */
+    uint32_t layoutBindingIndex;                /**< Index into the descriptor set layout bindings array. */
+    uint32_t arrayElement;                      /**< First array element within the binding to write. */
+    uint32_t descriptorCount;                   /**< Number of descriptors to write. */
 } PalDescriptorSetWriteInfo;
 
 /**
@@ -285,9 +285,9 @@ typedef struct PalDescriptorSetLayoutCreateInfo {
 typedef struct PalDescriptorPoolCreateInfo {
     PalDescriptorPoolBindingSize* bindingSizes; /**< Binding sizes. */
     uint32_t bindingSizeCount;                  /**< Number of bindings sizes. */
-    uint32_t maxDescriptorSets; /**< Maximum number of descriptor sets that can be allocated. */
-    PalDescriptorIndexingFlags flags; /**< Descriptor indexing flags. */
-    uint32_t reserved;                /**< Must be set to `0`. */
+    uint32_t maxDescriptorSets;                 /**< Maximum number of descriptor sets that can be allocated. */
+    PalDescriptorIndexingFlags flags;           /**< Descriptor indexing flags. */
+    uint32_t reserved;                          /**< Must be set to `0`. */
 } PalDescriptorPoolCreateInfo;
 
 /**
@@ -308,7 +308,7 @@ typedef struct PalDescriptorPoolCreateInfo {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -349,7 +349,7 @@ PAL_API void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layo
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -386,7 +386,7 @@ PAL_API void PAL_CALL palDestroyDescriptorPool(PalDescriptorPool* pool);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `pool` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -402,8 +402,9 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  * The descriptor set will be allocated uninitialized therefore update it before
  * use except the case where descriptor indexing is enabled.
  *
- * `pool` and `layout` must either be created with descriptor indexing enabled or not. Any other
- * pair will fail and return `PAL_RESULT_CODE_INVALID_OPERATION`.
+ * Valid Usage:
+ * - `pool` and `layout` must either be created with descriptor indexing enabled or not. Any other pair will fail and
+ *   return `PAL_RESULT_CODE_INVALID_OPERATION`.
  *
  * @param[in] device Device to allocate descriptor set on.
  * @param[in] pool Descriptor pool to allocate descriptor set from.
@@ -413,7 +414,7 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` and `pool` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -431,17 +432,19 @@ PAL_API PalResult PAL_CALL palAllocateDescriptorSet(
 /**
  * @brief Updates a descriptor set with descriptors (resources).
  *
- * If the write info has no valid resource handle, then `PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS`
- * must be supported and enabled when creating the device. Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `device` must match the one used to allocate descriptor set.
+ * - If the write info has no valid resource handle, then `PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS` must be supported and
+ *   enabled when creating the device.
  *
- * @param[in] device The Device. Must match the one used to allocate descriptor set.
+ * @param[in] device The Device.
  * @param[in] count Capacity of the PalDescriptorSetWriteInfo array.
  * @param[in] infos Array of PalDescriptorSetWriteInfo to write.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -457,8 +460,9 @@ PAL_API PalResult PAL_CALL palUpdateDescriptorSet(
 /**
  * @brief Gets bindless/descriptor indexing feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING feature must be supported and enabled when creating the device or this
+ *   function results in undefined behavior.
  *
  * @param[in] device Device to get its bindless/descriptor indexing capabilities.
  * @param[out] caps Output struct to receive the bindless/descriptor indexing capabilities.

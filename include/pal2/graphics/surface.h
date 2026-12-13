@@ -1,6 +1,6 @@
 /**
  * @file surface.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_SURFACE_H
 #define PAL_GRAPHICS_SURFACE_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 
 /**
  * @typedef PalPresentMode
@@ -99,10 +99,10 @@ typedef struct PalSurface PalSurface;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_PRESENT_MODE_FIFO 0 /**< V-sync present mode. */
+#define PAL_PRESENT_MODE_FIFO 0      /**< V-sync present mode. */
 #define PAL_PRESENT_MODE_IMMEDIATE 1 /**< Present right away, may tear. */
-#define PAL_PRESENT_MODE_MAILBOX 2 /**< Newest image replaces the queued one, no tearing. */
-#define PAL_PRESENT_MODE_COUNT 3 /**< Number of swapchain present modes. */
+#define PAL_PRESENT_MODE_MAILBOX 2   /**< Newest image replaces the queued one, no tearing. */
+#define PAL_PRESENT_MODE_COUNT 3     /**< Number of swapchain present modes. */
 /** @} */
 
 /**
@@ -110,10 +110,10 @@ typedef struct PalSurface PalSurface;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_COMPOSITE_ALPHA_OPAQUE 0 /**< Alpha is ignored. */
-#define PAL_COMPOSITE_ALPHA_PRE_MULTIPLIED 1 /**< Color is already multiplied by alpha. */
+#define PAL_COMPOSITE_ALPHA_OPAQUE 0          /**< Alpha is ignored. */
+#define PAL_COMPOSITE_ALPHA_PRE_MULTIPLIED 1  /**< Color is already multiplied by alpha. */
 #define PAL_COMPOSITE_ALPHA_POST_MULTIPLIED 2 /**< Color is multiplied by alpha on composite. */
-#define PAL_COMPOSITE_ALPHA_COUNT 3 /**< Number of swapchain composite alphas. */
+#define PAL_COMPOSITE_ALPHA_COUNT 3           /**< Number of swapchain composite alphas. */
 /** @} */
 
 /**
@@ -122,10 +122,10 @@ typedef struct PalSurface PalSurface;
  * @{
  */
 #define PAL_SURFACE_FORMAT_BGRA8_UNORM_SRGB_NONLINEAR 0 /**< 8-bit BGRA UNORM with the sRGB nonlinear color space. */
-#define PAL_SURFACE_FORMAT_BGRA8_SRGB_NONLINEAR 1 /**< 8-bit BGRA sRGB with the sRGB nonlinear color space. */
+#define PAL_SURFACE_FORMAT_BGRA8_SRGB_NONLINEAR 1       /**< 8-bit BGRA sRGB with the sRGB nonlinear color space. */
 #define PAL_SURFACE_FORMAT_RGBA8_UNORM_SRGB_NONLINEAR 2 /**< 8-bit RGBA UNORM with the sRGB nonlinear color space. */
-#define PAL_SURFACE_FORMAT_RGBA16_FLOAT_HDR10 3 /**< 16-bit float RGBA with the HDR10 color space. */
-#define PAL_SURFACE_FORMAT_COUNT 4 /**< Number of surface formats. */
+#define PAL_SURFACE_FORMAT_RGBA16_FLOAT_HDR10 3         /**< 16-bit float RGBA with the HDR10 color space. */
+#define PAL_SURFACE_FORMAT_COUNT 4                      /**< Number of surface formats. */
 /** @} */
 
 /**
@@ -134,10 +134,10 @@ typedef struct PalSurface PalSurface;
  * @{
  */
 #define PAL_WINDOW_INSTANCE_TYPE_WAYLAND 0 /**< Wayland display. */
-#define PAL_WINDOW_INSTANCE_TYPE_X11 1 /**< X11 display (Xlib). */
-#define PAL_WINDOW_INSTANCE_TYPE_XCB 2 /**< XCB connection. */
-#define PAL_WINDOW_INSTANCE_TYPE_WIN32 3 /**< Win32 application instance. */
-#define PAL_WINDOW_INSTANCE_TYPE_COUNT 4 /**< Number of window instance types. */
+#define PAL_WINDOW_INSTANCE_TYPE_X11 1     /**< X11 display (Xlib). */
+#define PAL_WINDOW_INSTANCE_TYPE_XCB 2     /**< XCB connection. */
+#define PAL_WINDOW_INSTANCE_TYPE_WIN32 3   /**< Win32 application instance. */
+#define PAL_WINDOW_INSTANCE_TYPE_COUNT 4   /**< Number of window instance types. */
 /** @} */
 
 /**
@@ -167,8 +167,8 @@ typedef struct PalSurfaceCapabilities {
  *
  * The created surface must be destroyed using @ref palDestroySurface().
  *
- * @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device.
  *
  * @param[in] device Device that creates the surface.
  * @param[in] window Window to create the surface for.
@@ -179,7 +179,7 @@ typedef struct PalSurfaceCapabilities {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  *
@@ -212,8 +212,9 @@ PAL_API void PAL_CALL palDestroySurface(PalSurface* surface);
 /**
  * @brief Gets surface capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device or this function
+ *   results in undefined behavior.
  *
  * @param[in] device Device to query its surface capabilities.
  * @param[in] surface Surface to query capabilities.

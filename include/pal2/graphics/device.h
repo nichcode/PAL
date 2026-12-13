@@ -1,6 +1,6 @@
 /**
  * @file device.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_DEVICE_H
 #define PAL_GRAPHICS_DEVICE_H
 
+#include "adapter.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "adapter.h"
 
 /**
  * @struct PalDevice
@@ -41,12 +41,14 @@ typedef struct PalDevice PalDevice;
 /**
  * @brief Creates a device.
  *
- * The requested features in `features` must all be supported by the adapter. Use
- * @ref palGetAdapterFeatures() to query the supported features before creating the device.
+ * Use @ref palGetAdapterFeatures() to query the supported features before creating the device.
  * Enabling an unsupported feature causes device creation to fail.
  *
  * Enabling every feature the adapter supports is valid, but not recommended. It is
  * better to create the device with only the features you need.
+ *
+ * Valid Usage:
+ * - The requested features in `features` must all be supported by the adapter.
  *
  * @param[in] adapter Adapter that creates the device.
  * @param[in] features Adapter features to enable.
@@ -55,7 +57,7 @@ typedef struct PalDevice PalDevice;
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `adapter` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
@@ -73,7 +75,8 @@ PAL_API PalResult PAL_CALL palCreateDevice(
 /**
  * @brief Destroys a device.
  *
- * All resources created with the device must be destroyed before this call.
+ * Valid Usage:
+ * - All resources created with the device must be destroyed before this call.
  *
  * @param[in] device Pointer to the device to destroy.
  *

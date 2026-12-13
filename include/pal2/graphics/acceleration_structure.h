@@ -1,6 +1,6 @@
 /**
  * @file acceleration_structure.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,10 +25,10 @@
 #ifndef PAL_GRAPHICS_ACCELERATION_STRUCTURE_H
 #define PAL_GRAPHICS_ACCELERATION_STRUCTURE_H
 
+#include "buffer.h"
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
-#include "buffer.h"
 #include "vertex.h"
 
 /**
@@ -137,9 +137,9 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL 0 /**< Top-level acceleration structure (TLAS). */
+#define PAL_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL 0    /**< Top-level acceleration structure (TLAS). */
 #define PAL_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL 1 /**< Bottom-level acceleration structure (BLAS). */
-#define PAL_ACCELERATION_STRUCTURE_TYPE_COUNT 2 /**< Number of acceleration structure types. */
+#define PAL_ACCELERATION_STRUCTURE_TYPE_COUNT 2        /**< Number of acceleration structure types. */
 /** @} */
 
 /**
@@ -147,9 +147,9 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_ACCELERATION_STRUCTURE_BUILD_MODE_BUILD 0 /**< Build the acceleration structure from scratch. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_MODE_BUILD 0  /**< Build the acceleration structure from scratch. */
 #define PAL_ACCELERATION_STRUCTURE_BUILD_MODE_UPDATE 1 /**< Update an existing acceleration structure. */
-#define PAL_ACCELERATION_STRUCTURE_BUILD_MODE_COUNT 2 /**< Number of acceleration structure build modes. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_MODE_COUNT 2  /**< Number of acceleration structure build modes. */
 /** @} */
 
 /**
@@ -157,9 +157,9 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD (1U << 0) /**< Prefer faster build times. */
-#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_TRACE (1U << 1) /**< Prefer faster ray traversal. */
-#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_LOW_MEMORY (1U << 2) /**< Prefer a smaller memory footprint. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_BUILD (1U << 0)   /**< Prefer faster build times. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_FAST_TRACE (1U << 1)   /**< Prefer faster ray traversal. */
+#define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_LOW_MEMORY (1U << 2)   /**< Prefer a smaller memory footprint. */
 #define PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE (1U << 3) /**< Allow update builds. */
 /** @} */
 
@@ -168,9 +168,9 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_FORCE_OPAQUE (1U << 0) /**< Force opaque geometry. */
+#define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_FORCE_OPAQUE (1U << 0)    /**< Force opaque geometry. */
 #define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_FORCE_NO_OPAQUE (1U << 1) /**< Force non-opaque geometry. */
-#define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_TRIANGLE_FACING_CULL_DISABLE (1U << 2) /**< Disable facing cull. */
+#define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_TRIANGLE_FACING_CULL_DISABLE (1U << 2)    /**< Disable facing cull. */
 #define PAL_ACCELERATION_STRUCTURE_INSTANCE_FLAG_TRIANGLE_FRONT_COUNTERCLOCKWISE (1U << 3) /**< CCW front face. */
 /** @} */
 
@@ -180,8 +180,8 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @{
  */
 #define PAL_GEOMETRY_TYPE_TRIANGLE 0 /**< Triangle geometry. */
-#define PAL_GEOMETRY_TYPE_AABBS 1 /**< Axis-aligned bounding box geometry. */
-#define PAL_GEOMETRY_TYPE_COUNT 2 /**< Number of acceleration structure geometry types. */
+#define PAL_GEOMETRY_TYPE_AABBS 1    /**< Axis-aligned bounding box geometry. */
+#define PAL_GEOMETRY_TYPE_COUNT 2    /**< Number of acceleration structure geometry types. */
 /** @} */
 
 /**
@@ -189,7 +189,7 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_GEOMETRY_FLAG_OPAQUE (1U << 0) /**< The geometry is opaque. */
+#define PAL_GEOMETRY_FLAG_OPAQUE (1U << 0)              /**< The geometry is opaque. */
 #define PAL_GEOMETRY_FLAG_NO_DUPLICATE_ANYHIT (1U << 1) /**< One any-hit call per primitive. */
 /** @} */
 
@@ -205,10 +205,10 @@ typedef struct PalAccelerationStructure PalAccelerationStructure;
 typedef struct PalAccelerationStructureInstance {
     PalAccelerationStructure* blas;              /**< Bottom level acceleration structure. */
     PalAccelerationStructureInstanceFlags flags; /**< Instance flags. */
-    uint32_t mask;           /**< Visibility mask (only the lower 8 bits are used). */
-    uint32_t instanceId;     /**< User-defined identifier. */
-    uint32_t hitGroupOffset; /**< Offset added to hitgroup index in the Shader Binding Table. */
-    float transform[12];     /**< Transform (row major 3x4). */
+    uint32_t mask;                               /**< Visibility mask (only the lower 8 bits are used). */
+    uint32_t instanceId;                         /**< User-defined identifier. */
+    uint32_t hitGroupOffset;                     /**< Offset added to hitgroup index in the Shader Binding Table. */
+    float transform[12];                         /**< Transform (row major 3x4). */
 } PalAccelerationStructureInstance;
 
 /**
@@ -285,15 +285,15 @@ typedef struct PalGeometry {
  * @ingroup pal_graphics
  */
 typedef struct PalAccelerationStructureBuildInfo {
-    PalAccelerationStructure* dst;          /**< Destination acceleration structure. */
-    PalAccelerationStructure* src;          /**< Source acceleration structure for updates, or `nullptr`. */
-    PalGeometry* geometries;                /**< BLAS geometries, or `nullptr` for a TLAS. */
-    PalDeviceAddress scratchBufferAddress;  /**< Address of scratch buffer. */
-    PalDeviceAddress instanceBufferAddress; /**< Address of the instance buffer, or `0` for a BLAS. */
+    PalAccelerationStructure* dst;                 /**< Destination acceleration structure. */
+    PalAccelerationStructure* src;                 /**< Source acceleration structure for updates, or `nullptr`. */
+    PalGeometry* geometries;                       /**< BLAS geometries, or `nullptr` for a TLAS. */
+    PalDeviceAddress scratchBufferAddress;         /**< Address of scratch buffer. */
+    PalDeviceAddress instanceBufferAddress;        /**< Address of the instance buffer, or `0` for a BLAS. */
     PalAccelerationStructureBuildHints buildHints; /**< Build hints. */
-    PalAccelerationStructureType type; /**< Acceleration structure type. */
-    PalAccelerationStructureBuildMode buildMode; /**< Acceleration structure build mode. */
-    uint32_t count; /**< Number of elements in `geometries` or in the instance buffer. */
+    PalAccelerationStructureType type;             /**< Acceleration structure type. */
+    PalAccelerationStructureBuildMode buildMode;   /**< Acceleration structure build mode. */
+    uint32_t count;                                /**< Number of elements in `geometries` or in the instance buffer. */
 } PalAccelerationStructureBuildInfo;
 
 /**
@@ -321,8 +321,8 @@ typedef struct PalAccelerationStructureCreateInfo {
  *
  * The created acceleration structure must be destroyed using @ref palDestroyAccelerationStructure().
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
  *
  * @param[in] device Device that creates the acceleration structure.
  * @param[in] info Pointer to a PalAccelerationStructureCreateInfo struct that specifies parameters.
@@ -367,8 +367,8 @@ PAL_API void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* 
  * `PalAccelerationStructureBuildInfo::dst`, `PalAccelerationStructureBuildInfo::src`,
  * and `PalAccelerationStructureBuildInfo::scratchBufferAddress` are ignored.
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
  *
  * @param[in] device Device to query.
  * @param[in] info Pointer to a PalAccelerationStructureBuildInfo struct that specifies parameters.
@@ -387,11 +387,11 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
 /**
  * @brief Computes size for an acceleration structure instance buffer.
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
- *
  * This does not allocate memory for the buffer. This function is required for all
  * acceleration structure instance buffers.
+ *
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances the instance buffer will hold.
@@ -412,8 +412,9 @@ PAL_API void PAL_CALL palComputeInstanceStagingSize(
 /**
  * @brief Writes data to an instance staging buffer.
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - `ptr` must be mapped CPU visible memory.
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances.

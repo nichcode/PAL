@@ -1,6 +1,6 @@
 /**
  * @file memory.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_MEMORY_H
 #define PAL_GRAPHICS_MEMORY_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 
 /**
  * @typedef PalMemoryType
@@ -57,10 +57,10 @@ typedef struct PalMemory PalMemory;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_MEMORY_TYPE_GPU_ONLY 0 /**< GPU-local memory that the CPU cannot access. */
-#define PAL_MEMORY_TYPE_CPU_UPLOAD 1 /**< CPU-writable memory for uploading data to the GPU. */
+#define PAL_MEMORY_TYPE_GPU_ONLY 0     /**< GPU-local memory that the CPU cannot access. */
+#define PAL_MEMORY_TYPE_CPU_UPLOAD 1   /**< CPU-writable memory for uploading data to the GPU. */
 #define PAL_MEMORY_TYPE_CPU_READBACK 2 /**< CPU-readable memory for reading data back from the GPU. */
-#define PAL_MEMORY_TYPE_COUNT 3 /**< Number of memory types. */
+#define PAL_MEMORY_TYPE_COUNT 3        /**< Number of memory types. */
 /** @} */
 
 /**
@@ -87,10 +87,15 @@ typedef struct PalMemoryRequirements {
  * treats shared memory as VRAM and reports it as `PAL_MEMORY_TYPE_GPU_ONLY`, so the type is
  * always available.
  *
+ * Valid Usage:
+ * - `type` must be supported by the adapter associated with the device.
+ * - `memoryMask` must match `type`.
+ * - `size` must not be `0`.
+ *
  * @param[in] device Device to allocate memory for.
- * @param[in] type Memory type. Must be supported by the adapter associated with the device.
- * @param[in] memoryMask Memory mask. Must match memory type.
- * @param[in] size Number of bytes to allocate. Must not be `0`.
+ * @param[in] type Memory type.
+ * @param[in] memoryMask Memory mask.
+ * @param[in] size Number of bytes to allocate.
  * @param[out] memory Output to receive the allocated memory.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.

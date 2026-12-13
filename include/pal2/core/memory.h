@@ -1,6 +1,6 @@
 /**
  * @file memory.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -100,23 +100,25 @@ typedef void(PAL_CALL* PalFreeFn)(
  */
 typedef struct PalAllocator {
     PalAllocateFn allocate; /**< Memory allocation function */
-    PalFreeFn free; /**< Memory deallocation function */
-    void* userData; /**< User-defined data passed to callbacks or `nullptr` */
+    PalFreeFn free;         /**< Memory deallocation function */
+    void* userData;         /**< User-defined data passed to callbacks or `nullptr` */
 } PalAllocator;
 
 /**
  * @brief Allocates memory.
  *
  * This function allocates memory with a custom or default allocator.
- * `allocator` is not copied, so it must remain valid for as long as memory allocated with it
- * has not been freed. The allocated memory must be freed using the same allocator.
- * PAL does not validate this requirement; using a different allocator results
+ * PAL does not validate the allocator requirement; using a different allocator results
  * in undefined behavior.
  *
  * This function allocates at least `size` bytes with the requested `alignment`.
- * The requested alignment must be a power of two. If the requested alignment is `0`,
- * a default will be used. The behavior of a zero-size allocation is
- * implementation-defined.
+ * If the requested alignment is `0`, a default will be used. The behavior of a zero-size
+ * allocation is implementation-defined.
+ *
+ * Valid Usage:
+ * - `allocator` is not copied, so it must remain valid for as long as memory allocated with it has not been freed.
+ * - The allocated memory must be freed using the same allocator.
+ * - The requested alignment must be a power of two.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] size Number of bytes to allocate.
@@ -139,16 +141,18 @@ PAL_API void* PAL_CALL palAllocate(
  * @brief Deallocates memory.
  *
  * This function deallocates memory with a custom or default allocator.
- * The memory must be freed using the same allocator used to allocate it.
  * PAL does not validate this requirement; using a different allocator results
  * in undefined behavior.
  *
- * `allocator` is not copied. The allocator and any state referenced by it must
- * remain valid for the duration of this function.
+ * `allocator` is not copied.
  *
  * This function does not set `ptr` to `nullptr` after the memory is deallocated.
  * Passing memory that has already been freed results in undefined behavior. If
  * `ptr` is `nullptr`, this function returns silently.
+ *
+ * Valid Usage:
+ * - The memory must be freed using the same allocator used to allocate it.
+ * - The allocator and any state referenced by it must remain valid for the duration of this function.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] ptr Memory to free, or `nullptr` to do nothing.

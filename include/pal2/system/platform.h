@@ -1,6 +1,6 @@
 /**
  * @file platform.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -69,11 +69,11 @@ typedef uint32_t PalPlatformApiType;
  */
 #define PAL_PLATFORM_TYPE_UNKNOWN 0 /**< Unknown platform. */
 #define PAL_PLATFORM_TYPE_WINDOWS 1 /**< Windows. */
-#define PAL_PLATFORM_TYPE_LINUX 2 /**< Linux. */
-#define PAL_PLATFORM_TYPE_MACOS 3 /**< MacOS. */
+#define PAL_PLATFORM_TYPE_LINUX 2   /**< Linux. */
+#define PAL_PLATFORM_TYPE_MACOS 3   /**< MacOS. */
 #define PAL_PLATFORM_TYPE_ANDROID 4 /**< Android. */
-#define PAL_PLATFORM_TYPE_IOS 5 /**< IOS. */
-#define PAL_PLATFORM_TYPE_COUNT 6 /**< Number of platform types. */
+#define PAL_PLATFORM_TYPE_IOS 5     /**< IOS. */
+#define PAL_PLATFORM_TYPE_COUNT 6   /**< Number of platform types. */
 /** @} */
 
 /**
@@ -81,14 +81,14 @@ typedef uint32_t PalPlatformApiType;
  * @ingroup pal_system
  * @{
  */
-#define PAL_PLATFORM_API_TYPE_WIN32 0 /**< Win32 (Windows). */
-#define PAL_PLATFORM_API_TYPE_WAYLAND 1 /**< Wayland (Linux). */
-#define PAL_PLATFORM_API_TYPE_X11 2 /**< X11 (Linux). */
-#define PAL_PLATFORM_API_TYPE_COCOA 3 /**< Cocoa (MacOS). */
-#define PAL_PLATFORM_API_TYPE_ANDRIOD 4 /**< Android native windowing. */
-#define PAL_PLATFORM_API_TYPE_UIKIT 5 /**< UIKit (IOS). */
+#define PAL_PLATFORM_API_TYPE_WIN32 0    /**< Win32 (Windows). */
+#define PAL_PLATFORM_API_TYPE_WAYLAND 1  /**< Wayland (Linux). */
+#define PAL_PLATFORM_API_TYPE_X11 2      /**< X11 (Linux). */
+#define PAL_PLATFORM_API_TYPE_COCOA 3    /**< Cocoa (MacOS). */
+#define PAL_PLATFORM_API_TYPE_ANDRIOD 4  /**< Android native windowing. */
+#define PAL_PLATFORM_API_TYPE_UIKIT 5    /**< UIKit (IOS). */
 #define PAL_PLATFORM_API_TYPE_HEADLESS 6 /**< No windowing system available. */
-#define PAL_PLATFORM_API_TYPE_COUNT 7 /**< Number of platform API types. */
+#define PAL_PLATFORM_API_TYPE_COUNT 7    /**< Number of platform API types. */
 /** @} */
 
 /**
@@ -101,11 +101,11 @@ typedef uint32_t PalPlatformApiType;
  * @ingroup pal_system
  */
 typedef struct PalPlatformInfo {
-    PalPlatformType type; /**< Platform type. */
-    PalPlatformApiType apiType; /**< Platform API type. */
-    uint32_t totalMemory; /**< Total disk size in GB. */
-    uint32_t totalRAM; /**< Total system memory (RAM) in MB. */
-    PalVersion version; /**< Platform version. */
+    PalPlatformType type;              /**< Platform type. */
+    PalPlatformApiType apiType;        /**< Platform API type. */
+    uint32_t totalMemory;              /**< Total disk size in GB. */
+    uint32_t totalRAM;                 /**< Total system memory (RAM) in MB. */
+    PalVersion version;                /**< Platform version. */
     char name[PAL_PLATFORM_NAME_SIZE]; /**< Platform name (NULL-terminated). */
 } PalPlatformInfo;
 

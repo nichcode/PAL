@@ -1,6 +1,6 @@
 /**
  * @file event.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -69,9 +69,9 @@ typedef uint32_t PalEventType;
  * @ingroup pal_event
  */
 typedef struct PalEvent {
-    uint64_t data; /**< Data payload. */
-    uint64_t data2; /**< Additional data payload. */
-    uint32_t userId; /**< Identifier for user events. */
+    uint64_t data;     /**< Data payload. */
+    uint64_t data2;    /**< Additional data payload. */
+    uint32_t userId;   /**< Identifier for user events. */
     PalEventType type; /**< Event type. */
 } PalEvent;
 
@@ -108,7 +108,7 @@ typedef void(PAL_CALL* PalEventCallback)(
  */
 #define PAL_DECORATION_MODE_CLIENT_SIDE 0 /**< Client (application) is responsible for drawing window decorations. */
 #define PAL_DECORATION_MODE_SERVER_SIDE 1 /**< Windowing system (server) is responsible for drawing decorations. */
-#define PAL_DECORATION_MODE_COUNT 2 /**< Number of window decoration modes. */
+#define PAL_DECORATION_MODE_COUNT 2       /**< Number of window decoration modes. */
 /** @} */
 
 /**
@@ -116,28 +116,28 @@ typedef void(PAL_CALL* PalEventCallback)(
  * @ingroup pal_event
  * @{
  */
-#define PAL_EVENT_TYPE_WINDOW_CLOSE 0 /**< Window close button has been clicked. */
-#define PAL_EVENT_TYPE_WINDOW_SIZE 1 /**< Window has been resized. */
-#define PAL_EVENT_TYPE_WINDOW_MOVE 2 /**< Window has been moved. */
-#define PAL_EVENT_TYPE_WINDOW_STATE 3 /**< Window state has changed. */
-#define PAL_EVENT_TYPE_WINDOW_FOCUS 4 /**< Window has gained or lost focus. */
-#define PAL_EVENT_TYPE_WINDOW_VISIBILITY 5 /**< Window has been shown or hidden. */
-#define PAL_EVENT_TYPE_WINDOW_MODAL_BEGIN 6 /**< Window has entered modal mode. */
-#define PAL_EVENT_TYPE_WINDOW_MODAL_END 7 /**< Window has exited modal mode. */
-#define PAL_EVENT_TYPE_MONITOR_DPI_CHANGED 8 /**< Monitor DPI has changed. */
-#define PAL_EVENT_TYPE_MONITOR_LIST_CHANGED 9 /**< Number of connected monitors has changed. */
-#define PAL_EVENT_TYPE_KEYDOWN 10 /**< Key was pressed. */
-#define PAL_EVENT_TYPE_KEYREPEAT 11 /**< Key is being held down and is repeating. */
-#define PAL_EVENT_TYPE_KEYUP 12 /**< Key has been released. */
-#define PAL_EVENT_TYPE_MOUSE_BUTTONDOWN 13 /**< Mouse button has been pressed. */
-#define PAL_EVENT_TYPE_MOUSE_BUTTONUP 14 /**< Mouse button has been released. */
-#define PAL_EVENT_TYPE_MOUSE_MOVE 15 /**< Mouse was moved. */
-#define PAL_EVENT_TYPE_MOUSE_DELTA 16 /**< Mouse movement delta has changed. */
-#define PAL_EVENT_TYPE_MOUSE_WHEEL 17 /**< Mouse wheel delta has changed. */
-#define PAL_EVENT_TYPE_USER 18 /**< User-defined event. */
-#define PAL_EVENT_TYPE_KEYCHAR 19 /**< Character key has been pressed. */
+#define PAL_EVENT_TYPE_WINDOW_CLOSE 0            /**< Window close button has been clicked. */
+#define PAL_EVENT_TYPE_WINDOW_SIZE 1             /**< Window has been resized. */
+#define PAL_EVENT_TYPE_WINDOW_MOVE 2             /**< Window has been moved. */
+#define PAL_EVENT_TYPE_WINDOW_STATE 3            /**< Window state has changed. */
+#define PAL_EVENT_TYPE_WINDOW_FOCUS 4            /**< Window has gained or lost focus. */
+#define PAL_EVENT_TYPE_WINDOW_VISIBILITY 5       /**< Window has been shown or hidden. */
+#define PAL_EVENT_TYPE_WINDOW_MODAL_BEGIN 6      /**< Window has entered modal mode. */
+#define PAL_EVENT_TYPE_WINDOW_MODAL_END 7        /**< Window has exited modal mode. */
+#define PAL_EVENT_TYPE_MONITOR_DPI_CHANGED 8     /**< Monitor DPI has changed. */
+#define PAL_EVENT_TYPE_MONITOR_LIST_CHANGED 9    /**< Number of connected monitors has changed. */
+#define PAL_EVENT_TYPE_KEYDOWN 10                /**< Key was pressed. */
+#define PAL_EVENT_TYPE_KEYREPEAT 11              /**< Key is being held down and is repeating. */
+#define PAL_EVENT_TYPE_KEYUP 12                  /**< Key has been released. */
+#define PAL_EVENT_TYPE_MOUSE_BUTTONDOWN 13       /**< Mouse button has been pressed. */
+#define PAL_EVENT_TYPE_MOUSE_BUTTONUP 14         /**< Mouse button has been released. */
+#define PAL_EVENT_TYPE_MOUSE_MOVE 15             /**< Mouse was moved. */
+#define PAL_EVENT_TYPE_MOUSE_DELTA 16            /**< Mouse movement delta has changed. */
+#define PAL_EVENT_TYPE_MOUSE_WHEEL 17            /**< Mouse wheel delta has changed. */
+#define PAL_EVENT_TYPE_USER 18                   /**< User-defined event. */
+#define PAL_EVENT_TYPE_KEYCHAR 19                /**< Character key has been pressed. */
 #define PAL_EVENT_TYPE_WINDOW_DECORATION_MODE 20 /**< Window decoration mode has been selected or changed. */
-#define PAL_EVENT_TYPE_COUNT 21 /**< Number of event types. */
+#define PAL_EVENT_TYPE_COUNT 21                  /**< Number of event types. */
 /** @} */
 
 #endif // PAL_EVENT_EVENT_H

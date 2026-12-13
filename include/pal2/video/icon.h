@@ -1,6 +1,6 @@
 /**
  * @file icon.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -58,8 +58,8 @@ typedef struct PalIcon PalIcon;
  */
 typedef struct PalIconCreateInfo {
     const uint8_t* pixels; /**< Icon pixels. */
-    uint32_t width; /**< Icon width in pixels. */
-    uint32_t height; /**< Icon height in pixels. */
+    uint32_t width;        /**< Icon width in pixels. */
+    uint32_t height;       /**< Icon height in pixels. */
 } PalIconCreateInfo;
 
 /**
@@ -70,7 +70,10 @@ typedef struct PalIconCreateInfo {
  * This function creates an icon from the provided pixels.
  * The created icon should be set to the window with @ref palSetWindowIcon().
  * The provided pixels are copied when the icon is created, so the data may be freed
- * afterwards. @ref PAL_VIDEO_FEATURE_WINDOW_SET_ICON feature must be supported.
+ * afterwards.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_ICON feature must be supported.
  *
  * @param[in] info Icon creation parameters.
  * @param[out] icon Output handle to receive the created icon.
@@ -96,8 +99,9 @@ PAL_API PalResult PAL_CALL palCreateIcon(
 /**
  * @brief Destroys an icon.
  *
- * Any window still using the icon must be reverted to the platform default by
- * calling @ref palSetWindowIcon() with `nullptr` before this function.
+ * Valid Usage:
+ * - Any window still using the icon must be reverted to the platform default by calling @ref palSetWindowIcon() with
+ * `nullptr` before this function.
  *
  * @param[in] icon Icon to destroy.
  *
@@ -113,11 +117,13 @@ PAL_API void PAL_CALL palDestroyIcon(PalIcon* icon);
 /**
  * @brief Sets the icon for the window.
  *
- * A single icon can be set to multiple windows at the same time. `icon` will not be copied;
- * it must remain valid until the window is destroyed or reverted. Destroying the icon and not
- * setting it to `nullptr` will result in undefined behavior if windows are referencing it.
- * @ref PAL_VIDEO_FEATURE_WINDOW_SET_ICON feature must be supported or this function results
- * in undefined behavior.
+ * A single icon can be set to multiple windows at the same time. `icon` will not be copied.
+ * Destroying the icon and not setting it to `nullptr` will result in undefined behavior if
+ * windows are referencing it.
+ *
+ * Valid Usage:
+ * - `icon` must remain valid until the window is destroyed or reverted.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_ICON feature must be supported or this function results in undefined behavior.
  *
  * @param[in] window Window to set icon on.
  * @param[in] icon Icon or `nullptr` to revert to the platform default.

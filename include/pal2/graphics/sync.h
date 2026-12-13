@@ -119,8 +119,8 @@ PAL_API PalResult PAL_CALL palWaitFence(
 /**
  * @brief Resets a fence to an unsignaled state.
  *
- * @ref PAL_ADAPTER_FEATURE_FENCE_RESET feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_FENCE_RESET feature must be supported and enabled when creating the device.
  *
  * @param[in] fence Fence to reset.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -159,9 +159,12 @@ PAL_API PalBool PAL_CALL palIsFenceSignaled(PalFence* fence);
  *
  * The created semaphore must be destroyed using @ref palDestroySemaphore().
  *
+ * Valid Usage:
+ * - If `enableTimeline` is `PAL_TRUE`, `PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE` must be supported and enabled by the
+ *   device creating the semaphore.
+ *
  * @param[in] device Device that creates the semaphore.
- * @param[in] enableTimeline If `PAL_TRUE`, `PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE` must be supported
- * and enabled by the device creating the semaphore.
+ * @param[in] enableTimeline `PAL_TRUE` to create a timeline semaphore, otherwise `PAL_FALSE`.
  * @param[out] semaphore Output handle to receive the created semaphore.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
@@ -199,7 +202,8 @@ PAL_API void PAL_CALL palDestroySemaphore(PalSemaphore* semaphore);
 /**
  * @brief Waits for a timeline semaphore to reach a value.
  *
- * The specified semaphore must be a timeline semaphore. Otherwise undefined behavior.
+ * Valid Usage:
+ * - The specified semaphore must be a timeline semaphore.
  *
  * @param[in] semaphore Semaphore to wait on.
  * @param[in] value Value to wait for.
@@ -251,7 +255,8 @@ PAL_API PalResult PAL_CALL palSignalSemaphore(
 /**
  * @brief Gets the current value of a timeline semaphore.
  *
- * The provided semaphore must be a timeline semaphore. Otherwise undefined behavior.
+ * Valid Usage:
+ * - The provided semaphore must be a timeline semaphore.
  *
  * @param[in] semaphore Semaphore to get its value.
  * @param[out] value Output to receive the semaphore value.

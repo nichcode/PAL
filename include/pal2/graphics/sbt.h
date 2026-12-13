@@ -1,6 +1,6 @@
 /**
  * @file sbt.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_GRAPHICS_SBT_H
 #define PAL_GRAPHICS_SBT_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
 #include "pipeline.h"
 
 /**
@@ -78,11 +78,10 @@ typedef struct PalShaderBindingTableCreateInfo {
  *
  * The created shader binding table must be destroyed using @ref palDestroyShaderBindingTable().
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
- *
- * PalShaderBindingTableCreateInfo::recordCount must match the shader group count of
- * PalShaderBindingTableCreateInfo::rayTracingPipeline.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
+ * - PalShaderBindingTableCreateInfo::recordCount must match the shader group count of
+ *   PalShaderBindingTableCreateInfo::rayTracingPipeline.
  *
  * @param[in] device Device that creates the shader binding table.
  * @param[in] info Pointer to a PalShaderBindingTableCreateInfo struct that specifies parameters.

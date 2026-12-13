@@ -442,7 +442,8 @@ typedef struct PalAdapterCapabilities {
  * Call this function once and cache the result. Subsequent calls invalidate the previously returned adapter
  * handles. Only enumerate again if an adapter has been removed or added.
  *
- * The graphics system must be initialized before this call.
+ * Valid Usage:
+ * - The graphics system must be initialized before this call.
  *
  * @param[in, out] count Capacity of the adapter array.
  * @param[out] adapters Output array to receive the adapters, or `nullptr` to get the number of adapters.
@@ -514,12 +515,15 @@ PAL_API PalAdapterFeatures PAL_CALL palGetAdapterFeatures(PalAdapter* adapter);
  * @brief Gets the highest supported shader target for an adapter.
  *
  * This function gets the highest supported shader target per shader format
- * on the specified adapter. `shaderFormat` must be supported by the adapter
- * otherwise, the function returns `0`.
+ * on the specified adapter.
  *
  * The returned shader target is encoded with `PAL_MAKE_SHADER_TARGET` constant.
  * Use `PAL_SHADER_TARGET_MAJOR` and `PAL_SHADER_TARGET_MINOR` to get the major and
  * minor parts of the target.
+ *
+ * Valid Usage:
+ * - `shaderFormat` must only have a single bit set.
+ * - `shaderFormat` must be supported by the adapter otherwise, the function returns `0`.
  *
  * @param[in] adapter Adapter to query its highest shader target.
  * @param[in] shaderFormat Shader format. Must only have a single bit set.

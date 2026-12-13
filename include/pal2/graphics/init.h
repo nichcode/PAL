@@ -200,15 +200,17 @@ typedef struct PalGraphicsBackendInfo {
  * The function initializes the graphics system. If the graphics system has been
  * initialized, the function does nothing.
  *
- * `allocator` and `debugger` are not copied. The allocator and the debugger with any state
- * referenced by them must remain valid until @ref palShutdownGraphics() is called.
- * If `debugger->callback` is `nullptr`, the function will succeed but debugging will be
- * disabled.
+ * `allocator` and `debugger` are not copied. If `debugger->callback` is `nullptr`,
+ * the function will succeed but debugging will be disabled.
  *
- * `backendCount` must not be greater than @ref PAL_MAX_CUSTOM_BACKENDS.
  * This function will fail if a custom backend vtable does not meet its version requirements.
- * The backend vtables are not copied and must remain valid until @ref palShutdownGraphics()
- * is called.
+ * The backend vtables are not copied.
+ *
+ * Valid Usage:
+ * - The allocator and the debugger with any state referenced by them must remain valid until @ref palShutdownGraphics()
+ *   is called.
+ * - `backendCount` must not be greater than @ref PAL_MAX_CUSTOM_BACKENDS.
+ * - The backend vtables must remain valid until @ref palShutdownGraphics() is called.
  *
  * @param[in] debugger Debugger to use, or `nullptr` to disable debugging.
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
@@ -237,9 +239,10 @@ PAL_API PalResult PAL_CALL palInitGraphics(
 /**
  * @brief Shuts down the graphics system.
  *
- * All devices, swapchains and other objects created through the graphics system must be
- * destroyed before this call. If the graphics system has not been initialized, the
- * function returns silently.
+ * If the graphics system has not been initialized, the function returns silently.
+ *
+ * Valid Usage:
+ * - All devices, swapchains and other objects created through the graphics system must be destroyed before this call.
  *
  * @thread-safety Must be called from the main thread.
  *

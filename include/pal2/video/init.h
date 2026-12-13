@@ -1,6 +1,6 @@
 /**
  * @file init.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -63,46 +63,46 @@ typedef uint32_t PalVideoDriverType;
  * @ingroup pal_video
  * @{
  */
-#define PAL_VIDEO_FEATURE_HIGH_DPI (1ULL << 0) /**< High-DPI windows. */
+#define PAL_VIDEO_FEATURE_HIGH_DPI (1ULL << 0)                /**< High-DPI windows. */
 #define PAL_VIDEO_FEATURE_MONITOR_SET_ORIENTATION (1ULL << 1) /**< Setting the monitor orientation. */
 #define PAL_VIDEO_FEATURE_MONITOR_GET_ORIENTATION (1ULL << 2) /**< Getting the monitor orientation. */
-#define PAL_VIDEO_FEATURE_BORDERLESS_WINDOW (1ULL << 3) /**< Borderless windows. */
-#define PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW (1ULL << 4) /**< Transparent windows. */
-#define PAL_VIDEO_FEATURE_TOOL_WINDOW (1ULL << 5) /**< Windows without taskbar icons. */
-#define PAL_VIDEO_FEATURE_MONITOR_SET_MODE (1ULL << 6) /**< Setting the monitor display mode. */
-#define PAL_VIDEO_FEATURE_MONITOR_GET_MODE (1ULL << 7) /**< Getting the monitor display mode. */
-#define PAL_VIDEO_FEATURE_MULTI_MONITORS (1ULL << 8) /**< Deprecated. Will be removed in the next major version. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_SIZE (1ULL << 9) /**< Setting the window size. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_SIZE (1ULL << 10) /**< Getting the window size. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_POS (1ULL << 11) /**< Setting the window position. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_POS (1ULL << 12) /**< Getting the window position. */
+#define PAL_VIDEO_FEATURE_BORDERLESS_WINDOW (1ULL << 3)       /**< Borderless windows. */
+#define PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW (1ULL << 4)      /**< Transparent windows. */
+#define PAL_VIDEO_FEATURE_TOOL_WINDOW (1ULL << 5)             /**< Windows without taskbar icons. */
+#define PAL_VIDEO_FEATURE_MONITOR_SET_MODE (1ULL << 6)        /**< Setting the monitor display mode. */
+#define PAL_VIDEO_FEATURE_MONITOR_GET_MODE (1ULL << 7)        /**< Getting the monitor display mode. */
+#define PAL_VIDEO_FEATURE_MULTI_MONITORS (1ULL << 8)    /**< Deprecated. Will be removed in the next major version. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_SIZE (1ULL << 9)   /**< Setting the window size. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_SIZE (1ULL << 10)  /**< Getting the window size. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_POS (1ULL << 11)   /**< Setting the window position. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_POS (1ULL << 12)   /**< Getting the window position. */
 #define PAL_VIDEO_FEATURE_WINDOW_SET_STATE (1ULL << 13) /**< Setting the window state. */
 #define PAL_VIDEO_FEATURE_WINDOW_GET_STATE (1ULL << 14) /**< Getting the window state. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY (1ULL << 15) /**< Setting the window visibility. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_VISIBILITY (1ULL << 16) /**< Getting the window visibility. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_TITLE (1ULL << 17) /**< Setting the window title. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_TITLE (1ULL << 18) /**< Getting the window title. */
-#define PAL_VIDEO_FEATURE_NO_MAXIMIZEBOX (1ULL << 19) /**< Windows without a maximize button. */
-#define PAL_VIDEO_FEATURE_NO_MINIMIZEBOX (1ULL << 20) /**< Windows without a minimize button. */
-#define PAL_VIDEO_FEATURE_CLIP_CURSOR (1ULL << 21) /**< Clipping the cursor to a window. */
-#define PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION (1ULL << 22) /**< Flashing the window title bar. */
-#define PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY (1ULL << 23) /**< Flashing the window taskbar icon. */
-#define PAL_VIDEO_FEATURE_WINDOW_FLASH_INTERVAL (1ULL << 24) /**< Setting the window flash interval. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY (1ULL << 15)  /**< Setting the window visibility. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_VISIBILITY (1ULL << 16)  /**< Getting the window visibility. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_TITLE (1ULL << 17)       /**< Setting the window title. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_TITLE (1ULL << 18)       /**< Getting the window title. */
+#define PAL_VIDEO_FEATURE_NO_MAXIMIZEBOX (1ULL << 19)         /**< Windows without a maximize button. */
+#define PAL_VIDEO_FEATURE_NO_MINIMIZEBOX (1ULL << 20)         /**< Windows without a minimize button. */
+#define PAL_VIDEO_FEATURE_CLIP_CURSOR (1ULL << 21)            /**< Clipping the cursor to a window. */
+#define PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION (1ULL << 22)   /**< Flashing the window title bar. */
+#define PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY (1ULL << 23)      /**< Flashing the window taskbar icon. */
+#define PAL_VIDEO_FEATURE_WINDOW_FLASH_INTERVAL (1ULL << 24)  /**< Setting the window flash interval. */
 #define PAL_VIDEO_FEATURE_WINDOW_SET_INPUT_FOCUS (1ULL << 25) /**< Setting the input-focused window. */
 #define PAL_VIDEO_FEATURE_WINDOW_GET_INPUT_FOCUS (1ULL << 26) /**< Getting the input-focused window. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_STYLE (1ULL << 27) /**< Setting the window style. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_STYLE (1ULL << 28) /**< Getting the window style. */
-#define PAL_VIDEO_FEATURE_CURSOR_SET_POS (1ULL << 29) /**< Setting the cursor position. */
-#define PAL_VIDEO_FEATURE_CURSOR_GET_POS (1ULL << 30) /**< Getting the cursor position. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_ICON (1ULL << 31) /**< Setting the window icon. */
-#define PAL_VIDEO_FEATURE_TOPMOST_WINDOW (1ULL << 32) /**< Topmost windows. */
-#define PAL_VIDEO_FEATURE_DECORATED_WINDOW (1ULL << 33) /**< Decorated windows. */
-#define PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY (1ULL << 34) /**< Setting the cursor visibility. */
-#define PAL_VIDEO_FEATURE_WINDOW_GET_MONITOR (1ULL << 35) /**< Getting the monitor a window is on. */
-#define PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY (1ULL << 36) /**< Getting the primary monitor. */
-#define PAL_VIDEO_FEATURE_FOREIGN_WINDOWS (1ULL << 37) /**< Attaching and detaching foreign windows. */
-#define PAL_VIDEO_FEATURE_MONITOR_VALIDATE_MODE (1ULL << 38) /**< Validating a monitor display mode. */
-#define PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR (1ULL << 39) /**< Setting the window cursor. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_STYLE (1ULL << 27)       /**< Setting the window style. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_STYLE (1ULL << 28)       /**< Getting the window style. */
+#define PAL_VIDEO_FEATURE_CURSOR_SET_POS (1ULL << 29)         /**< Setting the cursor position. */
+#define PAL_VIDEO_FEATURE_CURSOR_GET_POS (1ULL << 30)         /**< Getting the cursor position. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_ICON (1ULL << 31)        /**< Setting the window icon. */
+#define PAL_VIDEO_FEATURE_TOPMOST_WINDOW (1ULL << 32)         /**< Topmost windows. */
+#define PAL_VIDEO_FEATURE_DECORATED_WINDOW (1ULL << 33)       /**< Decorated windows. */
+#define PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY (1ULL << 34)  /**< Setting the cursor visibility. */
+#define PAL_VIDEO_FEATURE_WINDOW_GET_MONITOR (1ULL << 35)     /**< Getting the monitor a window is on. */
+#define PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY (1ULL << 36)    /**< Getting the primary monitor. */
+#define PAL_VIDEO_FEATURE_FOREIGN_WINDOWS (1ULL << 37)        /**< Attaching and detaching foreign windows. */
+#define PAL_VIDEO_FEATURE_MONITOR_VALIDATE_MODE (1ULL << 38)  /**< Validating a monitor display mode. */
+#define PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR (1ULL << 39)      /**< Setting the window cursor. */
 /** @} */
 
 /**
@@ -111,10 +111,10 @@ typedef uint32_t PalVideoDriverType;
  * @{
  */
 #define PAL_VIDEO_DRIVER_TYPE_UNKNOWN 0 /**< Unknown video driver type. */
-#define PAL_VIDEO_DRIVER_TYPE_WIN32 1 /**< Windows (Win32) video driver. */
+#define PAL_VIDEO_DRIVER_TYPE_WIN32 1   /**< Windows (Win32) video driver. */
 #define PAL_VIDEO_DRIVER_TYPE_WAYLAND 2 /**< Wayland video driver. */
-#define PAL_VIDEO_DRIVER_TYPE_X11 3 /**< X11 video driver. */
-#define PAL_VIDEO_DRIVER_TYPE_COUNT 4 /**< Number of video driver types. */
+#define PAL_VIDEO_DRIVER_TYPE_X11 3     /**< X11 video driver. */
+#define PAL_VIDEO_DRIVER_TYPE_COUNT 4   /**< Number of video driver types. */
 /** @} */
 
 struct PalEventDriver;
@@ -131,8 +131,8 @@ struct PalEventDriver;
  */
 typedef struct PalVideoDriver {
     PalVideoFeatures features; /**< Bitmask of features supported by the video driver. */
-    PalVideoDriverType type; /**< Video driver type. */
-    uint32_t id; /**< Video driver identifier. */
+    PalVideoDriverType type;   /**< Video driver type. */
+    uint32_t id;               /**< Video driver identifier. */
 } PalVideoDriver;
 
 /**
@@ -169,9 +169,11 @@ PAL_API void PAL_CALL palEnumerateVideoDrivers(
  * @brief Sets the preferred video driver.
  *
  * This function sets the preferred video driver the video system should use.
- * The video driver must be supported. If the video system has already been
- * initialized, the call is ignored. An unsupported video driver is also ignored
- * and the video system selects a default.
+ * If the video system has already been initialized, the call is ignored. An unsupported
+ * video driver is also ignored and the video system selects a default.
+ *
+ * Valid Usage:
+ * - The video driver must be supported.
  *
  * @param[in] driver Preferred video driver.
  *
@@ -209,15 +211,18 @@ PAL_API void PAL_CALL palGetVideoDriver(PalVideoDriver* driver);
  * This function initializes the video system. If the video system has been initialized,
  * the function does nothing.
  *
- * `allocator` and `eventDriver` are not copied. The allocator and the event driver
- * with any state referenced by them must remain valid until @ref palShutdownVideo() is called.
- * If the event driver is `nullptr`, the video system will not process events.
+ * `allocator` and `eventDriver` are not copied. If the event driver is `nullptr`,
+ * the video system will not process events.
  *
  * If `preferredInstance` is `nullptr`, the video system creates one and
  * controls its lifetime. On Linux, `preferredInstance` is the display associated with
  * the connection. On Windows, `preferredInstance` is the process HINSTANCE.
  * The preferred instance will not be destroyed by the video system when
  * @ref palShutdownVideo() is called.
+ *
+ * Valid Usage:
+ * - The allocator and the event driver with any state referenced by them must remain valid until @ref
+ * palShutdownVideo() is called.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] eventDriver Event driver to use, or `nullptr` to disable events.
@@ -247,9 +252,11 @@ PAL_API PalResult PAL_CALL palInitVideo(
 /**
  * @brief Shuts down the video system.
  *
- * This function shuts down the video system. All created windows, icons and cursors
- * must be destroyed before this call. If the video system has not been
+ * This function shuts down the video system. If the video system has not been
  * initialized, the function returns silently.
+ *
+ * Valid Usage:
+ * - All created windows, icons and cursors must be destroyed before this call.
  *
  * @thread-safety Must be called from the main thread.
  *
@@ -268,6 +275,9 @@ PAL_API void PAL_CALL palShutdownVideo(void);
  * events will not be processed and created or attached windows may be
  * unresponsive; the behavior is undefined. This function does not
  * block or wait for the event driver to populate events.
+ *
+ * Valid Usage:
+ * - A non-`nullptr` event driver must have been supplied to @ref palInitVideo().
  *
  * @thread-safety Must be called from the main thread.
  *
@@ -301,7 +311,8 @@ PAL_API PalVideoFeatures PAL_CALL palGetVideoFeatures(void);
  * The instance is the display associated with the connection on Linux and the
  * process HINSTANCE on Windows.
  *
- * The instance must not be destroyed if it is owned by the video system.
+ * Valid Usage:
+ * - The instance must not be destroyed if it is owned by the video system.
  *
  * @return Instance on success, or `nullptr` on failure.
  *

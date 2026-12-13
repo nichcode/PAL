@@ -154,8 +154,10 @@ typedef struct PalShaderCreateInfo {
  * The created shader must be destroyed using @ref palDestroyShader().
  *
  * This function creates a shader using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents.
+ *
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
  *
  * @param[in] device Device that creates the shader.
  * @param[in] info Shader creation parameters.
@@ -196,8 +198,9 @@ PAL_API void PAL_CALL palDestroyShader(PalShader* shader);
 /**
  * @brief Gets mesh shader feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_MESH_SHADER feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_MESH_SHADER feature must be supported and enabled when creating the device or this
+ *   function results in undefined behavior.
  *
  * @param[in] device Device to get its mesh shader capabilities.
  * @param[out] caps Output struct to receive the mesh shader capabilities.

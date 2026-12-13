@@ -1,6 +1,6 @@
 /**
  * @file cursor.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -58,10 +58,10 @@ typedef struct PalCursor PalCursor;
  * @{
  */
 #define PAL_CURSOR_TYPE_ARROW 0 /**< Arrow cursor. */
-#define PAL_CURSOR_TYPE_HAND 1 /**< Hand cursor. */
+#define PAL_CURSOR_TYPE_HAND 1  /**< Hand cursor. */
 #define PAL_CURSOR_TYPE_CROSS 2 /**< Crosshair cursor. */
 #define PAL_CURSOR_TYPE_IBEAM 3 /**< Text I-beam cursor. */
-#define PAL_CURSOR_TYPE_WAIT 4 /**< Busy or wait cursor. */
+#define PAL_CURSOR_TYPE_WAIT 4  /**< Busy or wait cursor. */
 #define PAL_CURSOR_TYPE_COUNT 5 /**< Number of cursor types. */
 /** @} */
 
@@ -85,10 +85,10 @@ typedef struct PalCursor PalCursor;
  */
 typedef struct PalCursorCreateInfo {
     const uint8_t* pixels; /**< Cursor pixels. */
-    uint32_t width; /**< Cursor width in pixels. */
-    uint32_t height; /**< Cursor height in pixels. */
-    int32_t xHotspot; /**< Cursor x hotspot in pixels. */
-    int32_t yHotspot; /**< Cursor y hotspot in pixels. */
+    uint32_t width;        /**< Cursor width in pixels. */
+    uint32_t height;       /**< Cursor height in pixels. */
+    int32_t xHotspot;      /**< Cursor x hotspot in pixels. */
+    int32_t yHotspot;      /**< Cursor y hotspot in pixels. */
 } PalCursorCreateInfo;
 
 /**
@@ -99,7 +99,10 @@ typedef struct PalCursorCreateInfo {
  * This function creates a cursor from the provided pixels.
  * The created cursor should be set to the window with @ref palSetWindowCursor().
  * The provided pixels are copied when the cursor is created, so the data may be freed
- * afterwards. @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported.
+ * afterwards.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported.
  *
  * @param[in] info Cursor creation parameters.
  * @param[out] cursor Output handle to receive the created cursor.
@@ -130,7 +133,9 @@ PAL_API PalResult PAL_CALL palCreateCursor(
  * This function creates a cursor from the platform predefined types.
  * The created cursor should be set to the window with @ref palSetWindowCursor().
  * The cursor appearance may vary based on the platform.
- * @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported.
  *
  * @param[in] type System cursor type.
  * @param[out] cursor Output handle to receive the created cursor.
@@ -156,8 +161,9 @@ PAL_API PalResult PAL_CALL palCreateCursorFrom(
 /**
  * @brief Destroys a cursor.
  *
- * Any window still using the cursor must be reverted to the platform default by
- * calling @ref palSetWindowCursor() with `nullptr` before this function.
+ * Valid Usage:
+ * - Any window still using the cursor must be reverted to the platform default by calling @ref palSetWindowCursor()
+ * with `nullptr` before this function.
  *
  * @param[in] cursor Cursor to destroy.
  *
@@ -175,8 +181,11 @@ PAL_API void PAL_CALL palDestroyCursor(PalCursor* cursor);
  * @brief Shows or hides the cursor.
  *
  * This function shows or hides the cursor. This affects all cursors
- * of the screen. @ref PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY feature must be supported
- * or this function results in undefined behavior.
+ * of the screen.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY feature must be supported or this function results in undefined
+ * behavior.
  *
  * @param[in] show `PAL_TRUE` to make the cursor visible, otherwise `PAL_FALSE`.
  *
@@ -191,9 +200,10 @@ PAL_API void PAL_CALL palShowCursor(PalBool show);
  * @brief Confines the cursor to a window.
  *
  * This function confines the cursor to the bounds of the specified window.
- * The cursor must be unclipped before the window is destroyed; otherwise the behavior is undefined.
- * @ref PAL_VIDEO_FEATURE_CLIP_CURSOR feature must be supported or this function
- * results in undefined behavior.
+ *
+ * Valid Usage:
+ * - The cursor must be unclipped before the window is destroyed; otherwise the behavior is undefined.
+ * - @ref PAL_VIDEO_FEATURE_CLIP_CURSOR feature must be supported or this function results in undefined behavior.
  *
  * @param[in] window Window to confine the cursor to.
  * @param[in] clip `PAL_TRUE` to clip the cursor to the window, or `PAL_FALSE` to unclip it.
@@ -211,8 +221,10 @@ PAL_API void PAL_CALL palClipCursor(
  * @brief Gets the position of the cursor relative to the window.
  *
  * The cursor position is relative to the upper-left corner of the window
- * in screen coordinates. @ref PAL_VIDEO_FEATURE_CURSOR_GET_POS feature must be
- * supported or this function results in undefined behavior.
+ * in screen coordinates.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_CURSOR_GET_POS feature must be supported or this function results in undefined behavior.
  *
  * @param[in] window Window the cursor position is relative to.
  * @param[out] x Output to receive the x cursor position, or `nullptr` to ignore it.
@@ -232,8 +244,10 @@ PAL_API void PAL_CALL palGetCursorPos(
  * @brief Sets the position of the cursor relative to the window.
  *
  * The cursor position is relative to the upper-left corner of the window
- * in screen coordinates. @ref PAL_VIDEO_FEATURE_CURSOR_SET_POS feature must be
- * supported or this function results in undefined behavior.
+ * in screen coordinates.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_CURSOR_SET_POS feature must be supported or this function results in undefined behavior.
  *
  * @param[in] window Window the cursor position is relative to.
  * @param[in] x X coordinate of the cursor.
@@ -252,11 +266,13 @@ PAL_API void PAL_CALL palSetCursorPos(
 /**
  * @brief Sets the cursor for a window.
  *
- * A single cursor can be set to multiple windows at the same time. `cursor` will not be copied;
- * it must remain valid until the window is destroyed or reverted. Destroying the cursor and not
- * setting it to `nullptr` will result in undefined behavior if windows are referencing it.
- * @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported or this function results
- * in undefined behavior.
+ * A single cursor can be set to multiple windows at the same time. `cursor` will not be copied.
+ * Destroying the cursor and not setting it to `nullptr` will result in undefined behavior if
+ * windows are referencing it.
+ *
+ * Valid Usage:
+ * - `cursor` must remain valid until the window is destroyed or reverted.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_CURSOR feature must be supported or this function results in undefined behavior.
  *
  * @param[in] window Window to set cursor on.
  * @param[in] cursor Cursor, or `nullptr` to revert to the platform default.

@@ -1,6 +1,6 @@
 /**
  * @file driver.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,10 +25,10 @@
 #ifndef PAL_EVENT_DRIVER_H
 #define PAL_EVENT_DRIVER_H
 
-#include "pal2/core/result.h"
-#include "pal2/core/memory.h"
-#include "queue.h"
 #include "event.h"
+#include "pal2/core/memory.h"
+#include "pal2/core/result.h"
+#include "queue.h"
 
 /**
  * @typedef PalDispatchMode
@@ -58,10 +58,10 @@ typedef struct PalEventDriver PalEventDriver;
  * @ingroup pal_event
  * @{
  */
-#define PAL_DISPATCH_MODE_NONE 0 /**< Event will be discarded. */
+#define PAL_DISPATCH_MODE_NONE 0     /**< Event will be discarded. */
 #define PAL_DISPATCH_MODE_CALLBACK 1 /**< Event will be dispatched to the event callback. */
-#define PAL_DISPATCH_MODE_POLL 2 /**< Event will be pushed to the event queue. */
-#define PAL_DISPATCH_MODE_COUNT 3 /**< Number of dispatch modes. */
+#define PAL_DISPATCH_MODE_POLL 2     /**< Event will be pushed to the event queue. */
+#define PAL_DISPATCH_MODE_COUNT 3    /**< Number of dispatch modes. */
 /** @} */
 
 /**
@@ -78,9 +78,9 @@ typedef struct PalEventDriver PalEventDriver;
  */
 typedef struct PalEventDriverCreateInfo {
     const PalAllocator* allocator; /**< Allocator to use, or `nullptr` for the default. */
-    PalEventQueue* queue; /**< Event queue to use, or `nullptr` for the default. */
-    PalEventCallback callback; /**< Event callback, or `nullptr` to discard callback events. */
-    void* userData; /**< User-defined data passed to the callback, or `nullptr`. */
+    PalEventQueue* queue;          /**< Event queue to use, or `nullptr` for the default. */
+    PalEventCallback callback;     /**< Event callback, or `nullptr` to discard callback events. */
+    void* userData;                /**< User-defined data passed to the callback, or `nullptr`. */
 } PalEventDriverCreateInfo;
 
 /**
@@ -89,16 +89,18 @@ typedef struct PalEventDriverCreateInfo {
  * The created event driver must be destroyed using @ref palDestroyEventDriver().
  *
  * This function creates an event driver using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents.
  *
- * `info->allocator` and `info->queue` are not copied. The allocator and event queue
- * with any state referenced by them must remain valid until the event driver is
- * destroyed.
+ * `info->allocator` and `info->queue` are not copied.
  *
  * This function creates the event driver and sets the dispatch mode of all
  * the event types to @ref PAL_DISPATCH_MODE_NONE. Change the dispatch mode
  * of an event type with @ref palSetEventDispatchMode().
+ *
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
+ * - The allocator and event queue with any state referenced by them must remain valid until the event driver is
+ * destroyed.
  *
  * @param[in] info Event driver creation parameters.
  * @param[out] eventDriver Output handle to receive the created event driver.
@@ -184,11 +186,14 @@ PAL_API PalDispatchMode PAL_CALL palGetEventDispatchMode(
  *
  * If the dispatch mode of `event` is @ref PAL_DISPATCH_MODE_CALLBACK,
  * the event will be dispatched to the event callback. The event will be
- * discarded if the event callback is `nullptr`. The event will not be copied
- * and must remain valid for the duration of the callback.
+ * discarded if the event callback is `nullptr`. The event will not be copied.
  *
  * If the dispatch mode of `event` is @ref PAL_DISPATCH_MODE_NONE, the event
  * will be discarded.
+ *
+ * Valid Usage:
+ * - If the dispatch mode of `event` is @ref PAL_DISPATCH_MODE_CALLBACK, `event` must remain valid for the duration of
+ * the callback.
  *
  * @param[in] eventDriver The event driver.
  * @param[in] event The event to push.

@@ -1,6 +1,6 @@
 /**
  * @file monitor.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -54,7 +54,7 @@ typedef struct PalMonitor PalMonitor;
 /**
  * @brief Maximum size of the monitor name, including the NULL terminator.
  * @ingroup pal_video
-*/
+ */
 #define PAL_MONITOR_NAME_SIZE 32
 
 /**
@@ -62,11 +62,11 @@ typedef struct PalMonitor PalMonitor;
  * @ingroup pal_video
  * @{
  */
-#define PAL_ORIENTATION_LANDSCAPE 0 /**< Landscape. */
-#define PAL_ORIENTATION_PORTRAIT 1 /**< Portrait. */
+#define PAL_ORIENTATION_LANDSCAPE 0         /**< Landscape. */
+#define PAL_ORIENTATION_PORTRAIT 1          /**< Portrait. */
 #define PAL_ORIENTATION_LANDSCAPE_FLIPPED 2 /**< Landscape rotated 180 degrees. */
-#define PAL_ORIENTATION_PORTRAIT_FLIPPED 3 /**< Portrait rotated 180 degrees. */
-#define PAL_ORIENTATION_COUNT 4 /**< Number of orientations. */
+#define PAL_ORIENTATION_PORTRAIT_FLIPPED 3  /**< Portrait rotated 180 degrees. */
+#define PAL_ORIENTATION_COUNT 4             /**< Number of orientations. */
 /** @} */
 
 /**
@@ -79,14 +79,14 @@ typedef struct PalMonitor PalMonitor;
  * @ingroup pal_video
  */
 typedef struct PalMonitorInfo {
-    int32_t x; /**< Monitor x position in screen coordinates. */
-    int32_t y; /**< Monitor y position in screen coordinates. */
-    uint32_t width; /**< Monitor width in screen coordinates. */
-    uint32_t height; /**< Monitor height in screen coordinates. */
-    uint32_t dpi; /**< Monitor DPI, where 96 is scale 1.0x. */
-    uint32_t refreshRate; /**< Monitor refresh rate in Hz. */
-    PalOrientation orientation; /**< Monitor orientation. */
-    PalBool primary; /**< Whether this is the primary monitor. */
+    int32_t x;                        /**< Monitor x position in screen coordinates. */
+    int32_t y;                        /**< Monitor y position in screen coordinates. */
+    uint32_t width;                   /**< Monitor width in screen coordinates. */
+    uint32_t height;                  /**< Monitor height in screen coordinates. */
+    uint32_t dpi;                     /**< Monitor DPI, where 96 is scale 1.0x. */
+    uint32_t refreshRate;             /**< Monitor refresh rate in Hz. */
+    PalOrientation orientation;       /**< Monitor orientation. */
+    PalBool primary;                  /**< Whether this is the primary monitor. */
     char name[PAL_MONITOR_NAME_SIZE]; /**< Monitor name (NULL-terminated). */
 } PalMonitorInfo;
 
@@ -101,10 +101,10 @@ typedef struct PalMonitorInfo {
  * @ingroup pal_video
  */
 typedef struct PalMonitorMode {
-    uint32_t bpp; /**< Display mode bits per pixel. */
+    uint32_t bpp;         /**< Display mode bits per pixel. */
     uint32_t refreshRate; /**< Display mode refresh rate in Hz. */
-    uint32_t width; /**< Display mode width in screen coordinates. */
-    uint32_t height; /**< Display mode height in screen coordinates. */
+    uint32_t width;       /**< Display mode width in screen coordinates. */
+    uint32_t height;      /**< Display mode height in screen coordinates. */
 } PalMonitorMode;
 
 /**
@@ -119,7 +119,8 @@ typedef struct PalMonitorMode {
  * only the monitors that fit in the array will be written. The monitor handles
  * must not be modified or freed.
  *
- * The video system must be initialized before this call.
+ * Valid Usage:
+ * - The video system must be initialized before this call.
  *
  * @param[in, out] count Capacity of the monitor array.
  * @param[out] monitors Monitor array.
@@ -127,7 +128,7 @@ typedef struct PalMonitorMode {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety Must be called from the main thread.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  *
@@ -145,8 +146,10 @@ PAL_API PalResult PAL_CALL palEnumerateMonitors(
  *
  * This function gets the primary connected monitor of the platform. The returned
  * monitor handle must not be modified or freed.
- * @ref PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY feature must be supported or this function
- * results in undefined behavior.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY feature must be supported or this function results in undefined
+ *   behavior.
  *
  * @param[out] monitor Output to receive the monitor.
  *
@@ -209,8 +212,8 @@ PAL_API void PAL_CALL palEnumerateMonitorModes(
 /**
  * @brief Gets the current display mode of the monitor.
  *
- * @ref PAL_VIDEO_FEATURE_MONITOR_GET_MODE feature must be supported or this function
- * results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_MODE feature must be supported or this function results in undefined behavior.
  *
  * @param[in] monitor Monitor to get its current display mode.
  * @param[out] mode Output struct to receive the display mode.
@@ -233,7 +236,10 @@ PAL_API void PAL_CALL palGetCurrentMonitorMode(
  * `mode` is not validated by the video system; use @ref palEnumerateMonitorModes()
  * to get a supported one or call @ref palValidateMonitorMode() to validate the
  * display mode before switching. Setting an invalid display mode results in undefined
- * behavior. @ref PAL_VIDEO_FEATURE_MONITOR_SET_MODE feature must be supported.
+ * behavior.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_SET_MODE feature must be supported.
  *
  * @param[in] monitor Monitor to set its current display mode.
  * @param[in] mode Monitor display mode.
@@ -241,7 +247,7 @@ PAL_API void PAL_CALL palGetCurrentMonitorMode(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety Must be called from the main thread.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED.
  *
@@ -260,8 +266,10 @@ PAL_API PalResult PAL_CALL palSetMonitorMode(
  * @brief Checks whether a display mode is valid on a monitor.
  *
  * This function checks whether the specified display mode is supported
- * on the specified monitor. @ref PAL_VIDEO_FEATURE_MONITOR_VALIDATE_MODE
- * feature must be supported.
+ * on the specified monitor.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_VALIDATE_MODE feature must be supported.
  *
  * @param[in] monitor Monitor to validate display mode on.
  * @param[in] mode Monitor display mode.
@@ -287,7 +295,9 @@ PAL_API PalResult PAL_CALL palValidateMonitorMode(
  *
  * This function sets the orientation of the specified monitor. The change is temporary
  * and will be reset when the platform reboots.
- * @ref PAL_VIDEO_FEATURE_MONITOR_SET_ORIENTATION feature must be supported.
+ *
+ * Valid Usage:
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_SET_ORIENTATION feature must be supported.
  *
  * @param[in] monitor Monitor to set its orientation.
  * @param[in] orientation Monitor orientation.
@@ -295,7 +305,7 @@ PAL_API PalResult PAL_CALL palValidateMonitorMode(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety Must be called from the main thread.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *

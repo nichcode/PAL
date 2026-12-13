@@ -217,8 +217,9 @@ typedef struct PalSamplerCreateInfo {
  *
  * The created sampler must be destroyed using @ref palDestroySampler().
  *
- * @ref PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY must be supported and enabled by the device
- * if `info->enableAnisotropy` is `PAL_TRUE`. Otherwise behavior is undefined.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY must be supported and enabled by the device if `info->enableAnisotropy`
+ *   is `PAL_TRUE`.
  *
  * @param[in] device Device that creates the sampler.
  * @param[in] info Sampler creation parameters.
@@ -258,8 +259,9 @@ PAL_API void PAL_CALL palDestroySampler(PalSampler* sampler);
 /**
  * @brief Gets sampler anisotropy feature capabilities of a device.
  *
- * @ref PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - @ref PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY feature must be supported and enabled when creating the device or this
+ *   function results in undefined behavior.
  *
  * @param[in] device Device to get its sampler anisotropy capabilities.
  * @param[out] caps Output struct to receive the sampler anisotropy capabilities.

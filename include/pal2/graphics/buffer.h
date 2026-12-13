@@ -1,6 +1,6 @@
 /**
  * @file buffer.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,10 +25,10 @@
 #ifndef PAL_GRAPHICS_BUFFER_H
 #define PAL_GRAPHICS_BUFFER_H
 
-#include "pal2/core/base.h"
-#include "pal2/core/result.h"
 #include "device.h"
 #include "memory.h"
+#include "pal2/core/base.h"
+#include "pal2/core/result.h"
 
 /**
  * @typedef PalDeviceAddress
@@ -85,17 +85,17 @@ typedef struct PalBuffer PalBuffer;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_BUFFER_USAGE_VERTEX (1U << 0) /**< Vertex buffer. */
-#define PAL_BUFFER_USAGE_INDEX (1U << 1) /**< Index buffer. */
-#define PAL_BUFFER_USAGE_UNIFORM (1U << 2) /**< Uniform buffer. */
-#define PAL_BUFFER_USAGE_STORAGE (1U << 3) /**< Storage buffer. */
-#define PAL_BUFFER_USAGE_TRANSFER_SRC (1U << 4) /**< Source of a transfer (copy) operation. */
-#define PAL_BUFFER_USAGE_TRANSFER_DST (1U << 5) /**< Destination of a transfer (copy) operation. */
-#define PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE (1U << 6) /**< Acceleration structure storage. */
+#define PAL_BUFFER_USAGE_VERTEX (1U << 0)                         /**< Vertex buffer. */
+#define PAL_BUFFER_USAGE_INDEX (1U << 1)                          /**< Index buffer. */
+#define PAL_BUFFER_USAGE_UNIFORM (1U << 2)                        /**< Uniform buffer. */
+#define PAL_BUFFER_USAGE_STORAGE (1U << 3)                        /**< Storage buffer. */
+#define PAL_BUFFER_USAGE_TRANSFER_SRC (1U << 4)                   /**< Source of a transfer (copy) operation. */
+#define PAL_BUFFER_USAGE_TRANSFER_DST (1U << 5)                   /**< Destination of a transfer (copy) operation. */
+#define PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE (1U << 6)         /**< Acceleration structure storage. */
 #define PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH (1U << 7) /**< Build scratch memory. */
 #define PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT (1U << 8) /**< Read-only build input. */
-#define PAL_BUFFER_USAGE_DEVICE_ADDRESS (1U << 9) /**< Buffer device address queries. */
-#define PAL_BUFFER_USAGE_INDIRECT (1U << 10) /**< Indirect draw or dispatch arguments. */
+#define PAL_BUFFER_USAGE_DEVICE_ADDRESS (1U << 9)                         /**< Buffer device address queries. */
+#define PAL_BUFFER_USAGE_INDIRECT (1U << 10)                              /**< Indirect draw or dispatch arguments. */
 /** @} */
 
 /**
@@ -103,11 +103,11 @@ typedef struct PalBuffer PalBuffer;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_BUFFER_MEMORY_USAGE_MANUAL 0 /**< PAL should not allocate memory for the buffer. */
-#define PAL_BUFFER_MEMORY_USAGE_AUTO_GPU_ONLY 1 /**< PAL allocates GPU memory for the buffer. */
-#define PAL_BUFFER_MEMORY_USAGE_AUTO_CPU_UPLOAD 2 /**< PAL allocates CPU upload memory for the buffer. */
+#define PAL_BUFFER_MEMORY_USAGE_MANUAL 0            /**< PAL should not allocate memory for the buffer. */
+#define PAL_BUFFER_MEMORY_USAGE_AUTO_GPU_ONLY 1     /**< PAL allocates GPU memory for the buffer. */
+#define PAL_BUFFER_MEMORY_USAGE_AUTO_CPU_UPLOAD 2   /**< PAL allocates CPU upload memory for the buffer. */
 #define PAL_BUFFER_MEMORY_USAGE_AUTO_CPU_READBACK 3 /**< PAL allocates CPU readback memory for the buffer. */
-#define PAL_BUFFER_MEMORY_USAGE_COUNT 4 /**< Number of buffer memory usages. */
+#define PAL_BUFFER_MEMORY_USAGE_COUNT 4             /**< Number of buffer memory usages. */
 /** @} */
 
 /**
@@ -161,15 +161,14 @@ typedef struct PalBufferCreateInfo {
  *
  * The created buffer must be destroyed using @ref palDestroyBuffer().
  *
- * `PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS` must be supported and enabled by the device if
- * `PAL_BUFFER_USAGE_DEVICE_ADDRESS` will be used. Otherwise behavior is undefined.
- *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device if
- * `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE`, `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH`,
- * or `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT` will be used.
- *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` or `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported
- * and enabled by the device if `PAL_BUFFER_USAGE_INDIRECT` will be used.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS` must be supported and enabled by the device if
+ *   `PAL_BUFFER_USAGE_DEVICE_ADDRESS` will be used.
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device if
+ *   `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE`, `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH`, or
+ *   `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT` will be used.
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` or `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported and enabled by the
+ * device if `PAL_BUFFER_USAGE_INDIRECT` will be used.
  *
  * @param[in] device Device that creates the buffer.
  * @param[in] info Pointer to a PalBufferCreateInfo struct that specifies parameters.
@@ -225,8 +224,10 @@ PAL_API void PAL_CALL palGetBufferMemoryRequirements(
 /**
  * @brief Binds an allocated memory to a buffer.
  *
- * The memory size and alignment should match the requirements of the buffer.
  * Get the requirements with @ref palGetBufferMemoryRequirements().
+ *
+ * Valid Usage:
+ * - The memory size and alignment should match the requirements of the buffer.
  *
  * @param[in] buffer Buffer to bind memory to.
  * @param[in] memory Memory to bind.
@@ -253,16 +254,17 @@ PAL_API PalResult PAL_CALL palBindBufferMemory(
 /**
  * @brief Maps buffer to CPU visible address space.
  *
- * The buffer must have a valid memory bound to it before this call.
- *
  * Only `PAL_MEMORY_TYPE_CPU_UPLOAD` and `PAL_MEMORY_TYPE_CPU_READBACK` can be mapped to
  * CPU visible space. Mapping `PAL_MEMORY_TYPE_GPU_ONLY` will fail and return
  * `PAL_RESULT_CODE_INVALID_OPERATION`.
  *
+ * Valid Usage:
+ * - The buffer must have a valid memory bound to it before this call.
+ * - `offset + size` must not be greater than buffer size.
+ *
  * @param[in] buffer Pointer to buffer to map. Memory must be bound.
  * @param[in] offset Starting point within the buffer.
- * @param[in] size Number of bytes to map from the offset. `offset + size` must not be
- * greater than buffer size.
+ * @param[in] size Number of bytes to map from the offset.
  * @param[out] ptr Pointer to a void* to receive the mapped memory.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
@@ -287,8 +289,10 @@ PAL_API PalResult PAL_CALL palMapBuffer(
 /**
  * @brief Unmaps buffer from CPU visible address space.
  *
- * The buffer must be mapped before this call. After this call, the CPU pointer must not
- * be used anymore.
+ * After this call, the CPU pointer must not be used anymore.
+ *
+ * Valid Usage:
+ * - The buffer must be mapped before this call.
  *
  * @param[in] buffer Pointer to buffer to unmap.
  *
@@ -304,7 +308,8 @@ PAL_API void PAL_CALL palUnmapBuffer(PalBuffer* buffer);
 /**
  * @brief Gets the device address of the provided buffer.
  *
- * Buffer must have `PAL_BUFFER_USAGE_DEVICE_ADDRESS` usage flag.
+ * Valid Usage:
+ * - Buffer must have `PAL_BUFFER_USAGE_DEVICE_ADDRESS` usage flag.
  *
  * @param[in] buffer Buffer to get its device address.
  * @return Buffer device address on success or `0` on failure.

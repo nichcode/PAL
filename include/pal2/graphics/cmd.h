@@ -1,6 +1,6 @@
 /**
  * @file cmd.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,11 +25,11 @@
 #ifndef PAL_GRAPHICS_CMD_H
 #define PAL_GRAPHICS_CMD_H
 
+#include "cmdbuffer.h"
+#include "device.h"
+#include "image.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
-#include "cmdbuffer.h"
-#include "image.h"
 
 #include "buffer.h"
 #include "pipeline.h"
@@ -73,10 +73,10 @@ typedef uint32_t PalStoreOp;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_LOAD_OP_LOAD 0 /**< Preserve the existing contents of the attachment. */
-#define PAL_LOAD_OP_CLEAR 1 /**< Clear the attachment to the clear value. */
+#define PAL_LOAD_OP_LOAD 0      /**< Preserve the existing contents of the attachment. */
+#define PAL_LOAD_OP_CLEAR 1     /**< Clear the attachment to the clear value. */
 #define PAL_LOAD_OP_DONT_CARE 2 /**< The existing contents of the attachment are undefined. */
-#define PAL_LOAD_OP_COUNT 3 /**< Number of load operations. */
+#define PAL_LOAD_OP_COUNT 3     /**< Number of load operations. */
 /** @} */
 
 /**
@@ -84,9 +84,9 @@ typedef uint32_t PalStoreOp;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_STORE_OP_STORE 0 /**< Store the rendered contents of the attachment. */
+#define PAL_STORE_OP_STORE 0     /**< Store the rendered contents of the attachment. */
 #define PAL_STORE_OP_DONT_CARE 1 /**< The rendered contents of the attachment may be discarded. */
-#define PAL_STORE_OP_COUNT 2 /**< Number of store operations. */
+#define PAL_STORE_OP_COUNT 2     /**< Number of store operations. */
 /** @} */
 
 /**
@@ -286,36 +286,23 @@ typedef struct PalWorkGroupInfo {
  * @brief Begins recording commands to the provided command buffer.
  *
  * This function must be called before any other `palCmd**` function is used on
- * `cmdBuffer`. The command buffer must be in the initial or reset state and
- * not currently recording or pending execution.
+ * `cmdBuffer`.
  *
  * When beginning a primary command buffer, `info` is ignored and should be
  * `nullptr`.
  *
- * When beginning a secondary command buffer:
- * - Secondary command buffers cannot begin or end rendering passes
- *   (`palCmdBeginRendering` / `palCmdEndRendering`).
- * - If the secondary command buffer will be executed inside an active
- *   rendering pass on a primary command buffer, `info` must be valid and its
- *   attachment formats, sample count, view count, and flags must match the
+ * Valid Usage:
+ * - `cmdBuffer` must be in the initial or reset state and not currently recording or pending execution.
+ * - Secondary command buffers cannot begin or end rendering passes (`palCmdBeginRendering` / `palCmdEndRendering`).
+ * - If `cmdBuffer` is a secondary command buffer and will be executed inside an active rendering pass on a primary
+ *   command buffer, `info` must be valid and its attachment formats, sample count, view count, and flags must match the
  *   active rendering pass.
- * - If the secondary command buffer will be executed outside a rendering
- *   pass (for compute workloads), `info` must be `nullptr`.
- * - Only the following commands may be recorded into a secondary command
- *   buffer; all other `palCmd**` commands must be recorded on a primary
- *   command buffer:
- *   - `palCmdBindPipeline`
- *   - `palCmdBindDescriptorSets`
- *   - `palCmdPushConstants`
- *   - `palCmdBindVertexBuffers`
- *   - `palCmdBindIndexBuffer`
- *   - `palCmdSetPrimitiveTopology`
- *   - `palCmdDraw`
- *   - `palCmdDrawIndexed`
- *   - `palCmdDrawIndirect`
- *   - `palCmdDrawIndexedIndirect`
- *   - `palCmdDispatch`
- *   - `palCmdDispatchIndirect`
+ * - If `cmdBuffer` is a secondary command buffer and will be executed outside a rendering pass (for compute workloads),
+ *   `info` must be `nullptr`.
+ * - Only `palCmdBindPipeline`, `palCmdBindDescriptorSets`, `palCmdPushConstants`, `palCmdBindVertexBuffers`,
+ *   `palCmdBindIndexBuffer`, `palCmdSetPrimitiveTopology`, `palCmdDraw`, `palCmdDrawIndexed`, `palCmdDrawIndirect`,
+ *   `palCmdDrawIndexedIndirect`, `palCmdDispatch`, and `palCmdDispatchIndirect` may be recorded into a secondary
+ * command buffer; all other `palCmd**` commands must be recorded on a primary command buffer.
  *
  * @param[in] cmdBuffer Command buffer to begin recording.
  * @param[in] info Rendering layout information for secondary command buffers
@@ -344,12 +331,15 @@ PAL_API PalResult PAL_CALL palCmdBegin(
 /**
  * @brief Ends recording commands to the provided command buffer.
  *
- * @param[in] cmdBuffer Command buffer to begin recording.
+ * Valid Usage:
+ * - `cmdBuffer` must be in the recording state.
+ *
+ * @param[in] cmdBuffer Command buffer to end recording.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -364,22 +354,18 @@ PAL_API PalResult PAL_CALL palCmdEnd(PalCommandBuffer* cmdBuffer);
 /**
  * @brief Executes a secondary command buffer within a primary command buffer.
  *
- * `primaryCmdBuffer` must be created with `PAL_COMMAND_BUFFER_TYPE_PRIMARY` and
- * be in the recording state. `secondaryCmdBuffer` must be created with
- * `PAL_COMMAND_BUFFER_TYPE_SECONDARY` and be in the executable state (ended
- * via @ref palCmdEnd).
+ * `secondaryCmdBuffer` inherits viewport, scissor, and dynamic pipeline state
+ * from `primaryCmdBuffer`. After this call, bound pipeline, vertex/index buffer,
+ * and descriptor set bindings on `primaryCmdBuffer` are undefined and must be
+ * rebound before recording further draws or dispatches.
  *
- * Execution rules:
- * - If `secondaryCmdBuffer` was begun with a valid `PalRenderingLayoutInfo`,
- *   `primaryCmdBuffer` must have an active rendering pass (`palCmdBeginRendering`)
- *   whose attachment formats, sample count, view count, and flags match.
- * - If `secondaryCmdBuffer` was begun with `nullptr`, `primaryCmdBuffer` must
- *   not be inside an active rendering pass.
- * - `secondaryCmdBuffer` inherits viewport, scissor, and dynamic pipeline state
- *   from `primaryCmdBuffer`.
- * - After this call, bound pipeline, vertex/index buffer, and descriptor set
- *   bindings on `primaryCmdBuffer` are undefined and must be rebound before
- *   recording further draws or dispatches.
+ * Valid Usage:
+ * - `primaryCmdBuffer` must be created with `PAL_COMMAND_BUFFER_TYPE_PRIMARY` and be in the recording state.
+ * - `secondaryCmdBuffer` must be created with `PAL_COMMAND_BUFFER_TYPE_SECONDARY` and be in the executable state (ended
+ * via @ref palCmdEnd).
+ * - If `secondaryCmdBuffer` was begun with a valid `PalRenderingLayoutInfo`, `primaryCmdBuffer` must have an active
+ *   rendering pass (`palCmdBeginRendering`) whose attachment formats, sample count, view count, and flags match.
+ * - If `secondaryCmdBuffer` was begun with `nullptr`, `primaryCmdBuffer` must not be inside an active rendering pass.
  *
  * @param[in] primaryCmdBuffer Primary command buffer. Must be in recording state.
  * @param[in] secondaryCmdBuffer Secondary command buffer.
@@ -400,8 +386,9 @@ PAL_API void PAL_CALL palCmdExecuteCommandBuffer(
 /**
  * @brief Sets the fragment shading rate used for draw calls.
  *
- * `PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] state Pointer to a PalFragmentShadingRateState struct that specifies parameters.
@@ -418,8 +405,9 @@ PAL_API void PAL_CALL palCmdSetFragmentShadingRate(
 /**
  * @brief Dispatches mesh shader workgroups.
  *
- * `PAL_ADAPTER_FEATURE_MESH_SHADER` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_MESH_SHADER` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] groupCountX Number of mesh shader groups to dispatch on the x axis.
@@ -427,8 +415,6 @@ PAL_API void PAL_CALL palCmdSetFragmentShadingRate(
  * @param[in] groupCountZ Number of mesh shader groups to dispatch on the z axis.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -444,17 +430,17 @@ PAL_API void PAL_CALL palCmdDrawMeshTasks(
 /**
  * @brief Dispatches mesh shader workgroups using parameters from a buffer.
  *
- * `PAL_ADAPTER_FEATURE_MESH_SHADER` and `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH` must be supported
- * and enabled by the device. Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_MESH_SHADER` and `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH` must be supported and enabled by the
+ *   device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDispatchIndirectData structs.
  * @param[in] drawCount Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -469,8 +455,11 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirect(
 /**
  * @brief Dispatches mesh shader workgroups using parameters from buffers.
  *
- * `PAL_ADAPTER_FEATURE_MESH_SHADER` and `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH_COUNT` must be
- * supported and enabled by the device. Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_MESH_SHADER` and `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH_COUNT` must be supported and enabled
+ *   by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` and `countBuffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDispatchIndirectData structs.
@@ -478,9 +467,6 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirect(
  * @param[in] maxDrawCount Maximum Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -496,8 +482,8 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirectCount(
 /**
  * @brief Builds or update an acceleration structure.
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] info Pointer to a PalAccelerationStructureBuildInfo struct that specifies parameters.
@@ -675,6 +661,9 @@ PAL_API void PAL_CALL palCmdSetScissors(
 /**
  * @brief Binds vertex buffer(s) used in draw commands.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] firstSlot Index of the first vertex buffer binding slot.
  * @param[in] count Number of vertex buffers to bind.
@@ -682,8 +671,6 @@ PAL_API void PAL_CALL palCmdSetScissors(
  * @param[in] offsets Pointer to an array of offsets in bytes into each vertex buffer.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -698,14 +685,15 @@ PAL_API void PAL_CALL palCmdBindVertexBuffers(
 /**
  * @brief Binds index buffer used in draw commands.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Index buffer to bind.
  * @param[in] offset Offset in bytes into the index buffer.
  * @param[in] type Type of indices stored in the index buffer. (eg. `PAL_INDEX_TYPE_UINT32`).
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -719,6 +707,9 @@ PAL_API void PAL_CALL palCmdBindIndexBuffer(
 /**
  * @brief Issues a non-indexed draw command.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] vertexCount Number of vertices to draw.
  * @param[in] instanceCount Number of instances to draw.
@@ -726,8 +717,6 @@ PAL_API void PAL_CALL palCmdBindIndexBuffer(
  * @param[in] firstInstance Index of the first instance to draw.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -744,8 +733,10 @@ PAL_API void PAL_CALL palCmdDraw(
 /**
  * @brief Issues a non-indexed draw command using buffers.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndirectData structs.
@@ -753,9 +744,6 @@ PAL_API void PAL_CALL palCmdDraw(
  * @param[in] count Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -770,8 +758,11 @@ PAL_API void PAL_CALL palCmdDrawIndirect(
 /**
  * @brief Issues a non-indexed draw command using buffers.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` and `countBuffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndirectData structs.
@@ -779,9 +770,6 @@ PAL_API void PAL_CALL palCmdDrawIndirect(
  * @param[in] maxDrawCount Maximum Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -797,6 +785,9 @@ PAL_API void PAL_CALL palCmdDrawIndirectCount(
 /**
  * @brief Issues an indexed draw command.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] indexCount Number of indices to draw.
  * @param[in] instanceCount Number of instances to draw.
@@ -805,8 +796,6 @@ PAL_API void PAL_CALL palCmdDrawIndirectCount(
  * @param[in] firstInstance Index of the first instance to draw.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -824,17 +813,16 @@ PAL_API void PAL_CALL palCmdDrawIndexed(
 /**
  * @brief Issues an indexed draw command using buffers.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndexedIndirectData structs.
  * @param[in] count Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -849,8 +837,11 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirect(
 /**
  * @brief Issues an indexed draw command using buffers.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` and `countBuffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndexedIndirectData structs.
@@ -858,9 +849,6 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirect(
  * @param[in] maxDrawCount Maximum Number of draws to perform.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -875,9 +863,6 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirectCount(
 
 /**
  * @brief Transitions an acceleration structure from one usage state to another.
- *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
  *
  * This function defines a dependency between `PalBarrierInfo::oldState` and
  * `PalBarrierInfo::newState`. It ensures that all operations performed under the old
@@ -900,6 +885,9 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirectCount(
  *
  * `PalBarrierInfo::newState` being `PAL_USAGE_STATE_ACCELERATION_STRUCTURE_READ` and
  * `PalBarrierInfo::dstStages` being `PAL_PIPELINE_STAGE_ACCELERATION_STRUCTURE_BUILD`.
+ *
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] as Acceleration structure to set barrier on.
@@ -967,9 +955,6 @@ PAL_API void PAL_CALL palCmdImageBarrier(
  * @brief Transitions an image from one usage state to another across queues,
  * optionally transferring ownership.
  *
- * The adapter used to create the command buffer's device must support
- * `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or later.
- *
  * The source command buffer releases ownership of the image after `srcUsageState` and optionally
  * `srcPipelineStages` operations are completed. The destination command buffer acquires the
  * image and transitions it to `PAL_USAGE_STATE_UNDEFINED` and `PAL_PIPELINE_STAGE_NONE` as the
@@ -979,6 +964,10 @@ PAL_API void PAL_CALL palCmdImageBarrier(
  * Both command buffers must not be able to share resource ownership otherwise, this function
  * sets a normal barrier on the source command buffer ignoring the destination buffer. Call
  * @ref palCanQueueShareOwnership() to check if both command buffer queues can share resources.
+ *
+ * Valid Usage:
+ * - The adapter used to create the command buffer's device must support `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or
+ *   later.
  *
  * @param[in] srcCmdBuffer Source command buffer being recorded.
  * @param[in] dstCmdBuffer Destination command buffer being recorded.
@@ -1049,9 +1038,6 @@ PAL_API void PAL_CALL palCmdBufferBarrier(
  * @brief Transitions a buffer from one usage state to another across queues,
  * optionally transferring ownership.
  *
- * The adapter used to create the command buffer's device must support
- * `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or later.
- *
  * The source command buffer releases ownership of the buffer after `srcUsageState` and optionally
  * `srcPipelineStages` operations are completed. The destination command buffer acquires the
  * buffer and transitions it to `PAL_USAGE_STATE_UNDEFINED` and `PAL_PIPELINE_STAGE_NONE` as the
@@ -1061,6 +1047,10 @@ PAL_API void PAL_CALL palCmdBufferBarrier(
  * Both command buffers must not be able to share resource ownership otherwise, this function
  * sets a normal barrier on the source command buffer ignoring the destination buffer. Call
  * @ref palCanQueueShareOwnership() to check if both command buffer queues can share resources.
+ *
+ * Valid Usage:
+ * - The adapter used to create the command buffer's device must support `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or
+ *   later.
  *
  * @param[in] srcCmdBuffer Source command buffer being recorded.
  * @param[in] dstCmdBuffer Destination command buffer being recorded.
@@ -1087,14 +1077,15 @@ PAL_API void PAL_CALL palCmdBufferOwnershipTransfer(
 /**
  * @brief Dispatches compute shader workgroups.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] groupCountX Number of compute shader groups to dispatch on the x axis.
  * @param[in] groupCountY Number of compute shader groups to dispatch on the y axis.
  * @param[in] groupCountZ Number of compute shader groups to dispatch on the z axis.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1110,8 +1101,9 @@ PAL_API void PAL_CALL palCmdDispatch(
 /**
  * @brief Dispatches compute shader workgroups with base offset.
  *
- * `PAL_ADAPTER_FEATURE_DISPATCH_BASE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DISPATCH_BASE` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] baseGroupX Base group offset on the x axis.
@@ -1122,8 +1114,6 @@ PAL_API void PAL_CALL palCmdDispatch(
  * @param[in] groupCountZ Number of compute shader groups to dispatch on the z axis.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1142,16 +1132,16 @@ PAL_API void PAL_CALL palCmdDispatchBase(
 /**
  * @brief Dispatches compute shader workgroups using parameters from a buffer.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
+ * - A pipeline must be bound before this call.
+ * - `buffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing the PalDispatchIndirectData struct.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1165,8 +1155,9 @@ PAL_API void PAL_CALL palCmdDispatchIndirect(
 /**
  * @brief Dispatches rays.
  *
- * `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - A pipeline must be bound before this call.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] sbt The shader binding table to use.
@@ -1176,8 +1167,6 @@ PAL_API void PAL_CALL palCmdDispatchIndirect(
  * @param[in] depth Number of rays to trace on the z axis.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1193,8 +1182,13 @@ PAL_API void PAL_CALL palCmdTraceRays(
 /**
  * @brief Dispatches rays using parameters from a buffer.
  *
- * `PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
+ * - The argument buffer memory must not be `PAL_MEMORY_TYPE_CPU_UPLOAD`. The implementation internally copies the data
+ *   into a GPU buffer for execution.
+ * - A pipeline must be bound before this call.
+ * - `buffer` must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] raygenIndex Index of the raygen shader to execute.
@@ -1202,11 +1196,6 @@ PAL_API void PAL_CALL palCmdTraceRays(
  * @param[in] buffer Buffer containing the PalDispatchIndirectData struct.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note The argument buffer memory must not be `PAL_MEMORY_TYPE_CPU_UPLOAD`. The implementation
- * internally copies the data into a GPU buffer for execution.
- * @note A pipeline must be bound before this call.
- * @note The buffer must be created with `PAL_BUFFER_USAGE_INDIRECT` usage.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1220,13 +1209,15 @@ PAL_API void PAL_CALL palCmdTraceRaysIndirect(
 /**
  * @brief Binds a descriptor set to the provided command buffer.
  *
+ * Valid Usage:
+ * - `set` must be compatible with the pipeline layout of the bound pipeline.
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] setIndex Index of the descriptor set to bind.
- * @param[in] set Descriptor set to bind. Must be compatible with the pipeline layout of the bound pipeline.
+ * @param[in] set Descriptor set to bind.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1239,14 +1230,15 @@ PAL_API void PAL_CALL palCmdBindDescriptorSet(
 /**
  * @brief Updates push constant data for the provided command buffer.
  *
+ * Valid Usage:
+ * - A pipeline must be bound before this call.
+ *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] offset Offset in bytes into the push constant range.
  * @param[in] size Size of `value` in bytes.
  * @param[in] value Pointer to the push constant range data to write.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- *
- * @note A pipeline must be bound before this call.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1260,8 +1252,9 @@ PAL_API void PAL_CALL palCmdPushConstants(
 /**
  * @brief Sets the cull mode for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] cullMode Cull mode to set.
@@ -1278,8 +1271,9 @@ PAL_API void PAL_CALL palCmdSetCullMode(
 /**
  * @brief Sets the front face for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] frontFace Front face to set.
@@ -1296,8 +1290,9 @@ PAL_API void PAL_CALL palCmdSetFrontFace(
 /**
  * @brief Sets the primitive topology for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] topology Topology to set.
@@ -1314,8 +1309,9 @@ PAL_API void PAL_CALL palCmdSetPrimitiveTopology(
 /**
  * @brief Sets depth test enable for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] enable True to enable.
@@ -1332,8 +1328,9 @@ PAL_API void PAL_CALL palCmdSetDepthTestEnable(
 /**
  * @brief Sets depth write enable for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE` must be supported and enabled by the device.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] enable True to enable.
@@ -1350,8 +1347,9 @@ PAL_API void PAL_CALL palCmdSetDepthWriteEnable(
 /**
  * @brief Sets depth stencil operation for the provided command buffer.
  *
- * `PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP` must be supported and enabled by the device.
- *  Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP` must be supported and enabled by the device. Otherwise behavior is
+ *   undefined.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] faceMask Bitmask specifying faces to apply the stencil to.

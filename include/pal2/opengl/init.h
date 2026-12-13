@@ -1,6 +1,6 @@
 /**
  * @file init.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,9 +25,9 @@
 #ifndef PAL_OPENGL_INIT_H
 #define PAL_OPENGL_INIT_H
 
-#include "pal2/core/result.h"
-#include "pal2/core/memory.h"
 #include "pal2/core/library.h"
+#include "pal2/core/memory.h"
+#include "pal2/core/result.h"
 
 /**
  * @typedef PalGLExtensions
@@ -101,17 +101,17 @@ typedef uint32_t PalGLAPI;
  * @ingroup pal_opengl
  * @{
  */
-#define PAL_GL_EXTENSION_CREATE_CONTEXT (1ULL << 0) /**< Modern context creation. */
-#define PAL_GL_EXTENSION_CONTEXT_PROFILE (1ULL << 1) /**< Context profile. */
+#define PAL_GL_EXTENSION_CREATE_CONTEXT (1ULL << 0)      /**< Modern context creation. */
+#define PAL_GL_EXTENSION_CONTEXT_PROFILE (1ULL << 1)     /**< Context profile. */
 #define PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2 (1ULL << 2) /**< ES2 profile context. */
-#define PAL_GL_EXTENSION_ROBUSTNESS (1ULL << 3) /**< Context reset behavior. */
-#define PAL_GL_EXTENSION_NO_ERROR (1ULL << 4) /**< No-error context. */
-#define PAL_GL_EXTENSION_PIXEL_FORMAT (1ULL << 5) /**< Modern framebuffer configurations. */
-#define PAL_GL_EXTENSION_MULTISAMPLE (1ULL << 6) /**< Multisample context. */
-#define PAL_GL_EXTENSION_SWAP_CONTROL (1ULL << 7) /**< Swap control options. */
-#define PAL_GL_EXTENSION_FLUSH_CONTROL (1ULL << 8) /**< Flush control options. */
-#define PAL_GL_EXTENSION_COLORSPACE_SRGB (1ULL << 9) /**< sRGB colorspace. */
-#define PAL_GL_EXTENSION_SWAP_CONTROL_TEAR (1ULL << 10) /**< Negative swap intervals. */
+#define PAL_GL_EXTENSION_ROBUSTNESS (1ULL << 3)          /**< Context reset behavior. */
+#define PAL_GL_EXTENSION_NO_ERROR (1ULL << 4)            /**< No-error context. */
+#define PAL_GL_EXTENSION_PIXEL_FORMAT (1ULL << 5)        /**< Modern framebuffer configurations. */
+#define PAL_GL_EXTENSION_MULTISAMPLE (1ULL << 6)         /**< Multisample context. */
+#define PAL_GL_EXTENSION_SWAP_CONTROL (1ULL << 7)        /**< Swap control options. */
+#define PAL_GL_EXTENSION_FLUSH_CONTROL (1ULL << 8)       /**< Flush control options. */
+#define PAL_GL_EXTENSION_COLORSPACE_SRGB (1ULL << 9)     /**< sRGB colorspace. */
+#define PAL_GL_EXTENSION_SWAP_CONTROL_TEAR (1ULL << 10)  /**< Negative swap intervals. */
 /** @} */
 
 /**
@@ -119,9 +119,9 @@ typedef uint32_t PalGLAPI;
  * @ingroup pal_opengl
  * @{
  */
-#define PAL_GL_BACKEND_EGL 0 /**< EGL backend. */
-#define PAL_GL_BACKEND_GLX 1 /**< GLX backend (X11). */
-#define PAL_GL_BACKEND_WGL 2 /**< WGL backend (Windows). */
+#define PAL_GL_BACKEND_EGL 0   /**< EGL backend. */
+#define PAL_GL_BACKEND_GLX 1   /**< GLX backend (X11). */
+#define PAL_GL_BACKEND_WGL 2   /**< WGL backend (Windows). */
 #define PAL_GL_BACKEND_COUNT 3 /**< Number of OpenGL backends. */
 /** @} */
 
@@ -130,9 +130,9 @@ typedef uint32_t PalGLAPI;
  * @ingroup pal_opengl
  * @{
  */
-#define PAL_GL_API_OPENGL 0 /**< Desktop OpenGL. */
+#define PAL_GL_API_OPENGL 0    /**< Desktop OpenGL. */
 #define PAL_GL_API_OPENGL_ES 1 /**< OpenGL ES. */
-#define PAL_GL_API_COUNT 2 /**< Number of OpenGL APIs. */
+#define PAL_GL_API_COUNT 2     /**< Number of OpenGL APIs. */
 /** @} */
 
 /**
@@ -145,14 +145,14 @@ typedef uint32_t PalGLAPI;
  * @ingroup pal_opengl
  */
 typedef struct PalGLInfo {
-    PalGLExtensions extensions; /**< Bitmask of supported OpenGL extensions. */
-    uint32_t major; /**< Major version. */
-    uint32_t minor; /**< Minor version. */
-    PalGLBackend backend; /**< OpenGL backend of the driver. */
-    PalGLAPI api; /**< OpenGL API of the driver. */
-    char vendor[PAL_GL_VENDOR_NAME_SIZE]; /**< Vendor name (NULL-terminated). */
+    PalGLExtensions extensions;                        /**< Bitmask of supported OpenGL extensions. */
+    uint32_t major;                                    /**< Major version. */
+    uint32_t minor;                                    /**< Minor version. */
+    PalGLBackend backend;                              /**< OpenGL backend of the driver. */
+    PalGLAPI api;                                      /**< OpenGL API of the driver. */
+    char vendor[PAL_GL_VENDOR_NAME_SIZE];              /**< Vendor name (NULL-terminated). */
     char graphicsCard[PAL_GL_GRAPHICS_CARD_NAME_SIZE]; /**< Graphics card name (NULL-terminated). */
-    char version[PAL_GL_VERSION_NAME_SIZE]; /**< Version name (NULL-terminated). */
+    char version[PAL_GL_VERSION_NAME_SIZE];            /**< Version name (NULL-terminated). */
 } PalGLInfo;
 
 /**
@@ -161,16 +161,18 @@ typedef struct PalGLInfo {
  * The OpenGL system must be shut down using @ref palShutdownGL().
  *
  * This function initializes the OpenGL system with the specified API and instance.
- * `api` must be supported by the specified instance. Use @ref palGetSupportedGLAPIs() to
- * check the supported APIs of the instance.
+ * Use @ref palGetSupportedGLAPIs() to check the supported APIs of the instance.
  *
- * The specified instance must remain valid until
- * @ref palShutdownGL() is called. The OpenGL system does not take ownership of the instance.
+ * The OpenGL system does not take ownership of the instance.
  * On Linux, `instance` is the native display associated with the connection. On Windows,
  * `instance` is the process HINSTANCE.
  *
- * `allocator` is not copied. The allocator and any state referenced by it must remain valid
- * until the OpenGL system has been shut down.
+ * `allocator` is not copied.
+ *
+ * Valid Usage:
+ * - `api` must be supported by the specified instance.
+ * - The specified instance must remain valid until @ref palShutdownGL() is called.
+ * - The allocator and any state referenced by it must remain valid until the OpenGL system has been shut down.
  *
  * @param[in] api OpenGL API to use.
  * @param[in] instance Instance to use.
@@ -198,12 +200,14 @@ PAL_API PalResult PAL_CALL palInitGL(
 /**
  * @brief Shuts down the OpenGL system.
  *
- * This function shuts down the OpenGL system. All created contexts must be
- * destroyed before this call. If the OpenGL system has not been initialized, the
+ * This function shuts down the OpenGL system. If the OpenGL system has not been initialized, the
  * function returns silently.
  *
  * The instance passed to @ref palInitGL() is not freed or destroyed;
  * the caller is responsible for destroying it.
+ *
+ * Valid Usage:
+ * - All created contexts must be destroyed before this call.
  *
  * @thread-safety Must be called from the main thread.
  *
@@ -217,10 +221,12 @@ PAL_API void PAL_CALL palShutdownGL(void);
 /**
  * @brief Gets information about the OpenGL driver.
  *
- * This function returns information about the OpenGL driver. The OpenGL
- * system must be initialized before this call. The returned pointer is
+ * This function returns information about the OpenGL driver. The returned pointer is
  * owned by the OpenGL system and must not be freed. The pointer is valid
  * until the OpenGL system has shut down.
+ *
+ * Valid Usage:
+ * - The OpenGL system must be initialized before this call.
  *
  * @return Pointer to the driver information on success or `nullptr` on failure.
  *
@@ -238,7 +244,8 @@ PAL_API const PalGLInfo* PAL_CALL palGetGLInfo(void);
  * function. The returned function pointer must not be freed; it is owned by
  * the OpenGL system.
  *
- * The OpenGL system must be initialized before this call.
+ * Valid Usage:
+ * - The OpenGL system must be initialized before this call.
  *
  * @param[in] name UTF-8 encoded function name (NULL-terminated).
  * @return Pointer to the function on success or `nullptr` on failure.
@@ -260,8 +267,8 @@ PAL_API PalLibrarySymbol PAL_CALL palGetGLProcAddress(const char* name);
  * each OpenGL API, indexed by the corresponding constant (for example `PAL_GL_API_OPENGL`),
  * and has at most @ref PAL_GL_API_COUNT elements.
  *
- * This function must be called before @ref palInitGL() and is intended to determine
- * which OpenGL APIs are supported by `instance`.
+ * Valid Usage:
+ * - This function must be called before @ref palInitGL().
  *
  * @param[in] instance Instance to query for supported OpenGL APIs.
  * @return Pointer to the OpenGL APIs array on success or `nullptr` on failure.

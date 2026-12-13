@@ -1,6 +1,6 @@
 /**
  * @file swapchain.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,11 +25,11 @@
 #ifndef PAL_GRAPHICS_SWAPCHAIN_H
 #define PAL_GRAPHICS_SWAPCHAIN_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
-#include "surface.h"
 #include "queue.h"
+#include "surface.h"
 
 #include "image.h"
 #include "sync.h"
@@ -87,14 +87,15 @@ typedef struct PalSwapchainCreateInfo {
  * The created swapchain must be destroyed using @ref palDestroySwapchain().
  *
  * This function creates a swapchain using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents.
  *
- * @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when
- * creating the device or this function results in undefined behavior.
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
+ * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device.
+ * - `queue` must be a graphics queue.
  *
  * @param[in] device Device that creates the swapchain.
- * @param[in] queue Queue to create swapchain with. This must be a graphics queue.
+ * @param[in] queue Queue to create swapchain with.
  * @param[in] surface Surface to create swapchain with.
  * @param[in] info Swapchain creation parameters.
  * @param[out] swapchain Output handle to receive the created swapchain.
@@ -102,7 +103,7 @@ typedef struct PalSwapchainCreateInfo {
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `device` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
@@ -136,8 +137,11 @@ PAL_API void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain);
 /**
  * @brief Gets a swapchain image by index.
  *
+ * Valid Usage:
+ * - `index` must be less than the swapchain image count.
+ *
  * @param[in] swapchain Swapchain to get image from.
- * @param[in] index Index of the swapchain image. Must be less than the swapchain image count.
+ * @param[in] index Index of the swapchain image.
  * @return A pointer to the image on success otherwise `nullptr` on failure.
  *
  * @thread-safety Thread safe.
@@ -161,7 +165,7 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `swapchain` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_TIMEOUT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
@@ -186,7 +190,7 @@ PAL_API PalResult PAL_CALL palGetNextSwapchainImage(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety Must be called from the main thread.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
@@ -201,9 +205,10 @@ PAL_API PalResult PAL_CALL palPresentSwapchain(
 /**
  * @brief Resizes the specified swapchain.
  *
- * The swapchain images must not be in use when this function is called. Image views and other
- * resources that reference the old swapchain images must be destroyed before this call and
- * recreated afterward.
+ * Valid Usage:
+ * - The swapchain images must not be in use when this function is called.
+ * - Image views and other resources that reference the old swapchain images must be destroyed before this call and
+ *   recreated afterward.
  *
  * @param[in] swapchain Swapchain to resize.
  * @param[in] newWidth New swapchain width.

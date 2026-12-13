@@ -323,11 +323,12 @@ typedef struct PalImageViewCreateInfo {
  * The created image must be destroyed using @ref palDestroyImage().
  *
  * This function creates an image using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents. Check limits with @ref palGetAdapterCapabilities().
  *
- * `info->width`, `info->height` and `info->sampleCount` must not be greater than the limits
- * of the adapter used to create the device. Check limits with @ref palGetAdapterCapabilities().
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
+ * - `info->width`, `info->height` and `info->sampleCount` must not be greater than the limits of the adapter used to
+ * create the device.
  *
  * @param[in] device Device that creates the image.
  * @param[in] info Image creation parameters.
@@ -399,8 +400,10 @@ PAL_API void PAL_CALL palGetImageMemoryRequirements(
 /**
  * @brief Binds an allocated memory to an image.
  *
- * The memory size and alignment should match the requirements of the image.
  * Get the requirements with @ref palGetImageMemoryRequirements().
+ *
+ * Valid Usage:
+ * - The memory size and alignment should match the requirements of the image.
  *
  * @param[in] image Image to bind memory to.
  * @param[in] memory Memory to bind.
@@ -492,16 +495,14 @@ PAL_API void PAL_CALL palWriteImageStaging(
  * The created image view must be destroyed using @ref palDestroyImageView().
  *
  * This function creates an image view using the specified creation parameters.
- * `info` must remain valid for the duration of this function. PAL does not
- * copy its contents.
+ * PAL does not copy its contents.
  *
- * `info->type` must be compatible by the type of the base image. For example, A 2D base
- * image must be have an image view of either `PAL_IMAGE_VIEW_TYPE_2D` or
- * `PAL_IMAGE_VIEW_TYPE_2D_ARRAY`.
- *
- * @ref PAL_ADAPTER_FEATURE_IMAGE_VIEW_CUBE_ARRAY must be supported and enabled by the device
- * used to create the image view if `PAL_IMAGE_VIEW_TYPE_CUBE_ARRAY` will be used.
- * Otherwise behavior is undefined.
+ * Valid Usage:
+ * - `info` must remain valid for the duration of this function.
+ * - `info->type` must be compatible by the type of the base image. For example, A 2D base image must be have an image
+ * view of either `PAL_IMAGE_VIEW_TYPE_2D` or `PAL_IMAGE_VIEW_TYPE_2D_ARRAY`.
+ * - @ref PAL_ADAPTER_FEATURE_IMAGE_VIEW_CUBE_ARRAY must be supported and enabled by the device used to create the image
+ * view if `PAL_IMAGE_VIEW_TYPE_CUBE_ARRAY` will be used.
  *
  * @param[in] device Device that creates the image view.
  * @param[in] image Image to create the image view with.

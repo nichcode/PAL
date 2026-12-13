@@ -1,7 +1,7 @@
 
 /**
  * @file condvar.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -26,10 +26,10 @@
 #ifndef PAL_THREAD_CONDVAR_H
 #define PAL_THREAD_CONDVAR_H
 
-#include "pal2/core/base.h"
-#include "pal2/core/result.h"
-#include "pal2/core/memory.h"
 #include "mutex.h"
+#include "pal2/core/base.h"
+#include "pal2/core/memory.h"
+#include "pal2/core/result.h"
 
 /**
  * @struct PalCondVar
@@ -45,8 +45,10 @@ typedef struct PalCondVar PalCondVar;
  *
  * The created condition variable must be destroyed using @ref palDestroyCondVar().
  *
- * `allocator` is not copied. The allocator and any state referenced by it must
- * remain valid until the condition variable is destroyed.
+ * `allocator` is not copied.
+ *
+ * Valid Usage:
+ * - The allocator and any state referenced by it must remain valid until the condition variable is destroyed.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[out] condVar Output handle to receive the created condition variable.
@@ -74,6 +76,9 @@ PAL_API PalResult PAL_CALL palCreateCondVar(
  * undefined behavior, since those threads may be blocked with no way to
  * signal them.
  *
+ * Valid Usage:
+ * - No threads must be waiting on `condVar` when this function is called.
+ *
  * @param[in] condVar Condition variable to destroy.
  *
  * @thread-safety `condVar` must be externally synchronized.
@@ -88,8 +93,7 @@ PAL_API void PAL_CALL palDestroyCondVar(PalCondVar* condVar);
 /**
  * @brief Unlocks the mutex and waits on the condition variable.
  *
- * The mutex must be locked by the calling thread before this call. It is
- * unlocked while waiting and locked again before the function returns.
+ * The mutex is unlocked while waiting and locked again before the function returns.
  * Spurious wakeups may occur, so always wait inside a loop that checks the
  * condition. This function waits until the condition variable is signaled.
  *
@@ -97,6 +101,9 @@ PAL_API void PAL_CALL palDestroyCondVar(PalCondVar* condVar);
  * @code
  * while (!ready) { palWaitCondVar(condition, mutex); }
  * @endcode
+ *
+ * Valid Usage:
+ * - The mutex must be locked by the calling thread before this call.
  *
  * @param[in] condVar Condition variable to wait on.
  * @param[in] mutex Locked mutex to unlock while waiting.
@@ -119,8 +126,7 @@ PAL_API PalResult PAL_CALL palWaitCondVar(
 /**
  * @brief Unlocks the mutex and waits on the condition variable for the specified duration.
  *
- * The mutex must be locked by the calling thread before this call. It is
- * unlocked while waiting and locked again before the function returns.
+ * The mutex is unlocked while waiting and locked again before the function returns.
  * Spurious wakeups may occur, so always wait inside a loop that checks the
  * condition. This function waits for at most `milliseconds` and fails with
  * @ref PAL_RESULT_CODE_TIMEOUT if the condition variable was not signaled in
@@ -134,6 +140,9 @@ PAL_API PalResult PAL_CALL palWaitCondVar(
  *     }
  * }
  * @endcode
+ *
+ * Valid Usage:
+ * - The mutex must be locked by the calling thread before this call.
  *
  * @param[in] condVar Condition variable to wait on.
  * @param[in] mutex Locked mutex to unlock while waiting.

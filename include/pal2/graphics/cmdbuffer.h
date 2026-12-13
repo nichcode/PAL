@@ -1,6 +1,6 @@
 /**
  * @file cmdbuffer.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -25,11 +25,11 @@
 #ifndef PAL_GRAPHICS_CMDBUFFER_H
 #define PAL_GRAPHICS_CMDBUFFER_H
 
+#include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
-#include "device.h"
-#include "sync.h"
 #include "queue.h"
+#include "sync.h"
 
 /**
  * @typedef PalCommandBufferType
@@ -68,9 +68,9 @@ typedef struct PalCommandBuffer PalCommandBuffer;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_COMMAND_BUFFER_TYPE_PRIMARY 0 /**< Primary command buffer, submitted to a queue. */
+#define PAL_COMMAND_BUFFER_TYPE_PRIMARY 0   /**< Primary command buffer, submitted to a queue. */
 #define PAL_COMMAND_BUFFER_TYPE_SECONDARY 1 /**< Secondary command buffer, executed from a primary command buffer. */
-#define PAL_COMMAND_BUFFER_TYPE_COUNT 2 /**< Number of command buffer types. */
+#define PAL_COMMAND_BUFFER_TYPE_COUNT 2     /**< Number of command buffer types. */
 /** @} */
 
 /**
@@ -123,8 +123,8 @@ PAL_API PalResult PAL_CALL palCreateCommandPool(
 /**
  * @brief Destroys a command pool.
  *
- * All command buffers allocated from the pool must be freed before this call,
- * otherwise undefined behavior.
+ * Valid Usage:
+ * - All command buffers allocated from the pool must be freed before this call, otherwise undefined behavior.
  *
  * @param[in] pool Command pool to destroy.
  *
@@ -186,7 +186,7 @@ PAL_API void PAL_CALL palFreeCommandBuffer(PalCommandBuffer* cmdBuffer);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `cmdBuffer` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
@@ -199,7 +199,8 @@ PAL_API PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer);
 /**
  * @brief Submits a command buffer to the provided queue for execution.
  *
- * The command buffer must not be in a recording state.
+ * Valid Usage:
+ * - The command buffer must not be in a recording state.
  *
  * @param[in] queue Queue to execute the command buffer.
  * @param[in] info Pointer to a PalCommandBufferSubmitInfo struct that specifies parameters.
@@ -207,7 +208,7 @@ PAL_API PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer);
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `queue` must be externally synchronized.
- * 
+ *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE

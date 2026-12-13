@@ -1,7 +1,7 @@
 
 /**
  * @file mutex.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -27,8 +27,8 @@
 #define PAL_THREAD_MUTEX_H
 
 #include "pal2/core/base.h"
-#include "pal2/core/result.h"
 #include "pal2/core/memory.h"
+#include "pal2/core/result.h"
 
 /**
  * @struct PalMutex
@@ -44,8 +44,10 @@ typedef struct PalMutex PalMutex;
  *
  * The created mutex must be destroyed using @ref palDestroyMutex().
  *
- * `allocator` is not copied. The allocator and any state referenced by it must
- * remain valid until the mutex is destroyed.
+ * `allocator` is not copied.
+ *
+ * Valid Usage:
+ * - The allocator and any state referenced by it must remain valid until the mutex is destroyed.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[out] mutex Output handle to receive the created mutex.
@@ -69,7 +71,8 @@ PAL_API PalResult PAL_CALL palCreateMutex(
 /**
  * @brief Destroys a mutex.
  *
- * A locked mutex must be unlocked before it is destroyed.
+ * Valid Usage:
+ * - A locked mutex must be unlocked before it is destroyed.
  *
  * @param[in] mutex Mutex to destroy.
  *
@@ -101,7 +104,8 @@ PAL_API void PAL_CALL palLockMutex(PalMutex* mutex);
 /**
  * @brief Unlocks a mutex.
  *
- * This function must be called by the thread that locked the mutex.
+ * Valid Usage:
+ * - This function must be called by the thread that locked the mutex.
  *
  * @param[in] mutex Mutex to unlock.
  *

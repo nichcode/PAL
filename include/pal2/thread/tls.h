@@ -87,6 +87,9 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
  * undefined behavior. Do not rely on `palDestroyTLS()` to run destructors
  * across platforms.
  *
+ * Valid Usage:
+ * - No other threads must still be reading or writing `tls` when this function is called.
+ *
  * @param[in] tls TLS to destroy.
  *
  * @thread-safety `tls` must be externally synchronized.

@@ -1,6 +1,6 @@
 /**
  * @file library.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -34,7 +34,7 @@
  * @since Added in version 2.2
  * @ingroup pal_core
  */
-typedef void (PAL_CALL *PalLibrarySymbol)(void);
+typedef void(PAL_CALL* PalLibrarySymbol)(void);
 
 /**
  * @typedef PalLibrary
@@ -49,8 +49,7 @@ typedef struct PalLibrary PalLibrary;
  * @brief Loads a shared library.
  *
  * This function loads the specified shared library module dynamically into address
- * space using the platform's search rules. `path` must have the library extension
- * appended to it and can be absolute or relative.
+ * space using the platform's search rules.
  *
  * The specified module will load other modules if there is a dependency between them.
  * The library does not resolve its symbols after being loaded; a symbol is
@@ -58,6 +57,9 @@ typedef struct PalLibrary PalLibrary;
  *
  * Calling the function with `path` set to `nullptr` is implementation-defined
  * behavior. The returned library must be freed with @ref palFreeLibrary().
+ *
+ * Valid Usage:
+ * - `path` must have the library extension appended to it and can be absolute or relative.
  *
  * @param[in] path Path to the library (absolute or relative, including the file extension).
  * @return The loaded library on success or `nullptr` if the library failed to load.
@@ -76,11 +78,13 @@ PAL_API PalLibrary* PAL_CALL palLoadLibrary(const char* path);
 /**
  * @brief Retrieves a symbol from a library.
  *
- * This function retrieves a symbol from the specified library. `library` must be
- * loaded into address space before this call.
+ * This function retrieves a symbol from the specified library.
  *
  * Exported symbols are returned as @ref PalLibrarySymbol; a cast is required to use
  * the symbol as its declared type.
+ *
+ * Valid Usage:
+ * - `library` must be loaded into address space before this call.
  *
  * @param[in] library Library to retrieve the symbol from.
  * @param[in] name Null-terminated UTF-8 encoded name of the symbol.
@@ -101,11 +105,13 @@ PAL_API PalLibrarySymbol PAL_CALL palGetSymbol(
 /**
  * @brief Retrieves a global from a library.
  *
- * This function retrieves a global from the specified library. `library` must be
- * loaded into address space before this call.
+ * This function retrieves a global from the specified library.
  *
  * Exported globals are returned as `void*`; a cast is required to use
  * the global as its declared type.
+ *
+ * Valid Usage:
+ * - `library` must be loaded into address space before this call.
  *
  * @param[in] library Library to retrieve the global from.
  * @param[in] name Null-terminated UTF-8 encoded name of the global.

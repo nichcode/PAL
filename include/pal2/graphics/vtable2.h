@@ -122,14 +122,6 @@ typedef void(PAL_CALL* CmdBufferOwnershipTransferFn)(
  * - The backend must validate anything that depends on native driver state,
  *   object state, hardware capabilities, or cross-parameter rules.
  *
- * Required implementations:
- * - PAL_GRAPHICS_BACKEND_VTABLE_VERSION_1 required functions.
- * - canQueueShareOwnership
- * - canQueueUseUsageState
- * - canQueueUsePipelineStages
- * - cmdImageOwnershipTransfer
- * - cmdBufferOwnershipTransfer
- *
  * @since Added in version 2.1
  * @ingroup pal_graphics
  */

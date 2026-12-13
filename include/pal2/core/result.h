@@ -1,6 +1,6 @@
 /**
  * @file result.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -74,17 +74,17 @@ typedef uint16_t PalResultSource;
  * @ingroup pal_core
  * @{
  */
-#define PAL_RESULT_CODE_NONE 0 /**< Non-error result code. */
-#define PAL_RESULT_CODE_INVALID_ARGUMENT 1 /**< Invalid argument was passed. */
-#define PAL_RESULT_CODE_OUT_OF_MEMORY 2 /**< Memory allocation failed. */
-#define PAL_RESULT_CODE_PLATFORM_FAILURE 3 /**< Platform-specific error not known to PAL. */
-#define PAL_RESULT_CODE_TIMEOUT 4 /**< Timeout occurred. */
-#define PAL_RESULT_CODE_INVALID_HANDLE 5 /**< Invalid handle was passed. */
+#define PAL_RESULT_CODE_NONE 0                  /**< Non-error result code. */
+#define PAL_RESULT_CODE_INVALID_ARGUMENT 1      /**< Invalid argument was passed. */
+#define PAL_RESULT_CODE_OUT_OF_MEMORY 2         /**< Memory allocation failed. */
+#define PAL_RESULT_CODE_PLATFORM_FAILURE 3      /**< Platform-specific error not known to PAL. */
+#define PAL_RESULT_CODE_TIMEOUT 4               /**< Timeout occurred. */
+#define PAL_RESULT_CODE_INVALID_HANDLE 5        /**< Invalid handle was passed. */
 #define PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED 6 /**< Unsupported feature was used. */
-#define PAL_RESULT_CODE_INVALID_OPERATION 7 /**< Invalid operation was performed. */
-#define PAL_RESULT_CODE_DEVICE_LOST 8 /**< Device was lost. */
-#define PAL_RESULT_CODE_OUT_OF_DATE 9 /**< Handle is out of date. */
-#define PAL_RESULT_CODE_COUNT 10 /**< Number of result codes. */
+#define PAL_RESULT_CODE_INVALID_OPERATION 7     /**< Invalid operation was performed. */
+#define PAL_RESULT_CODE_DEVICE_LOST 8           /**< Device was lost. */
+#define PAL_RESULT_CODE_OUT_OF_DATE 9           /**< Handle is out of date. */
+#define PAL_RESULT_CODE_COUNT 10                /**< Number of result codes. */
 /** @} */
 
 /**
@@ -92,14 +92,14 @@ typedef uint16_t PalResultSource;
  * @ingroup pal_core
  * @{
  */
-#define PAL_RESULT_SOURCE_NONE 0 /**< No result source. */
-#define PAL_RESULT_SOURCE_WIN32 1 /**< Win32 `GetLastError()` code. */
-#define PAL_RESULT_SOURCE_POSIX 2 /**< POSIX `errno` code. */
-#define PAL_RESULT_SOURCE_EGL 3 /**< EGL `eglGetError()` code. */
+#define PAL_RESULT_SOURCE_NONE 0   /**< No result source. */
+#define PAL_RESULT_SOURCE_WIN32 1  /**< Win32 `GetLastError()` code. */
+#define PAL_RESULT_SOURCE_POSIX 2  /**< POSIX `errno` code. */
+#define PAL_RESULT_SOURCE_EGL 3    /**< EGL `eglGetError()` code. */
 #define PAL_RESULT_SOURCE_VULKAN 4 /**< Vulkan `VkResult` code. */
-#define PAL_RESULT_SOURCE_D3D12 5 /**< Direct3D 12 `HRESULT` code. */
-#define PAL_RESULT_SOURCE_METAL 6 /**< Metal `NSError` code. */
-#define PAL_RESULT_SOURCE_COUNT 7 /**< Number of result sources. */
+#define PAL_RESULT_SOURCE_D3D12 5  /**< Direct3D 12 `HRESULT` code. */
+#define PAL_RESULT_SOURCE_METAL 6  /**< Metal `NSError` code. */
+#define PAL_RESULT_SOURCE_COUNT 7  /**< Number of result sources. */
 /** @} */
 
 /**
@@ -207,8 +207,7 @@ static inline PalResult PAL_CALL palMakeResult(
     PalResultSource source,
     uint32_t nativeCode)
 {
-    return ((uint64_t)nativeCode << 32) | ((uint64_t)source << 16) |
-           (uint64_t)code;
+    return ((uint64_t)nativeCode << 32) | ((uint64_t)source << 16) | (uint64_t)code;
 }
 
 #endif // PAL_CORE_RESULT_H
