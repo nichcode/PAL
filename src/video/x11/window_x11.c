@@ -539,7 +539,6 @@ PalResult x11CreateWindow(
     data->isAttached = PAL_FALSE; // PAL_TRUE for attached windows
     data->dpi = dpi;              // the current window monitor
     data->window = TO_PAL_HANDLE(PalWindow, _window);
-    g_X11.saveContext(g_X11.display, _window, g_X11.dataID, (XPointer)data);
 
     // create an input context
     data->ic = g_X11.createIC(
@@ -566,9 +565,8 @@ PalResult x11CreateWindow(
 void x11DestroyWindow(PalWindow* window)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
-    WindowData* data = nullptr;
-    if (g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data) != 0 || !data || !data->used ||
-        data->window != window || data->isAttached) {
+    WindowData* data = x11FindWindowData(window);
+    if (!data || data->isAttached) {
         return;
     }
 
@@ -677,9 +675,8 @@ PalResult x11AttachWindow(
     Window xWin = FROM_PAL_HANDLE(Window, windowHandle);
     PalWindow* _window = TO_PAL_HANDLE(PalWindow, xWin);
 
-    WindowData* existing = nullptr;
-    if (g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&existing) == 0 && existing && existing->used &&
-        existing->window == _window) {
+    WindowData* existing = x11FindWindowData(_window);
+    if (existing && existing->used && existing->window == _window) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -738,7 +735,6 @@ PalResult x11AttachWindow(
         xWin,
         nullptr);
 
-    g_X11.saveContext(g_X11.display, xWin, g_X11.dataID, (XPointer)data);
     g_X11.flush(g_X11.display);
 
     *window = _window;
@@ -750,9 +746,8 @@ PalResult x11DetachWindow(
     void** windowHandle)
 {
     Window xWin = FROM_PAL_HANDLE(Window, window);
-    WindowData* data = nullptr;
-    if (g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data) != 0 || !data || !data->used ||
-        data->window != window) {
+    WindowData* data = x11FindWindowData(window);
+    if (!data || !data->isAttached) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -982,8 +977,9 @@ PalWindow* x11GetFocusWindow(void)
         return nullptr;
     }
 
-    WindowData* data = nullptr;
-    if (g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data) != 0 || !data || !data->used) {
+    PalWindow* window = TO_PAL_HANDLE(PalWindow, xWin);
+    WindowData* data = x11FindWindowData(window);
+    if (!data || data->isAttached) {
         return nullptr;
     }
 

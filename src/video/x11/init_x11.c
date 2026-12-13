@@ -183,14 +183,6 @@ static void loadProcs(PalBool loadAll)
         g_X11.libx11,
         "XSync");
 
-    g_X11.saveContext = (XSaveContextFn)palGetSymbol(
-        g_X11.libx11,
-        "XSaveContext");
-
-    g_X11.findContext = (XFindContextFn)palGetSymbol(
-        g_X11.libx11,
-        "XFindContext");
-
     g_X11.uniqueContext = (XrmUniqueQuarkFn)palGetSymbol(
         g_X11.libx11,
         "XrmUniqueQuark");
@@ -251,6 +243,10 @@ static void loadProcs(PalBool loadAll)
     g_X11.freePixmap = (XFreePixmapFn)palGetSymbol(
         g_X11.libx11,
         "XFreePixmap");
+
+    g_X11.createBitmapFromData = (XCreateBitmapFromDataFn)palGetSymbol(
+        g_X11.libx11,
+        "XCreateBitmapFromData");
 
     g_X11.setWMHints = (XSetWMHintsFn)palGetSymbol(
         g_X11.libx11,
@@ -469,6 +465,7 @@ static void checkFeatures(void)
     features |= PAL_VIDEO_FEATURE_WINDOW_GET_INPUT_FOCUS;
     features |= PAL_VIDEO_FEATURE_CURSOR_SET_POS;
     features |= PAL_VIDEO_FEATURE_CURSOR_GET_POS;
+    features |= PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY;
     features |= PAL_VIDEO_FEATURE_WINDOW_SET_TITLE;
     features |= PAL_VIDEO_FEATURE_WINDOW_GET_TITLE;
     features |= PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY;
@@ -910,6 +907,27 @@ PalResult x11InitVideo(
         goto cleanup;
     }
 
+    // create hidden cursor
+    char blankData[1] = {0};
+    XColor dummyColor = {0};
+    Pixmap blankPixmap = g_X11.createBitmapFromData(g_X11.display, g_X11.root, blankData, 1, 1);
+
+    g_X11.hiddenCursor = g_X11.createPixmapCursor(
+        g_X11.display,
+        blankPixmap,
+        blankPixmap,
+        &dummyColor,
+        &dummyColor,
+        0,
+        0);
+        
+    g_X11.freePixmap(g_X11.display, blankPixmap);
+    if (g_X11.hiddenCursor == None) {
+        result = PAL_RESULT_CODE_PLATFORM_FAILURE;
+        goto cleanup;
+    }
+
+    g_X11.cursorVisible = PAL_TRUE;
     return PAL_RESULT_SUCCESS;
 
 cleanup:
@@ -921,6 +939,11 @@ void x11ShutdownVideo(void)
 {
     if (g_X11.im) {
         g_X11.closeIM(g_X11.im);
+    }
+
+    if (g_X11.hiddenCursor != None) {
+        g_X11.freeCursor(g_X11.display, g_X11.hiddenCursor);
+        g_X11.hiddenCursor = None;
     }
 
     if (g_X11.ownsDisplay && g_X11.display) {
@@ -973,8 +996,7 @@ void x11UpdateVideo(void)
 
         Window xWin = event.xany.window;
         PalWindow* window = TO_PAL_HANDLE(PalWindow, xWin);
-        WindowData* data = nullptr;
-        g_X11.findContext(g_X11.display, xWin, g_X11.dataID, (XPointer*)&data);
+        WindowData* data = x11FindWindowData(window);
 
         if (event.type == g_X11.rrEventBase + RRScreenChangeNotify) {
             event.type = RANDR_SCREEN_CHANGE_EVENT; // for switch flow

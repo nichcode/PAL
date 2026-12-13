@@ -22,8 +22,8 @@
 
 #if PAL_HAS_X11_BACKEND
 
-#include "x11_helper.h"
 #include "pal2/video/cursor.h"
+#include "x11_helper.h"
 
 #include <X11/Xcursor/Xcursor.h>
 #include <X11/cursorfont.h>
@@ -116,7 +116,28 @@ void x11DestroyCursor(PalCursor* cursor)
 
 void x11ShowCursor(PalBool show)
 {
-    (void)show;
+    if (g_X11.cursorVisible == show) {
+        return;
+    }
+    g_X11.cursorVisible = show;
+
+    for (uint32_t i = 0; i < g_X11.maxWindowData; i++) {
+        WindowData* data = &g_X11.windowData[i];
+        if (!data->used) {
+            continue;
+        }
+
+        Window xWin = FROM_PAL_HANDLE(Window, data->window);
+        if (show && data->cursor != None) {
+            g_X11.defineCursor(g_X11.display, xWin, data->cursor);
+        } else if (show && data->cursor == None) {
+            g_X11.undefineCursor(g_X11.display, xWin);
+        } else if (!show) {
+            g_X11.defineCursor(g_X11.display, xWin, g_X11.hiddenCursor);
+        }
+    }
+
+    g_X11.flush(g_X11.display);
 }
 
 void x11ClipCursor(
@@ -126,16 +147,7 @@ void x11ClipCursor(
     Window xWin = FROM_PAL_HANDLE(Window, window);
 
     if (clip) {
-        g_X11.grabPointer(
-            g_X11.display,
-            xWin,
-            True,
-            0,
-            GrabModeAsync,
-            GrabModeAsync,
-            xWin,
-            None,
-            CurrentTime);
+        g_X11.grabPointer(g_X11.display, xWin, True, 0, GrabModeAsync, GrabModeAsync, xWin, None, CurrentTime);
 
     } else {
         g_X11.ungrabPointer(g_X11.display, CurrentTime);
@@ -181,11 +193,21 @@ void x11SetWindowCursor(
     Window xWin = FROM_PAL_HANDLE(Window, window);
     Cursor xCursor = FROM_PAL_HANDLE(Cursor, cursor);
 
-    if (xCursor) {
-        g_X11.defineCursor(g_X11.display, xWin, xCursor);
+    WindowData* data = x11FindWindowData(window);
+    if (!data) {
+        return;
+    }
 
+    if (xCursor) {
+        data->cursor = xCursor;
+        if (g_X11.cursorVisible) {
+            g_X11.defineCursor(g_X11.display, xWin, xCursor);
+        }
     } else {
-        g_X11.undefineCursor(g_X11.display, xWin);
+        data->cursor = None;
+        if (g_X11.cursorVisible) {
+            g_X11.undefineCursor(g_X11.display, xWin);
+        }
     }
 
     g_X11.flush(g_X11.display);

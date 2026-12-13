@@ -198,12 +198,6 @@ typedef int (*XSyncFn)(
     Display*,
     Bool);
 
-typedef int (*XSaveContextFn)(
-    Display*,
-    XID,
-    XContext,
-    _Xconst char*);
-
 typedef int (*XFindContextFn)(
     Display*,
     XID,
@@ -274,6 +268,13 @@ typedef Cursor (*XCreateFontCursorFn)(
 typedef int (*XFreePixmapFn)(
     Display*,
     Pixmap);
+
+typedef Pixmap (*XCreateBitmapFromDataFn)(
+    Display*,
+    Drawable,
+    _Xconst char*,
+    unsigned int,
+    unsigned int);
 
 typedef int (*XSetWMHintsFn)(
     Display*,
@@ -467,6 +468,7 @@ typedef struct WindowData {
     PalWindow* window;
     void* ic;
     unsigned long colormap;
+    Cursor cursor;
 } WindowData;
 
 typedef struct MonitorData {
@@ -487,6 +489,7 @@ typedef struct X11 {
     PalBool ownsDisplay;
     PalBool error;
     PalBool skipScreenEvent;
+    PalBool cursorVisible;
     uint32_t bpp;
     int screen;
     int depth;
@@ -496,6 +499,7 @@ typedef struct X11 {
     Display* display;
     Window root;
     XContext dataID;
+    Cursor hiddenCursor;
 
     uint32_t maxWindowData;
     uint32_t maxMonitorData;
@@ -535,8 +539,6 @@ typedef struct X11 {
 
     XSetErrorHandlerFn setErrorHandler;
     XSyncFn sync;
-    XSaveContextFn saveContext;
-    XFindContextFn findContext;
     XrmUniqueQuarkFn uniqueContext;
 
     XRRSetCrtcConfigFn setCrtcConfig;
@@ -557,6 +559,7 @@ typedef struct X11 {
 
     XCreateFontCursorFn createFontCursor;
     XFreePixmapFn freePixmap;
+    XCreateBitmapFromDataFn createBitmapFromData;
     XSetWMHintsFn setWMHints;
     XGrabPointerFn grabPointer;
     XCreatePixmapCursorFn createPixmapCursor;

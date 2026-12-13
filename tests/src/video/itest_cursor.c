@@ -9,6 +9,8 @@
 #include "pal2/video/keyboard.h"
 #include "pal2/video/window.h"
 
+#include <stdio.h>
+
 #define CURSOR_SIZE 24
 #define INTERVAL 1.0
 #define CURSOR_COUNT (PAL_CURSOR_TYPE_COUNT + 1)
@@ -18,10 +20,41 @@ typedef struct Timer {
     uint64_t startTime;
 } Timer;
 
+typedef struct WindowNameBuildInfo {
+    PalVideoFeatures feature;
+    const char* label;
+} WindowNameBuildInfo;
+
 static inline double getTime(Timer* timer)
 {
     uint64_t now = palGetPerformanceCounter();
     return (double)(now - timer->startTime) / (double)timer->frequency;
+}
+
+static void buildWindowTitle(
+    char* buffer,
+    size_t size,
+    PalVideoFeatures features)
+{
+    int pos = snprintf(buffer, size, "Cursor Window (");
+    PalBool hasFeature = PAL_FALSE;
+
+    WindowNameBuildInfo infos[] = {
+        {PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY, "H: Hide"},
+        {PAL_VIDEO_FEATURE_CLIP_CURSOR, "C: Clip"},
+        {PAL_VIDEO_FEATURE_CURSOR_SET_POS, "M: Move"},
+    };
+
+    for (size_t i = 0; i < sizeof(infos) / sizeof(infos[0]); ++i) {
+        if ((features & infos[i].feature) && pos > 0 && (size_t)pos < size) {
+            pos += snprintf(buffer + pos, size - (size_t)pos, "%s%s", hasFeature ? ", " : "", infos[i].label);
+            hasFeature = PAL_TRUE;
+        }
+    }
+
+    if (pos > 0 && (size_t)pos < size) {
+        snprintf(buffer + pos, size - (size_t)pos, "%sESC: Exit)", hasFeature ? ", " : "");
+    }
 }
 
 static PalBool testInvalidInputsBeforeInit(void)
@@ -177,7 +210,11 @@ static PalBool testInteractiveCursor(void)
     windowCreateInfo.height = 480;
     windowCreateInfo.width = 640;
     windowCreateInfo.show = PAL_TRUE;
-    windowCreateInfo.title = "Cursor Window (H: Hide, C: Clip, M: Move, ESC: Exit)";
+
+    uint32_t bufferSize = 64;
+    char buffer[64];
+    buildWindowTitle(buffer, bufferSize, features);
+    windowCreateInfo.title = buffer;
 
     if (!(features & PAL_VIDEO_FEATURE_DECORATED_WINDOW)) {
         windowCreateInfo.style = PAL_WINDOW_STYLE_BORDERLESS;
@@ -253,7 +290,7 @@ cleanup:
         if (!cursorVisible && (features & PAL_VIDEO_FEATURE_CURSOR_SET_VISIBILITY)) {
             palShowCursor(PAL_TRUE);
         }
-        
+
         palSetWindowCursor(window, nullptr);
         palDestroyWindow(window);
     }
