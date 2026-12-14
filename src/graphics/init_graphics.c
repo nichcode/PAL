@@ -34,6 +34,8 @@ typedef struct Graphics {
 
 static Graphics s_Graphics = {0};
 PalBool g_GraphicsInitialized = PAL_FALSE;
+PalBool g_HasDebugBackend = PAL_FALSE;
+extern const GraphicsBackend g_DebugBackend;
 
 /* =========================================================================
  * Helper
@@ -291,6 +293,12 @@ PalResult PAL_CALL palInitGraphics(
         }
     }
 
+    if (debugger && debugger->callback) {
+        if (g_DebugBackend.init(debugger, allocator) == PAL_RESULT_SUCCESS) {
+            g_HasDebugBackend = PAL_TRUE;
+        }
+    }
+
     s_Graphics.allocator = allocator;
     g_GraphicsInitialized = PAL_TRUE;
     return PAL_RESULT_SUCCESS;
@@ -300,6 +308,10 @@ void PAL_CALL palShutdownGraphics(void)
 {
     if (g_GraphicsInitialized == PAL_FALSE) {
         return;
+    }
+
+    if (g_HasDebugBackend) {
+        g_DebugBackend.shutdown();
     }
 
     shutdownCoreBackends();

@@ -23,6 +23,8 @@
 #include "pal2/graphics/adapter.h"
 #include "platform.h"
 
+extern const GraphicsBackend g_DebugBackend;
+
 typedef struct GraphicsHandleBase {
     const GraphicsBackend* backend;
 } GraphicsHandleBase;
@@ -37,6 +39,10 @@ PalResult PAL_CALL palEnumerateAdapters(
 
     if (!count || (adapters && *count == 0)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (g_HasDebugBackend) {
+        return g_DebugBackend.vtbl1->enumerateAdapters(count, adapters);
     }
 
     uint32_t backendCount = 0;
@@ -94,9 +100,6 @@ void PAL_CALL palGetAdapterInfo(
     PalAdapter* adapter,
     PalAdapterInfo* info)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-    ASSERT(info != nullptr, "info parameter is nullptr");
-
     adapter->backend->vtbl1->getAdapterInfo(adapter, info);
 }
 
@@ -104,9 +107,6 @@ void PAL_CALL palGetAdapterCapabilities(
     PalAdapter* adapter,
     PalAdapterCapabilities* caps)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     adapter->backend->vtbl1->getAdapterCapabilities(adapter, caps);
 }
 

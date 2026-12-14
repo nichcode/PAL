@@ -55,7 +55,5 @@ void PAL_CALL palDestroyDevice(PalDevice* device)
 
 uint32_t PAL_CALL palGetDeviceLostReason(PalDevice* device)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-
     return (uint32_t)device->backend->vtbl1->getDeviceLostReason(device);
 }

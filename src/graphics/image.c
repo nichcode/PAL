@@ -78,9 +78,6 @@ void PAL_CALL palGetImageInfo(
     PalImage* image,
     PalImageInfo* info)
 {
-    ASSERT(image != nullptr, "image parameter is nullptr");
-    ASSERT(info != nullptr, "info parameter is nullptr");
-
     image->backend->vtbl1->getImageInfo(image, info);
 }
 
@@ -88,9 +85,6 @@ void PAL_CALL palGetImageMemoryRequirements(
     PalImage* image,
     PalMemoryRequirements* requirements)
 {
-    ASSERT(image != nullptr, "image parameter is nullptr");
-    ASSERT(requirements != nullptr, "requirements parameter is nullptr");
-
     image->backend->vtbl1->getImageMemoryRequirements(image, requirements);
 }
 
@@ -112,10 +106,6 @@ void PAL_CALL palComputeImageStagingRequirements(
     const PalBufferImageCopyInfo* copyInfo,
     PalImageStagingRequirements* requirements)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(copyInfo != nullptr, "copyInfo parameter is nullptr");
-    ASSERT(requirements != nullptr, "requirements parameter is nullptr");
-
     device->backend->vtbl1->computeImageStagingRequirements(device, imageFormat, copyInfo, requirements);
 }
 
@@ -126,11 +116,6 @@ void PAL_CALL palWriteImageStaging(
     const void* srcData,
     void* ptr)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(copyInfo != nullptr, "copyInfo parameter is nullptr");
-    ASSERT(srcData != nullptr, "srcData parameter is nullptr");
-    ASSERT(ptr != nullptr, "ptr parameter is nullptr");
-
     device->backend->vtbl1->writeImageStaging(device, imageFormat, copyInfo, srcData, ptr);
 }
 

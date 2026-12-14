@@ -1991,9 +1991,10 @@ typedef PalResult(PAL_CALL* ResizeSwapchainFn)(
  * function declared here. A function that says it has the same semantics and
  * rules as a public `pal*` function has only the backend requirements:
  *
- * - Non-null required pointers, non-zero required sizes/counts, and enum
- *   bounds (`< *_COUNT`) are validated by PAL before reaching the backend.
- *   Do not re-validate them unless explicitly noted.
+ * - If debugging is turned on, non-null required pointers, non-zero required
+ *   sizes/counts, and enum bounds (`< *_COUNT`) are validated by PAL before
+ *   reaching the backend, except for functions that return a PalResult. Do not
+ *   re-validate them unless explicitly noted.
  * - The backend must validate anything that depends on native driver state,
  *   object state, hardware capabilities, or cross-parameter rules.
  *

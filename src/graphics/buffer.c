@@ -62,9 +62,6 @@ void PAL_CALL palGetBufferMemoryRequirements(
     PalBuffer* buffer,
     PalMemoryRequirements* requirements)
 {
-    ASSERT(buffer != nullptr, "buffer parameter is nullptr");
-    ASSERT(requirements != nullptr, "requirements parameter is nullptr");
-
     buffer->backend->vtbl1->getBufferMemoryRequirements(buffer, requirements);
 }
 

@@ -157,9 +157,6 @@ void PAL_CALL palQueryMultiViewCapabilities(
     PalDevice* device,
     PalMultiViewCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryMultiViewCapabilities(device, caps);
 }
 
@@ -167,9 +164,6 @@ void PAL_CALL palQueryMultiViewportCapabilities(
     PalDevice* device,
     PalMultiViewportCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryMultiViewportCapabilities(device, caps);
 }
 
@@ -177,9 +171,6 @@ void PAL_CALL palQueryRayTracingCapabilities(
     PalDevice* device,
     PalRayTracingCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryRayTracingCapabilities(device, caps);
 }
 
@@ -187,9 +178,6 @@ void PAL_CALL palQueryDepthStencilCapabilities(
     PalDevice* device,
     PalDepthStencilCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryDepthStencilCapabilities(device, caps);
 }
 
@@ -197,8 +185,5 @@ void PAL_CALL palQueryFragmentShadingRateCapabilities(
     PalDevice* device,
     PalFragmentShadingRateCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryFragmentShadingRateCapabilities(device, caps);
 }

@@ -76,8 +76,6 @@ PalResult PAL_CALL palResetFence(PalFence* fence)
 
 PalBool PAL_CALL palIsFenceSignaled(PalFence* fence)
 {
-    ASSERT(fence != nullptr, "fence parameter is nullptr");
-
     return fence->backend->vtbl1->isFenceSignaled(fence);
 }
 

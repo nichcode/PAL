@@ -29,7 +29,6 @@ PalGraphicsDebugger g_Debugger = {0};
 // clang-format off
 static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_NONE] = "No validation error.",
-    [DEBUG_VUID_INIT_EXCEED_MAX_CUSTOM_BACKENDS] = "PAL specification requires backendCount (%u) not to exceed PAL_MAX_CUSTOM_BACKENDS (%u).",
     [DEBUG_VUID_SHUTDOWN_UNFREED_OBJECTS] = "PAL specification requires all devices, surfaces, and child objects to be destroyed before shutdown (%u remaining).",
     [DEBUG_VUID_ENUMERATE_ADAPTERS_NOT_INITIALIZED] = "PAL specification requires the graphics system to be initialized before enumerating adapters.",
     [DEBUG_VUID_GET_HIGHEST_SHADER_TARGET_MULTIPLE_BITS] = "PAL specification requires shaderFormat (0x%x) to have exactly one bit set.",

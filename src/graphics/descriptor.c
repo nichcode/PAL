@@ -164,8 +164,5 @@ void PAL_CALL palQueryDescriptorIndexingCapabilities(
     PalDevice* device,
     PalDescriptorIndexingCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryDescriptorIndexingCapabilities(device, caps);
 }

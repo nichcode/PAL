@@ -65,9 +65,5 @@ void PAL_CALL palGetSurfaceCapabilities(
     PalSurface* surface,
     PalSurfaceCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(surface != nullptr, "surface parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->getSurfaceCapabilities(device, surface, caps);
 }

@@ -72,8 +72,5 @@ void PAL_CALL palQuerySamplerAnisotropyCapabilities(
     PalDevice* device,
     PalSamplerAnisotropyCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->querySamplerAnisotropyCapabilities(device, caps);
 }

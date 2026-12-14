@@ -69,8 +69,5 @@ void PAL_CALL palQueryMeshShaderCapabilities(
     PalDevice* device,
     PalMeshShaderCapabilities* caps)
 {
-    ASSERT(device != nullptr, "device parameter is nullptr");
-    ASSERT(caps != nullptr, "caps parameter is nullptr");
-
     device->backend->vtbl1->queryMeshShaderCapabilities(device, caps);
 }

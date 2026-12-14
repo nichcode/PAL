@@ -39,8 +39,8 @@
  * - For `PalResult`-returning functions, non-null required pointers, non-zero
  *   required sizes/counts, and enum bounds (`< *_COUNT`) are validated by the
  *   caller at runtime before reaching the backend.
- * - For `void` and query/getter hot-path functions, precondition checks use
- *   debug-only `ASSERT`s so Release builds incur zero validation overhead.
+ * - For `void` and query/getter hot-path functions, precondition checks are
+ *   only validated if debugging is turned on.
  * - Cross-handle backend compatibility (such as `srcCmdBuffer` and `dstCmdBuffer`
  *   belonging to the same backend in ownership transfers, and `vtbl2` availability)
  *   is validated by the caller before reaching the backend.
@@ -103,6 +103,7 @@ GRAPHICS_HANDLE(PalSurface)
 GRAPHICS_HANDLE(PalShaderBindingTable)
 
 extern PalBool g_GraphicsInitialized;
+extern PalBool g_HasDebugBackend;
 
 /** Gets all supported internal backends per platform. */
 const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count);

@@ -63,9 +63,6 @@ void PAL_CALL palUpdateShaderBindingTable(
     uint32_t count,
     const PalShaderBindingTableRecordInfo* infos)
 {
-    ASSERT(sbt != nullptr, "sbt parameter is nullptr");
-    ASSERT(infos != nullptr, "infos parameter is nullptr");
-
     if (count == 0) {
         return;
     }

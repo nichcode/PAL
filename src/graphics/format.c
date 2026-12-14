@@ -28,10 +28,6 @@ void PAL_CALL palEnumerateFormats(
     uint32_t* count,
     PalFormatInfo* formats)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-    ASSERT(count != nullptr, "count parameter is nullptr");
-    ASSERT(formats == nullptr || *count > 0, "formats parameter is not nullptr but *count is 0");
-
     adapter->backend->vtbl1->enumerateFormats(adapter, count, formats);
 }
 
@@ -39,8 +35,6 @@ PalBool PAL_CALL palIsFormatSupported(
     PalAdapter* adapter,
     PalFormat format)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-
     if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
         return PAL_FALSE;
     }
@@ -52,8 +46,6 @@ PalImageUsages PAL_CALL palQueryFormatImageUsages(
     PalAdapter* adapter,
     PalFormat format)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-
     if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
         return 0;
     }
@@ -65,8 +57,6 @@ PalSampleCount PAL_CALL palQueryFormatSampleCount(
     PalAdapter* adapter,
     PalFormat format)
 {
-    ASSERT(adapter != nullptr, "adapter parameter is nullptr");
-
     if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
         return PAL_SAMPLE_COUNT_1;
     }
