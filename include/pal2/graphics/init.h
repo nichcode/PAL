@@ -26,10 +26,71 @@
 #define PAL_GRAPHICS_INIT_H
 
 #include "adapter.h"
-#include "debug.h"
 #include "pal2/core/base.h"
 #include "pal2/core/memory.h"
 #include "pal2/core/result.h"
+
+/**
+ * @typedef PalDebugMessageSeverity
+ * @brief Debug message severity.
+ *
+ * Identifies how severe a debug message is.
+ *
+ * All values of this type follow the format `PAL_DEBUG_MESSAGE_SEVERITY_*` for API
+ * consistency and ease of use.
+ *
+ * @since Added in version 2.0
+ * @ingroup pal_graphics
+ */
+typedef uint32_t PalDebugMessageSeverity;
+
+/**
+ * @typedef PalDebugMessageType
+ * @brief Debug message type.
+ *
+ * Identifies the category of a debug message.
+ *
+ * All values of this type follow the format `PAL_DEBUG_MESSAGE_TYPE_*` for API
+ * consistency and ease of use.
+ *
+ * @since Added in version 2.0
+ * @ingroup pal_graphics
+ */
+typedef uint32_t PalDebugMessageType;
+
+/**
+ * @typedef PalDebugCallback
+ * @brief Debug callback function.
+ *
+ * `msg` is only valid for the duration of the callback and must not be modified or freed by the callback;
+ * the memory is owned by PAL.
+ *
+ * The callback may be called concurrently from multiple threads, so the implementation must be thread safe.
+ *
+ * The function signature should look like this:
+ * @code
+ * void PAL_CALL debugCallback(
+ *     void* userData,
+ *     PalDebugMessageSeverity severity,
+ *     PalDebugMessageType type,
+ *     const char* msg);
+ * @endcode
+ *
+ * @param[in] userData User-defined data passed to the callback, or `nullptr`.
+ * @param[in] severity Message severity.
+ * @param[in] type Message type.
+ * @param[in] msg Debug message (NULL-terminated UTF-8 string).
+ *
+ * @since Added in version 2.0
+ * @ingroup pal_graphics
+ *
+ * @sa palInitGraphics
+ */
+typedef void(PAL_CALL* PalDebugCallback)(
+    void* userData,
+    PalDebugMessageSeverity severity,
+    PalDebugMessageType type,
+    const char* msg);
 
 struct PalGraphicsBackendInfo;
 
@@ -62,6 +123,53 @@ typedef void(PAL_CALL* PalGetGraphicsBackendInfoFn)(struct PalGraphicsBackendInf
  * @ingroup pal_graphics
  */
 #define PAL_MAX_CUSTOM_BACKENDS 16
+
+/**
+ * @defgroup debug_msg_severities Debug Message Severities
+ * @ingroup pal_graphics
+ * @{
+ */
+#define PAL_DEBUG_MESSAGE_SEVERITY_INFO 0    /**< Informational message. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_WARNING 1 /**< Warning message. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_ERROR 2   /**< Error message. */
+#define PAL_DEBUG_MESSAGE_SEVERITY_COUNT 3   /**< Number of debug message severities. */
+/** @} */
+
+/**
+ * @defgroup debug_msg_types Debug Message Types
+ * @ingroup pal_graphics
+ * @{
+ */
+#define PAL_DEBUG_MESSAGE_TYPE_GENERAL 0     /**< General message. */
+#define PAL_DEBUG_MESSAGE_TYPE_VALIDATION 1  /**< Validation message. */
+#define PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE 2 /**< Performance message. */
+#define PAL_DEBUG_MESSAGE_TYPE_COUNT 3       /**< Number of debug message types. */
+/** @} */
+
+/**
+ * @struct PalGraphicsDebugger
+ * @brief Graphics debugger.
+ *
+ * Passed to @ref palInitGraphics(). The struct and any state referenced by it are not copied and must
+ * remain valid until @ref palShutdownGraphics() is called.
+ *
+ * Uninitialized fields may result in undefined behavior.
+ *
+ * @since Added in version 2.0
+ * @ingroup pal_graphics
+ */
+typedef struct PalGraphicsDebugger {
+    void* userData;              /**< User-defined data passed to the callback, or `nullptr`. */
+    PalDebugCallback callback;   /**< Debug callback function, or `nullptr` to disable debugging. */
+    PalBool enableGPUValidation; /**< Whether to enable GPU-based validation. */
+    PalBool denyGeneral;         /**< Do not receive general messages. */
+    PalBool denyValidation;      /**< Do not receive validation messages. */
+    PalBool denyPerformance;     /**< Do not receive performance messages. */
+    PalBool denyInfoSeverity;    /**< Do not receive info severity messages. */
+    PalBool denyWarningSeverity; /**< Do not receive warning severity messages. */
+    PalBool denyErrorSeverity;   /**< Do not receive error severity messages. */
+    uint32_t reserved;           /**< Must be set to `0`. */
+} PalGraphicsDebugger;
 
 /**
  * @struct PalGraphicsBackendInfo

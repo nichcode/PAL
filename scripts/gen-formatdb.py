@@ -81,7 +81,6 @@ PalMouseButton: PAL_MOUSE_BUTTON_
 PalWindowState: PAL_WINDOW_STATE_
 PalFBConfigBackend: PAL_FBCONFIG_BACKEND_
 PalNativeHandleType: PAL_NATIVE_HANDLE_TYPE_
-PalVuid: PAL_VUID_
 
 [bitmask]
 PalAccelerationStructureBuildHints: PAL_ACCELERATION_STRUCTURE_BUILD_HINT_
