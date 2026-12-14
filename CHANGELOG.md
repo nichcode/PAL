@@ -34,6 +34,8 @@ PalNativeHandleType with values
 palGetNativeHandleCapabilities()
 palGetNativeHandle()
 
+PalVuid with values
+
 PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE
 PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE
 

@@ -51,5 +51,6 @@
 #include "graphics/vtable1.h"
 #include "graphics/vtable2.h"
 #include "graphics/vtable3.h"
+#include "graphics/vuid.h"
 
 #endif // PAL_GRAPHICS_H
