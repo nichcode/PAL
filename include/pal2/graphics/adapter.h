@@ -553,7 +553,7 @@ PAL_API uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
  * A specific handle type may be check with @ref palIsSupported().
  *
  * Valid Usage:
- * - `adapter` must not be `nullptr`.
+ * - `adapter` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later.
  *
  * @param[in] adapter Adapter to qet its native handle capabilities.
  * @return Adapter native handle capabilities on success or `0` on failure.
@@ -580,6 +580,7 @@ PAL_API uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter);
  *   adapter (see @ref palGetNativeHandleCapabilities).
  * - `handle` must be a valid PAL handle matching the specified `type`.
  * - `nativeHandle` must not be `nullptr`.
+ * - The object's adapter must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later.
  *
  * @param[in] type Type of native handle to extract.
  * @param[in] handle PAL object handle matching `type`.
