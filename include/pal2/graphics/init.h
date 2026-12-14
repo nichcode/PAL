@@ -159,16 +159,16 @@ typedef void(PAL_CALL* PalGetGraphicsBackendInfoFn)(struct PalGraphicsBackendInf
  * @ingroup pal_graphics
  */
 typedef struct PalGraphicsDebugger {
-    void* userData;              /**< User-defined data passed to the callback, or `nullptr`. */
-    PalDebugCallback callback;   /**< Debug callback function, or `nullptr` to disable debugging. */
-    PalBool enableGPUValidation; /**< Whether to enable GPU-based validation. */
-    PalBool denyGeneral;         /**< Do not receive general messages. */
-    PalBool denyValidation;      /**< Do not receive validation messages. */
-    PalBool denyPerformance;     /**< Do not receive performance messages. */
-    PalBool denyInfoSeverity;    /**< Do not receive info severity messages. */
-    PalBool denyWarningSeverity; /**< Do not receive warning severity messages. */
-    PalBool denyErrorSeverity;   /**< Do not receive error severity messages. */
-    uint32_t reserved;           /**< Must be set to `0`. */
+    void* userData;                  /**< User-defined data passed to the callback, or `nullptr`. */
+    PalDebugCallback callback;       /**< Debug callback function, or `nullptr` to disable debugging. */
+    PalBool enableGPUValidation;     /**< Whether to enable GPU-based validation. */
+    PalBool denyGeneral;             /**< Do not receive general messages. */
+    PalBool denyValidation;          /**< Do not receive validation messages. */
+    PalBool denyPerformance;         /**< Do not receive performance messages. */
+    PalBool denyInfoSeverity;        /**< Do not receive info severity messages. */
+    PalBool denyWarningSeverity;     /**< Do not receive warning severity messages. */
+    PalBool denyErrorSeverity;       /**< Do not receive error severity messages. */
+    PalBool disableDriverValidation; /**< Do not enable native backend validation layers. */
 } PalGraphicsDebugger;
 
 /**

@@ -55,6 +55,7 @@
  * - `debugger` and `allocator` may be `nullptr`.
  * - Must validate `debugger` if not `nullptr` and fail cleanly if the native
  *   graphics API is unavailable on the system.
+ * - `debugger->disableDriverValidation` disables backend validation and leaves valdation to PAL only.
  */
 typedef PalResult(PAL_CALL* InitGraphicsFn)(
     const PalGraphicsDebugger* debugger,

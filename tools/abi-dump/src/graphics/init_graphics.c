@@ -14,7 +14,7 @@ PalBool graphicsDebuggerStruct(void)
         { "denyInfoSeverity", {32, 4}, FIELD(PalGraphicsDebugger, denyInfoSeverity) },
         { "denyWarningSeverity", {36, 4}, FIELD(PalGraphicsDebugger, denyWarningSeverity) },
         { "denyErrorSeverity", {40, 4}, FIELD(PalGraphicsDebugger, denyErrorSeverity) },
-        { "reserved", {44, 4}, FIELD(PalGraphicsDebugger, reserved) }
+        { "disableDriverValidation", {44, 4}, FIELD(PalGraphicsDebugger, disableDriverValidation) }
     };
 
     StructInfo info = {0};

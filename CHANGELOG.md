@@ -36,6 +36,7 @@ palGetNativeHandle()
 
 PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE
 PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE
+- Renamed `reserved` to `disableDriverValidation` in `PalGraphicsDebugger`.
 
 - Added `PAL_DEFAULT_QUEUE_EVENT_COUNT`.
 - Improved API documentation.

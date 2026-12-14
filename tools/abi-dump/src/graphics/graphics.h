@@ -96,6 +96,7 @@ PalBool barrierInfoStruct(void);
 
 PalBool graphicsBackendVtable1Struct(void);
 PalBool graphicsBackendVtable2Struct(void);
+PalBool graphicsBackendVtable3Struct(void);
 PalBool graphicsDebuggerStruct(void);
 PalBool graphicsBackendInfoStruct(void);
 
