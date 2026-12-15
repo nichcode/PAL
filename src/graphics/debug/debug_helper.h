@@ -131,6 +131,19 @@ typedef enum DebugVuid {
     DEBUG_VUID_COUNT
 } DebugVuid;
 
+typedef enum PipelineBindPoint {
+    PIPELINE_BIND_POINT_GRAPHICS = 0,
+    PIPELINE_BIND_POINT_COMPUTE,
+    PIPELINE_BIND_POINT_RAY_TRACING
+} PipelineBindPoint;
+
+typedef enum CmdBufferState {
+    CMD_BUFFER_STATE_INITIAL = 0,
+    CMD_BUFFER_STATE_RECORDING,
+    CMD_BUFFER_STATE_EXECUTABLE,
+    CMD_BUFFER_STATE_PENDING
+} CmdBufferState;
+
 typedef struct AdapterDebug {
     const GraphicsBackend* backend;
     PalAdapter* base;
@@ -216,6 +229,7 @@ typedef struct ImageViewDebug {
     PalImageView* base;
     DeviceDebug* device;
     ImageDebug* image;
+    PalFormat format;
 } ImageViewDebug;
 
 typedef struct SamplerDebug {
@@ -224,6 +238,121 @@ typedef struct SamplerDebug {
     PalSampler* base;
     DeviceDebug* device;
 } SamplerDebug;
+
+typedef struct FenceDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalFence* base;
+    DeviceDebug* device;
+    uint32_t inUseCount;
+} FenceDebug;
+
+typedef struct SemaphoreDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalSemaphore* base;
+    DeviceDebug* device;
+    PalBool isTimeline;
+    uint32_t inUseCount;
+} SemaphoreDebug;
+
+typedef struct ShaderDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalShader* base;
+    DeviceDebug* device;
+} ShaderDebug;
+
+typedef struct PipelineLayoutDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalPipelineLayout* base;
+    DeviceDebug* device;
+    DescriptorSetLayoutDebug** setLayouts;
+    uint32_t setLayoutCount;
+    PalPushConstantInfo pushConstantInfo;
+    PalBool usePushConstant;
+} PipelineLayoutDebug;
+
+typedef struct PipelineDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalPipeline* base;
+    DeviceDebug* device;
+    PipelineLayoutDebug* layout;
+    PipelineBindPoint bindPoint;
+    uint32_t shaderGroupCount;
+} PipelineDebug;
+
+typedef struct AccelerationStructureDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalAccelerationStructure* base;
+    DeviceDebug* device;
+    PalAccelerationStructureType type;
+} AccelerationStructureDebug;
+
+typedef struct ShaderBindingTableDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalShaderBindingTable* base;
+    DeviceDebug* device;
+    PipelineDebug* pipeline;
+    uint32_t recordCount;
+} ShaderBindingTableDebug;
+
+typedef struct DescriptorSetLayoutDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalDescriptorSetLayout* base;
+    DeviceDebug* device;
+    PalDescriptorSetLayoutBinding* bindings;
+    uint32_t bindingCount;
+    PalDescriptorIndexingFlags flags;
+} DescriptorSetLayoutDebug;
+
+typedef struct DescriptorPoolDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalDescriptorPool* base;
+    DeviceDebug* device;
+    PalDescriptorIndexingFlags flags;
+} DescriptorPoolDebug;
+
+typedef struct DescriptorSetDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalDescriptorSet* base;
+    DeviceDebug* device;
+    DescriptorPoolDebug* pool;
+    DescriptorSetLayoutDebug* layout;
+} DescriptorSetDebug;
+
+typedef struct CommandPoolDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalCommandPool* base;
+    DeviceDebug* device;
+    QueueDebug* queue;
+    uint32_t unfreedBufferCount;
+} CommandPoolDebug;
+
+typedef struct CommandBufferDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalCommandBuffer* base;
+    DeviceDebug* device;
+    CommandPoolDebug* pool;
+    PalCommandBufferType type;
+    CmdBufferState state;
+    PalBool inRenderPass;
+    PalBool hasRenderPassInheritance;
+    PalRenderingLayoutInfo inheritedLayout;
+    PalFormat* inheritedColorFormats;
+    PalRenderingLayoutInfo activeRenderPassLayout;
+    PalFormat* activeRenderPassColorFormats;
+    PipelineDebug* boundPipeline;
+} CommandBufferDebug;
 
 typedef struct Debug {
     const PalAllocator* allocator;

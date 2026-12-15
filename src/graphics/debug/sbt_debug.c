@@ -28,15 +28,66 @@ PalResult PAL_CALL createShaderBindingTableDebug(
     const PalShaderBindingTableCreateInfo* info,
     PalShaderBindingTable** sbt)
 {
-    (void)device;
-    (void)info;
-    (void)sbt;
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    PipelineDebug* pipelineDebug = (PipelineDebug*)info->rayTracingPipeline;
+
+    if (!(deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING)) {
+        LOG_VALIDATION_ERROR(DEBUG_VUID_CREATE_SBT_FEATURE_REQUIRED, (void*)device);
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (info->recordCount != pipelineDebug->shaderGroupCount) {
+        LOG_VALIDATION_ERROR(
+            DEBUG_VUID_CREATE_SBT_RECORD_COUNT_MISMATCH,
+            info->recordCount,
+            (void*)info->rayTracingPipeline,
+            pipelineDebug->shaderGroupCount);
+
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    ShaderBindingTableDebug* sbtDebug = palAllocate(g_Debug.allocator, sizeof(ShaderBindingTableDebug), 0);
+    if (!sbtDebug) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalShaderBindingTableCreateInfo unwrappedInfo = *info;
+    unwrappedInfo.rayTracingPipeline = pipelineDebug->base;
+
+    PalShaderBindingTable* baseSbt = nullptr;
+    PalResult result = deviceDebug->base->backend->vtbl1->createShaderBindingTable(
+        deviceDebug->base,
+        &unwrappedInfo,
+        &baseSbt);
+
+    if (result != PAL_RESULT_SUCCESS) {
+        palFree(g_Debug.allocator, sbtDebug);
+        return result;
+    }
+
+    sbtDebug->backend = &g_DebugBackend;
+    sbtDebug->adapter = deviceDebug->adapter;
+    sbtDebug->base = baseSbt;
+    sbtDebug->device = deviceDebug;
+    sbtDebug->pipeline = pipelineDebug;
+    sbtDebug->recordCount = info->recordCount;
+
+    deviceDebug->unfreedChildCount++;
+    g_Debug.unfreedObjectCount++;
+    *sbt = (PalShaderBindingTable*)sbtDebug;
     return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyShaderBindingTableDebug(PalShaderBindingTable* sbt)
 {
-    (void)sbt;
+    ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
+    DeviceDebug* deviceDebug = sbtDebug->device;
+
+    deviceDebug->base->backend->vtbl1->destroyShaderBindingTable(sbtDebug->base);
+
+    deviceDebug->unfreedChildCount--;
+    g_Debug.unfreedObjectCount--;
+    palFree(g_Debug.allocator, sbtDebug);
 }
 
 void PAL_CALL updateShaderBindingTableDebug(
@@ -44,7 +95,6 @@ void PAL_CALL updateShaderBindingTableDebug(
     uint32_t count,
     const PalShaderBindingTableRecordInfo* infos)
 {
-    (void)sbt;
-    (void)count;
-    (void)infos;
+    ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
+    sbtDebug->device->base->backend->vtbl1->updateShaderBindingTable(sbtDebug->base, count, infos);
 }
