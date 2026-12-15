@@ -25,12 +25,12 @@
 
 #include "pal2/graphics/init.h"
 #include "shared.h"
+#include "graphics/platform.h"
 
 typedef uint32_t DebugVuid;
 
 #define DEBUG_VUID_NONE 0
 #define DEBUG_VUID_SHUTDOWN_UNFREED_OBJECTS 1
-#define DEBUG_VUID_ENUMERATE_ADAPTERS_NOT_INITIALIZED 2
 #define DEBUG_VUID_GET_HIGHEST_SHADER_TARGET_MULTIPLE_BITS 3
 #define DEBUG_VUID_GET_HIGHEST_SHADER_TARGET_UNSUPPORTED_FORMAT 4
 #define DEBUG_VUID_CREATE_DEVICE_UNSUPPORTED_FEATURES 5
@@ -129,6 +129,12 @@ typedef uint32_t DebugVuid;
 #define DEBUG_VUID_GET_NATIVE_HANDLE_INVALID_OBJECT 98
 #define DEBUG_VUID_COUNT 99
 
+typedef struct Debug {
+    const PalAllocator* allocator;
+    uint32_t unfreedObjectCount;
+    PalGraphicsDebugger debugger;
+} Debug;
+
 ATTR_PRINTF(4, 5)
 void logDebugMessage(
     PalDebugMessageSeverity severity,
@@ -142,7 +148,8 @@ void logValidationMessage(
     DebugVuid vuid,
     ...);
 
-extern PalGraphicsDebugger g_Debugger;
+extern const GraphicsBackend g_DebugBackend;
+extern Debug g_Debug;
 
 #define LOG_DEBUG_MESSAGE(severity, type, ...) logDebugMessage((severity), (type), __func__, __VA_ARGS__)
 #define LOG_VALIDATION_ERROR(...) logValidationMessage(__func__, __VA_ARGS__)

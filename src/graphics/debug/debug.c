@@ -36,7 +36,7 @@ void PAL_CALL shutdownGraphicsDebug(void);
 
 PalResult PAL_CALL enumerateAdaptersDebug(
     uint32_t* count,
-    PalAdapter** outAdapters);
+    PalAdapter** adapters);
 
 void PAL_CALL getAdapterInfoDebug(
     PalAdapter* adapter,

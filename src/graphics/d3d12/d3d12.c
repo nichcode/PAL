@@ -38,7 +38,7 @@ void PAL_CALL shutdownGraphicsD3D12(void);
 
 PalResult PAL_CALL enumerateAdaptersD3D12(
     uint32_t* count,
-    PalAdapter** outAdapters);
+    PalAdapter** adapters);
 
 void PAL_CALL getAdapterInfoD3D12(
     PalAdapter* adapter,

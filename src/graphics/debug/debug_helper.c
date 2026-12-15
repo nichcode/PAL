@@ -24,13 +24,12 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-PalGraphicsDebugger g_Debugger = {0};
+Debug g_Debug = {0};
 
 // clang-format off
 static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_NONE] = "No validation error.",
     [DEBUG_VUID_SHUTDOWN_UNFREED_OBJECTS] = "PAL specification requires all devices, surfaces, and child objects to be destroyed before shutdown (%u remaining).",
-    [DEBUG_VUID_ENUMERATE_ADAPTERS_NOT_INITIALIZED] = "PAL specification requires the graphics system to be initialized before enumerating adapters.",
     [DEBUG_VUID_GET_HIGHEST_SHADER_TARGET_MULTIPLE_BITS] = "PAL specification requires shaderFormat (0x%x) to have exactly one bit set.",
     [DEBUG_VUID_GET_HIGHEST_SHADER_TARGET_UNSUPPORTED_FORMAT] = "PAL specification requires shaderFormat (0x%x) to be supported by adapter (%p).",
     [DEBUG_VUID_CREATE_DEVICE_UNSUPPORTED_FEATURES] = "PAL specification requires all requested device features (0x%llx) to be supported by adapter (%p).",
@@ -146,31 +145,31 @@ static void logDebugMessageArgs(
     const char* fmt,
     va_list args)
 {
-    if (!g_Debugger.callback) {
+    if (!g_Debug.debugger.callback) {
         return;
     }
 
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_INFO && g_Debugger.denyInfoSeverity) {
+    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_INFO && g_Debug.debugger.denyInfoSeverity) {
         return;
     }
 
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_WARNING && g_Debugger.denyWarningSeverity) {
+    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_WARNING && g_Debug.debugger.denyWarningSeverity) {
         return;
     }
 
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_ERROR && g_Debugger.denyErrorSeverity) {
+    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_ERROR && g_Debug.debugger.denyErrorSeverity) {
         return;
     }
 
-    if (type == PAL_DEBUG_MESSAGE_TYPE_GENERAL && g_Debugger.denyGeneral) {
+    if (type == PAL_DEBUG_MESSAGE_TYPE_GENERAL && g_Debug.debugger.denyGeneral) {
         return;
     }
 
-    if (type == PAL_DEBUG_MESSAGE_TYPE_VALIDATION && g_Debugger.denyValidation) {
+    if (type == PAL_DEBUG_MESSAGE_TYPE_VALIDATION && g_Debug.debugger.denyValidation) {
         return;
     }
 
-    if (type == PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE && g_Debugger.denyPerformance) {
+    if (type == PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE && g_Debug.debugger.denyPerformance) {
         return;
     }
 
@@ -184,7 +183,7 @@ static void logDebugMessageArgs(
         formatMsgArgs(fmt ? fmt : "", args, fullMessage + offset, sizeof(fullMessage) - (size_t)offset);
     }
 
-    g_Debugger.callback(g_Debugger.userData, severity, type, fullMessage);
+    g_Debug.debugger.callback(g_Debug.debugger.userData, severity, type, fullMessage);
 }
 
 void logDebugMessage(

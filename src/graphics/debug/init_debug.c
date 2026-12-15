@@ -24,13 +24,6 @@
 #include "pal2/graphics/init.h"
 #include <string.h>
 
-typedef struct DebugState {
-    const PalAllocator* allocator;
-    uint32_t unfreedObjectCount;
-} DebugState;
-
-static DebugState s_DebugState = {0};
-
 /* =========================================================================
  * Helper
  * ========================================================================= */
@@ -38,20 +31,20 @@ static DebugState s_DebugState = {0};
 void debugTrackObjectCreate(void)
 {
 #if defined(_MSC_VER)
-    _InterlockedIncrement((volatile long*)&s_DebugState.unfreedObjectCount);
+    _InterlockedIncrement((volatile long*)&g_Debug.unfreedObjectCount);
 #else
-    __atomic_fetch_add(&s_DebugState.unfreedObjectCount, 1, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&g_Debug.unfreedObjectCount, 1, __ATOMIC_RELAXED);
 #endif
 }
 
 void debugTrackObjectDestroy(void)
 {
-    ASSERT(s_DebugState.unfreedObjectCount > 0, "Destroying more debug objects than created");
+    ASSERT(g_Debug.unfreedObjectCount > 0, "Destroying more debug objects than created");
 
 #if defined(_MSC_VER)
-    _InterlockedDecrement((volatile long*)&s_DebugState.unfreedObjectCount);
+    _InterlockedDecrement((volatile long*)&g_Debug.unfreedObjectCount);
 #else
-    __atomic_fetch_sub(&s_DebugState.unfreedObjectCount, 1, __ATOMIC_RELAXED);
+    __atomic_fetch_sub(&g_Debug.unfreedObjectCount, 1, __ATOMIC_RELAXED);
 #endif
 }
 
@@ -63,21 +56,21 @@ PalResult PAL_CALL initGraphicsDebug(
     const PalGraphicsDebugger* debugger,
     const PalAllocator* allocator)
 {
-    s_DebugState.allocator = allocator;
-    s_DebugState.unfreedObjectCount = 0;
-    g_Debugger = *debugger;
+    g_Debug.allocator = allocator;
+    g_Debug.unfreedObjectCount = 0;
+    g_Debug.debugger = *debugger;
 
     return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL shutdownGraphicsDebug(void)
 {
-    if (s_DebugState.unfreedObjectCount > 0) {
+    if (g_Debug.unfreedObjectCount > 0) {
         LOG_VALIDATION_ERROR(
             DEBUG_VUID_SHUTDOWN_UNFREED_OBJECTS,
-            s_DebugState.unfreedObjectCount);
+            g_Debug.unfreedObjectCount);
     }
 
-    memset(&s_DebugState, 0, sizeof(s_DebugState));
-    memset(&g_Debugger, 0, sizeof(g_Debugger));
+    memset(&g_Debug, 0, sizeof(g_Debug));
+    memset(&g_Debug.debugger, 0, sizeof(g_Debug.debugger));
 }

@@ -38,7 +38,7 @@ void PAL_CALL shutdownGraphicsVk(void);
 
 PalResult PAL_CALL enumerateAdaptersVk(
     uint32_t* count,
-    PalAdapter** outAdapters);
+    PalAdapter** adapters);
 
 void PAL_CALL getAdapterInfoVk(
     PalAdapter* adapter,
