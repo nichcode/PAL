@@ -2,11 +2,11 @@
 
 static PalBool createTestRayTracingPipeline(
     GraphicsTestEnv* env,
-    PalPipelineLayout** outLayout,
+    PalPipelineLayout** layout,
     PalShader** outShaders,
     PalPipeline** pipeline)
 {
-    *outLayout = nullptr;
+    *layout = nullptr;
     *pipeline = nullptr;
     outShaders[0] = nullptr;
     outShaders[1] = nullptr;
@@ -34,33 +34,33 @@ static PalBool createTestRayTracingPipeline(
     }
 
     PalPipelineLayoutCreateInfo layoutInfo = {0};
-    PalResult result = palCreatePipelineLayout(env->device, &layoutInfo, outLayout);
+    PalResult result = palCreatePipelineLayout(env->device, &layoutInfo, layout);
     if (result != PAL_RESULT_SUCCESS) {
         logResultError("Failed to create pipeline layout for SBT test", result);
         return PAL_FALSE;
     }
 
     if (!createTestShaderFromFile(env->device, raygenPath, "main", PAL_SHADER_STAGE_RAYGEN, &outShaders[0])) {
-        palDestroyPipelineLayout(*outLayout);
-        *outLayout = nullptr;
+        palDestroyPipelineLayout(*layout);
+        *layout = nullptr;
         return PAL_FALSE;
     }
 
     if (!createTestShaderFromFile(env->device, missPath, "main", PAL_SHADER_STAGE_MISS, &outShaders[1])) {
         palDestroyShader(outShaders[0]);
-        palDestroyPipelineLayout(*outLayout);
+        palDestroyPipelineLayout(*layout);
         outShaders[0] = nullptr;
-        *outLayout = nullptr;
+        *layout = nullptr;
         return PAL_FALSE;
     }
 
     if (!createTestShaderFromFile(env->device, closestHitPath, "main", PAL_SHADER_STAGE_CLOSEST_HIT, &outShaders[2])) {
         palDestroyShader(outShaders[1]);
         palDestroyShader(outShaders[0]);
-        palDestroyPipelineLayout(*outLayout);
+        palDestroyPipelineLayout(*layout);
         outShaders[1] = nullptr;
         outShaders[0] = nullptr;
-        *outLayout = nullptr;
+        *layout = nullptr;
         return PAL_FALSE;
     }
 
@@ -97,7 +97,7 @@ static PalBool createTestRayTracingPipeline(
     palQueryRayTracingCapabilities(env->device, &rtCaps);
 
     PalRayTracingPipelineCreateInfo rtInfo = {0};
-    rtInfo.pipelineLayout = *outLayout;
+    rtInfo.pipelineLayout = *layout;
     rtInfo.shaderGroups = groups;
     rtInfo.shaders = outShaders;
     rtInfo.shaderGroupCount = 3;
@@ -113,11 +113,11 @@ static PalBool createTestRayTracingPipeline(
         palDestroyShader(outShaders[2]);
         palDestroyShader(outShaders[1]);
         palDestroyShader(outShaders[0]);
-        palDestroyPipelineLayout(*outLayout);
+        palDestroyPipelineLayout(*layout);
         outShaders[2] = nullptr;
         outShaders[1] = nullptr;
         outShaders[0] = nullptr;
-        *outLayout = nullptr;
+        *layout = nullptr;
         return PAL_FALSE;
     }
 

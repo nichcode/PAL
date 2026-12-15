@@ -55,7 +55,7 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetDebug(
 PalResult PAL_CALL createDeviceDebug(
     PalAdapter* adapter,
     PalAdapterFeatures features,
-    PalDevice** outDevice);
+    PalDevice** device);
 
 void PAL_CALL destroyDeviceDebug(PalDevice* device);
 
@@ -66,7 +66,7 @@ PalResult PAL_CALL allocateMemoryDebug(
     PalMemoryType type,
     uint64_t memoryMask,
     uint64_t size,
-    PalMemory** outMemory);
+    PalMemory** memory);
 
 void PAL_CALL freeMemoryDebug(PalMemory* memory);
 
@@ -105,7 +105,7 @@ void PAL_CALL queryDescriptorIndexingCapabilitiesDebug(
 PalResult PAL_CALL createQueueDebug(
     PalDevice* device,
     PalQueueType type,
-    PalQueue** outQueue);
+    PalQueue** queue);
 
 void PAL_CALL destroyQueueDebug(PalQueue* queue);
 
@@ -118,7 +118,7 @@ PalResult PAL_CALL waitQueueDebug(PalQueue* queue);
 void PAL_CALL enumerateFormatsDebug(
     PalAdapter* adapter,
     uint32_t* count,
-    PalFormatInfo* outFormats);
+    PalFormatInfo* formats);
 
 PalBool PAL_CALL isFormatSupportedDebug(
     PalAdapter* adapter,
@@ -135,7 +135,7 @@ PalSampleCount PAL_CALL queryFormatSampleCountDebug(
 PalResult PAL_CALL createImageDebug(
     PalDevice* device,
     const PalImageCreateInfo* info,
-    PalImage** outImage);
+    PalImage** image);
 
 void PAL_CALL destroyImageDebug(PalImage* image);
 
@@ -156,14 +156,14 @@ PalResult PAL_CALL createImageViewDebug(
     PalDevice* device,
     PalImage* image,
     const PalImageViewCreateInfo* info,
-    PalImageView** outImageView);
+    PalImageView** imageView);
 
 void PAL_CALL destroyImageViewDebug(PalImageView* imageView);
 
 PalResult PAL_CALL createSamplerDebug(
     PalDevice* device,
     const PalSamplerCreateInfo* info,
-    PalSampler** outSampler);
+    PalSampler** sampler);
 
 void PAL_CALL destroySamplerDebug(PalSampler* sampler);
 
@@ -172,7 +172,7 @@ PalResult PAL_CALL createSurfaceDebug(
     void* window,
     void* windowInstance,
     PalWindowInstanceType instanceType,
-    PalSurface** outSurface);
+    PalSurface** surface);
 
 void PAL_CALL destroySurfaceDebug(PalSurface* surface);
 
@@ -186,7 +186,7 @@ PalResult PAL_CALL createSwapchainDebug(
     PalQueue* queue,
     PalSurface* surface,
     const PalSwapchainCreateInfo* info,
-    PalSwapchain** outSwapchain);
+    PalSwapchain** swapchain);
 
 void PAL_CALL destroySwapchainDebug(PalSwapchain* swapchain);
 
@@ -212,14 +212,14 @@ PalResult PAL_CALL resizeSwapchainDebug(
 PalResult PAL_CALL createShaderDebug(
     PalDevice* device,
     const PalShaderCreateInfo* info,
-    PalShader** outShader);
+    PalShader** shader);
 
 void PAL_CALL destroyShaderDebug(PalShader* shader);
 
 PalResult PAL_CALL createFenceDebug(
     PalDevice* device,
     PalBool signaled,
-    PalFence** outFence);
+    PalFence** fence);
 
 void PAL_CALL destroyFenceDebug(PalFence* fence);
 
@@ -234,7 +234,7 @@ PalBool PAL_CALL isFenceSignaledDebug(PalFence* fence);
 PalResult PAL_CALL createSemaphoreDebug(
     PalDevice* device,
     PalBool enableTimeline,
-    PalSemaphore** outSemaphore);
+    PalSemaphore** semaphore);
 
 void PAL_CALL destroySemaphoreDebug(PalSemaphore* semaphore);
 
@@ -255,7 +255,7 @@ PalResult PAL_CALL getSemaphoreValueDebug(
 PalResult PAL_CALL createCommandPoolDebug(
     PalDevice* device,
     PalQueue* queue,
-    PalCommandPool** outPool);
+    PalCommandPool** pool);
 
 void PAL_CALL destroyCommandPoolDebug(PalCommandPool* pool);
 
@@ -263,7 +263,7 @@ PalResult PAL_CALL allocateCommandBufferDebug(
     PalDevice* device,
     PalCommandPool* pool,
     PalCommandBufferType type,
-    PalCommandBuffer** outCmdBuffer);
+    PalCommandBuffer** cmdBuffer);
 
 void PAL_CALL freeCommandBufferDebug(PalCommandBuffer* cmdBuffer);
 
@@ -493,7 +493,7 @@ void PAL_CALL cmdSetStencilOpDebug(
 PalResult PAL_CALL createAccelerationStructureDebug(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
-    PalAccelerationStructure** outAs);
+    PalAccelerationStructure** as);
 
 void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as);
 
@@ -529,7 +529,7 @@ void PAL_CALL writeImageStagingDebug(
 PalResult PAL_CALL createBufferDebug(
     PalDevice* device,
     const PalBufferCreateInfo* info,
-    PalBuffer** outBuffer);
+    PalBuffer** buffer);
 
 void PAL_CALL destroyBufferDebug(PalBuffer* buffer);
 
@@ -555,14 +555,14 @@ PalDeviceAddress PAL_CALL getBufferDeviceAddressDebug(PalBuffer* buffer);
 PalResult PAL_CALL createDescriptorSetLayoutDebug(
     PalDevice* device,
     const PalDescriptorSetLayoutCreateInfo* info,
-    PalDescriptorSetLayout** outLayout);
+    PalDescriptorSetLayout** layout);
 
 void PAL_CALL destroyDescriptorSetLayoutDebug(PalDescriptorSetLayout* layout);
 
 PalResult PAL_CALL createDescriptorPoolDebug(
     PalDevice* device,
     const PalDescriptorPoolCreateInfo* info,
-    PalDescriptorPool** outPool);
+    PalDescriptorPool** pool);
 
 void PAL_CALL destroyDescriptorPoolDebug(PalDescriptorPool* pool);
 
@@ -572,7 +572,7 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     PalDevice* device,
     PalDescriptorPool* pool,
     PalDescriptorSetLayout* layout,
-    PalDescriptorSet** outSet);
+    PalDescriptorSet** set);
 
 PalResult PAL_CALL updateDescriptorSetDebug(
     PalDevice* device,
@@ -582,31 +582,31 @@ PalResult PAL_CALL updateDescriptorSetDebug(
 PalResult PAL_CALL createPipelineLayoutDebug(
     PalDevice* device,
     const PalPipelineLayoutCreateInfo* info,
-    PalPipelineLayout** outLayout);
+    PalPipelineLayout** layout);
 
 void PAL_CALL destroyPipelineLayoutDebug(PalPipelineLayout* layout);
 
 PalResult PAL_CALL createGraphicsPipelineDebug(
     PalDevice* device,
     const PalGraphicsPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 PalResult PAL_CALL createComputePipelineDebug(
     PalDevice* device,
     const PalComputePipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 PalResult PAL_CALL createRayTracingPipelineDebug(
     PalDevice* device,
     const PalRayTracingPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 void PAL_CALL destroyPipelineDebug(PalPipeline* pipeline);
 
 PalResult PAL_CALL createShaderBindingTableDebug(
     PalDevice* device,
     const PalShaderBindingTableCreateInfo* info,
-    PalShaderBindingTable** outSbt);
+    PalShaderBindingTable** sbt);
 
 void PAL_CALL destroyShaderBindingTableDebug(PalShaderBindingTable* sbt);
 

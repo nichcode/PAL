@@ -1,0 +1,72 @@
+/**
+ * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
+ *
+ * This software is provided 'as-is', without any express or implied
+ * warranty.  In no event will the authors be held liable for any damages
+ * arising from the use of this software.
+ *
+ * Permission is granted to anyone to use this software for any purpose,
+ * including commercial applications, and to alter it and redistribute it
+ * freely, subject to the following restrictions:
+ *
+ * 1. The origin of this software must not be misrepresented; you must not
+ *    claim that you wrote the original software. If you use this software
+ *    in a product, an acknowledgment in the product documentation would be
+ *    appreciated but is not required.
+ *
+ * 2. Altered source versions must be plainly marked as such, and must not be
+ *    misrepresented as being the original software.
+ *
+ * 3. This notice may not be removed or altered from any source distribution.
+ */
+
+#include "debug_helper.h"
+#include "pal2/graphics/acceleration_structure.h"
+
+PalResult PAL_CALL createAccelerationStructureDebug(
+    PalDevice* device,
+    const PalAccelerationStructureCreateInfo* info,
+    PalAccelerationStructure** as)
+{
+    (void)device;
+    (void)info;
+    (void)as;
+    return PAL_RESULT_SUCCESS;
+}
+
+void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as)
+{
+    (void)as;
+}
+
+void PAL_CALL getAccelerationStructureBuildSizeDebug(
+    PalDevice* device,
+    const PalAccelerationStructureBuildInfo* info,
+    PalAccelerationStructureBuildSize* size)
+{
+    (void)device;
+    (void)info;
+    (void)size;
+}
+
+void PAL_CALL computeInstanceStagingSizeDebug(
+    PalDevice* device,
+    uint32_t instanceCount,
+    size_t* size)
+{
+    (void)device;
+    (void)instanceCount;
+    (void)size;
+}
+
+void PAL_CALL writeInstanceStagingDebug(
+    PalDevice* device,
+    uint32_t instanceCount,
+    const PalAccelerationStructureInstance* instances,
+    void* ptr)
+{
+    (void)device;
+    (void)instanceCount;
+    (void)instances;
+    (void)ptr;
+}

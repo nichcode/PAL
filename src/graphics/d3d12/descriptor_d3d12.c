@@ -28,10 +28,10 @@
 PalResult PAL_CALL createDescriptorSetLayoutD3D12(
     PalDevice* device,
     const PalDescriptorSetLayoutCreateInfo* info,
-    PalDescriptorSetLayout** outLayout)
+    PalDescriptorSetLayout** layout)
 {
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
-    DescriptorSetLayoutD3D12* layout = nullptr;
+    DescriptorSetLayoutD3D12* layoutDx = nullptr;
     DescriptorSetBinding* bindings = nullptr;
     uint32_t count = info->bindingCount;
 
@@ -39,16 +39,16 @@ PalResult PAL_CALL createDescriptorSetLayoutD3D12(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
-    layout = palAllocate(g_D3D12.allocator, sizeof(DescriptorSetLayoutD3D12), 0);
-    if (!layout) {
+    layoutDx = palAllocate(g_D3D12.allocator, sizeof(DescriptorSetLayoutD3D12), 0);
+    if (!layoutDx) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
     }
-    memset(layout, 0, sizeof(DescriptorSetLayoutD3D12));
+    memset(layoutDx, 0, sizeof(DescriptorSetLayoutD3D12));
 
     if (count > 0) {
         bindings = palAllocate(g_D3D12.allocator, sizeof(DescriptorSetBinding) * count, 0);
         if (!bindings) {
-            palFree(g_D3D12.allocator, layout);
+            palFree(g_D3D12.allocator, layoutDx);
             return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
         }
         memset(bindings, 0, sizeof(DescriptorSetBinding) * count);
@@ -157,15 +157,15 @@ PalResult PAL_CALL createDescriptorSetLayoutD3D12(
         if (bindings) {
             palFree(g_D3D12.allocator, bindings);
         }
-        palFree(g_D3D12.allocator, layout);
+        palFree(g_D3D12.allocator, layoutDx);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
     }
 
-    layout->flags = info->flags;
-    layout->bindingCount = info->bindingCount;
-    layout->samplerCount = samplerCount;
-    layout->bindings = bindings;
-    *outLayout = (PalDescriptorSetLayout*)layout;
+    layoutDx->flags = info->flags;
+    layoutDx->bindingCount = info->bindingCount;
+    layoutDx->samplerCount = samplerCount;
+    layoutDx->bindings = bindings;
+    *layout = (PalDescriptorSetLayout*)layoutDx;
     return PAL_RESULT_SUCCESS;
 }
 

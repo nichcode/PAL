@@ -47,11 +47,11 @@ If its a call, its better to do any error checking after a blank line.
 ```C
 PalResult palCreateImage(
     void device,
-    PalImage* outImage);
+    PalImage* image);
 
 result = palCreateImageView(
     image,
-    &outImage);
+    &image);
 
 if (result != PAL_RESULT_SUCCESS) {
 

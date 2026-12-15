@@ -30,7 +30,7 @@ PalResult PAL_CALL allocateMemoryD3D12(
     PalMemoryType type,
     uint64_t memoryMask,
     uint64_t size,
-    PalMemory** outMemory)
+    PalMemory** memory)
 {
     HRESULT result = S_OK;
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
@@ -73,7 +73,7 @@ PalResult PAL_CALL allocateMemoryD3D12(
     pollMessagesD3D12(deviceDx);
 
     memoryDx->type = type;
-    *outMemory = (PalMemory*)memoryDx;
+    *memory = (PalMemory*)memoryDx;
     return PAL_RESULT_SUCCESS;
 }
 

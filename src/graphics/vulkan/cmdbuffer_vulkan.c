@@ -28,7 +28,7 @@
 PalResult PAL_CALL createCommandPoolVk(
     PalDevice* device,
     PalQueue* queue,
-    PalCommandPool** outPool)
+    PalCommandPool** pool)
 {
     DeviceVk* deviceVk = (DeviceVk*)device;
     QueueVk* queueVk = (QueueVk*)queue;
@@ -56,7 +56,7 @@ PalResult PAL_CALL createCommandPoolVk(
 
     poolVk->device = deviceVk;
     poolVk->queue = queueVk;
-    *outPool = (PalCommandPool*)poolVk;
+    *pool = (PalCommandPool*)poolVk;
 
     return PAL_RESULT_SUCCESS;
 }

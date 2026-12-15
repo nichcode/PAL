@@ -57,7 +57,7 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
 PalResult PAL_CALL createDeviceD3D12(
     PalAdapter* adapter,
     PalAdapterFeatures features,
-    PalDevice** outDevice);
+    PalDevice** device);
 
 void PAL_CALL destroyDeviceD3D12(PalDevice* device);
 
@@ -68,7 +68,7 @@ PalResult PAL_CALL allocateMemoryD3D12(
     PalMemoryType type,
     uint64_t memoryMask,
     uint64_t size,
-    PalMemory** outMemory);
+    PalMemory** memory);
 
 void PAL_CALL freeMemoryD3D12(PalMemory* memory);
 
@@ -107,7 +107,7 @@ void PAL_CALL queryDescriptorIndexingCapabilitiesD3D12(
 PalResult PAL_CALL createQueueD3D12(
     PalDevice* device,
     PalQueueType type,
-    PalQueue** outQueue);
+    PalQueue** queue);
 
 void PAL_CALL destroyQueueD3D12(PalQueue* queue);
 
@@ -120,7 +120,7 @@ PalResult PAL_CALL waitQueueD3D12(PalQueue* queue);
 void PAL_CALL enumerateFormatsD3D12(
     PalAdapter* adapter,
     uint32_t* count,
-    PalFormatInfo* outFormats);
+    PalFormatInfo* formats);
 
 PalBool PAL_CALL isFormatSupportedD3D12(
     PalAdapter* adapter,
@@ -137,7 +137,7 @@ PalSampleCount PAL_CALL queryFormatSampleCountD3D12(
 PalResult PAL_CALL createImageD3D12(
     PalDevice* device,
     const PalImageCreateInfo* info,
-    PalImage** outImage);
+    PalImage** image);
 
 void PAL_CALL destroyImageD3D12(PalImage* image);
 
@@ -158,14 +158,14 @@ PalResult PAL_CALL createImageViewD3D12(
     PalDevice* device,
     PalImage* image,
     const PalImageViewCreateInfo* info,
-    PalImageView** outImageView);
+    PalImageView** imageView);
 
 void PAL_CALL destroyImageViewD3D12(PalImageView* imageView);
 
 PalResult PAL_CALL createSamplerD3D12(
     PalDevice* device,
     const PalSamplerCreateInfo* info,
-    PalSampler** outSampler);
+    PalSampler** sampler);
 
 void PAL_CALL destroySamplerD3D12(PalSampler* sampler);
 
@@ -174,7 +174,7 @@ PalResult PAL_CALL createSurfaceD3D12(
     void* window,
     void* windowInstance,
     PalWindowInstanceType instanceType,
-    PalSurface** outSurface);
+    PalSurface** surface);
 
 void PAL_CALL destroySurfaceD3D12(PalSurface* surface);
 
@@ -188,7 +188,7 @@ PalResult PAL_CALL createSwapchainD3D12(
     PalQueue* queue,
     PalSurface* surface,
     const PalSwapchainCreateInfo* info,
-    PalSwapchain** outSwapchain);
+    PalSwapchain** swapchain);
 
 void PAL_CALL destroySwapchainD3D12(PalSwapchain* swapchain);
 
@@ -214,14 +214,14 @@ PalResult PAL_CALL resizeSwapchainD3D12(
 PalResult PAL_CALL createShaderD3D12(
     PalDevice* device,
     const PalShaderCreateInfo* info,
-    PalShader** outShader);
+    PalShader** shader);
 
 void PAL_CALL destroyShaderD3D12(PalShader* shader);
 
 PalResult PAL_CALL createFenceD3D12(
     PalDevice* device,
     PalBool signaled,
-    PalFence** outFence);
+    PalFence** fence);
 
 void PAL_CALL destroyFenceD3D12(PalFence* fence);
 
@@ -236,7 +236,7 @@ PalBool PAL_CALL isFenceSignaledD3D12(PalFence* fence);
 PalResult PAL_CALL createSemaphoreD3D12(
     PalDevice* device,
     PalBool enableTimeline,
-    PalSemaphore** outSemaphore);
+    PalSemaphore** semaphore);
 
 void PAL_CALL destroySemaphoreD3D12(PalSemaphore* semaphore);
 
@@ -257,7 +257,7 @@ PalResult PAL_CALL getSemaphoreValueD3D12(
 PalResult PAL_CALL createCommandPoolD3D12(
     PalDevice* device,
     PalQueue* queue,
-    PalCommandPool** outPool);
+    PalCommandPool** pool);
 
 void PAL_CALL destroyCommandPoolD3D12(PalCommandPool* pool);
 
@@ -265,7 +265,7 @@ PalResult PAL_CALL allocateCommandBufferD3D12(
     PalDevice* device,
     PalCommandPool* pool,
     PalCommandBufferType type,
-    PalCommandBuffer** outCmdBuffer);
+    PalCommandBuffer** cmdBuffer);
 
 void PAL_CALL freeCommandBufferD3D12(PalCommandBuffer* cmdBuffer);
 
@@ -495,7 +495,7 @@ void PAL_CALL cmdSetStencilOpD3D12(
 PalResult PAL_CALL createAccelerationStructureD3D12(
     PalDevice* device,
     const PalAccelerationStructureCreateInfo* info,
-    PalAccelerationStructure** outAs);
+    PalAccelerationStructure** as);
 
 void PAL_CALL destroyAccelerationStructureD3D12(PalAccelerationStructure* as);
 
@@ -531,7 +531,7 @@ void PAL_CALL writeImageStagingD3D12(
 PalResult PAL_CALL createBufferD3D12(
     PalDevice* device,
     const PalBufferCreateInfo* info,
-    PalBuffer** outBuffer);
+    PalBuffer** buffer);
 
 void PAL_CALL destroyBufferD3D12(PalBuffer* buffer);
 
@@ -557,14 +557,14 @@ PalDeviceAddress PAL_CALL getBufferDeviceAddressD3D12(PalBuffer* buffer);
 PalResult PAL_CALL createDescriptorSetLayoutD3D12(
     PalDevice* device,
     const PalDescriptorSetLayoutCreateInfo* info,
-    PalDescriptorSetLayout** outLayout);
+    PalDescriptorSetLayout** layout);
 
 void PAL_CALL destroyDescriptorSetLayoutD3D12(PalDescriptorSetLayout* layout);
 
 PalResult PAL_CALL createDescriptorPoolD3D12(
     PalDevice* device,
     const PalDescriptorPoolCreateInfo* info,
-    PalDescriptorPool** outPool);
+    PalDescriptorPool** pool);
 
 void PAL_CALL destroyDescriptorPoolD3D12(PalDescriptorPool* pool);
 
@@ -574,7 +574,7 @@ PalResult PAL_CALL allocateDescriptorSetD3D12(
     PalDevice* device,
     PalDescriptorPool* pool,
     PalDescriptorSetLayout* layout,
-    PalDescriptorSet** outSet);
+    PalDescriptorSet** set);
 
 PalResult PAL_CALL updateDescriptorSetD3D12(
     PalDevice* device,
@@ -584,31 +584,31 @@ PalResult PAL_CALL updateDescriptorSetD3D12(
 PalResult PAL_CALL createPipelineLayoutD3D12(
     PalDevice* device,
     const PalPipelineLayoutCreateInfo* info,
-    PalPipelineLayout** outLayout);
+    PalPipelineLayout** layout);
 
 void PAL_CALL destroyPipelineLayoutD3D12(PalPipelineLayout* layout);
 
 PalResult PAL_CALL createGraphicsPipelineD3D12(
     PalDevice* device,
     const PalGraphicsPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 PalResult PAL_CALL createComputePipelineD3D12(
     PalDevice* device,
     const PalComputePipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 PalResult PAL_CALL createRayTracingPipelineD3D12(
     PalDevice* device,
     const PalRayTracingPipelineCreateInfo* info,
-    PalPipeline** outPipeline);
+    PalPipeline** pipeline);
 
 void PAL_CALL destroyPipelineD3D12(PalPipeline* pipeline);
 
 PalResult PAL_CALL createShaderBindingTableD3D12(
     PalDevice* device,
     const PalShaderBindingTableCreateInfo* info,
-    PalShaderBindingTable** outSbt);
+    PalShaderBindingTable** sbt);
 
 void PAL_CALL destroyShaderBindingTableD3D12(PalShaderBindingTable* sbt);
 

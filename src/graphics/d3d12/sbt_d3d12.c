@@ -89,7 +89,7 @@ static void writeSbtRecordDataD3D12(
 PalResult PAL_CALL createShaderBindingTableD3D12(
     PalDevice* device,
     const PalShaderBindingTableCreateInfo* info,
-    PalShaderBindingTable** outSbt)
+    PalShaderBindingTable** sbt)
 {
     HRESULT result = S_OK;
     PalResult palResult = PAL_RESULT_SUCCESS;
@@ -376,7 +376,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     sbt->pipeline = pipeline;
     sbt->isDirty = PAL_TRUE;
 
-    *outSbt = (PalShaderBindingTable*)sbt;
+    *sbt = (PalShaderBindingTable*)sbt;
     return PAL_RESULT_SUCCESS;
 
 cleanup:
