@@ -148,6 +148,14 @@ typedef struct DeviceDebug {
     uint32_t unfreedChildCount;
 } DeviceDebug;
 
+typedef struct QueueDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalQueue* base;
+    DeviceDebug* device;
+    PalQueueType type;
+} QueueDebug;
+
 typedef struct MemoryDebug {
     const GraphicsBackend* backend;
     AdapterDebug* adapter;
