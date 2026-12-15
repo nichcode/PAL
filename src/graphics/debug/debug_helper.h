@@ -126,6 +126,8 @@ typedef enum DebugVuid {
     DEBUG_VUID_RESIZE_SWAPCHAIN_UNFREED_IMAGE_VIEWS,
     DEBUG_VUID_GET_NATIVE_HANDLE_TYPE_UNSUPPORTED,
     DEBUG_VUID_GET_NATIVE_HANDLE_INVALID_OBJECT,
+    DEBUG_VUID_CREATE_SAMPLER_MAX_ANISOTROPY_EXCEEDED,
+    DEBUG_VUID_CREATE_SAMPLER_INVALID_LOD_RANGE,
     DEBUG_VUID_COUNT
 } DebugVuid;
 
@@ -196,6 +198,13 @@ typedef struct ImageViewDebug {
     DeviceDebug* device;
     ImageDebug* image;
 } ImageViewDebug;
+
+typedef struct SamplerDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalSampler* base;  
+    DeviceDebug* device;
+} SamplerDebug;
 
 typedef struct Debug {
     const PalAllocator* allocator;

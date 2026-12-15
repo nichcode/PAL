@@ -135,7 +135,10 @@ static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
 
     [DEBUG_VUID_RESIZE_SWAPCHAIN_UNFREED_IMAGE_VIEWS] = "PAL specification requires all image views created from swapchain (%p) images to be destroyed before resizing (%u remaining).",
     [DEBUG_VUID_GET_NATIVE_HANDLE_TYPE_UNSUPPORTED] = "PAL specification requires handleType (%u) to be supported by the object's adapter (caps: 0x%llx).",
-    [DEBUG_VUID_GET_NATIVE_HANDLE_INVALID_OBJECT] = "PAL specification requires object (%p) to be a valid, non-null handle compatible with native handle type (%u)."
+    [DEBUG_VUID_GET_NATIVE_HANDLE_INVALID_OBJECT] = "PAL specification requires object (%p) to be a valid, non-null handle compatible with native handle type (%u).",
+    [DEBUG_VUID_CREATE_SAMPLER_MAX_ANISOTROPY_EXCEEDED] = "PAL specification requires maxAnisotropy (%.2f) to be between 1.0 and adapter maxAnisotropy (%u).",
+    [DEBUG_VUID_CREATE_SAMPLER_INVALID_LOD_RANGE] = "PAL specification requires minLod (%.2f) not to exceed maxLod (%.2f).",
+
 };
 // clang-format on
 
