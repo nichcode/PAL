@@ -172,6 +172,13 @@ typedef struct BufferDebug {
     PalBool isMapped;
 } BufferDebug;
 
+typedef struct SurfaceDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalSurface* base;
+    DeviceDebug* device;
+} SurfaceDebug;
+
 typedef struct SwapchainDebug {
     const GraphicsBackend* backend;
     AdapterDebug* adapter;

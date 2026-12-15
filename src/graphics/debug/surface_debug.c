@@ -30,17 +30,51 @@ PalResult PAL_CALL createSurfaceDebug(
     PalWindowInstanceType instanceType,
     PalSurface** surface)
 {
-    (void)device;
-    (void)window;
-    (void)windowInstance;
-    (void)instanceType;
-    (void)surface;
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+
+    if (!(deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN)) {
+        LOG_VALIDATION_ERROR(DEBUG_VUID_SWAPCHAIN_FEATURE_REQUIRED, (void*)device);
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    SurfaceDebug* surfaceDebug = palAllocate(g_Debug.allocator, sizeof(SurfaceDebug), 0);
+    if (!surfaceDebug) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalSurface* baseSurface = nullptr;
+    PalResult result = deviceDebug->base->backend->vtbl1->createSurface(
+        deviceDebug->base,
+        window,
+        windowInstance,
+        instanceType,
+        &baseSurface);
+
+    if (result != PAL_RESULT_SUCCESS) {
+        palFree(g_Debug.allocator, surfaceDebug);
+        return result;
+    }
+
+    surfaceDebug->backend = &g_DebugBackend;
+    surfaceDebug->adapter = deviceDebug->adapter;
+    surfaceDebug->base = baseSurface;
+    surfaceDebug->device = deviceDebug;
+
+    deviceDebug->unfreedChildCount++;
+    g_Debug.unfreedObjectCount++;
+    *surface = (PalSurface*)surfaceDebug;
     return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroySurfaceDebug(PalSurface* surface)
 {
-    (void)surface;
+    SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
+    DeviceDebug* deviceDebug = surfaceDebug->device;
+
+    deviceDebug->base->backend->vtbl1->destroySurface(surfaceDebug->base);
+    deviceDebug->unfreedChildCount--;
+    g_Debug.unfreedObjectCount--;
+    palFree(g_Debug.allocator, surfaceDebug);
 }
 
 void PAL_CALL getSurfaceCapabilitiesDebug(
@@ -48,7 +82,13 @@ void PAL_CALL getSurfaceCapabilitiesDebug(
     PalSurface* surface,
     PalSurfaceCapabilities* caps)
 {
-    (void)device;
-    (void)surface;
-    (void)caps;
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
+
+    if (!(deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN)) {
+        LOG_VALIDATION_ERROR(DEBUG_VUID_SWAPCHAIN_FEATURE_REQUIRED, (void*)device);
+        return;
+    }
+
+    deviceDebug->base->backend->vtbl1->getSurfaceCapabilities(deviceDebug->base, surfaceDebug->base, caps);
 }
