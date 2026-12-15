@@ -72,7 +72,7 @@ void PAL_CALL shutdownGraphicsDebug(void)
     }
 
     if (g_Debug.adapters) {
-        palFree(g_Debug.allocator, g_Debug.allocator);
+        palFree(g_Debug.allocator, g_Debug.adapters);
         g_Debug.adapters = nullptr;
     }
 

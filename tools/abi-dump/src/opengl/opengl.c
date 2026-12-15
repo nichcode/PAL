@@ -1,5 +1,6 @@
 
 #include "opengl.h"
+#include "pal2/opengl/init.h"
 
 static PalBool openglInfoStruct(void)
 {

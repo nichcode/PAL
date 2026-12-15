@@ -423,7 +423,25 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetD3D12(
 
 uint64_t PAL_CALL getNativeHandleCapabilitiesD3D12(PalAdapter* adapter)
 {
-    // TODO:
+    (void)adapter;
+
+    uint64_t supportedMask = (1ULL << PAL_NATIVE_HANDLE_TYPE_ADAPTER);
+
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DEVICE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_QUEUE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_BUFFER);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_IMAGE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_PIPELINE);
+
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_FENCE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SEMAPHORE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SURFACE);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN);
+    supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_MEMORY);
+
+    return supportedMask;
 }
 
 PalResult PAL_CALL getNativeHandleD3D12(
@@ -431,7 +449,91 @@ PalResult PAL_CALL getNativeHandleD3D12(
     const void* handle,
     PalNativeHandle* nativeHandle)
 {
-    // TODO:
+    switch (type) {
+    case PAL_NATIVE_HANDLE_TYPE_ADAPTER: {
+        const AdapterD3D12* adapter = (const AdapterD3D12*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)adapter->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_DEVICE: {
+        const DeviceD3D12* device = (const DeviceD3D12*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)device->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_QUEUE: {
+        const QueueD3D12* queue = (const QueueD3D12*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)queue->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER: {
+        const CommandBufferD3D12* cmd = (const CommandBufferD3D12*)handle;
+        *nativeHandle = (uint64_t)(uintptr_t)cmd->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_BUFFER: {
+        const BufferD3D12* buffer = (const BufferD3D12*)handle;
+        *nativeHandle = (uint64_t)buffer->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_IMAGE: {
+        const ImageD3D12* image = (const ImageD3D12*)handle;
+        *nativeHandle = (uint64_t)image->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_PIPELINE: {
+        const PipelineD3D12* pipeline = (const PipelineD3D12*)handle;
+        *nativeHandle = (uint64_t)pipeline->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT: {
+        const PipelineLayoutD3D12* layout = (const PipelineLayoutD3D12*)handle;
+        *nativeHandle = (uint64_t)layout->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_FENCE: {
+        const FenceD3D12* fence = (const FenceD3D12*)handle;
+        *nativeHandle = (uint64_t)fence->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SEMAPHORE: {
+        const SemaphoreD3D12* semaphore = (const SemaphoreD3D12*)handle;
+        *nativeHandle = (uint64_t)semaphore->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SURFACE: {
+        const SurfaceD3D12* surface = (const SurfaceD3D12*)handle;
+        *nativeHandle = (uint64_t)surface->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN: {
+        const SwapchainD3D12* swapchain = (const SwapchainD3D12*)handle;
+        *nativeHandle = (uint64_t)swapchain->handle;
+        break;
+    }
+
+    case PAL_NATIVE_HANDLE_TYPE_MEMORY: {
+        const MemoryD3D12* memory = (const MemoryD3D12*)handle;
+        *nativeHandle = (uint64_t)memory->handle;
+        break;
+    }
+
+    default: {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_VULKAN, 0);
+    }
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 #endif // PAL_HAS_D3D12_BACKEND

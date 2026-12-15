@@ -1,6 +1,7 @@
 
 #include "helpers.h"
 #include "event.h"
+#include "pal2/event/event.h"
 
 static PalBool eventStruct(void)
 {
