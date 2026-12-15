@@ -20,27 +20,61 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/device.h"
 #include "debug_helper.h"
+#include "pal2/graphics/device.h"
 
 PalResult PAL_CALL createDeviceDebug(
     PalAdapter* adapter,
     PalAdapterFeatures features,
     PalDevice** device)
 {
-    (void)adapter;
-    (void)features;
-    (void)device;
+    AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
+    if ((features & ~adapterDebug->features) != 0) {
+        LOG_VALIDATION_ERROR(
+            DEBUG_VUID_CREATE_DEVICE_UNSUPPORTED_FEATURES,
+            (unsigned long long)features,
+            (void*)adapter);
+
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    DeviceDebug* deviceDebug = palAllocate(g_Debug.allocator, sizeof(DeviceDebug), 0);
+    if (!deviceDebug) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalDevice* baseDevice = nullptr;
+    PalResult result = adapterDebug->backend->vtbl1->createDevice(adapterDebug->base, features, &baseDevice);
+    if (result != PAL_RESULT_SUCCESS) {
+        palFree(g_Debug.allocator, deviceDebug);
+        return result;
+    }
+
+    deviceDebug->backend = adapterDebug->backend;
+    deviceDebug->adapter = adapterDebug;
+    deviceDebug->base = baseDevice;
+    deviceDebug->enabledFeatures = features;
+    deviceDebug->unfreedChildCount = 0;
+
+    g_Debug.unfreedObjectCount++;
+    *device = (PalDevice*)deviceDebug;
     return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyDeviceDebug(PalDevice* device)
 {
-    (void)device;
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    if (deviceDebug->unfreedChildCount > 0) {
+        LOG_VALIDATION_ERROR(DEBUG_VUID_DESTROY_DEVICE_UNFREED_CHILDREN, (void*)device, deviceDebug->unfreedChildCount);
+    }
+
+    deviceDebug->backend->vtbl1->destroyDevice(deviceDebug->base);
+    g_Debug.unfreedObjectCount--;
+    palFree(g_Debug.allocator, deviceDebug);
 }
 
 uint32_t PAL_CALL getDeviceLostReasonDebug(PalDevice* device)
 {
-    (void)device;
-    return 0;
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    return deviceDebug->backend->vtbl1->getDeviceLostReason(deviceDebug->base);
 }
