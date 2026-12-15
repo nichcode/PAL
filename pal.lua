@@ -153,7 +153,7 @@ project "PAL2"
     end
 
     if PAL_BUILD_GRAPHICS_MODULE then
-        files { "src/graphics/*.c" }
+        files { "src/graphics/*.c", "src/graphics/debug/*.c" }
 
         local vulkanSdk = os.getenv("VULKAN_SDK")
         local hasVulkan = false

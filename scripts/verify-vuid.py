@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 VUID_HEADER = Path(ROOT_DIR / "src/graphics/debug/debug_helper.h")
-VUID_TABLE = Path(ROOT_DIR / "src/graphics/debug/vuid.c")
+VUID_TABLE = Path(ROOT_DIR / "src/graphics/debug/debug_helper.c")
 DEBUG_SRC = Path(ROOT_DIR / "src/graphics/debug")
 
 # Matches printf specifiers like %u, %llu, 0x%x, %p (ignores %%)
