@@ -41,10 +41,6 @@ PalResult PAL_CALL palEnumerateAdapters(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (g_HasDebugBackend) {
-        return g_DebugBackend.vtbl1->enumerateAdapters(count, adapters);
-    }
-
     uint32_t backendCount = 0;
     const GraphicsBackend* backends = graphicsGetBackends(&backendCount);
     if (backendCount == 0) {
@@ -93,6 +89,10 @@ PalResult PAL_CALL palEnumerateAdapters(
     }
 
     *count = offset;
+    if (g_HasDebugBackend && adapters) {
+        return g_DebugBackend.vtbl1->enumerateAdapters(count, adapters);
+    }
+
     return PAL_RESULT_SUCCESS;
 }
 

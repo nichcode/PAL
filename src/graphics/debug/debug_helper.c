@@ -132,7 +132,6 @@ static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_PRESENT_IMAGE_INDEX_OUT_OF_BOUNDS] = "PAL specification requires present image index (%u) to be less than swapchain (%p) image count (%u).",
     [DEBUG_VUID_RESIZE_SWAPCHAIN_IMAGES_IN_USE] = "PAL specification requires all acquired images from swapchain (%p) to be presented or released before resizing.",
     [DEBUG_VUID_RESIZE_SWAPCHAIN_UNFREED_IMAGE_VIEWS] = "PAL specification requires all image views created from swapchain (%p) images to be destroyed before resizing (%u remaining).",
-    [DEBUG_VUID_GET_NATIVE_HANDLE_TYPE_NOT_SINGLE_BIT] = "PAL specification requires handleType (0x%x) to have exactly one bit set when querying native handles.",
     [DEBUG_VUID_GET_NATIVE_HANDLE_TYPE_UNSUPPORTED] = "PAL specification requires handleType (0x%x) to be supported by device (%p) for this object type.",
     [DEBUG_VUID_GET_NATIVE_HANDLE_INVALID_OBJECT] = "PAL specification requires object (%p) to be a valid, non-null handle compatible with the requested native handle type (0x%x)."
 };
@@ -145,33 +144,17 @@ static void logDebugMessageArgs(
     const char* fmt,
     va_list args)
 {
-    if (!g_Debug.debugger.callback) {
+    // clang-format off
+    if (!g_Debug.debugger.callback                                                               ||
+        (severity == PAL_DEBUG_MESSAGE_SEVERITY_INFO && g_Debug.debugger.denyInfoSeverity)       ||
+        (severity == PAL_DEBUG_MESSAGE_SEVERITY_WARNING && g_Debug.debugger.denyWarningSeverity) ||
+        (severity == PAL_DEBUG_MESSAGE_SEVERITY_ERROR && g_Debug.debugger.denyErrorSeverity)     ||
+        (type == PAL_DEBUG_MESSAGE_TYPE_GENERAL && g_Debug.debugger.denyGeneral)                 ||
+        (type == PAL_DEBUG_MESSAGE_TYPE_VALIDATION && g_Debug.debugger.denyValidation)           ||
+        (type == PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE && g_Debug.debugger.denyPerformance)) {
         return;
     }
-
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_INFO && g_Debug.debugger.denyInfoSeverity) {
-        return;
-    }
-
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_WARNING && g_Debug.debugger.denyWarningSeverity) {
-        return;
-    }
-
-    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_ERROR && g_Debug.debugger.denyErrorSeverity) {
-        return;
-    }
-
-    if (type == PAL_DEBUG_MESSAGE_TYPE_GENERAL && g_Debug.debugger.denyGeneral) {
-        return;
-    }
-
-    if (type == PAL_DEBUG_MESSAGE_TYPE_VALIDATION && g_Debug.debugger.denyValidation) {
-        return;
-    }
-
-    if (type == PAL_DEBUG_MESSAGE_TYPE_PERFORMANCE && g_Debug.debugger.denyPerformance) {
-        return;
-    }
+    // clang-format on
 
     char fullMessage[512];
     int offset = snprintf(fullMessage, sizeof(fullMessage), "%s: ", funcName ? funcName : "PAL");

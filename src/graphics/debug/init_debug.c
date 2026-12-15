@@ -71,6 +71,11 @@ void PAL_CALL shutdownGraphicsDebug(void)
             g_Debug.unfreedObjectCount);
     }
 
+    if (g_Debug.adapters) {
+        palFree(g_Debug.allocator, g_Debug.allocator);
+        g_Debug.adapters = nullptr;
+    }
+
     memset(&g_Debug, 0, sizeof(g_Debug));
     memset(&g_Debug.debugger, 0, sizeof(g_Debug.debugger));
 }

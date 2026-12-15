@@ -81,6 +81,7 @@ static inline uintptr_t alignUp(uintptr_t value, uintptr_t alignment)
     return (value + (alignment - 1)) & ~(alignment - 1);
 }
 
+// clang-format off
 ATTR_PRINTF(1, 0)
 void formatMsgArgs(
     const char* fmt, 
@@ -94,5 +95,6 @@ void formatMsg(
     size_t bufferSize, 
     const char* fmt, 
     ...);
+// clang-format on
 
 #endif // SHARED_H
