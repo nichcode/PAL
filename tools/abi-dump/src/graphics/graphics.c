@@ -396,6 +396,11 @@ PalBool graphicsStructs(void)
         return PAL_FALSE;
     }
 
+    status = graphicsBackendVtable3Struct();
+    if (status == PAL_FALSE) {
+        return PAL_FALSE;
+    }
+
     status = graphicsDebuggerStruct();
     if (status == PAL_FALSE) {
         return PAL_FALSE;
