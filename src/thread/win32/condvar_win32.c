@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/platform.h"
+#include "thread/backend_thread.h"
 #include "pal2/thread/condvar.h"
 
 #ifdef _WIN32
@@ -28,7 +28,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif // WIN32_LEAN_AND_MEAN
 
-#include "thread_win32.h"
+#include "win32_thread.h"
 
 PalResult backendCreateCondVar(
     const PalAllocator* allocator,

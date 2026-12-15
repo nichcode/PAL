@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "core/platform.h"
+#include "core/backend_core.h"
 #include "pal2/core/library.h"
 
 #if PLATFORM_POSIX

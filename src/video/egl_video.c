@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "video_egl.h"
+#include "egl_video.h"
 #include <string.h>
 
 #ifndef _WIN32

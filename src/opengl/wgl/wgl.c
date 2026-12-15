@@ -23,7 +23,7 @@
 // clang-format off
 #ifdef _WIN32
 
-#include "opengl/platform.h"
+#include "opengl/backend_opengl.h"
 
 PalResult wglInitGL(PalGLAPI, const void*, const PalAllocator*);
 void wglShutdownGL(void);

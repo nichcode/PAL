@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "graphics/platform.h"
+#include "graphics/backend_graphics.h"
 
 #if PAL_HAS_D3D12_BACKEND
 

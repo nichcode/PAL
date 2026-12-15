@@ -25,9 +25,9 @@
 #if PAL_HAS_WAYLAND_BACKEND
 
 #include "wayland_helper.h"
-#include "client_protocol.h"
-#include "xdg_protocol.h"
-#include "zxdg_protocol.h"
+#include "wayland_client_protocol.h"
+#include "wayland_xdg_protocol.h"
+#include "wayland_zxdg_protocol.h"
 
 extern struct wl_output_listener g_OutputListener;
 extern struct wl_output_listener g_DefaultModeListener;

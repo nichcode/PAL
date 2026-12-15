@@ -23,7 +23,7 @@
 
 #include "pal2/core/library.h"
 #include "pal2/system/platform.h"
-#include "system/platform.h"
+#include "system/backend_system.h"
 #include <stdio.h>
 
 #ifdef _WIN32

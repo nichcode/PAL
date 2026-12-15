@@ -22,7 +22,7 @@
 
 #ifdef _WIN32
 
-#include "opengl/platform.h"
+#include "opengl/backend_opengl.h"
 #include "pal2/opengl/context.h"
 #include "pal2/opengl/init.h"
 #include "wgl.h"

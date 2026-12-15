@@ -24,7 +24,7 @@
 #include "shared.h"
 #if PLATFORM_EGL
 
-#include "opengl/platform.h"
+#include "opengl/backend_opengl.h"
 
 PalResult eglInitGL(PalGLAPI, const void*, const PalAllocator*);
 void eglShutdownGL();

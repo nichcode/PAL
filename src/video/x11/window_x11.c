@@ -29,7 +29,7 @@
 
 #include "pal2/video/window.h"
 #include "video/video_egl.h"
-#include "video_glx.h"
+#include "x11_video_glx.h"
 #include "x11_helper.h"
 
 #include <X11/Xatom.h>

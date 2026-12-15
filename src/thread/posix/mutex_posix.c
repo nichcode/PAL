@@ -20,11 +20,11 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/platform.h"
+#include "thread/backend_thread.h"
 #include "pal2/thread/mutex.h"
 
 #if PLATFORM_POSIX
-#include "thread_posix.h"
+#include "posix_thread.h"
 
 PalResult backendCreateMutex(
     const PalAllocator* allocator,

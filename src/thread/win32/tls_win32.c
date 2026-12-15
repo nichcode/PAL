@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/platform.h"
+#include "thread/backend_thread.h"
 #include "pal2/thread/tls.h"
 
 #ifdef _WIN32

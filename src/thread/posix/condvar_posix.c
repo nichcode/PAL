@@ -22,11 +22,11 @@
 
 #define _POSIX_C_SOURCE 200112L
 
-#include "thread/platform.h"
+#include "thread/backend_thread.h"
 #include "pal2/thread/condvar.h"
 
 #if PLATFORM_POSIX
-#include "thread_posix.h"
+#include "posix_thread.h"
 #include <errno.h>
 #include <time.h>
 

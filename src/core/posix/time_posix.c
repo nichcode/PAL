@@ -22,7 +22,7 @@
 
 #define _POSIX_C_SOURCE 200112L
 
-#include "core/platform.h"
+#include "core/backend_core.h"
 #include "pal2/core/time.h"
 
 #if PLATFORM_POSIX

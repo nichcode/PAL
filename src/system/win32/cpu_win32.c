@@ -22,7 +22,7 @@
 
 #include "pal2/core/memory.h"
 #include "pal2/system/cpu.h"
-#include "system/platform.h"
+#include "system/backend_system.h"
 #include <string.h>
 
 #ifdef _WIN32

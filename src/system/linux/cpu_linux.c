@@ -23,7 +23,7 @@
 #define _POSIX_C_SOURCE 200112L
 
 #include "pal2/system/cpu.h"
-#include "system/platform.h"
+#include "system/backend_system.h"
 
 #ifdef __linux__
 #include <stdio.h>

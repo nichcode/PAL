@@ -23,7 +23,7 @@
 #ifdef _WIN32
 
 #include "pal2/video/init.h"
-#include "video/platform.h"
+#include "video/backend_video.h"
 #include "win32_helper.h"
 
 #if PAL_HAS_EVENT_MODULE

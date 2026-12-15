@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "video/platform.h"
+#include "video/backend_video.h"
 
 #if PAL_HAS_X11_BACKEND
 

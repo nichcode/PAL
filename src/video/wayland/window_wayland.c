@@ -27,13 +27,13 @@
 #include "pal2/event/driver.h"
 #endif // PAL_HAS_EVENT_MODULE
 
-#include "client_protocol.h"
+#include "wayland_client_protocol.h"
 #include "pal2/video/window.h"
 #include "video/video_egl.h"
 #include "wayland_helper.h"
-#include "xdg_protocol.h"
+#include "wayland_xdg_protocol.h"
 
-#include "listeners.h"
+#include "wayland_listeners.h"
 #include <errno.h>
 #include <stdlib.h>
 

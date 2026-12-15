@@ -30,10 +30,10 @@
 #include "pal2/graphics/image.h"
 #include "pal2/graphics/queue.h"
 
-#include "graphics/platform.h"
+#include "graphics/backend_graphics.h"
 #include "pal2/graphics/pipeline.h"
 #include "pal2/graphics/descriptor.h"
-#include "graphics/linear_allocator.h"
+#include "linear_allocator.h"
 #include <vulkan/vulkan_core.h>
 
 typedef struct _XDisplay Display;

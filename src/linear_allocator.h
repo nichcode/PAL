@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef GRAPHICS_LINEAR_ALLOCATOR_H
-#define GRAPHICS_LINEAR_ALLOCATOR_H
+#ifndef LINEAR_ALLOCATOR_H
+#define LINEAR_ALLOCATOR_H
 
 #include "pal2/core/memory.h"
 #include "shared.h"
@@ -91,4 +91,4 @@ static inline void palLinearDestroy(PalLinearAllocator* allocator)
     allocator->offset = 0;
 }
 
-#endif // GRAPHICS_LINEAR_ALLOCATOR_H
+#endif // LINEAR_ALLOCATOR_H

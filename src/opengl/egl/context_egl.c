@@ -24,7 +24,7 @@
 #if PLATFORM_EGL
 
 #include "egl.h"
-#include "opengl/platform.h"
+#include "opengl/backend_opengl.h"
 #include "pal2/opengl/context.h"
 #include "pal2/opengl/init.h"
 #include <string.h>

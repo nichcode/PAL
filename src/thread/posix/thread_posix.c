@@ -22,7 +22,7 @@
 
 #define _GNU_SOURCE
 #include "pal2/thread/thread.h"
-#include "thread/platform.h"
+#include "thread/backend_thread.h"
 
 #if PLATFORM_POSIX
 #include <errno.h>

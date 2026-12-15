@@ -21,7 +21,7 @@
  */
 
 #include "pal2/system/platform.h"
-#include "system/platform.h"
+#include "system/backend_system.h"
 
 #ifdef __linux__
 #include <stdio.h>

@@ -30,9 +30,9 @@
 #include "pal2/core/library.h"
 #include "pal2/core/time.h"
 #include "pal2/video/init.h"
-#include "video/platform.h"
+#include "video/backend_video.h"
 
-#include "listeners.h"
+#include "wayland_listeners.h"
 #include "video/video_egl.h"
 #include "wayland_helper.h"
 

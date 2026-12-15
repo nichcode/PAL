@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "video_glx.h"
+#include "x11_video_glx.h"
 #include <string.h>
 
 #if PAL_HAS_X11_BACKEND

@@ -23,7 +23,7 @@
 #ifndef DEBUG_HELPER_H
 #define DEBUG_HELPER_H
 
-#include "graphics/platform.h"
+#include "graphics/backend_graphics.h"
 #include "pal2/graphics/init.h"
 #include "shared.h"
 

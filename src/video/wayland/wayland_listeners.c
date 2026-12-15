@@ -27,9 +27,9 @@
 #include "pal2/event/driver.h"
 #endif // PAL_HAS_EVENT_MODULE
 
-#include "listeners.h"
+#include "wayland_listeners.h"
 #include "pal2/core/time.h"
-#include "video/platform.h"
+#include "video/backend_video.h"
 #include <linux/input-event-codes.h>
 #include <stdio.h>
 #include <sys/mman.h>
