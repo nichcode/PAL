@@ -184,6 +184,10 @@ typedef struct SwapchainDebug {
     AdapterDebug* adapter;
     PalSwapchain* base;
     DeviceDebug* device;
+    ImageDebug* images;
+    uint32_t imageCount;
+    uint32_t acquiredImageCount;
+    uint32_t unfreedImageViewCount;
 } SwapchainDebug;
 
 typedef struct ImageDebug {
@@ -209,7 +213,7 @@ typedef struct ImageViewDebug {
 typedef struct SamplerDebug {
     const GraphicsBackend* backend;
     AdapterDebug* adapter;
-    PalSampler* base;  
+    PalSampler* base;
     DeviceDebug* device;
 } SamplerDebug;
 
