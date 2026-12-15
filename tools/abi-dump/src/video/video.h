@@ -12,6 +12,5 @@ PalBool cursorCreateInfoStruct(void);
 
 PalBool windowHandleInfoStruct(void);
 PalBool windowCreateInfoStruct(void);
-PalBool videoDriverStruct(void);
 
 #endif // ABI_DUMP_VIDEO_H

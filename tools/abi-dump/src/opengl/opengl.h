@@ -4,7 +4,6 @@
 
 #include "helpers.h"
 
-PalBool openglInfoStruct(void);
 PalBool openglFBConfigStruct(void);
 PalBool openglWindowStruct(void);
 PalBool contextCreateInfoStruct(void);

@@ -6,6 +6,5 @@
 
 PalBool eventDriverCreateInfoStruct(void);
 PalBool eventQueueStruct(void);
-PalBool eventStruct(void);
 
 #endif // ABI_DUMP_EVENT_H
