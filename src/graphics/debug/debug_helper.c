@@ -35,10 +35,7 @@ static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_ADAPTER_VTABLE3_REQUIRED] = "PAL specification requires adapter (%p) to support PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later for this operation.",
     [DEBUG_VUID_CREATE_DEVICE_UNSUPPORTED_FEATURES] = "PAL specification requires all requested device features (0x%llx) to be supported by adapter (%p).",
     [DEBUG_VUID_DESTROY_DEVICE_UNFREED_CHILDREN] = "PAL specification requires all child objects belonging to device (%p) to be destroyed before destroying the device (%u remaining).",
-    [DEBUG_VUID_ALLOCATE_MEMORY_UNSUPPORTED_TYPE] = "PAL specification requires memory type (%u) to be a valid supported PalMemoryType (< %u).",
-    [DEBUG_VUID_ALLOCATE_MEMORY_INVALID_MASK] = "PAL specification requires memory type (%u) to be compatible with resource memoryMask (0x%llx).",
 
-    [DEBUG_VUID_ALLOCATE_MEMORY_ZERO_SIZE] = "PAL specification requires allocation size to be greater than 0.",
     [DEBUG_VUID_BIND_MEMORY_ALREADY_BOUND] = "PAL specification requires resource (%p) not to have device memory already bound.",
     [DEBUG_VUID_BIND_MEMORY_INCOMPATIBLE_MASK] = "PAL specification requires memory (%p) mask (0x%llx) and type (%u) to match resource (%p) requirements (mask: 0x%llx, supportedTypes: 0x%x).",
     [DEBUG_VUID_MAP_MEMORY_NOT_HOST_VISIBLE] = "PAL specification requires buffer (%p) memory to be PAL_MEMORY_TYPE_CPU_UPLOAD or PAL_MEMORY_TYPE_CPU_READBACK before mapping.",
@@ -102,7 +99,6 @@ static const char* const s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_CMD_SET_DEPTH_TEST_FEATURE_REQUIRED] = "PAL specification requires PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE to be enabled on device (%p) to dynamically set depth test enable.",
     [DEBUG_VUID_CMD_SET_DEPTH_WRITE_FEATURE_REQUIRED] = "PAL specification requires PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE to be enabled on device (%p) to dynamically set depth write enable.",
     [DEBUG_VUID_CMD_SET_STENCIL_OP_FEATURE_REQUIRED] = "PAL specification requires PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP to be enabled on device (%p) to dynamically set stencil operations.",
-    [DEBUG_VUID_CREATE_BUFFER_ZERO_SIZE] = "PAL specification requires buffer size to be greater than 0.",
 
     [DEBUG_VUID_CREATE_BUFFER_BDA_FEATURE_REQUIRED] = "PAL specification requires PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS to be enabled on device (%p) to use PAL_BUFFER_USAGE_DEVICE_ADDRESS.",
     [DEBUG_VUID_CREATE_BUFFER_RT_FEATURE_REQUIRED] = "PAL specification requires PAL_ADAPTER_FEATURE_RAY_TRACING to be enabled on device (%p) for acceleration structure buffer usage flags (0x%x).",

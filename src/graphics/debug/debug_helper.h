@@ -35,9 +35,6 @@ typedef enum DebugVuid {
     DEBUG_VUID_ADAPTER_VTABLE3_REQUIRED,
     DEBUG_VUID_CREATE_DEVICE_UNSUPPORTED_FEATURES,
     DEBUG_VUID_DESTROY_DEVICE_UNFREED_CHILDREN,
-    DEBUG_VUID_ALLOCATE_MEMORY_UNSUPPORTED_TYPE,
-    DEBUG_VUID_ALLOCATE_MEMORY_INVALID_MASK,
-    DEBUG_VUID_ALLOCATE_MEMORY_ZERO_SIZE,
     DEBUG_VUID_BIND_MEMORY_ALREADY_BOUND,
     DEBUG_VUID_BIND_MEMORY_INCOMPATIBLE_MASK,
     DEBUG_VUID_MAP_MEMORY_NOT_HOST_VISIBLE,
@@ -96,7 +93,6 @@ typedef enum DebugVuid {
     DEBUG_VUID_CMD_SET_DEPTH_TEST_FEATURE_REQUIRED,
     DEBUG_VUID_CMD_SET_DEPTH_WRITE_FEATURE_REQUIRED,
     DEBUG_VUID_CMD_SET_STENCIL_OP_FEATURE_REQUIRED,
-    DEBUG_VUID_CREATE_BUFFER_ZERO_SIZE,
     DEBUG_VUID_CREATE_BUFFER_BDA_FEATURE_REQUIRED,
     DEBUG_VUID_CREATE_BUFFER_RT_FEATURE_REQUIRED,
     DEBUG_VUID_CREATE_BUFFER_INDIRECT_FEATURE_REQUIRED,
@@ -149,6 +145,30 @@ typedef struct DeviceDebug {
     PalAdapterFeatures enabledFeatures;
     uint32_t unfreedChildCount;
 } DeviceDebug;
+
+typedef struct MemoryDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalMemory* base;
+    DeviceDebug* device;
+    PalMemoryType type;
+    uint64_t memoryMask;
+    uint64_t size;
+    PalBool isBound;
+} MemoryDebug;
+
+typedef struct BufferDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalBuffer* base;
+    DeviceDebug* device;
+    MemoryDebug* boundMemory;
+    PalBufferUsages usages;
+    PalBufferMemoryUsage memoryUsage;
+    uint64_t size;
+    PalMemoryRequirements memReqs;
+    PalBool isMapped;
+} BufferDebug;
 
 typedef struct Debug {
     const PalAllocator* allocator;
