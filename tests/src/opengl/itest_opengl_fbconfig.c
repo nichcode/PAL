@@ -141,7 +141,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running fbconfig itest...");
+    palLog(nullptr, "Running opengl fbconfig itest...");
 
     if (!testInteractiveFBConfig()) {
         return -1;

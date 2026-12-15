@@ -195,7 +195,7 @@ static PalBool testInspectCPUInfo(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running CPU itest...");
+    palLog(nullptr, "Running system CPU itest...");
 
     if (!testNullAndAllocator()) {
         return -1;

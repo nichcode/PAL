@@ -296,7 +296,7 @@ static PalBool testWaitTimeoutAndCustomAllocator(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running condvar test...");
+    palLog(nullptr, "Running thread condvar test...");
 
     if (!testInvalidInputs()) {
         return -1;

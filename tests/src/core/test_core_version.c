@@ -45,7 +45,7 @@ static PalBool testVersionConsistency(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running version test...");
+    palLog(nullptr, "Running core version test...");
 
     if (!testNullInput()) {
         return -1;

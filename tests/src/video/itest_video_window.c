@@ -465,7 +465,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running window itest...");
+    palLog(nullptr, "Running video window itest...");
 
     if (!testInvalidInputsBeforeInit()) {
         return -1;

@@ -101,7 +101,7 @@ static PalBool testInspectPlatformInfo(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running platform itest...");
+    palLog(nullptr, "Running system platform itest...");
 
     if (!testNullInput()) {
         return -1;

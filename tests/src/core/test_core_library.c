@@ -160,7 +160,7 @@ static PalBool testGetAndReadGlobal(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running library test...");
+    palLog(nullptr, "Running core library test...");
 
     if (!testNullAndEmptyInputs()) {
         return -1;

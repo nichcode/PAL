@@ -200,7 +200,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running icon itest...");
+    palLog(nullptr, "Running video icon itest...");
 
     if (!testInvalidInputsBeforeInit()) {
         return -1;

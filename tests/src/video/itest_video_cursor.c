@@ -312,7 +312,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running cursor itest...");
+    palLog(nullptr, "Running video cursor itest...");
 
     if (!testInvalidInputsBeforeInit()) {
         return -1;

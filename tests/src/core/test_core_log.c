@@ -201,7 +201,7 @@ static PalBool testRecursiveCustomLoggerGuard(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running log test...");
+    palLog(nullptr, "Running core log test...");
 
     if (!testInvalidInputs()) {
         return -1;

@@ -150,7 +150,7 @@ static PalBool testContention(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running mutex test...");
+    palLog(nullptr, "Running thread mutex test...");
 
     if (!testInvalidInputsAndAllocator()) {
         return -1;

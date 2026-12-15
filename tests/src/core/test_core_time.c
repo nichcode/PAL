@@ -119,7 +119,7 @@ static PalBool testCounterFrequencyUnitAlignment(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running time test...");
+    palLog(nullptr, "Running core time test...");
 
     if (!testPerformanceFrequency()) {
         return -1;

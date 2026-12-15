@@ -165,7 +165,7 @@ static PalBool testPackFloat(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running pack test...");
+    palLog(nullptr, "Running core pack test...");
 
     if (!testPackUint32()) {
         return -1;

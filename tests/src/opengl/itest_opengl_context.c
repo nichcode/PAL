@@ -281,7 +281,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running context itest...");
+    palLog(nullptr, "Running opengl context itest...");
 
     if (!testInteractiveContext()) {
         return -1;

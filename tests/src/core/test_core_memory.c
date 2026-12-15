@@ -189,7 +189,7 @@ static PalBool testCustomAllocator(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running memory test...");
+    palLog(nullptr, "Running core memory test...");
 
     if (!testInvalidInputs()) {
         return -1;

@@ -180,7 +180,7 @@ static PalBool testTlsNullValue(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running tls test...");
+    palLog(nullptr, "Running thread tls test...");
 
     if (!testInvalidAndNullDestructor()) {
         return -1;

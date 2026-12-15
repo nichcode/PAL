@@ -131,7 +131,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running openglinfo itest...");
+    palLog(nullptr, "Running opengl init test...");
 
     if (!testInteractiveGLInfo()) {
         return -1;

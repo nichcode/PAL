@@ -175,7 +175,7 @@ static PalBool testFormatResultTruncation(void)
 
 int main(void)
 {
-    palLog(nullptr, "Running result test...");
+    palLog(nullptr, "Running core result test...");
 
     if (!testMakeAndUnpackResult()) {
         return -1;

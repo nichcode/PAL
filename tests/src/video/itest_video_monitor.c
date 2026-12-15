@@ -273,7 +273,7 @@ cleanup:
 
 int main(void)
 {
-    palLog(nullptr, "Running monitor itest...");
+    palLog(nullptr, "Running video monitor itest...");
 
     if (!testInspectMonitors()) {
         return -1;
