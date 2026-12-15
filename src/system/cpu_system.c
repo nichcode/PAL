@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_system.h"
 #include "pal2/system/cpu.h"
 #include <string.h>
 
@@ -37,5 +37,5 @@ void PAL_CALL palGetCPUInfo(
     }
 
     memset(info, 0, sizeof(PalCPUInfo));
-    platformGetCPUInfo(allocator, info);
+    backendGetCPUInfo(allocator, info);
 }

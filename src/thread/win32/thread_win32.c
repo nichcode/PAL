@@ -134,7 +134,7 @@ static DWORD WINAPI threadEntryWrapper(LPVOID arg)
  * API
  * ========================================================================= */
 
-PalResult platformCreateThread(
+PalResult backendCreateThread(
     const PalThreadCreateInfo* info,
     PalThread** thread)
 {
@@ -167,7 +167,7 @@ PalResult platformCreateThread(
     return PAL_RESULT_SUCCESS;
 }
 
-PalResult platformJoinThread(
+PalResult backendJoinThread(
     PalThread* thread,
     void** retval)
 {
@@ -184,12 +184,12 @@ PalResult platformJoinThread(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDetachThread(PalThread* thread)
+void backendDetachThread(PalThread* thread)
 {
     releaseThreadData((ThreadData*)thread);
 }
 
-void platformSleep(uint64_t milliseconds)
+void backendSleep(uint64_t milliseconds)
 {
     while (milliseconds > 0) {
         DWORD chunk = (milliseconds >= INFINITE) ? (INFINITE - 1) : (DWORD)milliseconds;
@@ -198,12 +198,12 @@ void platformSleep(uint64_t milliseconds)
     }
 }
 
-void platformYield(void)
+void backendYield(void)
 {
     SwitchToThread();
 }
 
-PalThread* platformGetCurrentThread(void)
+PalThread* backendGetCurrentThread(void)
 {
     DWORD tls = getCurrentThreadTLS();
     if (tls == FLS_OUT_OF_INDEXES) {
@@ -213,7 +213,7 @@ PalThread* platformGetCurrentThread(void)
     return FlsGetValue(tls);
 }
 
-PalThreadFeatures platformGetThreadFeatures(void)
+PalThreadFeatures backendGetThreadFeatures(void)
 {
     PalThreadFeatures features = PAL_THREAD_FEATURE_STACK_SIZE | PAL_THREAD_FEATURE_PRIORITY |
                                  PAL_THREAD_FEATURE_AFFINITY;
@@ -229,7 +229,7 @@ PalThreadFeatures platformGetThreadFeatures(void)
     return features;
 }
 
-PalThreadPriority platformGetThreadPriority(PalThread* thread)
+PalThreadPriority backendGetThreadPriority(PalThread* thread)
 {
     ThreadData* data = (ThreadData*)thread;
     switch (GetThreadPriority(data->handle)) {
@@ -248,7 +248,7 @@ PalThreadPriority platformGetThreadPriority(PalThread* thread)
     }
 }
 
-uint64_t platformGetThreadAffinity(PalThread* thread)
+uint64_t backendGetThreadAffinity(PalThread* thread)
 {
     DWORD_PTR processMask = 0;
     DWORD_PTR systemMask = 0;
@@ -266,7 +266,7 @@ uint64_t platformGetThreadAffinity(PalThread* thread)
     return (uint64_t)mask;
 }
 
-void platformGetThreadName(
+void backendGetThreadName(
     PalThread* thread,
     size_t bufferSize,
     size_t* size,
@@ -347,7 +347,7 @@ void platformGetThreadName(
     palFreeLibrary(kernel32);
 }
 
-PalResult platformSetThreadPriority(
+PalResult backendSetThreadPriority(
     PalThread* thread,
     PalThreadPriority priority)
 {
@@ -374,7 +374,7 @@ PalResult platformSetThreadPriority(
     return PAL_RESULT_SUCCESS;
 }
 
-PalResult platformSetThreadAffinity(
+PalResult backendSetThreadAffinity(
     PalThread* thread,
     uint64_t mask)
 {
@@ -393,7 +393,7 @@ PalResult platformSetThreadAffinity(
     return PAL_RESULT_SUCCESS;
 }
 
-PalResult platformSetThreadName(
+PalResult backendSetThreadName(
     PalThread* thread,
     const char* name)
 {

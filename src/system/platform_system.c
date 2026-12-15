@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_system.h"
 #include "pal2/system/platform.h"
 #include <string.h>
 
@@ -31,5 +31,5 @@ void PAL_CALL palGetPlatformInfo(PalPlatformInfo* info)
     }
 
     memset(info, 0, sizeof(PalPlatformInfo));
-    platformGetPlatformInfo(info);
+    backendGetPlatformInfo(info);
 }

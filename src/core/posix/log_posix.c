@@ -46,23 +46,23 @@ static void createTLSID(void)
     }
 }
 
-void platformCreateLogTLS(void)
+void backendCreateLogTLS(void)
 {
     pthread_once(&s_TLSCreation, createTLSID);
 }
 
-LogTLSData* platformGetLogTLSData(void)
+LogTLSData* backendGetLogTLSData(void)
 {
-    platformCreateLogTLS();
+    backendCreateLogTLS();
     if (!s_TLSCreated) {
         return nullptr;
     }
     return pthread_getspecific(s_TLSID);
 }
 
-PalBool platformSetLogTLSData(LogTLSData* data)
+PalBool backendSetLogTLSData(LogTLSData* data)
 {
-    platformCreateLogTLS();
+    backendCreateLogTLS();
     if (!s_TLSCreated) {
         return PAL_FALSE;
     }

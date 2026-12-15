@@ -21,7 +21,7 @@
  */
 
 #include "pal2/video/init.h"
-#include "platform.h"
+#include "backend_video.h"
 #include <string.h>
 
 const VideoBackend* g_VideoBackend = nullptr;
@@ -38,7 +38,7 @@ void PAL_CALL palEnumerateVideoDrivers(
     }
 
     uint32_t backendCount = 0;
-    const VideoBackend* const* backends = platformGetVideoBackends(&backendCount);
+    const VideoBackend* const* backends = videoGetBackends(&backendCount);
 
     if (!drivers) {
         *count = backendCount;
@@ -102,7 +102,7 @@ PalResult PAL_CALL palInitVideo(
     }
 
     uint32_t backendCount = 0;
-    const VideoBackend* const* backends = platformGetVideoBackends(&backendCount);
+    const VideoBackend* const* backends = videoGetBackends(&backendCount);
     if (backendCount == 0) {
         return palMakeResult(
             PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED,

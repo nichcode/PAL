@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef GRAPHICS_PLATFORM_H
-#define GRAPHICS_PLATFORM_H
+#ifndef BACKEND_GRAPHICS_H
+#define BACKEND_GRAPHICS_H
 
 #include "pal2/core/memory.h"
 #include "pal2/graphics/init.h"
@@ -29,7 +29,7 @@
 #include "shared.h"
 
 /**
- * Platform contract for the graphics module.
+ * Backend contract for the graphics module.
  *
  * Every internal backend must implement the lifecycle functions declared here
  * as well as `PalGraphicsBackendVtable1` (and optionally `PalGraphicsBackendVtable2`).
@@ -107,13 +107,13 @@ extern PalBool g_GraphicsInitialized;
 extern PalBool g_HasDebugBackend;
 
 /** Gets all supported internal backends per platform. */
-const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count);
+const GraphicsBackend* const* graphicsGetBackends(uint32_t* count);
 
 /** Gets all active backends registered during initialization. */
-const GraphicsBackend* graphicsGetBackends(uint32_t* count);
+const GraphicsBackend* graphicsGetActiveBackends(uint32_t* count);
 
 PalBool checkShaderStageSupport(
     PalAdapterFeatures features,
     const PalShaderCreateInfo* info);
 
-#endif // GRAPHICS_PLATFORM_H
+#endif // BACKEND_GRAPHICS_H

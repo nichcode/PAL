@@ -20,15 +20,15 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_core.h"
 #include "pal2/core/time.h"
 
 uint64_t PAL_CALL palGetPerformanceCounter(void)
 {
-    return platformGetPerformanceCounter();
+    return backendGetPerformanceCounter();
 }
 
 uint64_t PAL_CALL palGetPerformanceFrequency(void)
 {
-    return platformGetPerformanceFrequency();
+    return backendGetPerformanceFrequency();
 }

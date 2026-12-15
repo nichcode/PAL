@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/buffer.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 PalResult PAL_CALL palCreateBuffer(
     PalDevice* device,

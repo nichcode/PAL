@@ -105,7 +105,7 @@ static void appendString(
  * Helper
  * ========================================================================= */
 
-void platformGetPlatformInfo(PalPlatformInfo* info)
+void backendGetPlatformInfo(PalPlatformInfo* info)
 {
     info->type = PAL_PLATFORM_TYPE_LINUX;
 

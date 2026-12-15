@@ -21,7 +21,7 @@
  */
 
 #include "pal2/video/cursor.h"
-#include "platform.h"
+#include "backend_video.h"
 
 PalResult PAL_CALL palCreateCursor(
     const PalCursorCreateInfo* info,

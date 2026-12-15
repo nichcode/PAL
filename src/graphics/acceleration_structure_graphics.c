@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/acceleration_structure.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 PalResult PAL_CALL palCreateAccelerationstructure(
     PalDevice* device,

@@ -21,7 +21,7 @@
  */
 
 #include "pal2/core/library.h"
-#include "platform.h"
+#include "backend_core.h"
 
 PalLibrary* PAL_CALL palLoadLibrary(const char* path)
 {
@@ -29,7 +29,7 @@ PalLibrary* PAL_CALL palLoadLibrary(const char* path)
         return nullptr;
     }
 
-    return platformLoadLibrary(path);
+    return backendLoadLibrary(path);
 }
 
 PalLibrarySymbol PAL_CALL palGetSymbol(
@@ -40,7 +40,7 @@ PalLibrarySymbol PAL_CALL palGetSymbol(
         return nullptr;
     }
 
-    return platformGetSymbol(library, name);
+    return backendGetSymbol(library, name);
 }
 
 void* PAL_CALL palGetGlobal(
@@ -51,7 +51,7 @@ void* PAL_CALL palGetGlobal(
         return nullptr;
     }
 
-    return platformGetGlobal(library, name);
+    return backendGetGlobal(library, name);
 }
 
 void PAL_CALL palFreeLibrary(PalLibrary* library)
@@ -60,5 +60,5 @@ void PAL_CALL palFreeLibrary(PalLibrary* library)
         return;
     }
 
-    platformFreeLibrary(library);
+    backendFreeLibrary(library);
 }

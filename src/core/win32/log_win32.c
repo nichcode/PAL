@@ -55,23 +55,23 @@ static BOOL CALLBACK initLogTLS(
     return TRUE;
 }
 
-void platformCreateLogTLS(void)
+void backendCreateLogTLS(void)
 {
     InitOnceExecuteOnce(&s_TLSInitOnce, initLogTLS, nullptr, nullptr);
 }
 
-LogTLSData* platformGetLogTLSData(void)
+LogTLSData* backendGetLogTLSData(void)
 {
-    platformCreateLogTLS();
+    backendCreateLogTLS();
     if (s_TLSID == FLS_OUT_OF_INDEXES) {
         return nullptr;
     }
     return FlsGetValue(s_TLSID);
 }
 
-PalBool platformSetLogTLSData(LogTLSData* data)
+PalBool backendSetLogTLSData(LogTLSData* data)
 {
-    platformCreateLogTLS();
+    backendCreateLogTLS();
     if (s_TLSID == FLS_OUT_OF_INDEXES) {
         return PAL_FALSE;
     }

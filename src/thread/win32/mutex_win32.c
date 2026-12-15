@@ -30,7 +30,7 @@
 
 #include "thread_win32.h"
 
-PalResult platformCreateMutex(
+PalResult backendCreateMutex(
     const PalAllocator* allocator,
     PalMutex** mutex)
 {
@@ -47,18 +47,18 @@ PalResult platformCreateMutex(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDestroyMutex(PalMutex* mutex)
+void backendDestroyMutex(PalMutex* mutex)
 {
     DeleteCriticalSection(&mutex->handle);
     palFree(mutex->allocator, mutex);
 }
 
-void platformLockMutex(PalMutex* mutex)
+void backendLockMutex(PalMutex* mutex)
 {
     EnterCriticalSection(&mutex->handle);
 }
 
-void platformUnlockMutex(PalMutex* mutex)
+void backendUnlockMutex(PalMutex* mutex)
 {
     LeaveCriticalSection(&mutex->handle);
 }

@@ -30,7 +30,7 @@
 #include <errno.h>
 #include <time.h>
 
-PalResult platformCreateCondVar(
+PalResult backendCreateCondVar(
     const PalAllocator* allocator,
     PalCondVar** condVar)
 {
@@ -75,13 +75,13 @@ PalResult platformCreateCondVar(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDestroyCondVar(PalCondVar* condVar)
+void backendDestroyCondVar(PalCondVar* condVar)
 {
     pthread_cond_destroy(&condVar->handle);
     palFree(condVar->allocator, condVar);
 }
 
-PalResult platformWaitCondVar(
+PalResult backendWaitCondVar(
     PalCondVar* condVar,
     PalMutex* mutex)
 {
@@ -96,7 +96,7 @@ PalResult platformWaitCondVar(
         (uint32_t)ret);
 }
 
-PalResult platformWaitCondVarTimeout(
+PalResult backendWaitCondVarTimeout(
     PalCondVar* condVar,
     PalMutex* mutex,
     uint64_t milliseconds)
@@ -129,12 +129,12 @@ PalResult platformWaitCondVarTimeout(
         (uint32_t)ret);
 }
 
-void platformSignalCondVar(PalCondVar* condVar)
+void backendSignalCondVar(PalCondVar* condVar)
 {
     pthread_cond_signal(&condVar->handle);
 }
 
-void platformBroadcastCondVar(PalCondVar* condVar)
+void backendBroadcastCondVar(PalCondVar* condVar)
 {
     pthread_cond_broadcast(&condVar->handle);
 }

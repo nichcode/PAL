@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_graphics.h"
 
 #if PAL_HAS_VULKAN_BACKEND
 extern const GraphicsBackend g_VkBackend;
@@ -39,7 +39,7 @@ static const GraphicsBackend* backends[] = {
     nullptr
 };
 
-const GraphicsBackend* const* platformGetGraphicsBackends(uint32_t* count)
+const GraphicsBackend* const* graphicsGetBackends(uint32_t* count)
 {
     *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
     return backends;

@@ -21,7 +21,7 @@
  */
 
 #include "pal2/opengl/init.h"
-#include "platform.h"
+#include "backend_opengl.h"
 #include <string.h>
 
 typedef union GLSymbol {
@@ -43,7 +43,7 @@ PalResult PAL_CALL palInitGL(
     }
 
     uint32_t backendCount = 0;
-    const GLBackend* const* backends = platformGetGLBackends(&backendCount);
+    const GLBackend* const* backends = openglGetBackends(&backendCount);
     if (!backends || backendCount == 0) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
@@ -105,7 +105,7 @@ const PalBool* PAL_CALL palGetSupportedGLAPIs(const void* instance)
     }
 
     uint32_t backendCount = 0;
-    const GLBackend* const* backends = platformGetGLBackends(&backendCount);
+    const GLBackend* const* backends = openglGetBackends(&backendCount);
     if (!backends || backendCount == 0) {
         return nullptr;
     }

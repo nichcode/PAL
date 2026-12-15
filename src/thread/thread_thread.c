@@ -21,7 +21,7 @@
  */
 
 #include "pal2/thread/thread.h"
-#include "platform.h"
+#include "backend_thread.h"
 
 PalResult PAL_CALL palCreateThread(
     const PalThreadCreateInfo* info,
@@ -31,7 +31,7 @@ PalResult PAL_CALL palCreateThread(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformCreateThread(info, thread);
+    return backendCreateThread(info, thread);
 }
 
 PalResult PAL_CALL palJoinThread(
@@ -42,7 +42,7 @@ PalResult PAL_CALL palJoinThread(
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformJoinThread(thread, retval);
+    return backendJoinThread(thread, retval);
 }
 
 void PAL_CALL palDetachThread(PalThread* thread)
@@ -51,27 +51,27 @@ void PAL_CALL palDetachThread(PalThread* thread)
         return;
     }
 
-    platformDetachThread(thread);
+    backendDetachThread(thread);
 }
 
 void PAL_CALL palSleep(uint64_t milliseconds)
 {
-    platformSleep(milliseconds);
+    backendSleep(milliseconds);
 }
 
 void PAL_CALL palYield(void)
 {
-    platformYield();
+    backendYield();
 }
 
 PalThread* PAL_CALL palGetCurrentThread(void)
 {
-    return platformGetCurrentThread();
+    return backendGetCurrentThread();
 }
 
 PalThreadFeatures PAL_CALL palGetThreadFeatures(void)
 {
-    return platformGetThreadFeatures();
+    return backendGetThreadFeatures();
 }
 
 PalThreadPriority PAL_CALL palGetThreadPriority(PalThread* thread)
@@ -80,7 +80,7 @@ PalThreadPriority PAL_CALL palGetThreadPriority(PalThread* thread)
         return PAL_THREAD_PRIORITY_NORMAL;
     }
 
-    return platformGetThreadPriority(thread);
+    return backendGetThreadPriority(thread);
 }
 
 uint64_t PAL_CALL palGetThreadAffinity(PalThread* thread)
@@ -89,7 +89,7 @@ uint64_t PAL_CALL palGetThreadAffinity(PalThread* thread)
         return 0;
     }
 
-    return platformGetThreadAffinity(thread);
+    return backendGetThreadAffinity(thread);
 }
 
 void PAL_CALL palGetThreadName(
@@ -117,7 +117,7 @@ void PAL_CALL palGetThreadName(
         return;
     }
 
-    platformGetThreadName(thread, bufferSize, size, buffer);
+    backendGetThreadName(thread, bufferSize, size, buffer);
 }
 
 PalResult PAL_CALL palSetThreadPriority(
@@ -132,7 +132,7 @@ PalResult PAL_CALL palSetThreadPriority(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformSetThreadPriority(thread, priority);
+    return backendSetThreadPriority(thread, priority);
 }
 
 PalResult PAL_CALL palSetThreadAffinity(
@@ -147,7 +147,7 @@ PalResult PAL_CALL palSetThreadAffinity(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformSetThreadAffinity(thread, mask);
+    return backendSetThreadAffinity(thread, mask);
 }
 
 PalResult PAL_CALL palSetThreadName(
@@ -162,5 +162,5 @@ PalResult PAL_CALL palSetThreadName(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformSetThreadName(thread, name);
+    return backendSetThreadName(thread, name);
 }

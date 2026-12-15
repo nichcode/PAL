@@ -21,7 +21,7 @@
  */
 
 #include "pal2/video/window.h"
-#include "platform.h"
+#include "backend_video.h"
 
 PalResult PAL_CALL palCreateWindow(
     const PalWindowCreateInfo* info,

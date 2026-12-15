@@ -177,7 +177,7 @@ static void queryX86Cpuid(PalCPUInfo* info)
 }
 #endif // x86 / x86_64
 
-void platformGetCPUInfo(
+void backendGetCPUInfo(
     const PalAllocator* allocator,
     PalCPUInfo* info)
 {

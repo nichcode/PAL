@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_opengl.h"
 #include <string.h>
 
 const GLBackend* g_GLBackend = nullptr;
@@ -44,7 +44,7 @@ static const GLBackend* backends[] = {
     nullptr
 };
 
-const GLBackend* const* platformGetGLBackends(uint32_t* count)
+const GLBackend* const* openglGetBackends(uint32_t* count)
 {
     *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
     return backends;

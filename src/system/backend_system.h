@@ -27,17 +27,17 @@
 #include "shared.h"
 
 /**
- * Platform contract for the system module.
+ * Backend contract for the system module.
  *
- * Every platform must implement every function declared here. A function
+ * Every backend must implement every function declared here. A function
  * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
+ * has only the backend requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
  *   bounds (`< *_COUNT`) are validated by the caller before reaching the
- *   platform. Do not re-validate them unless explicitly noted.
- * - The platform must validate anything that depends on native OS state,
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native OS state,
  *   driver state, or platform limits.
  */
 
@@ -53,7 +53,7 @@
  *   no real information.
  * - `totalMemory` reports the OS/root volume size in GB (for example `C:\` or `/`).
  */
-void platformGetPlatformInfo(PalPlatformInfo* info);
+void backendGetPlatformInfo(PalPlatformInfo* info);
 
 /* =========================================================================
  * CPU
@@ -74,7 +74,7 @@ void platformGetPlatformInfo(PalPlatformInfo* info);
  * - If a temporary allocation fails, defaults must be used for the data.
  *   This function cannot report failure.
  */
-void platformGetCPUInfo(
+void backendGetCPUInfo(
     const PalAllocator* allocator,
     PalCPUInfo* info);
 

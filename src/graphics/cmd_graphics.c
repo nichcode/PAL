@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/cmd.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 #define DIV_CEIL(a, b) (((a) + (b) - 1) / (b))
 #define MIN_VAL(a, b) (((a) < (b)) ? (a) : (b))

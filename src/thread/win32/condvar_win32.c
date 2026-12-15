@@ -30,7 +30,7 @@
 
 #include "thread_win32.h"
 
-PalResult platformCreateCondVar(
+PalResult backendCreateCondVar(
     const PalAllocator* allocator,
     PalCondVar** condVar)
 {
@@ -46,12 +46,12 @@ PalResult platformCreateCondVar(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDestroyCondVar(PalCondVar* condVar)
+void backendDestroyCondVar(PalCondVar* condVar)
 {
     palFree(condVar->allocator, condVar);
 }
 
-PalResult platformWaitCondVar(
+PalResult backendWaitCondVar(
     PalCondVar* condVar,
     PalMutex* mutex)
 {
@@ -78,7 +78,7 @@ PalResult platformWaitCondVar(
     return PAL_RESULT_SUCCESS;
 }
 
-PalResult platformWaitCondVarTimeout(
+PalResult backendWaitCondVarTimeout(
     PalCondVar* condVar,
     PalMutex* mutex,
     uint64_t milliseconds)
@@ -108,12 +108,12 @@ PalResult platformWaitCondVarTimeout(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformSignalCondVar(PalCondVar* condVar)
+void backendSignalCondVar(PalCondVar* condVar)
 {
     WakeConditionVariable(&condVar->handle);
 }
 
-void platformBroadcastCondVar(PalCondVar* condVar)
+void backendBroadcastCondVar(PalCondVar* condVar)
 {
     WakeAllConditionVariable(&condVar->handle);
 }

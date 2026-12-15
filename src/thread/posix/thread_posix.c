@@ -98,7 +98,7 @@ static void* threadTrampoline(void* raw)
     return retval;
 }
 
-PalResult platformCreateThread(
+PalResult backendCreateThread(
     const PalThreadCreateInfo* info,
     PalThread** thread)
 {
@@ -164,7 +164,7 @@ PalResult platformCreateThread(
     return PAL_RESULT_SUCCESS;
 }
 
-PalResult platformJoinThread(
+PalResult backendJoinThread(
     PalThread* thread,
     void** retval)
 {
@@ -179,7 +179,7 @@ PalResult platformJoinThread(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDetachThread(PalThread* thread)
+void backendDetachThread(PalThread* thread)
 {
     pthread_detach(thread->pthread);
 
@@ -197,7 +197,7 @@ void platformDetachThread(PalThread* thread)
     }
 }
 
-void platformSleep(uint64_t milliseconds)
+void backendSleep(uint64_t milliseconds)
 {
     struct timespec req;
     req.tv_sec = (time_t)(milliseconds / 1000ULL);
@@ -209,12 +209,12 @@ void platformSleep(uint64_t milliseconds)
     }
 }
 
-void platformYield(void)
+void backendYield(void)
 {
     sched_yield();
 }
 
-PalThread* platformGetCurrentThread(void)
+PalThread* backendGetCurrentThread(void)
 {
     if (!ensureCurrentThreadKey()) {
         return nullptr;
@@ -223,7 +223,7 @@ PalThread* platformGetCurrentThread(void)
     return (PalThread*)pthread_getspecific(s_CurrentThreadKey);
 }
 
-PalThreadFeatures platformGetThreadFeatures(void)
+PalThreadFeatures backendGetThreadFeatures(void)
 {
     PalThreadFeatures features = 0;
     features |= PAL_THREAD_FEATURE_STACK_SIZE;
@@ -236,14 +236,14 @@ PalThreadFeatures platformGetThreadFeatures(void)
     return features;
 }
 
-PalThreadPriority platformGetThreadPriority(PalThread* thread)
+PalThreadPriority backendGetThreadPriority(PalThread* thread)
 {
     (void)thread;
 
     return PAL_THREAD_PRIORITY_NORMAL;
 }
 
-uint64_t platformGetThreadAffinity(PalThread* thread)
+uint64_t backendGetThreadAffinity(PalThread* thread)
 {
 #ifdef __linux__
     cpu_set_t cpuset;
@@ -266,7 +266,7 @@ uint64_t platformGetThreadAffinity(PalThread* thread)
 #endif // __linux__
 }
 
-void platformGetThreadName(
+void backendGetThreadName(
     PalThread* thread,
     size_t bufferSize,
     size_t* size,
@@ -306,7 +306,7 @@ void platformGetThreadName(
 #endif // __linux__
 }
 
-PalResult platformSetThreadPriority(
+PalResult backendSetThreadPriority(
     PalThread* thread,
     PalThreadPriority priority)
 {
@@ -316,7 +316,7 @@ PalResult platformSetThreadPriority(
     return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
 
-PalResult platformSetThreadAffinity(
+PalResult backendSetThreadAffinity(
     PalThread* thread,
     uint64_t mask)
 {
@@ -344,7 +344,7 @@ PalResult platformSetThreadAffinity(
 #endif // __linux__
 }
 
-PalResult platformSetThreadName(
+PalResult backendSetThreadName(
     PalThread* thread,
     const char* name)
 {

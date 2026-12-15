@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_thread.h"
 #include "pal2/thread/condvar.h"
 
 PalResult PAL_CALL palCreateCondVar(
@@ -31,7 +31,7 @@ PalResult PAL_CALL palCreateCondVar(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformCreateCondVar(allocator, condVar);
+    return backendCreateCondVar(allocator, condVar);
 }
 
 void PAL_CALL palDestroyCondVar(PalCondVar* condVar)
@@ -40,7 +40,7 @@ void PAL_CALL palDestroyCondVar(PalCondVar* condVar)
         return;
     }
 
-    platformDestroyCondVar(condVar);
+    backendDestroyCondVar(condVar);
 }
 
 PalResult PAL_CALL palWaitCondVar(
@@ -51,7 +51,7 @@ PalResult PAL_CALL palWaitCondVar(
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformWaitCondVar(condVar, mutex);
+    return backendWaitCondVar(condVar, mutex);
 }
 
 PalResult PAL_CALL palWaitCondVarTimeout(
@@ -63,7 +63,7 @@ PalResult PAL_CALL palWaitCondVarTimeout(
         return palMakeResult(PAL_RESULT_CODE_INVALID_HANDLE, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformWaitCondVarTimeout(condVar, mutex, milliseconds);
+    return backendWaitCondVarTimeout(condVar, mutex, milliseconds);
 }
 
 void PAL_CALL palSignalCondVar(PalCondVar* condVar)
@@ -72,7 +72,7 @@ void PAL_CALL palSignalCondVar(PalCondVar* condVar)
         return;
     }
 
-    platformSignalCondVar(condVar);
+    backendSignalCondVar(condVar);
 }
 
 void PAL_CALL palBroadcastCondVar(PalCondVar* condVar)
@@ -81,5 +81,5 @@ void PAL_CALL palBroadcastCondVar(PalCondVar* condVar)
         return;
     }
 
-    platformBroadcastCondVar(condVar);
+    backendBroadcastCondVar(condVar);
 }

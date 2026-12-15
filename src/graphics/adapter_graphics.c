@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/adapter.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 extern const GraphicsBackend g_DebugBackend;
 
@@ -42,7 +42,7 @@ PalResult PAL_CALL palEnumerateAdapters(
     }
 
     uint32_t backendCount = 0;
-    const GraphicsBackend* backends = graphicsGetBackends(&backendCount);
+    const GraphicsBackend* backends = graphicsGetActiveBackends(&backendCount);
     if (backendCount == 0) {
         *count = 0;
         return PAL_RESULT_SUCCESS;

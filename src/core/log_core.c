@@ -21,7 +21,7 @@
  */
 
 #include "pal2/core/memory.h"
-#include "platform.h"
+#include "backend_core.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -39,16 +39,16 @@ void PAL_CALL palLog(
         return;
     }
 
-    platformCreateLogTLS();
+    backendCreateLogTLS();
 
-    LogTLSData* data = platformGetLogTLSData();
+    LogTLSData* data = backendGetLogTLSData();
     if (!data) {
         data = palAllocate(nullptr, sizeof(LogTLSData), 0);
         if (!data) {
             return;
         }
         memset(data, 0, sizeof(LogTLSData));
-        if (!platformSetLogTLSData(data)) {
+        if (!backendSetLogTLSData(data)) {
             palFree(nullptr, data);
             return;
         }

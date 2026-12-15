@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_video.h"
 
 #if defined(_WIN32)
 extern const VideoBackend g_Win32Backend;
@@ -45,7 +45,7 @@ static const VideoBackend* backends[] = {
     nullptr
 };
 
-const VideoBackend* const* platformGetVideoBackends(uint32_t* count)
+const VideoBackend* const* videoGetBackends(uint32_t* count)
 {
     *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
     return backends;

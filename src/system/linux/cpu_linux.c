@@ -105,7 +105,7 @@ static void parseCaches(PalCPUInfo* info)
     }
 }
 
-void platformGetCPUInfo(
+void backendGetCPUInfo(
     const PalAllocator* allocator,
     PalCPUInfo* info)
 {

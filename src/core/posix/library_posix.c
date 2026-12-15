@@ -35,12 +35,12 @@ typedef union Symbol
     PalLibrarySymbol symbol;
 } Symbol;
 
-PalLibrary* platformLoadLibrary(const char* path)
+PalLibrary* backendLoadLibrary(const char* path)
 {
     return (PalLibrary*)dlopen(path, RTLD_LAZY);
 }
 
-PalLibrarySymbol platformGetSymbol(
+PalLibrarySymbol backendGetSymbol(
     PalLibrary* library, 
     const char* name)
 {
@@ -49,12 +49,12 @@ PalLibrarySymbol platformGetSymbol(
     return sym.symbol;
 }
 
-void* platformGetGlobal(PalLibrary* library, const char* name)
+void* backendGetGlobal(PalLibrary* library, const char* name)
 {
     return dlsym((void*)library, name);
 }
 
-void platformFreeLibrary(PalLibrary* library)
+void backendFreeLibrary(PalLibrary* library)
 {
     dlclose((void*)library);
 }

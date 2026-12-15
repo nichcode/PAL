@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef CORE_PLATFORM_H
-#define CORE_PLATFORM_H
+#ifndef BACKEND_CORE_H
+#define BACKEND_CORE_H
 
 #include "shared.h"
 #include "pal2/core/result.h"
@@ -29,17 +29,17 @@
 #include "pal2/core/log.h"
 
 /**
- * Platform contract for the core module.
+ * Backend contract for the core module.
  *
- * Every platform must implement every function declared here. A function
+ * Every backend must implement every function declared here. A function
  * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
+ * has only the backend requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
  *   bounds (`< *_COUNT`) are validated by the caller before reaching the
- *   platform. Do not re-validate them unless explicitly noted.
- * - The platform must validate anything that depends on native OS state,
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native OS state,
  *   driver state, or platform limits.
  */
 
@@ -68,21 +68,21 @@ typedef struct LogTLSData
  * Additional rules:
  * - Must be thread-safe.
  * - A platform with native TLS destructors must register a destructor that frees
- *   the `LogTLSData` stored via `platformSetLogTLSData()` with `palFree(nullptr, data)`
+ *   the `LogTLSData` stored via `backendSetLogTLSData()` with `palFree(nullptr, data)`
  *   when a thread exits.
  */
-void platformCreateLogTLS(void);
+void backendCreateLogTLS(void);
 
-/** Gets the Log TLS data with the TLS handle created from platformCreateLogTLS().
+/** Gets the Log TLS data with the TLS handle created from backendCreateLogTLS().
  * It returns nullptr if no data was set on the calling thread.
  */
-LogTLSData* platformGetLogTLSData(void);
+LogTLSData* backendGetLogTLSData(void);
 
-/** Sets the Log TLS data for the TLS handle created from platformCreateLogTLS().
+/** Sets the Log TLS data for the TLS handle created from backendCreateLogTLS().
  * The platform only stores the pointer. It must not allocate, copy or free the data.
  * Returns `PAL_TRUE` if the pointer was stored, or `PAL_FALSE` on failure.
  */
-PalBool platformSetLogTLSData(LogTLSData* data);
+PalBool backendSetLogTLSData(LogTLSData* data);
 
 
 /* =========================================================================
@@ -99,7 +99,7 @@ PalBool platformSetLogTLSData(LogTLSData* data);
  * - If there is nothing to format, `buffer` must be an empty string.
  * - This function cannot fail and must not allocate from the heap.
  */
-void platformFormatResult(
+void backendFormatResult(
     PalResult result,
     size_t bufferSize,
     char* buffer);
@@ -115,16 +115,16 @@ void platformFormatResult(
  * Additional rules:
  * - Use a monotonic native source; a system clock must not be used.
  */
-uint64_t platformGetPerformanceCounter(void);
+uint64_t backendGetPerformanceCounter(void);
 
 /**
  * This function has the same semantics and rules as palGetPerformanceFrequency().
  *
  * Additional rules:
- * - The frequency must match the unit of `platformGetPerformanceCounter()`.
+ * - The frequency must match the unit of `backendGetPerformanceCounter()`.
  *   For example, a counter in nanoseconds has a frequency of `1000000000`.
  */
-uint64_t platformGetPerformanceFrequency(void);
+uint64_t backendGetPerformanceFrequency(void);
 
 
 /* =========================================================================
@@ -132,15 +132,15 @@ uint64_t platformGetPerformanceFrequency(void);
  * ========================================================================= */
 
 /** This function has the same semantics and rules as palLoadLibrary(). */
-PalLibrary* platformLoadLibrary(const char* path);
+PalLibrary* backendLoadLibrary(const char* path);
 
 /** This function has the same semantics and rules as palGetSymbol(). */
-PalLibrarySymbol platformGetSymbol(PalLibrary* library, const char* name);
+PalLibrarySymbol backendGetSymbol(PalLibrary* library, const char* name);
 
 /** This function has the same semantics and rules as palGetGlobal(). */
-void* platformGetGlobal(PalLibrary* library, const char* name);
+void* backendGetGlobal(PalLibrary* library, const char* name);
 
 /** This function has the same semantics and rules as palFreeLibrary(). */
-void platformFreeLibrary(PalLibrary* library);
+void backendFreeLibrary(PalLibrary* library);
 
-#endif // CORE_PLATFORM_H
+#endif // BACKEND_CORE_H

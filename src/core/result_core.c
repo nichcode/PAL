@@ -21,7 +21,7 @@
  */
 
 #include "pal2/core/result.h"
-#include "platform.h"
+#include "backend_core.h"
 #include <string.h>
 
 static const char* resultCodeToString(PalResult result)
@@ -151,7 +151,7 @@ void PAL_CALL palFormatResult(
     char tmp[FORMAT_BUFFER_SIZE];
     tmp[0] = '\0';
 
-    platformFormatResult(result, FORMAT_BUFFER_SIZE, tmp);
+    backendFormatResult(result, FORMAT_BUFFER_SIZE, tmp);
     if (tmp[0] != '\0') {
         description = tmp;
     }

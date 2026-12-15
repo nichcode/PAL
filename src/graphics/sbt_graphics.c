@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/sbt.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 PalResult PAL_CALL palCreateShaderBindingTable(
     PalDevice* device,

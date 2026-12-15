@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef OPENGL_PLATFORM_H
-#define OPENGL_PLATFORM_H
+#ifndef BACKEND_OPENGL_H
+#define BACKEND_OPENGL_H
 
 #include "pal2/opengl/context.h"
 #include "pal2/opengl/fbconfig.h"
@@ -29,11 +29,11 @@
 #include "shared.h"
 
 /**
- * Platform contract for the opengl module.
+ * Backend contract for the opengl module.
  *
- * Every platform must implement every function declared here. A function
+ * Every backend must implement every function declared here. A function
  * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
+ * has only the backend requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
@@ -149,10 +149,10 @@ extern PalGLInfo g_GLInfo;
 extern PalBool g_GLInitialized;
 
 /** Gets all supported backends per platform. */
-const GLBackend* const* platformGetGLBackends(uint32_t* count);
+const GLBackend* const* openglGetBackends(uint32_t* count);
 
 PalBool checkString(
     const char* string,
     const char* strings);
 
-#endif // OPENGL_PLATFORM_H
+#endif // BACKEND_OPENGL_H

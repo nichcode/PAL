@@ -95,7 +95,7 @@ static PalBool isVersion(
     return osVersion->build >= build;
 }
 
-void platformGetPlatformInfo(PalPlatformInfo* info)
+void backendGetPlatformInfo(PalPlatformInfo* info)
 {
     info->apiType = PAL_PLATFORM_API_TYPE_WIN32;
     info->type = PAL_PLATFORM_TYPE_WINDOWS;

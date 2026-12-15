@@ -20,12 +20,12 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_thread.h"
 #include "pal2/thread/tls.h"
 
 PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor)
 {
-    return platformCreateTLS(destructor);
+    return backendCreateTLS(destructor);
 }
 
 void PAL_CALL palDestroyTLS(PalTLSId tls)
@@ -34,7 +34,7 @@ void PAL_CALL palDestroyTLS(PalTLSId tls)
         return;
     }
 
-    platformDestroyTLS(tls);
+    backendDestroyTLS(tls);
 }
 
 void* PAL_CALL palGetTLS(PalTLSId tls)
@@ -43,7 +43,7 @@ void* PAL_CALL palGetTLS(PalTLSId tls)
         return nullptr;
     }
 
-    return platformGetTLS(tls);
+    return backendGetTLS(tls);
 }
 
 void PAL_CALL palSetTLS(
@@ -54,5 +54,5 @@ void PAL_CALL palSetTLS(
         return;
     }
 
-    platformSetTLS(tls, data);
+    backendSetTLS(tls, data);
 }

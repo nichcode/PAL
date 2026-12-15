@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef THREAD_PLATFORM_H
-#define THREAD_PLATFORM_H
+#ifndef BACKEND_THREAD_H
+#define BACKEND_THREAD_H
 
 #include "pal2/thread/condvar.h"
 #include "pal2/thread/mutex.h"
@@ -30,17 +30,17 @@
 #include "shared.h"
 
 /**
- * Platform contract for the thread module.
+ * Backend contract for the thread module.
  *
- * Every platform must implement every function declared here. A function
+ * Every backend must implement every function declared here. A function
  * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
+ * has only the backend requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
  *   bounds (`< *_COUNT`) are validated by the caller before reaching the
- *   platform. Do not re-validate them unless explicitly noted.
- * - The platform must validate anything that depends on native OS state,
+ *   backend. Do not re-validate them unless explicitly noted.
+ * - The backend must validate anything that depends on native OS state,
  *   object state, or platform limits.
  */
 
@@ -55,9 +55,9 @@
  * - `info->allocator` and `info->arg` may be `nullptr`.
  * - Must validate `info->stackSize` against platform limits when non-zero.
  * - The value returned by the entry function must be kept so
- *   `platformJoinThread()` can return it.
+ *   `backendJoinThread()` can return it.
  */
-PalResult platformCreateThread(
+PalResult backendCreateThread(
     const PalThreadCreateInfo* info,
     PalThread** thread);
 
@@ -70,12 +70,12 @@ PalResult platformCreateThread(
  * - Map non-joinable or self-join OS errors to `PAL_RESULT_CODE_INVALID_HANDLE`.
  * - On success the platform releases the native thread resources.
  */
-PalResult platformJoinThread(
+PalResult backendJoinThread(
     PalThread* thread,
     void** retval);
 
 /** This function has the same semantics and rules as palDetachThread(). */
-void platformDetachThread(PalThread* thread);
+void backendDetachThread(PalThread* thread);
 
 /**
  * This function has the same semantics and rules as palSleep().
@@ -84,7 +84,7 @@ void platformDetachThread(PalThread* thread);
  * - A sleep can return early because of a signal or an interrupt.
  *   Resume with the remaining time (for example, on `EINTR`).
  */
-void platformSleep(uint64_t milliseconds);
+void backendSleep(uint64_t milliseconds);
 
 /**
  * This function has the same semantics and rules as palYield().
@@ -92,25 +92,25 @@ void platformSleep(uint64_t milliseconds);
  * Additional rules:
  * - It can do nothing if the platform has no implementation.
  */
-void platformYield(void);
+void backendYield(void);
 
 /**
  * This function has the same semantics and rules as palGetCurrentThread().
  *
  * Additional rules:
- * - May return `nullptr` on threads not created by `platformCreateThread()`.
+ * - May return `nullptr` on threads not created by `backendCreateThread()`.
  * - When non-null, the returned handle must be valid and usable by other threads.
  */
-PalThread* platformGetCurrentThread(void);
+PalThread* backendGetCurrentThread(void);
 
 /** This function has the same semantics and rules as palGetThreadFeatures(). */
-PalThreadFeatures platformGetThreadFeatures(void);
+PalThreadFeatures backendGetThreadFeatures(void);
 
 /** This function has the same semantics and rules as palGetThreadPriority(). */
-PalThreadPriority platformGetThreadPriority(PalThread* thread);
+PalThreadPriority backendGetThreadPriority(PalThread* thread);
 
 /** This function has the same semantics and rules as palGetThreadAffinity(). */
-uint64_t platformGetThreadAffinity(PalThread* thread);
+uint64_t backendGetThreadAffinity(PalThread* thread);
 
 /**
  * This function has the same semantics and rules as palGetThreadName().
@@ -121,14 +121,14 @@ uint64_t platformGetThreadAffinity(PalThread* thread);
  * - `size` includes the trailing null terminator (`0` if unavailable).
  * - `buffer` must always be null-terminated; text that does not fit is truncated.
  */
-void platformGetThreadName(
+void backendGetThreadName(
     PalThread* thread,
     size_t bufferSize,
     size_t* size,
     char* buffer);
 
 /** This function has the same semantics and rules as palSetThreadPriority(). */
-PalResult platformSetThreadPriority(
+PalResult backendSetThreadPriority(
     PalThread* thread,
     PalThreadPriority priority);
 
@@ -139,7 +139,7 @@ PalResult platformSetThreadPriority(
  * - Must validate that `mask` contains at least one valid CPU core on the system
  *   and return `PAL_RESULT_CODE_INVALID_ARGUMENT` otherwise.
  */
-PalResult platformSetThreadAffinity(
+PalResult backendSetThreadAffinity(
     PalThread* thread,
     uint64_t mask);
 
@@ -150,7 +150,7 @@ PalResult platformSetThreadAffinity(
  * - `name` must be truncated to the required or maximum size of the name
  *   for the platform.
  */
-PalResult platformSetThreadName(
+PalResult backendSetThreadName(
     PalThread* thread,
     const char* name);
 
@@ -162,25 +162,19 @@ PalResult platformSetThreadName(
  * This function has the same semantics and rules as palCreateTLS().
  *
  * Additional rules:
- * - `destructor` may be `nullptr`.
  * - Register `destructor` with native thread-exit teardown when supported.
  * - `PalTLSId(0)` is not a valid id.
  */
-PalTLSId platformCreateTLS(PaTlsDestructorFn destructor);
+PalTLSId backendCreateTLS(PaTlsDestructorFn destructor);
 
 /** This function has the same semantics and rules as palDestroyTLS(). */
-void platformDestroyTLS(PalTLSId tls);
+void backendDestroyTLS(PalTLSId tls);
 
 /** This function has the same semantics and rules as palGetTLS(). */
-void* platformGetTLS(PalTLSId tls);
+void* backendGetTLS(PalTLSId tls);
 
-/**
- * This function has the same semantics and rules as palSetTLS().
- *
- * Additional rules:
- * - `data` may be `nullptr`.
- */
-void platformSetTLS(
+/** This function has the same semantics and rules as palSetTLS(). */
+void backendSetTLS(
     PalTLSId tls,
     void* data);
 
@@ -195,20 +189,20 @@ void platformSetTLS(
  * - `allocator` may be `nullptr` (use default allocator).
  * - The native mutex type may be recursive or not, the caller assumes non-recursive.
  * - The mutex and the condition variable must work together. The native
- *   mutex must be usable by `platformWaitCondVar()`.
+ *   mutex must be usable by `backendWaitCondVar()`.
  */
-PalResult platformCreateMutex(
+PalResult backendCreateMutex(
     const PalAllocator* allocator,
     PalMutex** mutex);
 
 /** This function has the same semantics and rules as palDestroyMutex(). */
-void platformDestroyMutex(PalMutex* mutex);
+void backendDestroyMutex(PalMutex* mutex);
 
 /** This function has the same semantics and rules as palLockMutex(). */
-void platformLockMutex(PalMutex* mutex);
+void backendLockMutex(PalMutex* mutex);
 
 /** This function has the same semantics and rules as palUnlockMutex(). */
-void platformUnlockMutex(PalMutex* mutex);
+void backendUnlockMutex(PalMutex* mutex);
 
 /* =========================================================================
  * Condition Variable
@@ -221,28 +215,28 @@ void platformUnlockMutex(PalMutex* mutex);
  * - `allocator` may be `nullptr` (use default allocator).
  * - Use a monotonic native source; a system clock must not be used.
  */
-PalResult platformCreateCondVar(
+PalResult backendCreateCondVar(
     const PalAllocator* allocator,
     PalCondVar** condVar);
 
 /** This function has the same semantics and rules as palDestroyCondVar(). */
-void platformDestroyCondVar(PalCondVar* condVar);
+void backendDestroyCondVar(PalCondVar* condVar);
 
 /** This function has the same semantics and rules as palWaitCondVar(). */
-PalResult platformWaitCondVar(
+PalResult backendWaitCondVar(
     PalCondVar* condVar,
     PalMutex* mutex);
 
 /** This function has the same semantics and rules as palWaitCondVarTimeout(). */
-PalResult platformWaitCondVarTimeout(
+PalResult backendWaitCondVarTimeout(
     PalCondVar* condVar,
     PalMutex* mutex,
     uint64_t milliseconds);
 
 /** This function has the same semantics and rules as palSignalCondVar(). */
-void platformSignalCondVar(PalCondVar* condVar);
+void backendSignalCondVar(PalCondVar* condVar);
 
 /** This function has the same semantics and rules as palBroadcastCondVar(). */
-void platformBroadcastCondVar(PalCondVar* condVar);
+void backendBroadcastCondVar(PalCondVar* condVar);
 
-#endif // THREAD_PLATFORM_H
+#endif // BACKEND_THREAD_H

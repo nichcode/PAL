@@ -21,7 +21,7 @@
  */
 
 #include "pal2/opengl/context.h"
-#include "platform.h"
+#include "backend_opengl.h"
 
 PalResult PAL_CALL palCreateGLContext(
     const PalGLContextCreateInfo* info,

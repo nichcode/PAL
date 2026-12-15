@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/init.h"
-#include "platform.h"
+#include "backend_graphics.h"
 #include <string.h>
 
 #define MAX_BACKENDS (PAL_MAX_CUSTOM_BACKENDS + 2)
@@ -224,7 +224,7 @@ static void shutdownCoreBackends(void)
     }
 }
 
-const GraphicsBackend* graphicsGetBackends(uint32_t* count)
+const GraphicsBackend* graphicsGetActiveBackends(uint32_t* count)
 {
     *count = s_Graphics.backendCount;
     return s_Graphics.backends;
@@ -253,7 +253,7 @@ PalResult PAL_CALL palInitGraphics(
     }
 
     uint32_t coreBackendCount = 0;
-    const GraphicsBackend* const* coreBackends = platformGetGraphicsBackends(&coreBackendCount);
+    const GraphicsBackend* const* coreBackends = graphicsGetBackends(&coreBackendCount);
     for (uint32_t i = 0; i < coreBackendCount; i++) {
         const GraphicsBackend* coreBackend = coreBackends[i];
         if (!coreBackend || !coreBackend->init) {

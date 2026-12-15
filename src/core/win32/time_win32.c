@@ -30,14 +30,14 @@
 
 #include <windows.h>
 
-uint64_t platformGetPerformanceCounter(void)
+uint64_t backendGetPerformanceCounter(void)
 {
     LARGE_INTEGER counter = {0};
     QueryPerformanceCounter(&counter);
     return (uint64_t)counter.QuadPart;
 }
 
-uint64_t platformGetPerformanceFrequency(void)
+uint64_t backendGetPerformanceFrequency(void)
 {
     LARGE_INTEGER frequency = {0};
     QueryPerformanceFrequency(&frequency);

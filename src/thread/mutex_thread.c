@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_thread.h"
 #include "pal2/thread/mutex.h"
 
 PalResult PAL_CALL palCreateMutex(
@@ -31,7 +31,7 @@ PalResult PAL_CALL palCreateMutex(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return platformCreateMutex(allocator, mutex);
+    return backendCreateMutex(allocator, mutex);
 }
 
 void PAL_CALL palDestroyMutex(PalMutex* mutex)
@@ -40,7 +40,7 @@ void PAL_CALL palDestroyMutex(PalMutex* mutex)
         return;
     }
 
-    platformDestroyMutex(mutex);
+    backendDestroyMutex(mutex);
 }
 
 void PAL_CALL palLockMutex(PalMutex* mutex)
@@ -49,7 +49,7 @@ void PAL_CALL palLockMutex(PalMutex* mutex)
         return;
     }
 
-    platformLockMutex(mutex);
+    backendLockMutex(mutex);
 }
 
 void PAL_CALL palUnlockMutex(PalMutex* mutex)
@@ -58,5 +58,5 @@ void PAL_CALL palUnlockMutex(PalMutex* mutex)
         return;
     }
 
-    platformUnlockMutex(mutex);
+    backendUnlockMutex(mutex);
 }

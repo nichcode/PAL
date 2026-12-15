@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#ifndef VIDEO_PLATFORM_H
-#define VIDEO_PLATFORM_H
+#ifndef BACKEND_VIDEO_H
+#define BACKEND_VIDEO_H
 
 #include "pal2/video/cursor.h"
 #include "pal2/video/icon.h"
@@ -34,11 +34,11 @@
 #include "pal2/video/window.h"
 
 /**
- * Platform contract for the video module.
+ * Backend contract for the video module.
  *
- * Every platform must implement every function declared here. A function
+ * Every backend must implement every function declared here. A function
  * that says it has the same semantics and rules as a public `pal*` function
- * has only the platform requirements. A function with no public counterpart
+ * has only the backend requirements. A function with no public counterpart
  * is documented in full. These rules apply to all of them:
  *
  * - Non-null required pointers, non-zero required sizes/counts, and enum
@@ -427,6 +427,6 @@ extern Mouse g_Mouse;
 extern PalBool g_VideoInitialized;
 
 /** Gets all supported backends per platform. */
-const VideoBackend* const* platformGetVideoBackends(uint32_t* count);
+const VideoBackend* const* videoGetBackends(uint32_t* count);
 
-#endif // VIDEO_PLATFORM_H
+#endif // BACKEND_VIDEO_H

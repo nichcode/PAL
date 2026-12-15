@@ -26,7 +26,7 @@
 #if PLATFORM_POSIX
 #include <pthread.h>
 
-PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
+PalTLSId backendCreateTLS(PaTlsDestructorFn destructor)
 {
     pthread_key_t key;
     if (pthread_key_create(&key, destructor) != 0) {
@@ -37,17 +37,17 @@ PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
     return (PalTLSId)(key + 1);
 }
 
-void platformDestroyTLS(PalTLSId tls)
+void backendDestroyTLS(PalTLSId tls)
 {
     pthread_key_delete((pthread_key_t)(tls - 1));
 }
 
-void* platformGetTLS(PalTLSId tls)
+void* backendGetTLS(PalTLSId tls)
 {
     return pthread_getspecific((pthread_key_t)(tls - 1));
 }
 
-void platformSetTLS(
+void backendSetTLS(
     PalTLSId tls,
     void* data)
 {

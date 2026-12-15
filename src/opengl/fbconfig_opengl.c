@@ -21,7 +21,7 @@
  */
 
 #include "pal2/opengl/fbconfig.h"
-#include "platform.h"
+#include "backend_opengl.h"
 #include <stdlib.h>
 
 PalResult PAL_CALL palEnumerateGLFBConfigs(

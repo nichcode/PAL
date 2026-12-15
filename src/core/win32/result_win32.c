@@ -32,7 +32,7 @@
 
 #define WIDE_FORMAT_BUFFER_SIZE 1024
 
-void platformFormatResult(
+void backendFormatResult(
     PalResult result,
     size_t bufferSize,
     char* buffer)

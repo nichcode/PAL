@@ -20,7 +20,7 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "platform.h"
+#include "backend_video.h"
 #include "pal2/video/monitor.h"
 #include <stdlib.h>
 

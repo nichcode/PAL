@@ -26,7 +26,7 @@
 #if PLATFORM_POSIX
 #include "thread_posix.h"
 
-PalResult platformCreateMutex(
+PalResult backendCreateMutex(
     const PalAllocator* allocator,
     PalMutex** mutex)
 {
@@ -50,18 +50,18 @@ PalResult platformCreateMutex(
     return PAL_RESULT_SUCCESS;
 }
 
-void platformDestroyMutex(PalMutex* mutex)
+void backendDestroyMutex(PalMutex* mutex)
 {
     pthread_mutex_destroy(&mutex->handle);
     palFree(mutex->allocator, mutex);
 }
 
-void platformLockMutex(PalMutex* mutex)
+void backendLockMutex(PalMutex* mutex)
 {
     pthread_mutex_lock(&mutex->handle);
 }
 
-void platformUnlockMutex(PalMutex* mutex)
+void backendUnlockMutex(PalMutex* mutex)
 {
     pthread_mutex_unlock(&mutex->handle);
 }

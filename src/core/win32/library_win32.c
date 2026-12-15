@@ -41,7 +41,7 @@ typedef union Symbol
     PalLibrarySymbol symbol;
 } Symbol;
 
-PalLibrary* platformLoadLibrary(const char* path)
+PalLibrary* backendLoadLibrary(const char* path)
 {
     if (!path) {
         return nullptr;
@@ -74,7 +74,7 @@ PalLibrary* platformLoadLibrary(const char* path)
     return (PalLibrary*)module;
 }
 
-PalLibrarySymbol platformGetSymbol(
+PalLibrarySymbol backendGetSymbol(
     PalLibrary* library, 
     const char* name)
 {
@@ -83,14 +83,14 @@ PalLibrarySymbol platformGetSymbol(
     return sym.symbol;
 }
 
-void* platformGetGlobal(PalLibrary* library, const char* name)
+void* backendGetGlobal(PalLibrary* library, const char* name)
 {
     Symbol sym;
     sym.farProc = GetProcAddress((HMODULE)library, name);
     return sym.raw;
 }
 
-void platformFreeLibrary(PalLibrary* library)
+void backendFreeLibrary(PalLibrary* library)
 {
     FreeLibrary((HMODULE)library);
 }

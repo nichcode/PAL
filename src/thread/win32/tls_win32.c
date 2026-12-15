@@ -30,7 +30,7 @@
 
 #include <windows.h>
 
-PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
+PalTLSId backendCreateTLS(PaTlsDestructorFn destructor)
 {
     PFLS_CALLBACK_FUNCTION callback = (PFLS_CALLBACK_FUNCTION)(uintptr_t)destructor;
     DWORD tlsid = FlsAlloc(callback);
@@ -42,17 +42,17 @@ PalTLSId platformCreateTLS(PaTlsDestructorFn destructor)
     return (PalTLSId)(tlsid + 1);
 }
 
-void platformDestroyTLS(PalTLSId tls)
+void backendDestroyTLS(PalTLSId tls)
 {
     FlsFree((DWORD)(tls - 1));
 }
 
-void* platformGetTLS(PalTLSId tls)
+void* backendGetTLS(PalTLSId tls)
 {
     return FlsGetValue((DWORD)(tls - 1));
 }
 
-void platformSetTLS(
+void backendSetTLS(
     PalTLSId tls,
     void* data)
 {

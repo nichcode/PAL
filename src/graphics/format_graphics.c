@@ -21,7 +21,7 @@
  */
 
 #include "pal2/graphics/format.h"
-#include "platform.h"
+#include "backend_graphics.h"
 
 void PAL_CALL palEnumerateFormats(
     PalAdapter* adapter,
