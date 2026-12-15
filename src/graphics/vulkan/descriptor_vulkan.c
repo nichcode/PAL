@@ -248,14 +248,14 @@ PalResult PAL_CALL allocateDescriptorSetVk(
     DeviceVk* deviceVk = (DeviceVk*)device;
     DescriptorPoolVk* poolVk = (DescriptorPoolVk*)pool;
     DescriptorSetLayoutVk* layoutVk = (DescriptorSetLayoutVk*)layout;
-    DescriptorSetVk* set = nullptr;
+    DescriptorSetVk* setVk = nullptr;
 
     if (layoutVk->flags != poolVk->flags) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
-    set = palAllocate(g_Vk.allocator, sizeof(DescriptorSetVk), 0);
-    if (!set) {
+    setVk = palAllocate(g_Vk.allocator, sizeof(DescriptorSetVk), 0);
+    if (!setVk) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
     }
 
@@ -265,15 +265,15 @@ PalResult PAL_CALL allocateDescriptorSetVk(
     allocateInfo.descriptorSetCount = 1;
     allocateInfo.pSetLayouts = &layoutVk->handle;
 
-    result = g_Vk.allocateDescriptorSet(deviceVk->handle, &allocateInfo, &set->handle);
+    result = g_Vk.allocateDescriptorSet(deviceVk->handle, &allocateInfo, &setVk->handle);
     if (result != VK_SUCCESS) {
-        palFree(g_Vk.allocator, set);
+        palFree(g_Vk.allocator, setVk);
         return makeResultVk(result);
     }
 
-    set->pool = poolVk;
-    set->device = deviceVk;
-    *set = (PalDescriptorSet*)set;
+    setVk->pool = poolVk;
+    setVk->device = deviceVk;
+    *set = (PalDescriptorSet*)setVk;
 
     return PAL_RESULT_SUCCESS;
 }

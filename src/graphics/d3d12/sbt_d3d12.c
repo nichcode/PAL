@@ -94,7 +94,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     HRESULT result = S_OK;
     PalResult palResult = PAL_RESULT_SUCCESS;
     DeviceD3D12* deviceDx = (DeviceD3D12*)device;
-    ShaderBindingTableD3D12* sbt = nullptr;
+    ShaderBindingTableD3D12* sbtDx = nullptr;
     PipelineD3D12* pipeline = (PipelineD3D12*)info->rayTracingPipeline;
     ShaderBindingTableInfo* sbtInfo = &pipeline->sbtInfo;
 
@@ -119,14 +119,17 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
             if (record->localDataSize > sbtInfo->raygenDataSize) {
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
             }
+
         } else if (index < sbtInfo->raygenCount + sbtInfo->missCount) {
             if (record->localDataSize > sbtInfo->missDataSize) {
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
             }
+
         } else if (index < sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount) {
             if (record->localDataSize > sbtInfo->hitDataSize) {
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
             }
+
         } else {
             if (record->localDataSize > sbtInfo->callableDataSize) {
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_D3D12, 0);
@@ -140,11 +143,11 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     void** callableHandles = nullptr;
     ID3D12StateObjectProperties* props = nullptr;
 
-    sbt = palAllocate(g_D3D12.allocator, sizeof(ShaderBindingTableD3D12), 0);
-    if (!sbt) {
+    sbtDx = palAllocate(g_D3D12.allocator, sizeof(ShaderBindingTableD3D12), 0);
+    if (!sbtDx) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_D3D12, 0);
     }
-    memset(sbt, 0, sizeof(ShaderBindingTableD3D12));
+    memset(sbtDx, 0, sizeof(ShaderBindingTableD3D12));
 
     if (sbtInfo->raygenCount) {
         raygenHandles = palAllocate(g_D3D12.allocator, sizeof(void*) * sbtInfo->raygenCount, 0);
@@ -235,7 +238,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
         D3D12_RESOURCE_STATE_COPY_DEST,
         nullptr,
         &g_IID_Resource,
-        (void**)&sbt->buffer);
+        (void**)&sbtDx->buffer);
 
     if (FAILED(result)) {
         palResult = makeResultD3D12(result);
@@ -252,7 +255,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
         D3D12_RESOURCE_STATE_GENERIC_READ,
         nullptr,
         &g_IID_Resource,
-        (void**)&sbt->stagingBuffer);
+        (void**)&sbtDx->stagingBuffer);
 
     if (FAILED(result)) {
         palResult = makeResultD3D12(result);
@@ -295,7 +298,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     }
 
     void* ptr = nullptr;
-    result = sbt->stagingBuffer->lpVtbl->Map(sbt->stagingBuffer, 0, nullptr, &ptr);
+    result = sbtDx->stagingBuffer->lpVtbl->Map(sbtDx->stagingBuffer, 0, nullptr, &ptr);
     if (FAILED(result)) {
         palResult = makeResultD3D12(result);
         goto cleanup;
@@ -303,33 +306,33 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     pollMessagesD3D12(deviceDx);
 
     memset(ptr, 0, bufferSize);
-    sbt->stagingPtr = ptr;
-    sbt->handleSize = groupHandleSize;
-    sbt->baseAddress = sbt->buffer->lpVtbl->GetGPUVirtualAddress(sbt->buffer);
+    sbtDx->stagingPtr = ptr;
+    sbtDx->handleSize = groupHandleSize;
+    sbtDx->baseAddress = sbtDx->buffer->lpVtbl->GetGPUVirtualAddress(sbtDx->buffer);
 
-    sbt->raygen.offset = raygenOffset;
-    sbt->raygen.startIndex = 0;
-    sbt->raygen.region.StartAddress = raygenRegionSize ? (sbt->baseAddress + raygenOffset) : 0;
-    sbt->raygen.region.SizeInBytes = raygenRegionSize;
-    sbt->raygen.region.StrideInBytes = raygenStride;
+    sbtDx->raygen.offset = raygenOffset;
+    sbtDx->raygen.startIndex = 0;
+    sbtDx->raygen.region.StartAddress = raygenRegionSize ? (sbtDx->baseAddress + raygenOffset) : 0;
+    sbtDx->raygen.region.SizeInBytes = raygenRegionSize;
+    sbtDx->raygen.region.StrideInBytes = raygenStride;
 
-    sbt->miss.offset = missOffset;
-    sbt->miss.startIndex = sbtInfo->raygenCount;
-    sbt->miss.region.StartAddress = missRegionSize ? (sbt->baseAddress + missOffset) : 0;
-    sbt->miss.region.SizeInBytes = missRegionSize;
-    sbt->miss.region.StrideInBytes = missStride;
+    sbtDx->miss.offset = missOffset;
+    sbtDx->miss.startIndex = sbtInfo->raygenCount;
+    sbtDx->miss.region.StartAddress = missRegionSize ? (sbtDx->baseAddress + missOffset) : 0;
+    sbtDx->miss.region.SizeInBytes = missRegionSize;
+    sbtDx->miss.region.StrideInBytes = missStride;
 
-    sbt->hit.offset = hitOffset;
-    sbt->hit.startIndex = sbtInfo->raygenCount + sbtInfo->missCount;
-    sbt->hit.region.StartAddress = hitRegionSize ? (sbt->baseAddress + hitOffset) : 0;
-    sbt->hit.region.SizeInBytes = hitRegionSize;
-    sbt->hit.region.StrideInBytes = hitStride;
+    sbtDx->hit.offset = hitOffset;
+    sbtDx->hit.startIndex = sbtInfo->raygenCount + sbtInfo->missCount;
+    sbtDx->hit.region.StartAddress = hitRegionSize ? (sbtDx->baseAddress + hitOffset) : 0;
+    sbtDx->hit.region.SizeInBytes = hitRegionSize;
+    sbtDx->hit.region.StrideInBytes = hitStride;
 
-    sbt->callable.offset = callableOffset;
-    sbt->callable.startIndex = sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount;
-    sbt->callable.region.StartAddress = callableRegionSize ? (sbt->baseAddress + callableOffset) : 0;
-    sbt->callable.region.SizeInBytes = callableRegionSize;
-    sbt->callable.region.StrideInBytes = callableStride;
+    sbtDx->callable.offset = callableOffset;
+    sbtDx->callable.startIndex = sbtInfo->raygenCount + sbtInfo->missCount + sbtInfo->hitCount;
+    sbtDx->callable.region.StartAddress = callableRegionSize ? (sbtDx->baseAddress + callableOffset) : 0;
+    sbtDx->callable.region.SizeInBytes = callableRegionSize;
+    sbtDx->callable.region.StrideInBytes = callableStride;
 
     for (uint32_t i = 0; i < sbtInfo->raygenCount; i++) {
         uint8_t* dstPtr = (uint8_t*)ptr + raygenOffset + (i * raygenStride);
@@ -352,7 +355,7 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     }
 
     for (uint32_t i = 0; i < info->recordCount; i++) {
-        writeSbtRecordDataD3D12(sbt, pipeline, &info->records[i]);
+        writeSbtRecordDataD3D12(sbtDx, pipeline, &info->records[i]);
     }
 
     if (raygenHandles) {
@@ -372,11 +375,11 @@ PalResult PAL_CALL createShaderBindingTableD3D12(
     }
 
     props->lpVtbl->Release(props);
-    sbt->stagingBufferSize = bufferSize;
-    sbt->pipeline = pipeline;
-    sbt->isDirty = PAL_TRUE;
+    sbtDx->stagingBufferSize = bufferSize;
+    sbtDx->pipeline = pipeline;
+    sbtDx->isDirty = PAL_TRUE;
 
-    *sbt = (PalShaderBindingTable*)sbt;
+    *sbt = (PalShaderBindingTable*)sbtDx;
     return PAL_RESULT_SUCCESS;
 
 cleanup:
@@ -402,14 +405,14 @@ cleanup:
         palFree(g_D3D12.allocator, callableHandles);
     }
 
-    if (sbt->stagingBuffer) {
-        sbt->stagingBuffer->lpVtbl->Release(sbt->stagingBuffer);
+    if (sbtDx->stagingBuffer) {
+        sbtDx->stagingBuffer->lpVtbl->Release(sbtDx->stagingBuffer);
     }
 
-    if (sbt->buffer) {
-        sbt->buffer->lpVtbl->Release(sbt->buffer);
+    if (sbtDx->buffer) {
+        sbtDx->buffer->lpVtbl->Release(sbtDx->buffer);
     }
-    palFree(g_D3D12.allocator, sbt);
+    palFree(g_D3D12.allocator, sbtDx);
     return palResult;
 }
 

@@ -2013,10 +2013,20 @@ typedef struct PalGraphicsBackendVtable1 {
 
     AllocateMemoryFn allocateMemory;
     FreeMemoryFn freeMemory;
+    QuerySamplerAnisotropyCapabilitiesFn querySamplerAnisotropyCapabilities;
+    QueryMultiViewCapabilitiesFn queryMultiViewCapabilities;
+    QueryMultiViewportCapabilitiesFn queryMultiViewportCapabilities;
+    QueryDepthStencilCapabilitiesFn queryDepthStencilCapabilities;
+    QueryFragmentShadingRateCapabilitiesFn queryFragmentShadingRateCapabilities;
+    QueryMeshShaderCapabilitiesFn queryMeshShaderCapabilities;
+    QueryRayTracingCapabilitiesFn queryRayTracingCapabilities;
+    QueryDescriptorIndexingCapabilitiesFn queryDescriptorIndexingCapabilities;
+
     CreateQueueFn createQueue;
     DestroyQueueFn destroyQueue;
-    WaitQueueFn waitQueue;
     CanQueuePresentFn canQueuePresent;
+    WaitQueueFn waitQueue;
+
     EnumerateFormatsFn enumerateFormats;
     IsFormatSupportedFn isFormatSupported;
     QueryFormatImageUsagesFn queryFormatImageUsages;
@@ -2027,16 +2037,23 @@ typedef struct PalGraphicsBackendVtable1 {
     GetImageInfoFn getImageInfo;
     GetImageMemoryRequirementsFn getImageMemoryRequirements;
     BindImageMemoryFn bindImageMemory;
-    ComputeImageStagingRequirementsFn computeImageStagingRequirements;
-    WriteImageStagingFn writeImageStaging;
     CreateImageViewFn createImageView;
     DestroyImageViewFn destroyImageView;
     CreateSamplerFn createSampler;
     DestroySamplerFn destroySampler;
-    QuerySamplerAnisotropyCapabilitiesFn querySamplerAnisotropyCapabilities;
+
+    CreateSurfaceFn createSurface;
+    DestroySurfaceFn destroySurface;
+    GetSurfaceCapabilitiesFn getSurfaceCapabilities;
+    CreateSwapchainFn createSwapchain;
+    DestroySwapchainFn destroySwapchain;
+    GetSwapchainImageFn getSwapchainImage;
+    GetNextSwapchainImageFn getNextSwapchainImage;
+    PresentSwapchainFn presentSwapchain;
+    ResizeSwapchainFn resizeSwapchain;
+
     CreateShaderFn createShader;
     DestroyShaderFn destroyShader;
-    QueryMeshShaderCapabilitiesFn queryMeshShaderCapabilities;
 
     CreateFenceFn createFence;
     DestroyFenceFn destroyFence;
@@ -2048,6 +2065,7 @@ typedef struct PalGraphicsBackendVtable1 {
     WaitSemaphoreFn waitSemaphore;
     SignalSemaphoreFn signalSemaphore;
     GetSemaphoreValueFn getSemaphoreValue;
+
     CreateCommandPoolFn createCommandPool;
     DestroyCommandPoolFn destroyCommandPool;
     AllocateCommandBufferFn allocateCommandBuffer;
@@ -2097,9 +2115,16 @@ typedef struct PalGraphicsBackendVtable1 {
     CmdSetDepthWriteEnableFn cmdSetDepthWriteEnable;
     CmdSetStencilOpFn cmdSetStencilOp;
 
+    CreateAccelerationStructureFn createAccelerationstructure;
+    DestroyAccelerationStructureFn destroyAccelerationstructure;
+    GetAccelerationStructureBuildSizeFn getAccelerationStructureBuildSize;
     CreateBufferFn createBuffer;
     DestroyBufferFn destroyBuffer;
     GetBufferMemoryRequirementsFn getBufferMemoryRequirements;
+    ComputeInstanceStagingSizeFn computeInstanceStagingSize;
+    ComputeImageStagingRequirementsFn computeImageStagingRequirements;
+    WriteInstanceStagingFn writeInstanceStaging;
+    WriteImageStagingFn writeImageStaging;
     BindBufferMemoryFn bindBufferMemory;
     MapBufferFn mapBuffer;
     UnmapBufferFn unmapBuffer;
@@ -2112,37 +2137,17 @@ typedef struct PalGraphicsBackendVtable1 {
     ResetDescriptorPoolFn resetDescriptorPool;
     AllocateDescriptorSetFn allocateDescriptorSet;
     UpdateDescriptorSetFn updateDescriptorSet;
-    QueryDescriptorIndexingCapabilitiesFn queryDescriptorIndexingCapabilities;
+
     CreatePipelineLayoutFn createPipelineLayout;
     DestroyPipelineLayoutFn destroyPipelineLayout;
     CreateGraphicsPipelineFn createGraphicsPipeline;
     CreateComputePipelineFn createComputePipeline;
     CreateRayTracingPipelineFn createRayTracingPipeline;
     DestroyPipelineFn destroyPipeline;
-    QueryMultiViewCapabilitiesFn queryMultiViewCapabilities;
-    QueryMultiViewportCapabilitiesFn queryMultiViewportCapabilities;
-    QueryRayTracingCapabilitiesFn queryRayTracingCapabilities;
-    QueryDepthStencilCapabilitiesFn queryDepthStencilCapabilities;
-    QueryFragmentShadingRateCapabilitiesFn queryFragmentShadingRateCapabilities;
 
-    CreateAccelerationStructureFn createAccelerationstructure;
-    DestroyAccelerationStructureFn destroyAccelerationstructure;
-    GetAccelerationStructureBuildSizeFn getAccelerationStructureBuildSize;
-    ComputeInstanceStagingSizeFn computeInstanceStagingSize;
-    WriteInstanceStagingFn writeInstanceStaging;
     CreateShaderBindingTableFn createShaderBindingTable;
     DestroyShaderBindingTableFn destroyShaderBindingTable;
     UpdateShaderBindingTableFn updateShaderBindingTable;
-
-    CreateSurfaceFn createSurface;
-    DestroySurfaceFn destroySurface;
-    GetSurfaceCapabilitiesFn getSurfaceCapabilities;
-    CreateSwapchainFn createSwapchain;
-    DestroySwapchainFn destroySwapchain;
-    GetSwapchainImageFn getSwapchainImage;
-    GetNextSwapchainImageFn getNextSwapchainImage;
-    PresentSwapchainFn presentSwapchain;
-    ResizeSwapchainFn resizeSwapchain;
 } PalGraphicsBackendVtable1;
 
 #endif // PAL_GRAPHICS_VTABLE1_H

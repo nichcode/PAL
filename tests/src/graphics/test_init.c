@@ -120,13 +120,6 @@ static PalBool testCustomAllocatorAndDebugger(void)
     debugger.userData = &debugCtx;
     debugger.callback = mockDebugCallback;
     debugger.enableGPUValidation = PAL_FALSE;
-    debugger.denyGeneral = PAL_FALSE;
-    debugger.denyValidation = PAL_FALSE;
-    debugger.denyPerformance = PAL_FALSE;
-    debugger.denyInfoSeverity = PAL_FALSE;
-    debugger.denyWarningSeverity = PAL_FALSE;
-    debugger.denyErrorSeverity = PAL_FALSE;
-    debugger.reserved = 0;
 
     result = palInitGraphics(&debugger, &allocator, 0, nullptr);
     if (result != PAL_RESULT_SUCCESS) {
