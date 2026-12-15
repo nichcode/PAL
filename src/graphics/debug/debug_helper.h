@@ -170,6 +170,33 @@ typedef struct BufferDebug {
     PalBool isMapped;
 } BufferDebug;
 
+typedef struct SwapchainDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalSwapchain* base;
+    DeviceDebug* device;
+} SwapchainDebug;
+
+typedef struct ImageDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalImage* base;
+    DeviceDebug* device;
+    SwapchainDebug* swapchain;
+    MemoryDebug* boundMemory;
+    PalImageMemoryUsage memoryUsage;
+    PalImageInfo info;
+    PalMemoryRequirements memReqs;
+} ImageDebug;
+
+typedef struct ImageViewDebug {
+    const GraphicsBackend* backend;
+    AdapterDebug* adapter;
+    PalImageView* base;
+    DeviceDebug* device;
+    ImageDebug* image;
+} ImageViewDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
