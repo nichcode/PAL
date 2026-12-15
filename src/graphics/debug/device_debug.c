@@ -44,13 +44,13 @@ PalResult PAL_CALL createDeviceDebug(
     }
 
     PalDevice* baseDevice = nullptr;
-    PalResult result = adapterDebug->backend->vtbl1->createDevice(adapterDebug->base, features, &baseDevice);
+    PalResult result = adapterDebug->base->backend->vtbl1->createDevice(adapterDebug->base, features, &baseDevice);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, deviceDebug);
         return result;
     }
 
-    deviceDebug->backend = adapterDebug->backend;
+    deviceDebug->backend = &g_DebugBackend;
     deviceDebug->adapter = adapterDebug;
     deviceDebug->base = baseDevice;
     deviceDebug->enabledFeatures = features;
@@ -68,7 +68,7 @@ void PAL_CALL destroyDeviceDebug(PalDevice* device)
         LOG_VALIDATION_ERROR(DEBUG_VUID_DESTROY_DEVICE_UNFREED_CHILDREN, (void*)device, deviceDebug->unfreedChildCount);
     }
 
-    deviceDebug->backend->vtbl1->destroyDevice(deviceDebug->base);
+    deviceDebug->base->backend->vtbl1->destroyDevice(deviceDebug->base);
     g_Debug.unfreedObjectCount--;
     palFree(g_Debug.allocator, deviceDebug);
 }
@@ -76,5 +76,5 @@ void PAL_CALL destroyDeviceDebug(PalDevice* device)
 uint32_t PAL_CALL getDeviceLostReasonDebug(PalDevice* device)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    return deviceDebug->backend->vtbl1->getDeviceLostReason(deviceDebug->base);
+    return deviceDebug->base->backend->vtbl1->getDeviceLostReason(deviceDebug->base);
 }
