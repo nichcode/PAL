@@ -158,21 +158,19 @@ typedef struct PalGLInfo {
 /**
  * @brief Initializes the OpenGL system.
  *
- * The OpenGL system must be shut down using @ref palShutdownGL().
- *
  * This function initializes the OpenGL system with the specified API and instance.
  * Use @ref palGetSupportedGLAPIs() to check the supported APIs of the instance.
  *
- * The OpenGL system does not take ownership of the instance.
+ * The OpenGL system does not take ownership of `instance` or copy `allocator`.
  * On Linux, `instance` is the native display associated with the connection. On Windows,
  * `instance` is the process HINSTANCE.
  *
- * `allocator` is not copied.
+ * The OpenGL system must be shut down with @ref palShutdownGL().
  *
  * Valid Usage:
- * - `api` must be supported by the specified instance.
- * - The specified instance must remain valid until @ref palShutdownGL() is called.
- * - The allocator and any state referenced by it must remain valid until the OpenGL system has been shut down.
+ * - `api` must be supported by `instance`.
+ * - `instance` must remain valid until @ref palShutdownGL() is called.
+ * - `allocator` and any state referenced by it must remain valid until @ref palShutdownGL() is called.
  *
  * @param[in] api OpenGL API to use.
  * @param[in] instance Instance to use.

@@ -138,22 +138,6 @@ typedef struct PalGLWindow {
  * discarded after the function returns. The structs referenced by this struct are not
  * copied and must remain valid for the duration of that function.
  *
- * `fbConfig` must be compatible with the specified window.
- * The requested major and minor version must be supported by the
- * driver. Creating a forward-compatible context requires the @ref PAL_GL_EXTENSION_CREATE_CONTEXT
- * extension to be supported.
- *
- * The following context profiles require extension support:
- * - @ref PAL_GL_PROFILE_CORE requires @ref PAL_GL_EXTENSION_CONTEXT_PROFILE.
- * - @ref PAL_GL_PROFILE_COMPATIBILITY requires @ref PAL_GL_EXTENSION_CONTEXT_PROFILE.
- * - @ref PAL_GL_PROFILE_ES requires @ref PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2.
- *
- * The following context reset behaviors require @ref PAL_GL_EXTENSION_ROBUSTNESS:
- * - @ref PAL_GL_CONTEXT_RESET_NO_NOTIFICATION.
- * - @ref PAL_GL_CONTEXT_RESET_LOSE_CONTEXT.
- *
- * @ref PAL_GL_RELEASE_BEHAVIOR_FLUSH requires @ref PAL_GL_EXTENSION_FLUSH_CONTROL.
- *
  * Uninitialized fields may result in undefined behavior.
  *
  * @since Added in version 2.0
@@ -176,13 +160,10 @@ typedef struct PalGLContextCreateInfo {
 /**
  * @brief Creates an OpenGL context.
  *
- * The created context must be destroyed using @ref palDestroyGLContext().
- *
  * This function creates an OpenGL context using the specified creation parameters.
- * PAL does not copy its contents.
+ * PAL does not copy `info`, `info->window`, or `info->fbConfig`.
  *
- * `info->fbConfig` is the framebuffer configuration the context will be created
- * with. Once a framebuffer configuration has been selected by the specified window,
+ * Once a framebuffer configuration has been selected by the specified window,
  * the OpenGL system cannot change it. The window must be destroyed and recreated
  * to change the configuration.
  *
@@ -190,10 +171,20 @@ typedef struct PalGLContextCreateInfo {
  * with that context. The created context will not be made current. Use
  * @ref palMakeContextCurrent() to make the context current on the calling thread.
  *
+ * The created context must be destroyed with @ref palDestroyGLContext().
+ *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
- * - The specified window must use the same framebuffer configuration (`info->fbConfig`).
  * - The OpenGL system must be initialized before this call.
+ * - `info`, `info->window`, and `info->fbConfig` must remain valid for the duration of this call.
+ * - `info->fbConfig` must be compatible with `info->window`.
+ * - The requested `info->major` and `info->minor` version must be supported by the driver.
+ * - If `info->forward` is `PAL_TRUE`, @ref PAL_GL_EXTENSION_CREATE_CONTEXT must be supported.
+ * - If `info->profile` is @ref PAL_GL_PROFILE_CORE or @ref PAL_GL_PROFILE_COMPATIBILITY, @ref
+ * PAL_GL_EXTENSION_CONTEXT_PROFILE must be supported.
+ * - If `info->profile` is @ref PAL_GL_PROFILE_ES, @ref PAL_GL_EXTENSION_CONTEXT_PROFILE_ES2 must be supported.
+ * - If `info->reset` is @ref PAL_GL_CONTEXT_RESET_NO_NOTIFICATION or @ref PAL_GL_CONTEXT_RESET_LOSE_CONTEXT, @ref
+ * PAL_GL_EXTENSION_ROBUSTNESS must be supported.
+ * - If `info->release` is @ref PAL_GL_RELEASE_BEHAVIOR_FLUSH, @ref PAL_GL_EXTENSION_FLUSH_CONTROL must be supported.
  *
  * @param[in] info Context creation parameters.
  * @param[out] context Output handle to receive the created context.
@@ -205,6 +196,7 @@ typedef struct PalGLContextCreateInfo {
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @note On Wayland, `info->window->window` is `wl_egl_window`.
  *
@@ -228,7 +220,7 @@ PAL_API PalResult PAL_CALL palCreateGLContext(
  * be destroyed according to OpenGL rules.
  *
  * Valid Usage:
- * - The context must not be current on any thread when this function is called.
+ * - `context` must not be current on any thread when this call is made.
  *
  * @param[in] context Context to destroy.
  *
@@ -256,7 +248,8 @@ PAL_API void PAL_CALL palDestroyGLContext(PalGLContext* context);
  * according to the behavior used to create the context.
  *
  * Valid Usage:
- * - The framebuffer configuration of the specified window must be compatible with the one used to create the context.
+ * - The OpenGL system must be initialized before this call.
+ * - The framebuffer configuration of `window` must be compatible with the one used to create `context`.
  *
  * @param[in] window OpenGL window to associate the context with.
  * @param[in] context Context to make current, or `nullptr` to release the current context.
@@ -265,7 +258,8 @@ PAL_API void PAL_CALL palDestroyGLContext(PalGLContext* context);
  *
  * @thread-safety A context may be current to only one thread at a time.
  *
- * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT.
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_opengl
@@ -278,12 +272,11 @@ PAL_API PalResult PAL_CALL palMakeContextCurrent(
  * @brief Swaps the front and back buffers of an OpenGL window.
  *
  * This function swaps the front and back buffers of the specified window using
- * `context`. If the configuration is single-buffered, behavior is undefined.
- *
- * The buffers are swapped according to the platform rules.
+ * `context` according to platform rules.
  *
  * Valid Usage:
- * - The specified window and context must have been created with a double-buffered framebuffer configuration.
+ * - The OpenGL system must be initialized before this call.
+ * - `window` and `context` must have been created with a double-buffered framebuffer configuration.
  * - `context` must be current on the calling thread.
  *
  * @param[in] window OpenGL window whose buffers will be swapped.
@@ -292,6 +285,9 @@ PAL_API PalResult PAL_CALL palMakeContextCurrent(
  *         Call @ref palFormatResult() for more information.
  *
  * @thread-safety `context` must be externally synchronized.
+ *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_opengl
@@ -312,8 +308,8 @@ PAL_API PalResult PAL_CALL palSwapBuffers(
  * Negative intervals allow the driver to swap immediately even if a frame arrives late.
  *
  * Valid Usage:
- * - The @ref PAL_GL_EXTENSION_SWAP_CONTROL extension must be supported, otherwise the behavior is undefined.
- * - The @ref PAL_GL_EXTENSION_SWAP_CONTROL_TEAR extension must be supported if negative swap intervals will be used.
+ * - The @ref PAL_GL_EXTENSION_SWAP_CONTROL extension must be supported.
+ * - If `interval` is negative, the @ref PAL_GL_EXTENSION_SWAP_CONTROL_TEAR extension must be supported.
  *
  * @param[in] interval Minimum number of video frame periods between swaps.
  *
