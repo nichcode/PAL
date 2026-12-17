@@ -48,7 +48,7 @@ typedef struct PalDevice PalDevice;
  * better to create the device with only the features you need.
  *
  * Valid Usage:
- * - The requested features in `features` must all be supported by the adapter.
+ * - [DEVICE_FEATURE_NOT_SUPPORTED] All features requested in `features` must be supported by `adapter`.
  *
  * @param[in] adapter Adapter that creates the device.
  * @param[in] features Adapter features to enable.
@@ -76,7 +76,8 @@ PAL_API PalResult PAL_CALL palCreateDevice(
  * @brief Destroys a device.
  *
  * Valid Usage:
- * - All resources created with the device must be destroyed before this call.
+ * - [DEVICE_CHILD_OBJECTS_ALIVE] All resources and child objects created with `device` must be destroyed before this
+ *   call.
  *
  * @param[in] device Pointer to the device to destroy.
  *

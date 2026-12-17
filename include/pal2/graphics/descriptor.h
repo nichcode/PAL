@@ -403,8 +403,8 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  * use except the case where descriptor indexing is enabled.
  *
  * Valid Usage:
- * - `pool` and `layout` must either be created with descriptor indexing enabled or not. Any other pair will fail and
- *   return `PAL_RESULT_CODE_INVALID_OPERATION`.
+ * - [DESCRIPTOR_INDEXING_MISMATCH] `pool` and `layout` must both have descriptor indexing enabled or both have it
+ *   disabled.
  *
  * @param[in] device Device to allocate descriptor set on.
  * @param[in] pool Descriptor pool to allocate descriptor set from.
@@ -433,9 +433,9 @@ PAL_API PalResult PAL_CALL palAllocateDescriptorSet(
  * @brief Updates a descriptor set with descriptors (resources).
  *
  * Valid Usage:
- * - `device` must match the one used to allocate descriptor set.
- * - If the write info has no valid resource handle, then `PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS` must be supported and
- *   enabled when creating the device.
+ * - [DEVICE_MISMATCH] Each descriptor set in `infos` must have been allocated from `device`.
+ * - [NULL_DESCRIPTORS_NOT_ENABLED] If a write info specifies a `nullptr` resource handle, @ref
+ *   PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS must be supported and enabled by `device`.
  *
  * @param[in] device The Device.
  * @param[in] count Capacity of the PalDescriptorSetWriteInfo array.
@@ -461,8 +461,9 @@ PAL_API PalResult PAL_CALL palUpdateDescriptorSet(
  * @brief Gets bindless/descriptor indexing feature capabilities of a device.
  *
  * Valid Usage:
- * - @ref PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING feature must be supported and enabled when creating the device or this
- *   function results in undefined behavior.
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
+ * - [DESCRIPTOR_INDEXING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING must be supported and enabled by
+ *   `device`.
  *
  * @param[in] device Device to get its bindless/descriptor indexing capabilities.
  * @param[out] caps Output struct to receive the bindless/descriptor indexing capabilities.

@@ -121,8 +121,6 @@ typedef uint32_t(PAL_CALL* GetHighestSupportedShaderTargetFn)(
  *
  * This function has the same semantics and rules as palCreateDevice().
  *
- * @rule Must validate that all requested bits in `features` are supported by `adapter`.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -163,8 +161,6 @@ typedef uint32_t(PAL_CALL* GetDeviceLostReasonFn)(PalDevice* device);
  *
  * This function has the same semantics and rules as palAllocateMemory().
  *
- * @rule Must validate that `type` is supported by the adapter and `memoryMask` is valid for `type`.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -195,8 +191,6 @@ typedef void(PAL_CALL* FreeMemoryFn)(PalMemory* memory);
  * @brief Function pointer for @ref palCreateQueue().
  *
  * This function has the same semantics and rules as palCreateQueue().
- *
- * @rule Must validate that `type` is supported by `device`.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -308,9 +302,6 @@ typedef PalSampleCount(PAL_CALL* QueryFormatSampleCountFn)(
  *
  * This function has the same semantics and rules as palCreateImage().
  *
- * @rule Must validate `info` dimensions, format, usages, sample count, and memory
- *   usage against `device` capabilities.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -362,9 +353,6 @@ typedef void(PAL_CALL* GetImageMemoryRequirementsFn)(
  *
  * This function has the same semantics and rules as palBindImageMemory().
  *
- * @rule Must validate offset alignment, memory bounds, unbound state, and
- *   memoryMask compatibility with image.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -410,9 +398,6 @@ typedef void(PAL_CALL* WriteImageStagingFn)(
  *
  * This function has the same semantics and rules as palCreateImageView().
  *
- * @rule Must validate view type compatibility with image, subresource range
- *   bounds, and enabled adapter features.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -442,8 +427,6 @@ typedef void(PAL_CALL* DestroyImageViewFn)(PalImageView* imageView);
  * @brief Function pointer for @ref palCreateSampler().
  *
  * This function has the same semantics and rules as palCreateSampler().
- *
- * @rule Must validate info parameters and anisotropy limits against device capabilities.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -486,9 +469,6 @@ typedef void(PAL_CALL* QuerySamplerAnisotropyCapabilitiesFn)(
  * @brief Function pointer for @ref palCreateShader().
  *
  * This function has the same semantics and rules as palCreateShader().
- *
- * @rule Must validate shader target version, and required adapter
- *   features for all entry stages.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -570,8 +550,6 @@ typedef PalResult(PAL_CALL* WaitFenceFn)(
  *
  * This function has the same semantics and rules as palResetFence().
  *
- * @rule Must validate that `PAL_ADAPTER_FEATURE_FENCE_RESET` is enabled on the device.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -593,9 +571,6 @@ typedef PalBool(PAL_CALL* IsFenceSignaledFn)(PalFence* fence);
  * @brief Function pointer for @ref palCreateSemaphore().
  *
  * This function has the same semantics and rules as palCreateSemaphore().
- *
- * @rule Must validate PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE when enableTimeline
- *   is PAL_TRUE.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -622,8 +597,6 @@ typedef void(PAL_CALL* DestroySemaphoreFn)(PalSemaphore* semaphore);
  *
  * This function has the same semantics and rules as palWaitSemaphore().
  *
- * @rule Must validate that semaphore is a timeline semaphore.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -638,11 +611,6 @@ typedef PalResult(PAL_CALL* WaitSemaphoreFn)(
  *
  * This function has the same semantics and rules as palSignalSemaphore().
  *
- * @rule If `queue` is non-null, the backend must validate that `queue` belongs to the same device
- *   as `semaphore`.
- * @rule Must validate that `semaphore` is a timeline semaphore and that
- *   `PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE` is enabled on the device.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -656,8 +624,6 @@ typedef PalResult(PAL_CALL* SignalSemaphoreFn)(
  * @brief Function pointer for @ref palGetSemaphoreValue().
  *
  * This function has the same semantics and rules as palGetSemaphoreValue().
- *
- * @rule Must validate that `semaphore` is a timeline semaphore.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -737,8 +703,6 @@ typedef PalResult(PAL_CALL* ResetCommandBufferFn)(PalCommandBuffer* cmdBuffer);
  * @brief Function pointer for @ref palSubmitCommandBuffer().
  *
  * This function has the same semantics and rules as palSubmitCommandBuffer().
- *
- * @rule Must validate `info` wait/signal semaphores, fence, and command buffer state.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -850,10 +814,6 @@ typedef void(PAL_CALL* CmdDrawMeshTasksIndirectCountFn)(
  * @brief Function pointer for @ref palCmdBuildAccelerationStructure().
  *
  * This function has the same semantics and rules as palCmdBuildAccelerationStructure().
- *
- * @rule When `info->buildMode` is `PAL_ACCELERATION_STRUCTURE_BUILD_MODE_UPDATE`,
- *   `info->src` must have been initially built with
- *   `PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE`.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1351,9 +1311,6 @@ typedef void(PAL_CALL* CmdSetStencilOpFn)(
  *
  * This function has the same semantics and rules as palCreateBuffer().
  *
- * @rule Must validate `info->usages` and `info->memoryUsage` compatibility against
- *   device capabilities.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1392,9 +1349,6 @@ typedef void(PAL_CALL* GetBufferMemoryRequirementsFn)(
  *
  * This function has the same semantics and rules as palBindBufferMemory().
  *
- * @rule Must validate `offset` alignment, memory bounds, unbound state, and
- *   `memoryMask` compatibility with `buffer`.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1408,9 +1362,6 @@ typedef PalResult(PAL_CALL* BindBufferMemoryFn)(
  * @brief Function pointer for @ref palMapBuffer().
  *
  * This function has the same semantics and rules as palMapBuffer().
- *
- * @rule Must validate that `buffer` has bound CPU-accessible memory, is not already
- *   mapped, and `offset` and `size` are within `buffer` bounds.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1453,9 +1404,6 @@ typedef PalDeviceAddress(PAL_CALL* GetBufferDeviceAddressFn)(PalBuffer* buffer);
  *
  * This function has the same semantics and rules as palCreateDescriptorSetLayout().
  *
- * @rule Must validate `info` bindings and `PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING`
- *   when indexing flags are used.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1480,9 +1428,6 @@ typedef void(PAL_CALL* DestroyDescriptorSetLayoutFn)(PalDescriptorSetLayout* lay
  * @brief Function pointer for @ref palCreateDescriptorPool().
  *
  * This function has the same semantics and rules as palCreateDescriptorPool().
- *
- * @rule Must validate `info` pool sizes and `PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING`
- *   when indexing flags are used.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1520,9 +1465,6 @@ typedef PalResult(PAL_CALL* ResetDescriptorPoolFn)(PalDescriptorPool* pool);
  *
  * This function has the same semantics and rules as palAllocateDescriptorSet().
  *
- * @rule Must validate that `pool` and `layout` match on descriptor indexing flags
- *   and `pool` has remaining capacity.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1537,8 +1479,6 @@ typedef PalResult(PAL_CALL* AllocateDescriptorSetFn)(
  * @brief Function pointer for @ref palUpdateDescriptorSet().
  *
  * This function has the same semantics and rules as palUpdateDescriptorSet().
- *
- * @rule Must validate `infos` write entries against their target descriptor sets.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1571,8 +1511,6 @@ typedef void(PAL_CALL* QueryDescriptorIndexingCapabilitiesFn)(
  *
  * This function has the same semantics and rules as palCreatePipelineLayout().
  *
- * @rule Must validate `info` set layouts and push constant ranges against device limits.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1598,9 +1536,6 @@ typedef void(PAL_CALL* DestroyPipelineLayoutFn)(PalPipelineLayout* layout);
  *
  * This function has the same semantics and rules as palCreateGraphicsPipeline().
  *
- * @rule Must validate `info` state pointers, shader stage uniqueness, layout
- *   compatibility, and enabled adapter features.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1615,8 +1550,6 @@ typedef PalResult(PAL_CALL* CreateGraphicsPipelineFn)(
  *
  * This function has the same semantics and rules as palCreateComputePipeline().
  *
- * @rule Must validate `info->computeShader` stage and layout compatibility.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1630,9 +1563,6 @@ typedef PalResult(PAL_CALL* CreateComputePipelineFn)(
  * @brief Function pointer for @ref palCreateRayTracingPipeline().
  *
  * This function has the same semantics and rules as palCreateRayTracingPipeline().
- *
- * @rule Must validate `info` shaders, group ordering, recursion depth limits,
- *   and `PAL_ADAPTER_FEATURE_RAY_TRACING`.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1728,8 +1658,6 @@ typedef void(PAL_CALL* QueryFragmentShadingRateCapabilitiesFn)(
  *
  * This function has the same semantics and rules as palCreateAccelerationstructure().
  *
- * @rule Must validate `info` parameters, buffer bounds, and `PAL_ADAPTER_FEATURE_RAY_TRACING`.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1802,9 +1730,6 @@ typedef void(PAL_CALL* WriteInstanceStagingFn)(
  *
  * This function has the same semantics and rules as palCreateShaderBindingTable().
  *
- * @rule Must validate `info->recordCount` and each record's `localDataSize` against
- *   `info->rayTracingPipeline` shader group limits.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1847,9 +1772,6 @@ typedef void(PAL_CALL* UpdateShaderBindingTableFn)(
  * @brief Function pointer for @ref palCreateSurface().
  *
  * This function has the same semantics and rules as palCreateSurface().
- *
- * @rule Must validate `window`, `windowInstance`, and `instanceType` against the
- *   backend's native windowing integration.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1896,10 +1818,6 @@ typedef void(PAL_CALL* GetSurfaceCapabilitiesFn)(
  *
  * This function has the same semantics and rules as palCreateSwapchain().
  *
- * @rule Must validate `queue` presentation support for `surface`, and validate
- *   `info` image count, dimensions, format, present mode, and composite alpha
- *   against `surface` capabilities.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1940,9 +1858,6 @@ typedef PalImage*(PAL_CALL* GetSwapchainImageFn)(
  *
  * This function has the same semantics and rules as palGetNextSwapchainImage().
  *
- * @rule At least one of `info->signalSemaphore` or `info->fence` must not be `nullptr`,
- *   and `info->signalSemaphore` must be a binary semaphore.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1956,8 +1871,6 @@ typedef PalResult(PAL_CALL* GetNextSwapchainImageFn)(
  * @brief Function pointer for @ref palPresentSwapchain().
  *
  * This function has the same semantics and rules as palPresentSwapchain().
- *
- * @rule Must validate `imageIndex` is within bounds and currently acquired.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -1973,8 +1886,6 @@ typedef PalResult(PAL_CALL* PresentSwapchainFn)(
  *
  * This function has the same semantics and rules as palResizeSwapchain().
  *
- * @rule Must validate `newWidth` and `newHeight` against `surface` capabilities.
- *
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
@@ -1985,18 +1896,21 @@ typedef PalResult(PAL_CALL* ResizeSwapchainFn)(
 
 /**
  * @struct PalGraphicsBackendVtable1
- * @brief Function table for graphics backend vtable version 1.
+ * @brief Graphics backend vtable version 1.
  *
- * Every backend implementing vtable version 1 must implement every required
- * function declared here. A function that says it has the same semantics and
- * rules as a public `pal*` function has only the backend requirements:
+ * Every function pointer in this struct is required and must not be `nullptr`,
+ * except optional feature entry points (`createAccelerationstructure`,
+ * `createRayTracingPipeline`, `createShaderBindingTable`, and
+ * `getBufferDeviceAddress`), which may be `nullptr` if unsupported.
  *
- * - If debugging is turned on, non-null required pointers, non-zero required
- *   sizes/counts, and enum bounds (`< *_COUNT`) are validated by PAL before
- *   reaching the backend, except for functions that return a PalResult. Do not
- *   re-validate them unless explicitly noted.
- * - The backend must validate anything that depends on native driver state,
- *   object state, hardware capabilities, or cross-parameter rules.
+ * Validation contract:
+ * - For `PalResult`-returning functions, non-null required pointers, non-zero
+ *   required sizes/counts, and enum bounds (`< *_COUNT`) are always validated by
+ *   PAL before reaching the backend. For `void` and query functions, they are
+ *   validated by PAL when debugging is enabled.
+ * - Semantic preconditions, object state, feature enablement, and resource limits
+ *   documented under `Valid Usage:` in the public headers are validated by PAL's
+ *   debug layer when debugging is enabled.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

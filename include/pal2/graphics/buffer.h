@@ -162,13 +162,15 @@ typedef struct PalBufferCreateInfo {
  * The created buffer must be destroyed using @ref palDestroyBuffer().
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS` must be supported and enabled by the device if
- *   `PAL_BUFFER_USAGE_DEVICE_ADDRESS` will be used.
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device if
- *   `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE`, `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH`, or
- *   `PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT` will be used.
- * - `PAL_ADAPTER_FEATURE_INDIRECT_DRAW` or `PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH` must be supported and enabled by the
- * device if `PAL_BUFFER_USAGE_INDIRECT` will be used.
+ * - `info` must remain valid for the duration of this call.
+ * - [BUFFER_DEVICE_ADDRESS_NOT_ENABLED] If `info->usages` includes @ref PAL_BUFFER_USAGE_DEVICE_ADDRESS, @ref
+ *   PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS must be supported and enabled by `device`.
+ * - [RAY_TRACING_NOT_ENABLED] If `info->usages` includes @ref PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE, @ref
+ *   PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_SCRATCH, or @ref PAL_BUFFER_USAGE_ACCELERATION_STRUCTURE_READ_ONLY_INPUT,
+ *   @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
+ * - [INDIRECT_DRAW_OR_DISPATCH_NOT_ENABLED] If `info->usages` includes @ref PAL_BUFFER_USAGE_INDIRECT, @ref
+ *   PAL_ADAPTER_FEATURE_INDIRECT_DRAW or @ref PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH must be supported and enabled by
+ *   `device`.
  *
  * @param[in] device Device that creates the buffer.
  * @param[in] info Pointer to a PalBufferCreateInfo struct that specifies parameters.
@@ -209,6 +211,9 @@ PAL_API void PAL_CALL palDestroyBuffer(PalBuffer* buffer);
 /**
  * @brief Gets memory requirements for the provided buffer.
  *
+ * Valid Usage:
+ * - [INVALID_ARGUMENT] `buffer` and `requirements` must not be `nullptr`.
+ *
  * @param[in] buffer Buffer to query memory requirements on.
  * @param[out] requirements Pointer to a PalMemoryRequirements to fill.
  *
@@ -227,7 +232,10 @@ PAL_API void PAL_CALL palGetBufferMemoryRequirements(
  * Get the requirements with @ref palGetBufferMemoryRequirements().
  *
  * Valid Usage:
- * - The memory size and alignment should match the requirements of the buffer.
+ * - [BUFFER_ALREADY_BOUND] `buffer` must not already have memory bound.
+ * - [BUFFER_MEMORY_TYPE_MISMATCH] `memory` must have been allocated with a memory type supported by `buffer`.
+ * - [BUFFER_MEMORY_BIND_SIZE] `memory` size minus `offset` must be at least the size required by `buffer`.
+ * - [BUFFER_MEMORY_BIND_ALIGNMENT] `offset` must be a multiple of the alignment required by `buffer`.
  *
  * @param[in] buffer Buffer to bind memory to.
  * @param[in] memory Memory to bind.
@@ -259,8 +267,9 @@ PAL_API PalResult PAL_CALL palBindBufferMemory(
  * `PAL_RESULT_CODE_INVALID_OPERATION`.
  *
  * Valid Usage:
- * - The buffer must have a valid memory bound to it before this call.
- * - `offset + size` must not be greater than buffer size.
+ * - [BUFFER_NOT_BOUND] `buffer` must have memory bound before this call.
+ * - [BUFFER_ALREADY_MAPPED] `buffer` must not already be mapped.
+ * - [BUFFER_MAP_RANGE] `offset + size` must not exceed the size of `buffer`.
  *
  * @param[in] buffer Pointer to buffer to map. Memory must be bound.
  * @param[in] offset Starting point within the buffer.
@@ -292,7 +301,7 @@ PAL_API PalResult PAL_CALL palMapBuffer(
  * After this call, the CPU pointer must not be used anymore.
  *
  * Valid Usage:
- * - The buffer must be mapped before this call.
+ * - [BUFFER_NOT_MAPPED] `buffer` must be currently mapped before this call.
  *
  * @param[in] buffer Pointer to buffer to unmap.
  *
@@ -309,7 +318,7 @@ PAL_API void PAL_CALL palUnmapBuffer(PalBuffer* buffer);
  * @brief Gets the device address of the provided buffer.
  *
  * Valid Usage:
- * - Buffer must have `PAL_BUFFER_USAGE_DEVICE_ADDRESS` usage flag.
+ * - [BUFFER_MISSING_DEVICE_ADDRESS_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_DEVICE_ADDRESS.
  *
  * @param[in] buffer Buffer to get its device address.
  * @return Buffer device address on success or `0` on failure.

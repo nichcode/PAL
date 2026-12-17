@@ -124,7 +124,7 @@ PAL_API PalResult PAL_CALL palCreateCommandPool(
  * @brief Destroys a command pool.
  *
  * Valid Usage:
- * - All command buffers allocated from the pool must be freed before this call, otherwise undefined behavior.
+ * - [COMMAND_POOL_BUFFERS_NOT_FREED] All command buffers allocated from `pool` must be freed before this call.
  *
  * @param[in] pool Command pool to destroy.
  *
@@ -200,7 +200,7 @@ PAL_API PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer);
  * @brief Submits a command buffer to the provided queue for execution.
  *
  * Valid Usage:
- * - The command buffer must not be in a recording state.
+ * - [CMDBUFFER_RECORDING] `info->cmdBuffer` must not be in the recording state.
  *
  * @param[in] queue Queue to execute the command buffer.
  * @param[in] info Pointer to a PalCommandBufferSubmitInfo struct that specifies parameters.

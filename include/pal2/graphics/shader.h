@@ -123,19 +123,6 @@ typedef struct PalShaderEntryInfo {
  * This struct is used only during @ref palCreateShader() and may be
  * discarded after the function returns.
  *
- * The following shader stages requires:
- * - PAL_SHADER_STAGE_GEOMETRY - @ref PAL_ADAPTER_FEATURE_GEOMETRY_SHADER feature to be supported
- * - PAL_SHADER_STAGE_MESH - @ref PAL_ADAPTER_FEATURE_MESH_SHADER feature to be supported
- * - PAL_SHADER_STAGE_TASK - @ref PAL_ADAPTER_FEATURE_MESH_SHADER feature to be supported
- * - PAL_SHADER_STAGE_TESSELLATION_CONTROL - @ref PAL_ADAPTER_FEATURE_TESSELLATION_SHADER feature to be supported
- * - PAL_SHADER_STAGE_TESSELLATION_EVALUATION - @ref PAL_ADAPTER_FEATURE_TESSELLATION_SHADER feature to be supported
- * - PAL_SHADER_STAGE_RAYGEN - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- * - PAL_SHADER_STAGE_CLOSEST_HIT - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- * - PAL_SHADER_STAGE_ANY_HIT - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- * - PAL_SHADER_STAGE_MISS - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- * - PAL_SHADER_STAGE_INTERSECTION - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- * - PAL_SHADER_STAGE_CALLABLE - @ref PAL_ADAPTER_FEATURE_RAY_TRACING feature to be supported
- *
  * Uninitialized fields may result in undefined behavior.
  *
  * @since Added in version 2.0
@@ -157,7 +144,18 @@ typedef struct PalShaderCreateInfo {
  * PAL does not copy its contents.
  *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
+ * - `info` must remain valid for the duration of this call.
+ * - [SHADER_ENTRY_NAME_TOO_LONG] `entryName` length (including the NULL terminator) must not exceed @ref
+ *   PAL_SHADER_ENTRY_NAME_SIZE.
+ * - [GEOMETRY_SHADER_NOT_ENABLED] If any entry uses @ref PAL_SHADER_STAGE_GEOMETRY, @ref
+ *   PAL_ADAPTER_FEATURE_GEOMETRY_SHADER must be supported and enabled by `device`.
+ * - [MESH_SHADER_NOT_ENABLED] If any entry uses @ref PAL_SHADER_STAGE_MESH or @ref PAL_SHADER_STAGE_TASK, @ref
+ *   PAL_ADAPTER_FEATURE_MESH_SHADER must be supported and enabled by `device`.
+ * - [TESSELLATION_SHADER_NOT_ENABLED] If any entry uses @ref PAL_SHADER_STAGE_TESSELLATION_CONTROL or @ref
+ *   PAL_SHADER_STAGE_TESSELLATION_EVALUATION, @ref PAL_ADAPTER_FEATURE_TESSELLATION_SHADER must be supported and
+ *   enabled by `device`.
+ * - [RAY_TRACING_NOT_ENABLED] If any entry uses a ray tracing stage, @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be
+ *   supported and enabled by `device`.
  *
  * @param[in] device Device that creates the shader.
  * @param[in] info Shader creation parameters.
@@ -199,8 +197,7 @@ PAL_API void PAL_CALL palDestroyShader(PalShader* shader);
  * @brief Gets mesh shader feature capabilities of a device.
  *
  * Valid Usage:
- * - @ref PAL_ADAPTER_FEATURE_MESH_SHADER feature must be supported and enabled when creating the device or this
- *   function results in undefined behavior.
+ * - [MESH_SHADER_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_MESH_SHADER must be supported and enabled by `device`.
  *
  * @param[in] device Device to get its mesh shader capabilities.
  * @param[out] caps Output struct to receive the mesh shader capabilities.

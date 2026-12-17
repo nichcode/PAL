@@ -179,9 +179,7 @@ typedef struct PalGraphicsDebugger {
  * as PAL may use it. All backend handle implementation must reserve the first field
  * as `void*`. The field will be used by the graphics system.
  *
- * all required function implementation of `version` must be valid, this will be validated
- * when @ref palInitGraphics() is called. See [Custom Graphics Backend Guide](@ref custom_gfx_backend)
- * for more information.
+ * See [Custom Graphics Backend Guide](@ref custom_gfx_backend) for more information.
  *
  * Uninitialized fields may result in undefined behavior.
  *
@@ -207,10 +205,12 @@ typedef struct PalGraphicsBackendInfo {
  * The backend vtables are not copied.
  *
  * Valid Usage:
- * - The allocator and the debugger with any state referenced by them must remain valid until @ref palShutdownGraphics()
- *   is called.
+ * - `allocator` and any state referenced by it must remain valid until @ref palShutdownGraphics() is called.
+ * - `debugger` and any state referenced by it must remain valid until @ref palShutdownGraphics() is called.
+ * - Custom backend vtables in `backends` must remain valid until @ref palShutdownGraphics() is called.
  * - `backendCount` must not be greater than @ref PAL_MAX_CUSTOM_BACKENDS.
- * - The backend vtables must remain valid until @ref palShutdownGraphics() is called.
+ * - Each custom backend in `backends` must provide a valid vtable with all required function pointers populated for its
+ *   declared `version`.
  *
  * @param[in] debugger Debugger to use, or `nullptr` to disable debugging.
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
@@ -242,7 +242,8 @@ PAL_API PalResult PAL_CALL palInitGraphics(
  * If the graphics system has not been initialized, the function returns silently.
  *
  * Valid Usage:
- * - All devices, swapchains and other objects created through the graphics system must be destroyed before this call.
+ * - [GRAPHICS_CHILD_OBJECTS_ALIVE] All devices, swapchains, and other objects created through the graphics system must
+ *   be destroyed before this call.
  *
  * @thread-safety Must be called from the main thread.
  *

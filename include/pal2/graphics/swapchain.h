@@ -90,9 +90,9 @@ typedef struct PalSwapchainCreateInfo {
  * PAL does not copy its contents.
  *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
- * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device.
- * - `queue` must be a graphics queue.
+ * - `info` must remain valid for the duration of this call.
+ * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
+ * - [SWAPCHAIN_QUEUE_NOT_GRAPHICS] `queue` must be a graphics queue (@ref PAL_QUEUE_TYPE_GRAPHICS).
  *
  * @param[in] device Device that creates the swapchain.
  * @param[in] queue Queue to create swapchain with.
@@ -138,7 +138,7 @@ PAL_API void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain);
  * @brief Gets a swapchain image by index.
  *
  * Valid Usage:
- * - `index` must be less than the swapchain image count.
+ * - [SWAPCHAIN_IMAGE_INDEX_OUT_OF_BOUNDS] `index` must be less than the image count of `swapchain`.
  *
  * @param[in] swapchain Swapchain to get image from.
  * @param[in] index Index of the swapchain image.
@@ -157,6 +157,10 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
 
 /**
  * @brief Acquires the next available image from the swapchain.
+ *
+ * Valid Usage:
+ * - [SWAPCHAIN_ACQUIRE_SEMAPHORE_NOT_BINARY] If `info->signalSemaphore` is not `nullptr`, it must be a binary
+ *   semaphore.
  *
  * @param[in] swapchain Swapchain to get image index from.
  * @param[in] info Next image acquisition parameters.
@@ -183,6 +187,10 @@ PAL_API PalResult PAL_CALL palGetNextSwapchainImage(
 /**
  * @brief Presents a swapchain image.
  *
+ * Valid Usage:
+ * - [SWAPCHAIN_IMAGE_INDEX_OUT_OF_BOUNDS] `imageIndex` must be less than the image count of `swapchain`.
+ * - [SWAPCHAIN_IMAGE_NOT_ACQUIRED] `imageIndex` must refer to a currently acquired swapchain image.
+ *
  * @param[in] swapchain Swapchain containing the image to present.
  * @param[in] imageIndex Index of the swapchain image to present.
  * @param[in] waitSemaphore Semaphore to wait on before presenting the image.
@@ -206,9 +214,8 @@ PAL_API PalResult PAL_CALL palPresentSwapchain(
  * @brief Resizes the specified swapchain.
  *
  * Valid Usage:
- * - The swapchain images must not be in use when this function is called.
- * - Image views and other resources that reference the old swapchain images must be destroyed before this call and
- *   recreated afterward.
+ * - [SWAPCHAIN_IMAGES_IN_USE] Swapchain images must not be in use when this call is made.
+ * - [SWAPCHAIN_IMAGE_VIEWS_ALIVE] Image views referencing the old swapchain images must be destroyed before this call.
  *
  * @param[in] swapchain Swapchain to resize.
  * @param[in] newWidth New swapchain width.

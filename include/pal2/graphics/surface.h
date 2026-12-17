@@ -168,7 +168,7 @@ typedef struct PalSurfaceCapabilities {
  * The created surface must be destroyed using @ref palDestroySurface().
  *
  * Valid Usage:
- * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device.
+ * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
  *
  * @param[in] device Device that creates the surface.
  * @param[in] window Window to create the surface for.
@@ -213,8 +213,7 @@ PAL_API void PAL_CALL palDestroySurface(PalSurface* surface);
  * @brief Gets surface capabilities of a device.
  *
  * Valid Usage:
- * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN feature must be supported and enabled when creating the device or this function
- *   results in undefined behavior.
+ * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
  *
  * @param[in] device Device to query its surface capabilities.
  * @param[in] surface Surface to query capabilities.

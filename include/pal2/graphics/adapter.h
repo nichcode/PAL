@@ -460,6 +460,7 @@ typedef struct PalAdapterCapabilities {
  *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -470,6 +471,9 @@ PAL_API PalResult PAL_CALL palEnumerateAdapters(
 
 /**
  * @brief Gets information about an adapter.
+ *
+ * Valid Usage:
+ * - [INVALID_ARGUMENT] `adapter` and `info` must not be `nullptr`.
  *
  * @param[in] adapter Adapter to get its information.
  * @param[out] info Output struct to receive the adapter information.
@@ -487,6 +491,9 @@ PAL_API void PAL_CALL palGetAdapterInfo(
 
 /**
  * @brief Gets capabilities of an adapter.
+ *
+ * Valid Usage:
+ * - [INVALID_ARGUMENT] `adapter` and `caps` must not be `nullptr`.
  *
  * @param[in] adapter Adapter to get its capabilities.
  * @param[out] caps Output struct to receive the adapter capabilities.
@@ -528,8 +535,7 @@ PAL_API PalAdapterFeatures PAL_CALL palGetAdapterFeatures(PalAdapter* adapter);
  * minor parts of the target.
  *
  * Valid Usage:
- * - `shaderFormat` must only have a single bit set.
- * - `shaderFormat` must be supported by the adapter otherwise, the function returns `0`.
+ * - [SHADER_FORMAT_MULTIPLE_BITS] `shaderFormat` must have only a single bit set.
  *
  * @param[in] adapter Adapter to query its highest shader target.
  * @param[in] shaderFormat Shader format. Must only have a single bit set.
@@ -553,7 +559,7 @@ PAL_API uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
  * A specific handle type may be check with @ref palIsSupported().
  *
  * Valid Usage:
- * - `adapter` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later.
+ * - [VTABLE_VERSION_UNSUPPORTED] `adapter` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later.
  *
  * @param[in] adapter Adapter to qet its native handle capabilities.
  * @return Adapter native handle capabilities on success or `0` on failure.
@@ -576,11 +582,11 @@ PAL_API uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter);
  * to convert the returned @ref PalNativeHandle to a pointer if needed.
  *
  * Valid Usage:
- * - `type` must be a valid @ref PalNativeHandleType supported by the object's
- *   adapter (see @ref palGetNativeHandleCapabilities).
- * - `handle` must be a valid PAL handle matching the specified `type`.
- * - `nativeHandle` must not be `nullptr`.
- * - The object's adapter must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or later.
+ * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `handle` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or
+ *   later.
+ * - [NATIVE_HANDLE_TYPE_UNSUPPORTED] `type` must be a valid @ref PalNativeHandleType supported by the adapter of
+ *   `handle`.
+ * - [NATIVE_HANDLE_MISMATCH] `handle` must be a valid PAL handle matching `type`.
  *
  * @param[in] type Type of native handle to extract.
  * @param[in] handle PAL object handle matching `type`.

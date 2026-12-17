@@ -79,9 +79,10 @@ typedef struct PalShaderBindingTableCreateInfo {
  * The created shader binding table must be destroyed using @ref palDestroyShaderBindingTable().
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
- * - PalShaderBindingTableCreateInfo::recordCount must match the shader group count of
- *   PalShaderBindingTableCreateInfo::rayTracingPipeline.
+ * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
+ * - [SBT_RECORD_COUNT_MISMATCH] `info->recordCount` must match the shader group count of `info->rayTracingPipeline`.
+ * - [SBT_RECORD_DATA_SIZE_EXCEEDED] Each record's `localDataSize` in `info->records` must not exceed the `maxDataSize`
+ *   of its shader group in `info->rayTracingPipeline`.
  *
  * @param[in] device Device that creates the shader binding table.
  * @param[in] info Pointer to a PalShaderBindingTableCreateInfo struct that specifies parameters.
@@ -95,6 +96,7 @@ typedef struct PalShaderBindingTableCreateInfo {
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

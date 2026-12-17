@@ -165,6 +165,9 @@ typedef struct PalQueue PalQueue;
  * its support presentation for the provided surface. see @ref palCanQueuePresent(). All graphics
  * queue supports offscreen rendering.
  *
+ * Valid Usage:
+ * - [QUEUE_TYPE_NOT_SUPPORTED] `type` must be supported by the adapter of `device`.
+ *
  * @param[in] device Device that creates the queue.
  * @param[in] type Queue type.
  * @param[out] queue Output to receive the created queue.
@@ -224,7 +227,7 @@ PAL_API PalBool PAL_CALL palCanQueuePresent(
  * queue-family ownership transfer.
  *
  * Valid Usage:
- * - The adapter used to create the queue's device must support `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or later.
+ * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `a` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 or later.
  *
  * @param[in] a First queue.
  * @param[in] b Second queue.
@@ -243,7 +246,8 @@ PAL_API PalBool PAL_CALL palCanQueueShareOwnership(
  * @brief Checks whether a queue supports the provided resource usage state.
  *
  * Valid Usage:
- * - The adapter used to create the queue's device must support `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or later.
+ * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `queue` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 or
+ *   later.
  *
  * @param[in] queue The queue to query.
  * @param[in] state The usage state.
@@ -264,7 +268,8 @@ PAL_API PalBool PAL_CALL palCanQueueUseUsageState(
  * @brief Checks whether a queue supports the provided pipeline stages.
  *
  * Valid Usage:
- * - The adapter used to create the queue's device must support `PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2` or later.
+ * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `queue` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2 or
+ *   later.
  *
  * @param[in] queue The queue to query.
  * @param[in] stages The pipeline stages.

@@ -319,15 +319,18 @@ typedef struct PalAccelerationStructureCreateInfo {
 /**
  * @brief Creates an acceleration structure.
  *
- * The created acceleration structure must be destroyed using @ref palDestroyAccelerationStructure().
+ * This function creates an acceleration structure using the specified creation parameters.
+ * PAL does not copy `info`.
+ *
+ * The created acceleration structure must be destroyed with @ref palDestroyAccelerationStructure().
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device.
+ * - `info` must remain valid for the duration of this call.
+ * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
  *
  * @param[in] device Device that creates the acceleration structure.
- * @param[in] info Pointer to a PalAccelerationStructureCreateInfo struct that specifies parameters.
- * @param[out] as Pointer to a PalAccelerationStructure to receive the created acceleration
- * structure.
+ * @param[in] info Pointer to a @ref PalAccelerationStructureCreateInfo struct that specifies parameters.
+ * @param[out] as Pointer to a @ref PalAccelerationStructure to receive the created acceleration structure.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
  *         Call @ref palFormatResult() for more information.
  *
@@ -336,6 +339,7 @@ typedef struct PalAccelerationStructureCreateInfo {
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_PLATFORM_FAILURE
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics
@@ -368,11 +372,12 @@ PAL_API void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* 
  * and `PalAccelerationStructureBuildInfo::scratchBufferAddress` are ignored.
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - [INVALID_ARGUMENT] `device`, `info`, and `size` must not be `nullptr`.
+ * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
  *
  * @param[in] device Device to query.
- * @param[in] info Pointer to a PalAccelerationStructureBuildInfo struct that specifies parameters.
- * @param[out] size Pointer to a PalAccelerationStructureBuildSize to receive the build size.
+ * @param[in] info Pointer to a @ref PalAccelerationStructureBuildInfo struct that specifies parameters.
+ * @param[out] size Pointer to a @ref PalAccelerationStructureBuildSize to receive the build size.
  *
  * @thread-safety `size` must be per thread.
  *
@@ -391,11 +396,12 @@ PAL_API void PAL_CALL palGetAccelerationStructureBuildSize(
  * acceleration structure instance buffers.
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
+ * - [INVALID_ARGUMENT] `device` and `size` must not be `nullptr`.
+ * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances the instance buffer will hold.
- * @param[out] size Pointer to a size_t to receive the required size.
+ * @param[out] size Pointer to a `size_t` to receive the required size.
  *
  * @thread-safety Thread safe.
  *
@@ -413,13 +419,15 @@ PAL_API void PAL_CALL palComputeInstanceStagingSize(
  * @brief Writes data to an instance staging buffer.
  *
  * Valid Usage:
- * - `PAL_ADAPTER_FEATURE_RAY_TRACING` must be supported and enabled by the device. Otherwise behavior is undefined.
- * - `ptr` must be mapped CPU visible memory.
+ * - [INVALID_ARGUMENT] `device` and `ptr` must not be `nullptr`, and `instances` must not be `nullptr` when
+ *   `instanceCount` is greater than `0`.
+ * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
+ * - `ptr` must point to mapped CPU-visible memory.
  *
  * @param[in] device The device to use.
  * @param[in] instanceCount Number of instances.
- * @param[in] instances Array of PalAccelerationStructureInstance struct to write.
- * @param[out] ptr Pointer to the CPU visible memory. Must be mapped.
+ * @param[in] instances Array of @ref PalAccelerationStructureInstance structs to write.
+ * @param[out] ptr Pointer to mapped CPU-visible memory.
  *
  * @thread-safety Thread safe.
  *

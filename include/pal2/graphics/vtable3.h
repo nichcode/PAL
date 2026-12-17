@@ -58,19 +58,21 @@ typedef PalResult(PAL_CALL* GetNativeHandleFn)(
 
 /**
  * @struct PalGraphicsBackendVtable3
- * @brief Function table for graphics backend vtable version 3.
+ * @brief Graphics backend vtable version 3.
  *
- * Every backend implementing vtable version 3 must provide a valid `vtable2`
- * pointer and implement every function declared here. A function that says it
- * has the same semantics and rules as a public `pal*` function has only the
- * backend requirements:
+ * Every function pointer in this struct is required and must not be `nullptr`
+ * when the backend advertises @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3 or
+ * later.
  *
- * - If debugging is turned on, non-null required pointers, non-zero required
- *   sizes/counts, and enum bounds (`< *_COUNT`) are validated by PAL before
- *   reaching the backend, except for functions that return a PalResult. Do not
- *   re-validate them unless explicitly noted.
- * - The backend must validate anything that depends on native driver state,
- *   object state, hardware capabilities, or cross-parameter rules.
+ * Validation contract:
+ * - For `PalResult`-returning functions, non-null required pointers, non-zero
+ *   required sizes/counts, and enum bounds (`< *_COUNT`) are always validated by
+ *   PAL before reaching the backend. For `void` and query functions, they are
+ *   validated by PAL when debugging is enabled.
+ * - Vtable version availability is validated by PAL before reaching the backend.
+ * - Semantic preconditions, object state, feature enablement, and resource limits
+ *   documented under `Valid Usage:` in the public headers are validated by PAL's
+ *   debug layer when debugging is enabled.
  *
  * @since Added in version 2.2
  * @ingroup pal_graphics

@@ -120,7 +120,7 @@ PAL_API PalResult PAL_CALL palWaitFence(
  * @brief Resets a fence to an unsignaled state.
  *
  * Valid Usage:
- * - @ref PAL_ADAPTER_FEATURE_FENCE_RESET feature must be supported and enabled when creating the device.
+ * - [FENCE_RESET_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_FENCE_RESET must be supported and enabled by `device`.
  *
  * @param[in] fence Fence to reset.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -160,8 +160,8 @@ PAL_API PalBool PAL_CALL palIsFenceSignaled(PalFence* fence);
  * The created semaphore must be destroyed using @ref palDestroySemaphore().
  *
  * Valid Usage:
- * - If `enableTimeline` is `PAL_TRUE`, `PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE` must be supported and enabled by the
- *   device creating the semaphore.
+ * - [TIMELINE_SEMAPHORE_NOT_ENABLED] If `enableTimeline` is `PAL_TRUE`, @ref PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE
+ *   must be supported and enabled by `device`.
  *
  * @param[in] device Device that creates the semaphore.
  * @param[in] enableTimeline `PAL_TRUE` to create a timeline semaphore, otherwise `PAL_FALSE`.
@@ -203,7 +203,7 @@ PAL_API void PAL_CALL palDestroySemaphore(PalSemaphore* semaphore);
  * @brief Waits for a timeline semaphore to reach a value.
  *
  * Valid Usage:
- * - The specified semaphore must be a timeline semaphore.
+ * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
  *
  * @param[in] semaphore Semaphore to wait on.
  * @param[in] value Value to wait for.
@@ -235,6 +235,11 @@ PAL_API PalResult PAL_CALL palWaitSemaphore(
  * If `queue` is non-null, the signal is scheduled on the GPU queue (on backends that
  * support queue-side signaling, or signaled from the host otherwise).
  *
+ * Valid Usage:
+ * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
+ * - [SEMAPHORE_QUEUE_DEVICE_MISMATCH] If `queue` is not `nullptr`, `queue` must belong to the same device as
+ *   `semaphore`.
+ *
  * @param[in] semaphore Pointer to the timeline semaphore to signal.
  * @param[in] queue Optional pointer to a queue to signal on, or `nullptr` for host-side signaling.
  * @param[in] value Target value to signal the semaphore to.
@@ -256,7 +261,7 @@ PAL_API PalResult PAL_CALL palSignalSemaphore(
  * @brief Gets the current value of a timeline semaphore.
  *
  * Valid Usage:
- * - The provided semaphore must be a timeline semaphore.
+ * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
  *
  * @param[in] semaphore Semaphore to get its value.
  * @param[out] value Output to receive the semaphore value.

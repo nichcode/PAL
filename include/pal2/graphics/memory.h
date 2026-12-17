@@ -88,9 +88,8 @@ typedef struct PalMemoryRequirements {
  * always available.
  *
  * Valid Usage:
- * - `type` must be supported by the adapter associated with the device.
- * - `memoryMask` must match `type`.
- * - `size` must not be `0`.
+ * - [MEMORY_TYPE_NOT_SUPPORTED] `type` must be supported by the adapter of `device`.
+ * - [MEMORY_MASK_MISMATCH] `memoryMask` must match `type`.
  *
  * @param[in] device Device to allocate memory for.
  * @param[in] type Memory type.
