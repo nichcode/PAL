@@ -152,11 +152,19 @@ static const char* s_KeyNames[PAL_KEYCODE_COUNT] = {
 
 const PalBool* PAL_CALL palGetKeycodeState(void)
 {
+    if (!g_VideoInitialized) {
+        return nullptr;
+    }
+
     return g_Keyboard.keycodeState;
 }
 
 const PalBool* PAL_CALL palGetScancodeState(void)
 {
+    if (!g_VideoInitialized) {
+        return nullptr;
+    }
+
     return g_Keyboard.scancodeState;
 }
 

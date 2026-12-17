@@ -32,10 +32,15 @@ static const char* s_MouseButtonNames[PAL_MOUSE_BUTTON_COUNT] = {
     [PAL_MOUSE_BUTTON_RIGHT] = "Right",
     [PAL_MOUSE_BUTTON_MIDDLE] = "Middle",
     [PAL_MOUSE_BUTTON_X1] = "X1",
-    [PAL_MOUSE_BUTTON_X2] = "X2",};
+    [PAL_MOUSE_BUTTON_X2] = "X2",
+};
 
 const PalBool* PAL_CALL palGetMouseState(void)
 {
+    if (!g_VideoInitialized) {
+        return nullptr;
+    }
+
     return g_Mouse.state;
 }
 

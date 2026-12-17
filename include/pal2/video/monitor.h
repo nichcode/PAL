@@ -131,6 +131,7 @@ typedef struct PalMonitorMode {
  *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_video
@@ -148,8 +149,7 @@ PAL_API PalResult PAL_CALL palEnumerateMonitors(
  * monitor handle must not be modified or freed.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY feature must be supported or this function results in undefined
- *   behavior.
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_PRIMARY feature must be supported.
  *
  * @param[out] monitor Output to receive the monitor.
  *
@@ -213,7 +213,7 @@ PAL_API void PAL_CALL palEnumerateMonitorModes(
  * @brief Gets the current display mode of the monitor.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_MODE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_MONITOR_GET_MODE feature must be supported.
  *
  * @param[in] monitor Monitor to get its current display mode.
  * @param[out] mode Output struct to receive the display mode.
@@ -235,11 +235,11 @@ PAL_API void PAL_CALL palGetCurrentMonitorMode(
  * This function sets the active display mode of the specified monitor.
  * `mode` is not validated by the video system; use @ref palEnumerateMonitorModes()
  * to get a supported one or call @ref palValidateMonitorMode() to validate the
- * display mode before switching. Setting an invalid display mode results in undefined
- * behavior.
+ * display mode before switching.
  *
  * Valid Usage:
  * - @ref PAL_VIDEO_FEATURE_MONITOR_SET_MODE feature must be supported.
+ * - `mode` must be a valid display mode supported by `monitor`.
  *
  * @param[in] monitor Monitor to set its current display mode.
  * @param[in] mode Monitor display mode.
@@ -249,7 +249,7 @@ PAL_API void PAL_CALL palGetCurrentMonitorMode(
  * @thread-safety Must be called from the main thread.
  *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
- * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED.
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
  * @since Added in version 2.0
  * @ingroup pal_video

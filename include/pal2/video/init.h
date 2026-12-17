@@ -172,9 +172,6 @@ PAL_API void PAL_CALL palEnumerateVideoDrivers(
  * If the video system has already been initialized, the call is ignored. An unsupported
  * video driver is also ignored and the video system selects a default.
  *
- * Valid Usage:
- * - The video driver must be supported.
- *
  * @param[in] driver Preferred video driver.
  *
  * @thread-safety Must be called from the main thread.
@@ -220,9 +217,11 @@ PAL_API void PAL_CALL palGetVideoDriver(PalVideoDriver* driver);
  * The preferred instance will not be destroyed by the video system when
  * @ref palShutdownVideo() is called.
  *
+ * The video system must be shut down with @ref palShutdownVideo().
+ *
  * Valid Usage:
- * - The allocator and the event driver with any state referenced by them must remain valid until @ref
- * palShutdownVideo() is called.
+ * - `allocator` and any state referenced by it must remain valid until @ref palShutdownVideo() is called.
+ * - `eventDriver` and any state referenced by it must remain valid until @ref palShutdownVideo() is called.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] eventDriver Event driver to use, or `nullptr` to disable events.
@@ -256,7 +255,9 @@ PAL_API PalResult PAL_CALL palInitVideo(
  * initialized, the function returns silently.
  *
  * Valid Usage:
- * - All created windows, icons and cursors must be destroyed before this call.
+ * - All created windows must be destroyed before this call.
+ * - All created icons must be destroyed before this call.
+ * - All created cursors must be destroyed before this call.
  *
  * @thread-safety Must be called from the main thread.
  *
@@ -271,13 +272,9 @@ PAL_API void PAL_CALL palShutdownVideo(void);
  * @brief Updates the video system.
  *
  * This function updates the video system and all created and attached windows.
- * If the event driver supplied to @ref palInitVideo() is `nullptr`, the
- * events will not be processed and created or attached windows may be
- * unresponsive; the behavior is undefined. This function does not
- * block or wait for the event driver to populate events.
- *
- * Valid Usage:
- * - A non-`nullptr` event driver must have been supplied to @ref palInitVideo().
+ * If the event driver supplied to @ref palInitVideo() was `nullptr`, events will
+ * not be dispatched. This function does not block or wait for the event driver
+ * to populate events.
  *
  * @thread-safety Must be called from the main thread.
  *

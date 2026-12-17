@@ -148,13 +148,6 @@ typedef struct PalWindow PalWindow;
  *
  * Passed to @ref palFlashWindow().
  *
- * `interval` greater than `0` requires the @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_INTERVAL
- * feature to be supported.
- *
- * The following flash flags require:
- * - @ref PAL_FLASH_FLAG_CAPTION - @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION feature to be supported
- * - @ref PAL_FLASH_FLAG_TRAY - @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY feature to be supported
- *
  * Uninitialized fields may result in undefined behavior.
  *
  * @since Added in version 2.0
@@ -193,14 +186,6 @@ typedef struct PalWindowHandleInfo {
  * `center` only works for windowed mode. It is ignored if `monitor` is `nullptr`
  * and the initial state of the window is not @ref PAL_WINDOW_STATE_NORMAL.
  *
- * The following window styles require:
- * - @ref PAL_WINDOW_STYLE_TRANSPARENT - @ref PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW feature to be supported
- * - @ref PAL_WINDOW_STYLE_TOPMOST - @ref PAL_VIDEO_FEATURE_TOPMOST_WINDOW feature to be supported
- * - @ref PAL_WINDOW_STYLE_NO_MINIMIZEBOX - @ref PAL_VIDEO_FEATURE_NO_MINIMIZEBOX feature to be supported
- * - @ref PAL_WINDOW_STYLE_NO_MAXIMIZEBOX - @ref PAL_VIDEO_FEATURE_NO_MAXIMIZEBOX feature to be supported
- * - @ref PAL_WINDOW_STYLE_TOOL - @ref PAL_VIDEO_FEATURE_TOOL_WINDOW feature to be supported
- * - @ref PAL_WINDOW_STYLE_BORDERLESS - @ref PAL_VIDEO_FEATURE_BORDERLESS_WINDOW feature to be supported
- *
  * Uninitialized fields may result in undefined behavior.
  *
  * @since Added in version 2.0
@@ -224,10 +209,8 @@ typedef struct PalWindowCreateInfo {
 /**
  * @brief Creates a window.
  *
- * The created window must be destroyed using @ref palDestroyWindow().
- *
  * This function creates a window using the specified creation parameters.
- * PAL does not copy its contents.
+ * PAL does not copy `info`.
  *
  * Very large or small `info->width` and `info->height` will be overridden
  * by the video system and will be ignored if `info->monitor` is not `nullptr`.
@@ -241,9 +224,22 @@ typedef struct PalWindowCreateInfo {
  * to set the display mode of the monitor. The monitor display mode will not be switched if
  * it is invalid.
  *
+ * The created window must be destroyed with @ref palDestroyWindow().
+ *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
+ * - `info` must remain valid for the duration of this call.
  * - The video system must be initialized before this call.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_TRANSPARENT, @ref PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW feature must
+ *   be supported.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_TOPMOST, @ref PAL_VIDEO_FEATURE_TOPMOST_WINDOW feature must be
+ *   supported.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_NO_MINIMIZEBOX, @ref PAL_VIDEO_FEATURE_NO_MINIMIZEBOX feature must
+ *   be supported.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_NO_MAXIMIZEBOX, @ref PAL_VIDEO_FEATURE_NO_MAXIMIZEBOX feature must
+ *   be supported.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_TOOL, @ref PAL_VIDEO_FEATURE_TOOL_WINDOW feature must be supported.
+ * - If `info->style` includes @ref PAL_WINDOW_STYLE_BORDERLESS, @ref PAL_VIDEO_FEATURE_BORDERLESS_WINDOW feature must
+ *   be supported.
  *
  * @param[in] info Window creation parameters.
  * @param[out] window Output handle to receive the created window.
@@ -255,6 +251,7 @@ typedef struct PalWindowCreateInfo {
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @note On `Wayland`:
  * - Creating windows on a specific monitor is not supported.
@@ -295,7 +292,7 @@ PAL_API void PAL_CALL palDestroyWindow(PalWindow* window);
  * This function minimizes a window if it is not already minimized.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported.
  *
  * @param[in] window Window to minimize.
  *
@@ -315,7 +312,7 @@ PAL_API void PAL_CALL palMinimizeWindow(PalWindow* window);
  * This function maximizes a window if it is not already maximized.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported.
  *
  * @param[in] window Window to maximize.
  *
@@ -335,7 +332,7 @@ PAL_API void PAL_CALL palMaximizeWindow(PalWindow* window);
  * This function restores the specified window to its previous state if not restored already.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STATE feature must be supported.
  *
  * @param[in] window Window to restore.
  *
@@ -357,8 +354,7 @@ PAL_API void PAL_CALL palRestoreWindow(PalWindow* window);
  * This function shows the specified window if it is not shown.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY feature must be supported or this function results in undefined
- * behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY feature must be supported.
  *
  * @param[in] window Window to show.
  *
@@ -377,8 +373,7 @@ PAL_API void PAL_CALL palShowWindow(PalWindow* window);
  * This function hides the specified window if it is not hidden.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY feature must be supported or this function results in undefined
- * behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_VISIBILITY feature must be supported.
  *
  * @param[in] window Window to hide.
  *
@@ -395,7 +390,13 @@ PAL_API void PAL_CALL palHideWindow(PalWindow* window);
  * @brief Flashes a window.
  *
  * This function requests the platform to visually flash the specified window.
- * The features required depend on the flags in `info`, see @ref PalFlashInfo.
+ *
+ * Valid Usage:
+ * - If `info->interval` is greater than `0`, @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_INTERVAL feature must be supported.
+ * - If `info->flags` includes @ref PAL_FLASH_FLAG_CAPTION, @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_CAPTION feature must be
+ *   supported.
+ * - If `info->flags` includes @ref PAL_FLASH_FLAG_TRAY, @ref PAL_VIDEO_FEATURE_WINDOW_FLASH_TRAY feature must be
+ *   supported.
  *
  * @param[in] window Window to flash.
  * @param[in] info Window flash parameters.
@@ -423,6 +424,7 @@ PAL_API void PAL_CALL palFlashWindow(
  *
  * Valid Usage:
  * - @ref PAL_VIDEO_FEATURE_FOREIGN_WINDOWS feature must be supported.
+ * - The video system must be initialized before this call.
  * - `windowHandle` must be created with the same instance the video system uses.
  *
  * @param[in] windowHandle Foreign or native window.
@@ -434,6 +436,7 @@ PAL_API void PAL_CALL palFlashWindow(
  *
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_video
@@ -455,6 +458,7 @@ PAL_API PalResult PAL_CALL palAttachWindow(
  *
  * Valid Usage:
  * - `window` must not be owned by the video system.
+ * - The video system must be initialized before this call.
  * - @ref PAL_VIDEO_FEATURE_FOREIGN_WINDOWS feature must be supported.
  *
  * @param[in] window Window to detach.
@@ -466,6 +470,7 @@ PAL_API PalResult PAL_CALL palAttachWindow(
  *
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  * @result-code @ref PAL_RESULT_CODE_INVALID_HANDLE
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_video
@@ -482,7 +487,7 @@ PAL_API PalResult PAL_CALL palDetachWindow(
  * This function gets the current style of the specified window.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_STYLE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_STYLE feature must be supported.
  *
  * @param[in] window Window to get its style.
  * @param[out] style Output to receive the window style.
@@ -502,7 +507,7 @@ PAL_API void PAL_CALL palGetWindowStyle(
  * @brief Gets the monitor the window is currently on.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_MONITOR feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_MONITOR feature must be supported.
  *
  * @param[in] window Window to get its monitor.
  * @param[out] monitor Output handle to receive the monitor.
@@ -528,7 +533,7 @@ PAL_API void PAL_CALL palGetWindowMonitor(
  * characters that fit in the array will be written.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_TITLE feature must be supported or this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_TITLE feature must be supported.
  *
  * @param[in] window Window to get its title.
  * @param[in] bufferSize Size of the buffer in bytes.
@@ -557,8 +562,7 @@ PAL_API void PAL_CALL palGetWindowTitle(
  * down.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_POS feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_POS feature must be supported.
  *
  * @param[in]  window Window to get its content area position.
  * @param[out] x      Output to receive the window x position, or `nullptr` to ignore it.
@@ -581,8 +585,7 @@ PAL_API void PAL_CALL palGetWindowPos(
  * screen coordinates.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_SIZE feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_SIZE feature must be supported.
  *
  * @param[in]  window Window to get its content area size.
  * @param[out] width  Output to receive the window width, or nullptr to ignore it.
@@ -602,8 +605,7 @@ PAL_API void PAL_CALL palGetWindowSize(
  * @brief Gets the state of a window.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_STATE feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_STATE feature must be supported.
  *
  * @param[in]  window Window to get its state.
  * @param[out] state  Output to receive the window state.
@@ -620,8 +622,7 @@ PAL_API void PAL_CALL palGetWindowState(
  * @brief Checks whether a window is visible.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_VISIBILITY feature must be supported or
- *   this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_VISIBILITY feature must be supported.
  *
  * @param[in] window Window to check its visibility.
  *
@@ -640,8 +641,7 @@ PAL_API PalBool PAL_CALL palIsWindowVisible(PalWindow* window);
  * within the application.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_INPUT_FOCUS feature must be supported or
- *   this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_GET_INPUT_FOCUS feature must be supported.
  *
  * @return Input-focused window on success, or nullptr on failure.
  *
@@ -678,8 +678,7 @@ PAL_API void PAL_CALL palGetWindowHandleInfo(
  *
  * Valid Usage:
  * - The window must have @ref PAL_WINDOW_STYLE_TRANSPARENT style.
- * - @ref PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_TRANSPARENT_WINDOW feature must be supported.
  *
  * @param[in] window  Window to set its opacity.
  * @param[in] opacity Window opacity in the range 0.0 to 1.0.
@@ -696,8 +695,7 @@ PAL_API void PAL_CALL palSetWindowOpacity(
  * @brief Sets the style of a window.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STYLE feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_STYLE feature must be supported.
  *
  * @param[in] window Window to set its style.
  * @param[in] style  Window style to set.
@@ -718,8 +716,7 @@ PAL_API void PAL_CALL palSetWindowStyle(
  * NULL-terminated UTF-8 encoded string.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_TITLE feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_TITLE feature must be supported.
  *
  * @param[in] window Window to set its title.
  * @param[in] title  Window title (NULL-terminated, UTF-8 encoded).
@@ -741,8 +738,7 @@ PAL_API void PAL_CALL palSetWindowTitle(
  * window. X-coordinate increases to the right and Y-coordinate increases down.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_POS feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_POS feature must be supported.
  *
  * @param[in] window Window to set its content area position.
  * @param[in] x      X coordinate of the window.
@@ -766,8 +762,7 @@ PAL_API void PAL_CALL palSetWindowPos(
  * by the video system.
  *
  * Valid Usage:
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_SIZE feature must be supported or this
- *   function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_SIZE feature must be supported.
  *
  * @param[in] window Window to set its content area size.
  * @param[in] width  Width of the window.
@@ -791,8 +786,7 @@ PAL_API void PAL_CALL palSetWindowSize(
  *
  * Valid Usage:
  * - The window must be visible.
- * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_INPUT_FOCUS feature must be supported or
- *   this function results in undefined behavior.
+ * - @ref PAL_VIDEO_FEATURE_WINDOW_SET_INPUT_FOCUS feature must be supported.
  *
  * @param[in] window Window to request input-focus for.
  *
