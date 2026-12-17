@@ -1908,9 +1908,6 @@ typedef PalResult(PAL_CALL* ResizeSwapchainFn)(
  *   required sizes/counts, and enum bounds (`< *_COUNT`) are always validated by
  *   PAL before reaching the backend. For `void` and query functions, they are
  *   validated by PAL when debugging is enabled.
- * - Semantic preconditions, object state, feature enablement, and resource limits
- *   documented under `Valid Usage:` in the public headers are validated by PAL's
- *   debug layer when debugging is enabled.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

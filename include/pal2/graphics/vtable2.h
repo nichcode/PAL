@@ -122,9 +122,6 @@ typedef void(PAL_CALL* CmdBufferOwnershipTransferFn)(
  *   validated by PAL when debugging is enabled.
  * - Cross-handle backend compatibility and vtable version availability are
  *   validated by PAL before reaching the backend.
- * - Semantic preconditions, object state, feature enablement, and resource limits
- *   documented under `Valid Usage:` in the public headers are validated by PAL's
- *   debug layer when debugging is enabled.
  *
  * @since Added in version 2.1
  * @ingroup pal_graphics
