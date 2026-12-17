@@ -59,7 +59,7 @@ typedef struct PalLibrary PalLibrary;
  * behavior. The returned library must be freed with @ref palFreeLibrary().
  *
  * Valid Usage:
- * - `path` must have the library extension appended to it and can be absolute or relative.
+ * - `path` must include the platform's shared library file extension.
  *
  * @param[in] path Path to the library (absolute or relative, including the file extension).
  * @return The loaded library on success or `nullptr` if the library failed to load.

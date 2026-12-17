@@ -107,18 +107,16 @@ typedef struct PalAllocator {
 /**
  * @brief Allocates memory.
  *
- * This function allocates memory with a custom or default allocator.
- * PAL does not validate the allocator requirement; using a different allocator results
- * in undefined behavior.
+ * This function allocates at least `size` bytes with the requested `alignment` using
+ * a custom or default allocator. If `alignment` is `0`, an implementation-defined
+ * default alignment is used. The behavior of a zero-size allocation is
+ * implementation-defined.
  *
- * This function allocates at least `size` bytes with the requested `alignment`.
- * If the requested alignment is `0`, a default will be used. The behavior of a zero-size
- * allocation is implementation-defined.
+ * The returned memory must be freed with @ref palFree() using the same allocator.
  *
  * Valid Usage:
- * - `allocator` is not copied, so it must remain valid for as long as memory allocated with it has not been freed.
- * - The allocated memory must be freed using the same allocator.
- * - The requested alignment must be a power of two.
+ * - `allocator` and any state referenced by it must remain valid until all memory allocated with it is freed.
+ * - `alignment` must be `0` or a power of two.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] size Number of bytes to allocate.
@@ -140,19 +138,14 @@ PAL_API void* PAL_CALL palAllocate(
 /**
  * @brief Deallocates memory.
  *
- * This function deallocates memory with a custom or default allocator.
- * PAL does not validate this requirement; using a different allocator results
- * in undefined behavior.
- *
- * `allocator` is not copied.
- *
- * This function does not set `ptr` to `nullptr` after the memory is deallocated.
- * Passing memory that has already been freed results in undefined behavior. If
- * `ptr` is `nullptr`, this function returns silently.
+ * This function deallocates memory with a custom or default allocator. It does not
+ * set `ptr` to `nullptr` after the memory is deallocated. If `ptr` is `nullptr`,
+ * this function returns silently.
  *
  * Valid Usage:
- * - The memory must be freed using the same allocator used to allocate it.
- * - The allocator and any state referenced by it must remain valid for the duration of this function.
+ * - If `ptr` is not `nullptr`, `ptr` must be an active allocation returned by @ref palAllocate() that has not yet been freed.
+ * - If `ptr` is not `nullptr`, `allocator` must be the same allocator used to allocate `ptr`.
+ * - `allocator` and any state referenced by it must remain valid for the duration of this call.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[in] ptr Memory to free, or `nullptr` to do nothing.

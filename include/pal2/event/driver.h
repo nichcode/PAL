@@ -86,21 +86,18 @@ typedef struct PalEventDriverCreateInfo {
 /**
  * @brief Creates an event driver.
  *
- * The created event driver must be destroyed using @ref palDestroyEventDriver().
- *
  * This function creates an event driver using the specified creation parameters.
- * PAL does not copy its contents.
+ * PAL does not copy `info`, `info->allocator`, or `info->queue`.
  *
- * `info->allocator` and `info->queue` are not copied.
+ * All event types are initialized with a dispatch mode of @ref PAL_DISPATCH_MODE_NONE.
+ * Use @ref palSetEventDispatchMode() to change the dispatch mode of an event type.
  *
- * This function creates the event driver and sets the dispatch mode of all
- * the event types to @ref PAL_DISPATCH_MODE_NONE. Change the dispatch mode
- * of an event type with @ref palSetEventDispatchMode().
+ * The created event driver must be destroyed with @ref palDestroyEventDriver().
  *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
- * - The allocator and event queue with any state referenced by them must remain valid until the event driver is
- * destroyed.
+ * - `info` must remain valid for the duration of this call.
+ * - `info->allocator` and any state referenced by it must remain valid until the event driver is destroyed.
+ * - `info->queue` and any state referenced by it must remain valid until the event driver is destroyed.
  *
  * @param[in] info Event driver creation parameters.
  * @param[out] eventDriver Output handle to receive the created event driver.

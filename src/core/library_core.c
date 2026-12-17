@@ -25,10 +25,6 @@
 
 PalLibrary* PAL_CALL palLoadLibrary(const char* path)
 {
-    if (!path || path[0] == '\0') {
-        return nullptr;
-    }
-
     return backendLoadLibrary(path);
 }
 
