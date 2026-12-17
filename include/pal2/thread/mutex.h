@@ -42,12 +42,13 @@ typedef struct PalMutex PalMutex;
 /**
  * @brief Creates a mutex.
  *
- * The created mutex must be destroyed using @ref palDestroyMutex().
- *
+ * This function creates a mutex using the specified allocator.
  * `allocator` is not copied.
  *
+ * The created mutex must be destroyed with @ref palDestroyMutex().
+ *
  * Valid Usage:
- * - The allocator and any state referenced by it must remain valid until the mutex is destroyed.
+ * - `allocator` and any state referenced by it must remain valid until the mutex is destroyed.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[out] mutex Output handle to receive the created mutex.

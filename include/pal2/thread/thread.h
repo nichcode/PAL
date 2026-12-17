@@ -118,10 +118,8 @@ typedef void*(PAL_CALL* PalThreadFn)(void* arg);
  * This struct is used only during @ref palCreateThread() and may be discarded
  * after the function returns.
  *
- * Setting `stackSize` to a value other than `0` requires
- * @ref PAL_THREAD_FEATURE_STACK_SIZE to be supported. `entry` must not be `nullptr`.
- *
- * The data `arg` points to is not copied and must remain valid until `entry` no longer uses it.
+ * `entry` must not be `nullptr`. The data `arg` points to is not copied and must
+ * remain valid until `entry` no longer uses it.
  *
  * Uninitialized fields may result in undefined behavior.
  *
@@ -138,27 +136,24 @@ typedef struct PalThreadCreateInfo {
 /**
  * @brief Creates a new thread.
  *
- * The created thread must either be joined with @ref palJoinThread() or
- * released with @ref palDetachThread().
- *
  * This function creates a thread using the specified creation parameters.
- * PAL does not copy its contents.
+ * PAL does not copy `info` or `info->allocator`.
  *
- * `info->allocator` is not copied.
- *
- * The created thread starts execution from the `info->entry` function. Thread
- * creation fails if the entry function is `nullptr`. The thread is created with
- * a priority of @ref PAL_THREAD_PRIORITY_NORMAL. Use
- * @ref palSetThreadPriority() to change it.
+ * The created thread starts execution from `info->entry` with a priority of
+ * @ref PAL_THREAD_PRIORITY_NORMAL. Use @ref palSetThreadPriority() to change it.
  *
  * A thread that is joined with @ref palJoinThread() is freed automatically once
  * it finishes executing. A thread that is not joined must be released with
  * @ref palDetachThread() after it has finished executing.
  *
+ * The created thread must either be joined with @ref palJoinThread() or
+ * released with @ref palDetachThread().
+ *
  * Valid Usage:
- * - `info` must remain valid for the duration of this function.
- * - The allocator and any state referenced by it must remain valid until the thread is done executing and has been
+ * - `info` must remain valid for the duration of this call.
+ * - `info->allocator` and any state referenced by it must remain valid until the thread is done executing and has been
  *   joined or detached.
+ * - If `info->stackSize` is not `0`, @ref PAL_THREAD_FEATURE_STACK_SIZE must be supported.
  *
  * @param[in] info Thread creation parameters.
  * @param[out] thread Output handle to receive the created thread.
@@ -211,12 +206,11 @@ PAL_API PalResult PAL_CALL palJoinThread(
  * @brief Releases a thread.
  *
  * This function releases the specified thread's resources and destroys it.
- * Calling this function on a thread that has not finished executing is
- * undefined behavior. After this call, the thread must not be used.
+ * After this call, `thread` must not be used.
  *
  * Valid Usage:
- * - It must not be used with a thread that was joined with @ref palJoinThread().
- * - `thread` must have finished executing before calling this function.
+ * - `thread` must not have been joined with @ref palJoinThread().
+ * - `thread` must have finished executing before this call.
  *
  * @param[in] thread Thread to detach.
  *
@@ -330,7 +324,7 @@ PAL_API uint64_t PAL_CALL palGetThreadAffinity(PalThread* thread);
  * is truncated to fit the buffer.
  *
  * Valid Usage:
- * - The @ref PAL_THREAD_FEATURE_NAME feature must be supported or this function results in undefined behavior.
+ * - The @ref PAL_THREAD_FEATURE_NAME feature must be supported.
  *
  * @param[in] thread Thread to get the name from.
  * @param[in] bufferSize Size of `buffer` in bytes.
@@ -365,6 +359,7 @@ PAL_API void PAL_CALL palGetThreadName(
  *
  * @thread-safety `thread` must be externally synchronized.
  *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_INVALID_HANDLE
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
@@ -393,6 +388,7 @@ PAL_API PalResult PAL_CALL palSetThreadPriority(
  *
  * @thread-safety `thread` must be externally synchronized.
  *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_INVALID_HANDLE
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *
@@ -420,6 +416,7 @@ PAL_API PalResult PAL_CALL palSetThreadAffinity(
  *
  * @thread-safety `thread` must be externally synchronized.
  *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_INVALID_HANDLE
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
  *

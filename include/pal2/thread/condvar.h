@@ -43,12 +43,13 @@ typedef struct PalCondVar PalCondVar;
 /**
  * @brief Creates a condition variable.
  *
- * The created condition variable must be destroyed using @ref palDestroyCondVar().
- *
+ * This function creates a condition variable using the specified allocator.
  * `allocator` is not copied.
  *
+ * The created condition variable must be destroyed with @ref palDestroyCondVar().
+ *
  * Valid Usage:
- * - The allocator and any state referenced by it must remain valid until the condition variable is destroyed.
+ * - `allocator` and any state referenced by it must remain valid until the condition variable is destroyed.
  *
  * @param[in] allocator Allocator to use, or `nullptr` for the default.
  * @param[out] condVar Output handle to receive the created condition variable.
@@ -72,12 +73,8 @@ PAL_API PalResult PAL_CALL palCreateCondVar(
 /**
  * @brief Destroys a condition variable.
  *
- * Destroying a condition variable while threads are waiting on it is
- * undefined behavior, since those threads may be blocked with no way to
- * signal them.
- *
  * Valid Usage:
- * - No threads must be waiting on `condVar` when this function is called.
+ * - No threads must be waiting on `condVar` when this call is made.
  *
  * @param[in] condVar Condition variable to destroy.
  *

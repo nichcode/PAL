@@ -62,11 +62,11 @@ typedef void(PAL_CALL* PaTlsDestructorFn)(void* userData);
 /**
  * @brief Creates a TLS.
  *
- * The created TLS must be destroyed using @ref palDestroyTLS().
- *
  * The TLS handle can be shared by multiple threads, each of which has its own
  * value associated with it. The destructor runs on thread exit when the
  * exiting thread has a non-`nullptr` value stored in the slot.
+ *
+ * The created TLS must be destroyed with @ref palDestroyTLS().
  *
  * @param[in] destructor TLS destructor function, or `nullptr` for no destructor.
  * @return The created TLS on success or `0` on failure.
@@ -83,12 +83,10 @@ PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
 /**
  * @brief Destroys the TLS.
  *
- * Destroying a TLS slot while other threads still read or write it is
- * undefined behavior. Do not rely on `palDestroyTLS()` to run destructors
- * across platforms.
+ * Do not rely on @ref palDestroyTLS() to run destructors across platforms.
  *
  * Valid Usage:
- * - No other threads must still be reading or writing `tls` when this function is called.
+ * - No other threads must still be reading or writing `tls` when this call is made.
  *
  * @param[in] tls TLS to destroy.
  *
