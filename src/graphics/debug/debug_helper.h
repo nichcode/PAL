@@ -30,14 +30,14 @@
 
 typedef struct DeviceDebug DeviceDebug;
 
-typedef struct InnerOnject {
+typedef struct InnerObject {
     const GraphicsBackend* backend;
-} InnerOnject;
+} InnerObject;
 
 /* First member of every object. */
 typedef struct ObjectDebug {
     const GraphicsBackend* backend;
-    InnerOnject* inner;
+    InnerObject* inner;
     struct DeviceDebug* device;
     PalNativeHandleType type;
 } ObjectDebug;
@@ -53,6 +53,8 @@ typedef struct AdapterDebug {
 struct DeviceDebug {
     ObjectDebug base;
     AdapterDebug* adapter;
+    uint32_t childObjectCount;
+    PalAdapterFeatures enabledFeatures;
 };
 
 typedef struct Debug {

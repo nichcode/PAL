@@ -117,8 +117,8 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetDebug(
     }
 
     AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
-    ObjectDebug* base = &adapterDebug->base;
-    return base->backend->vtbl1->getHighestSupportedShaderTarget(base->inner, shaderFormat);
+    InnerObject* inner = &adapterDebug->base.inner;
+    return inner->backend->vtbl1->getHighestSupportedShaderTarget(inner, shaderFormat);
 }
 
 uint64_t PAL_CALL getNativeHandleCapabilitiesDebug(PalAdapter* adapter)
@@ -183,5 +183,6 @@ PalResult PAL_CALL getNativeHandleDebug(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return base->inner->backend->vtbl3->getNativeHandle(type, base->inner, nativeHandle);
+    InnerObject* inner = base->inner;
+    return inner->backend->vtbl3->getNativeHandle(type, inner, nativeHandle);
 }
