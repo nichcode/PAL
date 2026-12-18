@@ -24,12 +24,41 @@
 #define DEBUG_HELPER_H
 
 #include "graphics/backend_graphics.h"
+#include "pal2/graphics/adapter.h"
 #include "pal2/graphics/init.h"
 #include "vuid.h"
+
+typedef struct DeviceDebug DeviceDebug;
+
+typedef struct InnerOnject {
+    const GraphicsBackend* backend;
+} InnerOnject;
+
+/* First member of every object. */
+typedef struct ObjectDebug {
+    const GraphicsBackend* backend;
+    InnerOnject* inner;
+    struct DeviceDebug* device;
+    PalNativeHandleType type;
+} ObjectDebug;
+
+typedef struct AdapterDebug {
+    ObjectDebug base;
+    uint32_t nativeHandleCaps;
+    PalAdapterFeatures features;
+    PalAdapterInfo info;
+    PalAdapterCapabilities caps;
+} AdapterDebug;
+
+struct DeviceDebug {
+    ObjectDebug base;
+    AdapterDebug* adapter;
+};
 
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
+    AdapterDebug* adapters;
     PalGraphicsDebugger debugger;
 } Debug;
 
