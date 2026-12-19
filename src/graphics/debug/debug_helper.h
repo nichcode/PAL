@@ -172,6 +172,10 @@ typedef struct PipelineDebug {
     uint32_t* shaderGroupMaxDataSizes;
 } PipelineDebug;
 
+typedef struct AccelerationStructureDebug {
+    ObjectDebug base;
+} AccelerationStructureDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;

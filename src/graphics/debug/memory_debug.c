@@ -64,7 +64,7 @@ PalResult PAL_CALL allocateMemoryDebug(
 
 void PAL_CALL freeMemoryDebug(PalMemory* memory)
 {
-    MemoryDebug* memoryDebug = memory;
+    MemoryDebug* memoryDebug = (MemoryDebug*)memory;
     InnerObject* inner = memoryDebug->base.inner;
     DeviceDebug* deviceDebug = memoryDebug->base.device;
 
