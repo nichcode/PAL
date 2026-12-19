@@ -35,6 +35,13 @@ typedef enum PipelineBindPoint {
     PIPELINE_BIND_POINT_RAY_TRACING
 } PipelineBindPoint;
 
+typedef enum CommandBufferStateDebug {
+    COMMAND_BUFFER_STATE_INITIAL,
+    COMMAND_BUFFER_STATE_RECORDING,
+    COMMAND_BUFFER_STATE_EXECUTABLE,
+    COMMAND_BUFFER_STATE_RESET
+} CommandBufferStateDebug;
+
 typedef struct DeviceDebug DeviceDebug;
 typedef struct SwapchainDebug SwapchainDebug;
 
@@ -180,6 +187,25 @@ typedef struct ShaderBindingTableDebug {
     ObjectDebug base;
     PipelineDebug* pipeline;
 } ShaderBindingTableDebug;
+
+typedef struct CommandPoolDebug {
+    ObjectDebug base;
+    uint32_t allocatedBufferCount;
+} CommandPoolDebug;
+
+typedef struct CommandBufferDebug {
+    ObjectDebug base;
+    CommandPoolDebug* pool;
+    PalCommandBufferType type;
+    CommandBufferStateDebug state;
+    PalBool isInsideRenderingPass;
+    PalBool hasSecondaryRenderingInfo;
+    PalRenderingLayoutInfo secondaryRenderingInfo;
+    PalRenderingLayoutInfo activeRenderingInfo;
+    PipelineDebug* boundGraphicsPipeline;
+    PipelineDebug* boundComputePipeline;
+    PipelineDebug* boundRayTracingPipeline;
+} CommandBufferDebug;
 
 typedef struct Debug {
     const PalAllocator* allocator;
