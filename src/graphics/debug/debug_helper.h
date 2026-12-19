@@ -145,6 +145,10 @@ typedef struct AccelerationStructureDebug {
     ObjectDebug base;
 } AccelerationStructureDebug;
 
+typedef struct ShaderDebug {
+    ObjectDebug base;
+} ShaderDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
