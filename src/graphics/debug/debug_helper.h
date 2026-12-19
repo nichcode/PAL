@@ -57,6 +57,13 @@ struct DeviceDebug {
     PalAdapterFeatures enabledFeatures;
 };
 
+typedef struct MemoryDebug {
+    ObjectDebug base;
+    PalMemoryType type;
+    uint64_t memoryMask;
+    uint64_t size;
+} MemoryDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;

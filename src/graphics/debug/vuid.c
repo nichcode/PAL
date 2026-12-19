@@ -26,8 +26,6 @@
 
 static const char* s_VuidNames[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_ALLOCATE_DESCRIPTOR_SET_DESCRIPTOR_INDEXING_MISMATCH] = "DESCRIPTOR_INDEXING_MISMATCH",
-    [DEBUG_VUID_ALLOCATE_MEMORY_MEMORY_MASK_MISMATCH] = "MEMORY_MASK_MISMATCH",
-    [DEBUG_VUID_ALLOCATE_MEMORY_MEMORY_TYPE_NOT_SUPPORTED] = "MEMORY_TYPE_NOT_SUPPORTED",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_ALREADY_BOUND] = "BUFFER_ALREADY_BOUND",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_MEMORY_BIND_ALIGNMENT] = "BUFFER_MEMORY_BIND_ALIGNMENT",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_MEMORY_BIND_SIZE] = "BUFFER_MEMORY_BIND_SIZE",
@@ -251,8 +249,6 @@ static const char* s_VuidNames[DEBUG_VUID_COUNT] = {
 
 static const char* s_VuidMessages[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_ALLOCATE_DESCRIPTOR_SET_DESCRIPTOR_INDEXING_MISMATCH] = "palAllocateDescriptorSet: pool and layout must both have descriptor indexing enabled or both have it disabled.",
-    [DEBUG_VUID_ALLOCATE_MEMORY_MEMORY_MASK_MISMATCH] = "palAllocateMemory: memoryMask must match type.",
-    [DEBUG_VUID_ALLOCATE_MEMORY_MEMORY_TYPE_NOT_SUPPORTED] = "palAllocateMemory: type must be supported by the adapter of device.",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_ALREADY_BOUND] = "palBindBufferMemory: buffer must not already have memory bound.",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_MEMORY_BIND_ALIGNMENT] = "palBindBufferMemory: offset must be a multiple of the alignment required by buffer.",
     [DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_MEMORY_BIND_SIZE] = "palBindBufferMemory: memory size minus offset must be at least the size required by buffer.",
