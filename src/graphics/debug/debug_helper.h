@@ -103,9 +103,22 @@ typedef struct QueueDebug {
     PalQueueType type;
 } QueueDebug;
 
+typedef struct FenceDebug {
+    ObjectDebug base;
+} FenceDebug;
+
+typedef struct SemaphoreDebug {
+    ObjectDebug base;
+    PalBool isTimeline;
+} SemaphoreDebug;
+
 struct SwapchainDebug {
     ObjectDebug base;
     uint32_t aliveViewCount;
+    uint32_t imageCount;
+    uint32_t acquiredCount;
+    ImageDebug* images;
+    PalBool* acquiredImages;
 };
 
 typedef struct Debug {

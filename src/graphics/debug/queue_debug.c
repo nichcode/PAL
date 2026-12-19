@@ -24,6 +24,10 @@
 #include "pal2/graphics/queue.h"
 #include <string.h>
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
 static PalBool isQueueTypeSupported(
     const PalAdapterCapabilities* caps,
     PalQueueType type)
@@ -39,6 +43,10 @@ static PalBool isQueueTypeSupported(
         return PAL_FALSE;
     }
 }
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
 
 PalResult PAL_CALL createQueueDebug(
     PalDevice* device,

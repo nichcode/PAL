@@ -24,6 +24,10 @@
 #include "pal2/graphics/image.h"
 #include <string.h>
 
+/* =========================================================================
+ * Helper
+ * ========================================================================= */
+
 static PalBool isImageViewTypeCompatible(
     PalImageType imageType,
     PalImageViewType viewType)
@@ -46,6 +50,10 @@ static PalBool isImageViewTypeCompatible(
         return PAL_FALSE;
     }
 }
+
+/* =========================================================================
+ * API
+ * ========================================================================= */
 
 PalResult PAL_CALL createImageDebug(
     PalDevice* device,
