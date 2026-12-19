@@ -294,7 +294,8 @@ typedef struct PalAdapter PalAdapter;
 #define PAL_NATIVE_HANDLE_TYPE_SHADER 18                 /**< Native shader handle. */
 #define PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE 19 /**< Native acceleration structure handle. */
 #define PAL_NATIVE_HANDLE_TYPE_MEMORY 20                 /**< Native memory handle. */
-#define PAL_NATIVE_HANDLE_TYPE_COUNT 21                  /**< Number of native handle types. */
+#define PAL_NATIVE_HANDLE_TYPE_SHADER_BINDING_TABLE 21   /**< Native memory handle. */
+#define PAL_NATIVE_HANDLE_TYPE_COUNT 22                  /**< Number of native handle types. */
 /** @} */
 
 /**

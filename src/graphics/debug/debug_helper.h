@@ -176,6 +176,11 @@ typedef struct AccelerationStructureDebug {
     ObjectDebug base;
 } AccelerationStructureDebug;
 
+typedef struct ShaderBindingTableDebug {
+    ObjectDebug base;
+    PipelineDebug* pipeline;
+} ShaderBindingTableDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;

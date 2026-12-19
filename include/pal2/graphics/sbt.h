@@ -80,7 +80,10 @@ typedef struct PalShaderBindingTableCreateInfo {
  *
  * Valid Usage:
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
+ * - [SBT_PIPELINE_NOT_RAY_TRACING] `info->rayTracingPipeline` must be a ray tracing pipeline.
  * - [SBT_RECORD_COUNT_MISMATCH] `info->recordCount` must match the shader group count of `info->rayTracingPipeline`.
+ * - [SBT_GROUP_INDEX_OUT_OF_BOUNDS] Each record's `groupIndex` in `info->records` must be less than the shader group
+ *   count of `info->rayTracingPipeline`.
  * - [SBT_RECORD_DATA_SIZE_EXCEEDED] Each record's `localDataSize` in `info->records` must not exceed the `maxDataSize`
  *   of its shader group in `info->rayTracingPipeline`.
  *
@@ -128,6 +131,12 @@ PAL_API void PAL_CALL palDestroyShaderBindingTable(PalShaderBindingTable* sbt);
  * This call does not update shader handles. It only updates the payload associated
  * with the record. PalShaderBindingTableRecordInfo::groupIndex is the index into
  * the shader groups used to create the ray tracing pipeline.
+ *
+ *  Valid Usage:
+ * - [SBT_GROUP_INDEX_OUT_OF_BOUNDS] Each record's `groupIndex` in `infos` must be less than the shader group count of
+ *   the ray tracing pipeline used to create `sbt`.
+ * - [SBT_RECORD_DATA_SIZE_EXCEEDED] Each record's `localDataSize` in `infos` must not exceed the `maxDataSize` of its
+ *   shader group in the ray tracing pipeline used to create `sbt`.
  *
  * @param[in] sbt The shader binding table to update.
  * @param[in] count Capacity of the PalShaderBindingTableRecordInfo array.
