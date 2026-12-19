@@ -121,6 +121,30 @@ struct SwapchainDebug {
     PalBool* acquiredImages;
 };
 
+typedef struct DescriptorSetLayoutDebug {
+    ObjectDebug base;
+    PalDescriptorIndexingFlags descriptorIndexingFlags;
+    uint32_t bindingCount;
+    PalDescriptorSetLayoutBinding* bindings;
+} DescriptorSetLayoutDebug;
+
+typedef struct DescriptorSetDebug {
+    ObjectDebug base;
+    DescriptorSetLayoutDebug* layout;
+} DescriptorSetDebug;
+
+typedef struct DescriptorPoolDebug {
+    ObjectDebug base;
+    PalDescriptorIndexingFlags descriptorIndexingFlags;
+    uint32_t setCount;
+    uint32_t usedSetCount;
+    DescriptorSetDebug* sets;
+} DescriptorPoolDebug;
+
+typedef struct AccelerationStructureDebug {
+    ObjectDebug base;
+} AccelerationStructureDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
