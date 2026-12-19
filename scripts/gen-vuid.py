@@ -117,7 +117,10 @@ def parse_header(header_path: Path) -> ParseResult:
             if not in_valid_usage:
                 continue
 
-            if not line or line.startswith("@"):
+            if not line:
+                continue
+
+            if line.startswith("@") and not line.startswith("@ref"):
                 break
 
             if line.startswith("- "):

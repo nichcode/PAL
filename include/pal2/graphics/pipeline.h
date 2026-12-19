@@ -942,6 +942,7 @@ PAL_API void PAL_CALL palDestroyPipeline(PalPipeline* pipeline);
  * @brief Gets multi view feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [MULTI_VIEW_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_MULTI_VIEW must be supported and enabled by `device`.
  *
  * @param[in] device Device to get its multi view capabilities.
@@ -960,6 +961,7 @@ PAL_API void PAL_CALL palQueryMultiViewCapabilities(
  * @brief Gets multi viewport feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [MULTI_VIEWPORT_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_MULTI_VIEWPORT must be supported and enabled by `device`.
  *
  * @param[in] device Device to get its multi viewport capabilities.
@@ -978,6 +980,7 @@ PAL_API void PAL_CALL palQueryMultiViewportCapabilities(
  * @brief Gets ray tracing feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
  *
  * @param[in] device Device to get its ray tracing capabilities.
@@ -996,6 +999,7 @@ PAL_API void PAL_CALL palQueryRayTracingCapabilities(
  * @brief Gets depth stencil feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [DEPTH_STENCIL_RESOLVE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DEPTH_STENCIL_RESOLVE must be supported and enabled by
  *   `device`.
  *
@@ -1015,6 +1019,7 @@ PAL_API void PAL_CALL palQueryDepthStencilCapabilities(
  * @brief Gets fragment (variable) shading rate feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [FRAGMENT_SHADING_RATE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE must be supported and enabled by
  *   `device`.
  *

@@ -197,6 +197,7 @@ PAL_API void PAL_CALL palDestroyShader(PalShader* shader);
  * @brief Gets mesh shader feature capabilities of a device.
  *
  * Valid Usage:
+ * - [INVALID_ARGUMENT] `device` and `caps` must not be `nullptr`.
  * - [MESH_SHADER_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_MESH_SHADER must be supported and enabled by `device`.
  *
  * @param[in] device Device to get its mesh shader capabilities.

@@ -26,7 +26,14 @@
 #include "graphics/backend_graphics.h"
 #include "pal2/graphics/adapter.h"
 #include "pal2/graphics/init.h"
+#include "pal2/graphics/pipeline.h"
 #include "vuid.h"
+
+typedef enum PipelineBindPoint {
+    PIPELINE_BIND_POINT_GRAPHICS,
+    PIPELINE_BIND_POINT_COMPUTE,
+    PIPELINE_BIND_POINT_RAY_TRACING
+} PipelineBindPoint;
 
 typedef struct DeviceDebug DeviceDebug;
 typedef struct SwapchainDebug SwapchainDebug;
@@ -147,7 +154,23 @@ typedef struct AccelerationStructureDebug {
 
 typedef struct ShaderDebug {
     ObjectDebug base;
+    uint32_t entryCount;
+    PalShaderEntryInfo* entries;
 } ShaderDebug;
+
+typedef struct PipelineLayoutDebug {
+    ObjectDebug base;
+    uint32_t setLayoutCount;
+    DescriptorSetLayoutDebug** setLayouts;
+} PipelineLayoutDebug;
+
+typedef struct PipelineDebug {
+    ObjectDebug base;
+    PipelineBindPoint bindPoint;
+    PipelineLayoutDebug* layout;
+    uint32_t shaderGroupCount;
+    uint32_t* shaderGroupMaxDataSizes;
+} PipelineDebug;
 
 typedef struct Debug {
     const PalAllocator* allocator;

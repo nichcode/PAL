@@ -127,7 +127,13 @@ PalResult PAL_CALL createShaderDebug(
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    PalShaderEntryInfo* entries = palAllocate(g_Debug.allocator, sizeof(PalShaderEntryInfo) * info->entryCount, 0);
+    if (!entries) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     memset(shaderDebug, 0, sizeof(ShaderDebug));
+    memset(entries, 0, sizeof(PalShaderEntryInfo) * info->entryCount);
 
     PalShader* tmpShader = nullptr;
     PalResult result = inner->backend->vtbl1->createShader(inner, info, &tmpShader);
@@ -140,6 +146,12 @@ PalResult PAL_CALL createShaderDebug(
     shaderDebug->base.device = deviceDebug;
     shaderDebug->base.inner = tmpShader;
     shaderDebug->base.type = PAL_NATIVE_HANDLE_TYPE_SHADER;
+
+    for (uint32_t i = 0; i < info->entryCount; i++) {
+        entries[i] = info->entries[i];
+    }
+
+    shaderDebug->entries = entries;
 
     deviceDebug->childObjectCount++;
     *shader = (PalShader*)shaderDebug;
@@ -154,5 +166,33 @@ void PAL_CALL destroyShaderDebug(PalShader* shader)
 
     inner->backend->vtbl1->destroyShader(inner);
     deviceDebug->childObjectCount--;
+    palFree(g_Debug.allocator, shaderDebug->entries);
     palFree(g_Debug.allocator, shaderDebug);
+}
+
+void PAL_CALL queryMeshShaderCapabilitiesDebug(
+    PalDevice* device,
+    PalMeshShaderCapabilities* caps)
+{
+    if (!device || !caps) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_QUERY_MESH_SHADER_CAPABILITIES_INVALID_ARGUMENT,
+            "\n  [device=%p]\n  [caps=%p]",
+            (const void*)device,
+            (const void*)caps);
+        return;
+    }
+    
+    DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    InnerObject* inner = deviceDebug->base.inner;
+
+    if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MESH_SHADER) == 0) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_QUERY_MESH_SHADER_CAPABILITIES_MESH_SHADER_NOT_ENABLED,
+            "\n  [device=%p]",
+            (const void*)device);
+        return;
+    }
+
+    inner->backend->vtbl1->queryMeshShaderCapabilities(inner, caps);
 }
