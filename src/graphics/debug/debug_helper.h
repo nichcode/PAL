@@ -90,6 +90,10 @@ typedef struct ImageViewDebug {
     SwapchainDebug* swapchain;
 } ImageViewDebug;
 
+typedef struct SamplerDebug {
+    ObjectDebug base;
+} SamplerDebug;
+
 struct SwapchainDebug {
     ObjectDebug base;
     uint32_t aliveViewCount;
