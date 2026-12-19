@@ -94,6 +94,10 @@ typedef struct SamplerDebug {
     ObjectDebug base;
 } SamplerDebug;
 
+typedef struct SurfaceDebug {
+    ObjectDebug base;
+} SurfaceDebug;
+
 struct SwapchainDebug {
     ObjectDebug base;
     uint32_t aliveViewCount;
