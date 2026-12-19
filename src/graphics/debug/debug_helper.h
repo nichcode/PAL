@@ -98,6 +98,11 @@ typedef struct SurfaceDebug {
     ObjectDebug base;
 } SurfaceDebug;
 
+typedef struct QueueDebug {
+    ObjectDebug base;
+    PalQueueType type;
+} QueueDebug;
+
 struct SwapchainDebug {
     ObjectDebug base;
     uint32_t aliveViewCount;
