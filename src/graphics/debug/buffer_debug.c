@@ -77,7 +77,6 @@ PalResult PAL_CALL createBufferDebug(
 
     bufferDebug->usages = info->usages;
     bufferDebug->size = info->size;
-    bufferDebug->isBound = PAL_FALSE ? info->memoryUsage == PAL_BUFFER_MEMORY_USAGE_MANUAL : PAL_TRUE;
     bufferDebug->isBound = (info->memoryUsage == PAL_BUFFER_MEMORY_USAGE_MANUAL) ? PAL_FALSE : PAL_TRUE;
 
     if (info->memoryUsage == PAL_BUFFER_MEMORY_USAGE_AUTO_CPU_UPLOAD) {
@@ -173,6 +172,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
     PalResult result = inner->backend->vtbl1->bindBufferMemory(inner, memoryDebug->base.inner, offset);
     if (result == PAL_RESULT_SUCCESS) {
         bufferDebug->isBound = PAL_TRUE;
+        bufferDebug->memoryType = memoryDebug->type;
     }
 
     return result;

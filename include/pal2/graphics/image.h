@@ -366,6 +366,9 @@ PAL_API void PAL_CALL palDestroyImage(PalImage* image);
 
 /**
  * @brief Gets information about an image.
+ * 
+ * Valid Usage:
+ * - [INVALID_ARGUMENT] `image` and `info` must not be `nullptr`.
  *
  * @param[in] image Image to query its information.
  * @param[out] info Output struct to receive image information.
@@ -383,6 +386,9 @@ PAL_API void PAL_CALL palGetImageInfo(
 
 /**
  * @brief Gets memory requirements of an image.
+ * 
+ * Valid Usage:
+ * - [INVALID_ARGUMENT] `image` and `requirements` must not be `nullptr`.
  *
  * @param[in] image Image to query its memory requirements.
  * @param[out] requirements Output struct to receive image memory requirements.

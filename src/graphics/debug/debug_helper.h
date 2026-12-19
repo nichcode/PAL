@@ -29,6 +29,7 @@
 #include "vuid.h"
 
 typedef struct DeviceDebug DeviceDebug;
+typedef struct SwapchainDebug SwapchainDebug;
 
 typedef struct InnerObject {
     const GraphicsBackend* backend;
@@ -73,6 +74,26 @@ typedef struct BufferDebug {
     PalMemoryType memoryType;
     PalMemoryRequirements requirements;
 } BufferDebug;
+
+typedef struct ImageDebug {
+    ObjectDebug base;
+    PalBool isBound;
+    PalBool belongsToSwapchain;
+    PalImageType type;
+    PalFormat format;
+    SwapchainDebug* swapchain;
+    PalMemoryRequirements requirements;
+} ImageDebug;
+
+typedef struct ImageViewDebug {
+    ObjectDebug base;
+    SwapchainDebug* swapchain;
+} ImageViewDebug;
+
+struct SwapchainDebug {
+    ObjectDebug base;
+    uint32_t aliveViewCount;
+};
 
 typedef struct Debug {
     const PalAllocator* allocator;
