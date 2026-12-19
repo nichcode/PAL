@@ -64,6 +64,16 @@ typedef struct MemoryDebug {
     uint64_t size;
 } MemoryDebug;
 
+typedef struct BufferDebug {
+    ObjectDebug base;
+    PalBool isMapped;
+    PalBool isBound;
+    uint64_t size;
+    PalBufferUsages usages;
+    PalMemoryType memoryType;
+    PalMemoryRequirements requirements;
+} BufferDebug;
+
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
