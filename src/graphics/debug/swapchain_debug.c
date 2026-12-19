@@ -29,7 +29,7 @@
  * ========================================================================= */
 
 static void populateImages(
-    SwapchainDebug* swapchain, 
+    SwapchainDebug* swapchain,
     ImageDebug* images)
 {
     PalImageInfo baseImageInfo = {0};
@@ -82,12 +82,22 @@ PalResult PAL_CALL createSwapchainDebug(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    size_t imagesSizeInBytes = sizeof(ImageDebug) * (size_t)info->imageCount;
     SwapchainDebug* swapchainDebug = palAllocate(g_Debug.allocator, sizeof(SwapchainDebug), 0);
-    ImageDebug* imagesDebug = palAllocate(g_Debug.allocator, imagesSizeInBytes, 0);
-    PalBool* acquireImages = palAllocate(g_Debug.allocator, sizeof(PalBool) * info->imageCount, 0);
+    if (!swapchainDebug) {
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
 
-    if (!swapchainDebug || !imagesDebug || !acquireImages) {
+    size_t imagesSizeInBytes = sizeof(ImageDebug) * (size_t)info->imageCount;
+    ImageDebug* imagesDebug = palAllocate(g_Debug.allocator, imagesSizeInBytes, 0);
+    if (!imagesDebug) {
+        palFree(g_Debug.allocator, swapchainDebug);
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalBool* acquireImages = palAllocate(g_Debug.allocator, sizeof(PalBool) * info->imageCount, 0);
+    if (!acquireImages) {
+        palFree(g_Debug.allocator, swapchainDebug);
+        palFree(g_Debug.allocator, imagesDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
