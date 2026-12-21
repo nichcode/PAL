@@ -21,8 +21,8 @@
  */
 
 #include "debug_helper.h"
-#include "pal2/graphics/acceleration_structure.h"
 #include "pal2/core/log.h"
+#include "pal2/graphics/acceleration_structure.h"
 #include <string.h>
 
 PalResult PAL_CALL createAccelerationStructureDebug(
@@ -31,6 +31,12 @@ PalResult PAL_CALL createAccelerationStructureDebug(
     PalAccelerationStructure** as)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_ACCELERATIONSTRUCTURE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     BufferDebug* bufferDebug = (BufferDebug*)info->buffer;
 
@@ -39,11 +45,13 @@ PalResult PAL_CALL createAccelerationStructureDebug(
             DEBUG_VUID_CREATE_ACCELERATIONSTRUCTURE_RAY_TRACING_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     AccelerationStructureDebug* asDebug = palAllocate(g_Debug.allocator, sizeof(AccelerationStructureDebug), 0);
     if (!asDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -59,6 +67,7 @@ PalResult PAL_CALL createAccelerationStructureDebug(
     PalResult result = inner->backend->vtbl1->createAccelerationStructure(inner, &innerCreateInfo, &tmpAs);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, asDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -69,6 +78,7 @@ PalResult PAL_CALL createAccelerationStructureDebug(
 
     deviceDebug->childObjectCount++;
     *as = (PalAccelerationStructure*)asDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -78,9 +88,17 @@ void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as)
     PalAccelerationStructure* inner = asDebug->base.inner;
     DeviceDebug* deviceDebug = asDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_ACCELERATION_STRUCTURE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyAccelerationStructure(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, asDebug);
+
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL getAccelerationStructureBuildSizeDebug(

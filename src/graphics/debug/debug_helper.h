@@ -29,6 +29,10 @@
 #include "pal2/graphics/pipeline.h"
 #include "vuid.h"
 
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif // _MSC_VER
+
 /* First member of every object. */
 #define DEBUG_OBJECT_BASE(InnerType)                                                                                   \
     struct {                                                                                                           \
@@ -36,6 +40,7 @@
         InnerType* inner; /* NOLINT(bugprone-macro-parentheses) */                                                     \
         struct DeviceDebug* device;                                                                                    \
         PalNativeHandleType type;                                                                                      \
+        PalBool inUse;                                                                                                 \
     } base
 
 typedef struct ObjectDebug {
@@ -220,8 +225,35 @@ void debugLog(
     const char* fmt,
     ...);
 
+static inline PalBool enterDebugObject(uint32_t* inUse)
+{
+#if defined(_MSC_VER)
+    return _InterlockedExchange((volatile long*)inUse, 1) == 0;
+#else
+    return __atomic_exchange_n(inUse, 1, __ATOMIC_ACQUIRE) == 0;
+#endif // _MSC_VER
+}
+
+static inline void leaveDebugObject(uint32_t* inUse)
+{
+#if defined(_MSC_VER)
+    _InterlockedExchange((volatile long*)inUse, 0);
+#else
+    __atomic_store_n(inUse, 0, __ATOMIC_RELEASE);
+#endif // _MSC_VER
+}
+
 #define DEBUG_LOG_ERROR(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_ERROR, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_WARNING(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_WARNING, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_INFO(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_INFO, (vuid), __VA_ARGS__)
+
+#define ENTER_DEBUG_OBJECT(obj, ...)                                                                                   \
+    do {                                                                                                               \
+        if (!enterDebugObject(&(obj)->base.inUse)) {                                                                   \
+            DEBUG_LOG_ERROR(__VA_ARGS__);                                                                              \
+        }                                                                                                              \
+    } while (0)
+
+#define LEAVE_DEBUG_OBJECT(obj) leaveDebugObject(&(obj)->base.inUse)
 
 #endif // DEBUG_HELPER_H

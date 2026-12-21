@@ -327,6 +327,7 @@ typedef struct PalAccelerationStructureCreateInfo {
  * Valid Usage:
  * - `info` must remain valid for the duration of this call.
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the acceleration structure.
  * @param[in] info Pointer to a @ref PalAccelerationStructureCreateInfo struct that specifies parameters.
@@ -353,6 +354,9 @@ PAL_API PalResult PAL_CALL palCreateAccelerationstructure(
 
 /**
  * @brief Destroys an acceleration structure.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `as` must not be accessed concurrently by multiple threads.
  *
  * @param[in] as Acceleration structure to destroy.
  *
