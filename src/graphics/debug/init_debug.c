@@ -37,6 +37,14 @@ PalResult PAL_CALL initGraphicsDebug(
 
 void PAL_CALL shutdownGraphicsDebug(void)
 {
+    uint32_t unfreedObjectCount = loadCounter(&g_Debug.unfreedObjectCount);
+    if (unfreedObjectCount > 0) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_SHUTDOWN_GRAPHICS_GRAPHICS_CHILD_OBJECTS_ALIVE,
+            "\n  [childObjectCount=%u]",
+            unfreedObjectCount);
+    }
+
     if (g_Debug.adapters) {
         palFree(g_Debug.allocator, g_Debug.adapters);
         g_Debug.adapters = nullptr;

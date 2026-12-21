@@ -264,6 +264,15 @@ static inline void decrementCounter(uint32_t* counter)
     (void)prev;
 }
 
+static inline uint32_t loadCounter(const uint32_t* counter)
+{
+#if defined(_MSC_VER)
+    return (uint32_t)_InterlockedCompareExchange((volatile long*)counter, 0, 0);
+#else
+    return __atomic_load_n(counter, __ATOMIC_ACQUIRE);
+#endif // _MSC_VER
+}
+
 #define DEBUG_LOG_ERROR(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_ERROR, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_WARNING(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_WARNING, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_INFO(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_INFO, (vuid), __VA_ARGS__)
