@@ -171,6 +171,7 @@ typedef struct PalBufferCreateInfo {
  * - [INDIRECT_DRAW_OR_DISPATCH_NOT_ENABLED] If `info->usages` includes @ref PAL_BUFFER_USAGE_INDIRECT, @ref
  *   PAL_ADAPTER_FEATURE_INDIRECT_DRAW or @ref PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH must be supported and enabled by
  *   `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the buffer.
  * @param[in] info Pointer to a PalBufferCreateInfo struct that specifies parameters.
@@ -196,6 +197,10 @@ PAL_API PalResult PAL_CALL palCreateBuffer(
 
 /**
  * @brief Destroys a buffer.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `buffer` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] buffer Buffer to destroy.
  *
@@ -236,6 +241,7 @@ PAL_API void PAL_CALL palGetBufferMemoryRequirements(
  * - [BUFFER_MEMORY_TYPE_MISMATCH] `memory` must have been allocated with a memory type supported by `buffer`.
  * - [BUFFER_MEMORY_BIND_SIZE] `memory` size minus `offset` must be at least the size required by `buffer`.
  * - [BUFFER_MEMORY_BIND_ALIGNMENT] `offset` must be a multiple of the alignment required by `buffer`.
+ * - [BUFFER_CONCURRENT_ACCESS] `buffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] buffer Buffer to bind memory to.
  * @param[in] memory Memory to bind.
@@ -270,6 +276,7 @@ PAL_API PalResult PAL_CALL palBindBufferMemory(
  * - [BUFFER_NOT_BOUND] `buffer` must have memory bound before this call.
  * - [BUFFER_ALREADY_MAPPED] `buffer` must not already be mapped.
  * - [BUFFER_MAP_RANGE] `offset + size` must not exceed the size of `buffer`.
+ * - [BUFFER_CONCURRENT_ACCESS] `buffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] buffer Pointer to buffer to map. Memory must be bound.
  * @param[in] offset Starting point within the buffer.
@@ -302,6 +309,7 @@ PAL_API PalResult PAL_CALL palMapBuffer(
  *
  * Valid Usage:
  * - [BUFFER_NOT_MAPPED] `buffer` must be currently mapped before this call.
+ * - [BUFFER_CONCURRENT_ACCESS] `buffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] buffer Pointer to buffer to unmap.
  *

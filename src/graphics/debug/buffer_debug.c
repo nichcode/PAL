@@ -34,6 +34,12 @@ PalResult PAL_CALL createBufferDebug(
     PalBuffer** buffer)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_BUFFER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     if ((info->usages & PAL_BUFFER_USAGE_DEVICE_ADDRESS) != 0 &&
@@ -43,6 +49,7 @@ PalResult PAL_CALL createBufferDebug(
             "\n  [device=%p]\n  [usages=0x%x]",
             (const void*)device,
             info->usages);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -53,11 +60,13 @@ PalResult PAL_CALL createBufferDebug(
             "\n  [device=%p]\n  [usages=0x%x]",
             (const void*)device,
             info->usages);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     BufferDebug* bufferDebug = palAllocate(g_Debug.allocator, sizeof(BufferDebug), 0);
     if (!bufferDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -67,6 +76,7 @@ PalResult PAL_CALL createBufferDebug(
     PalResult result = inner->backend->vtbl1->createBuffer(inner, info, &tmpBuffer);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, bufferDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -89,6 +99,7 @@ PalResult PAL_CALL createBufferDebug(
 
     deviceDebug->childObjectCount++;
     *buffer = (PalBuffer*)bufferDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -98,9 +109,17 @@ void PAL_CALL destroyBufferDebug(PalBuffer* buffer)
     PalBuffer* inner = bufferDebug->base.inner;
     DeviceDebug* deviceDebug = bufferDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_BUFFER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyBuffer(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, bufferDebug);
+
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL getBufferMemoryRequirementsDebug(
@@ -128,11 +147,18 @@ PalResult PAL_CALL bindBufferMemoryDebug(
     uint64_t offset)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
+    ENTER_DEBUG_OBJECT(
+        bufferDebug,
+        DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_CONCURRENT_ACCESS,
+        "\n  [buffer=%p]",
+        (const void*)buffer);
+
     MemoryDebug* memoryDebug = (MemoryDebug*)memory;
     PalBuffer* inner = bufferDebug->base.inner;
 
     if (bufferDebug->isBound) {
         DEBUG_LOG_ERROR(DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_ALREADY_BOUND, "\n  [buffer=%p]", (const void*)buffer);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -144,6 +170,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
             (const void*)memory,
             memoryDebug->type,
             bufferDebug->requirements.supportedMemoryTypes);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -156,6 +183,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
             (unsigned long long)memoryDebug->size,
             (unsigned long long)offset,
             (unsigned long long)bufferDebug->requirements.size);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -166,6 +194,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
             (const void*)buffer,
             (unsigned long long)offset,
             (unsigned long long)bufferDebug->requirements.alignment);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -175,6 +204,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
         bufferDebug->memoryType = memoryDebug->type;
     }
 
+    LEAVE_DEBUG_OBJECT(bufferDebug);
     return result;
 }
 
@@ -185,15 +215,23 @@ PalResult PAL_CALL mapBufferDebug(
     void** ptr)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
+    ENTER_DEBUG_OBJECT(
+        bufferDebug,
+        DEBUG_VUID_MAP_BUFFER_BUFFER_CONCURRENT_ACCESS,
+        "\n  [buffer=%p]",
+        (const void*)buffer);
+
     PalBuffer* inner = bufferDebug->base.inner;
 
     if (!bufferDebug->isBound) {
         DEBUG_LOG_ERROR(DEBUG_VUID_MAP_BUFFER_BUFFER_NOT_BOUND, "\n  [buffer=%p]", (const void*)buffer);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (bufferDebug->isMapped) {
         DEBUG_LOG_ERROR(DEBUG_VUID_MAP_BUFFER_BUFFER_ALREADY_MAPPED, "\n  [buffer=%p]", (const void*)buffer);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -205,6 +243,7 @@ PalResult PAL_CALL mapBufferDebug(
             (unsigned long long)bufferDebug->size,
             (unsigned long long)offset,
             (unsigned long long)size);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -213,21 +252,30 @@ PalResult PAL_CALL mapBufferDebug(
         bufferDebug->isMapped = PAL_TRUE;
     }
 
+    LEAVE_DEBUG_OBJECT(bufferDebug);
     return result;
 }
 
 void PAL_CALL unmapBufferDebug(PalBuffer* buffer)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
+    ENTER_DEBUG_OBJECT(
+        bufferDebug,
+        DEBUG_VUID_UNMAP_BUFFER_BUFFER_CONCURRENT_ACCESS,
+        "\n  [buffer=%p]",
+        (const void*)buffer);
+
     PalBuffer* inner = bufferDebug->base.inner;
 
     if (!bufferDebug->isMapped) {
         DEBUG_LOG_ERROR(DEBUG_VUID_UNMAP_BUFFER_BUFFER_NOT_MAPPED, "\n  [buffer=%p]", (const void*)buffer);
+        LEAVE_DEBUG_OBJECT(bufferDebug);
         return;
     }
 
     inner->backend->vtbl1->unmapBuffer(inner);
     bufferDebug->isMapped = PAL_FALSE;
+    LEAVE_DEBUG_OBJECT(bufferDebug);
 }
 
 PalDeviceAddress PAL_CALL getBufferDeviceAddressDebug(PalBuffer* buffer)
