@@ -328,6 +328,7 @@ typedef struct PalImageViewCreateInfo {
  *   adapter of `device`.
  * - [IMAGE_SAMPLE_COUNT_EXCEED_LIMIT] `info->sampleCount` must not exceed the maximum supported sample count for
  *   `info->format` on the adapter of `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the image.
  * @param[in] info Image creation parameters.
@@ -353,6 +354,9 @@ PAL_API PalResult PAL_CALL palCreateImage(
 /**
  * @brief Destroys an image.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `image` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] image Image to destroy.
  *
  * @thread-safety The device used to create `image` must be externally synchronized.
@@ -366,7 +370,7 @@ PAL_API void PAL_CALL palDestroyImage(PalImage* image);
 
 /**
  * @brief Gets information about an image.
- * 
+ *
  * Valid Usage:
  * - [INVALID_ARGUMENT] `image` and `info` must not be `nullptr`.
  *
@@ -386,7 +390,7 @@ PAL_API void PAL_CALL palGetImageInfo(
 
 /**
  * @brief Gets memory requirements of an image.
- * 
+ *
  * Valid Usage:
  * - [INVALID_ARGUMENT] `image` and `requirements` must not be `nullptr`.
  *
@@ -412,6 +416,7 @@ PAL_API void PAL_CALL palGetImageMemoryRequirements(
  * - [IMAGE_MEMORY_TYPE_MISMATCH] `memory` must have been allocated with a memory type supported by `image`.
  * - [IMAGE_MEMORY_BIND_SIZE] `memory` size minus `offset` must be at least the size required by `image`.
  * - [IMAGE_MEMORY_BIND_ALIGNMENT] `offset` must be a multiple of the alignment required by `image`.
+ * - [IMAGE_CONCURRENT_ACCESS] `image` must not be accessed concurrently by multiple threads.
  *
  * @param[in] image Image to bind memory to.
  * @param[in] memory Memory to bind.
@@ -510,6 +515,7 @@ PAL_API void PAL_CALL palWriteImageStaging(
  * - [IMAGE_VIEW_TYPE_INCOMPATIBLE] `info->type` must be compatible with the @ref PalImageType of `image`.
  * - [IMAGE_VIEW_CUBE_ARRAY_NOT_ENABLED] If `info->type` is @ref PAL_IMAGE_VIEW_TYPE_CUBE_ARRAY, @ref
  *   PAL_ADAPTER_FEATURE_IMAGE_VIEW_CUBE_ARRAY must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the image view.
  * @param[in] image Image to create the image view with.
@@ -537,6 +543,10 @@ PAL_API PalResult PAL_CALL palCreateImageView(
 
 /**
  * @brief Destroys an image view.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `imageView` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] imageView Image view to destroy.
  *

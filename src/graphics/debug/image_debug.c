@@ -61,6 +61,12 @@ PalResult PAL_CALL createImageDebug(
     PalImage** image)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_IMAGE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     AdapterDebug* adapterDebug = deviceDebug->adapter;
     PalDevice* inner = deviceDebug->base.inner;
     const PalImageCapabilities* imgCaps = &adapterDebug->caps.imageCaps;
@@ -76,6 +82,7 @@ PalResult PAL_CALL createImageDebug(
             imgCaps->maxWidth,
             imgCaps->maxHeight,
             imgCaps->maxDepth);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -91,11 +98,13 @@ PalResult PAL_CALL createImageDebug(
             info->format,
             info->sampleCount,
             maxSamples);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     ImageDebug* imageDebug = palAllocate(g_Debug.allocator, sizeof(ImageDebug), 0);
     if (!imageDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -105,6 +114,7 @@ PalResult PAL_CALL createImageDebug(
     PalResult result = inner->backend->vtbl1->createImage(inner, info, &tmpImage);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, imageDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -119,6 +129,7 @@ PalResult PAL_CALL createImageDebug(
 
     deviceDebug->childObjectCount++;
     *image = (PalImage*)imageDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -128,9 +139,16 @@ void PAL_CALL destroyImageDebug(PalImage* image)
     PalImage* inner = imageDebug->base.inner;
     DeviceDebug* deviceDebug = imageDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_IMAGE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyImage(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, imageDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL getImageInfoDebug(
@@ -176,11 +194,18 @@ PalResult PAL_CALL bindImageMemoryDebug(
     uint64_t offset)
 {
     ImageDebug* imageDebug = (ImageDebug*)image;
+    ENTER_DEBUG_OBJECT(
+        imageDebug,
+        DEBUG_VUID_BIND_IMAGE_MEMORY_IMAGE_CONCURRENT_ACCESS,
+        "\n  [image=%p]",
+        (const void*)image);
+
     PalImage* inner = imageDebug->base.inner;
     MemoryDebug* memoryDebug = (MemoryDebug*)memory;
 
     if (imageDebug->isBound) {
         DEBUG_LOG_ERROR(DEBUG_VUID_BIND_IMAGE_MEMORY_IMAGE_ALREADY_BOUND, "\n  [image=%p]", (const void*)image);
+        LEAVE_DEBUG_OBJECT(imageDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -192,6 +217,7 @@ PalResult PAL_CALL bindImageMemoryDebug(
             (const void*)memory,
             memoryDebug->type,
             imageDebug->requirements.supportedMemoryTypes);
+        LEAVE_DEBUG_OBJECT(imageDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -204,6 +230,7 @@ PalResult PAL_CALL bindImageMemoryDebug(
             (unsigned long long)memoryDebug->size,
             (unsigned long long)offset,
             (unsigned long long)imageDebug->requirements.size);
+        LEAVE_DEBUG_OBJECT(imageDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -214,6 +241,7 @@ PalResult PAL_CALL bindImageMemoryDebug(
             (const void*)image,
             (unsigned long long)offset,
             (unsigned long long)imageDebug->requirements.alignment);
+        LEAVE_DEBUG_OBJECT(imageDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -222,6 +250,7 @@ PalResult PAL_CALL bindImageMemoryDebug(
         imageDebug->isBound = PAL_TRUE;
     }
 
+    LEAVE_DEBUG_OBJECT(imageDebug);
     return result;
 }
 
@@ -255,6 +284,12 @@ PalResult PAL_CALL createImageViewDebug(
     PalImageView** imageView)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_IMAGE_VIEW_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     ImageDebug* imageDebug = (ImageDebug*)image;
 
@@ -265,6 +300,7 @@ PalResult PAL_CALL createImageViewDebug(
             (const void*)image,
             imageDebug->type,
             info->type);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -275,11 +311,13 @@ PalResult PAL_CALL createImageViewDebug(
             "\n  [device=%p]\n  [viewType=%u]",
             (const void*)device,
             info->type);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     ImageViewDebug* imageViewDebug = palAllocate(g_Debug.allocator, sizeof(ImageViewDebug), 0);
     if (!imageViewDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -289,6 +327,7 @@ PalResult PAL_CALL createImageViewDebug(
     PalResult result = inner->backend->vtbl1->createImageView(inner, imageDebug->base.inner, info, &tmpImageView);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, imageViewDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -304,6 +343,7 @@ PalResult PAL_CALL createImageViewDebug(
 
     deviceDebug->childObjectCount++;
     *imageView = (PalImageView*)imageViewDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -313,6 +353,12 @@ void PAL_CALL destroyImageViewDebug(PalImageView* imageView)
     PalImageView* inner = imageViewDebug->base.inner;
     DeviceDebug* deviceDebug = imageViewDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_IMAGE_VIEW_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyImageView(inner);
     deviceDebug->childObjectCount--;
     if (imageViewDebug->swapchain) {
@@ -320,4 +366,5 @@ void PAL_CALL destroyImageViewDebug(PalImageView* imageView)
     }
 
     palFree(g_Debug.allocator, imageViewDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
