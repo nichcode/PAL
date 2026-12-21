@@ -152,6 +152,7 @@ PalResult PAL_CALL createShaderDebug(
     }
 
     shaderDebug->entries = entries;
+    shaderDebug->entryCount = info->entryCount;
 
     deviceDebug->childObjectCount++;
     *shader = (PalShader*)shaderDebug;

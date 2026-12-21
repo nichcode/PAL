@@ -653,7 +653,7 @@ PalBool PAL_CALL canQueueUsePipelineStagesD3D12(
  * Vtable3
  * ========================================================================= */
 
-uint64_t PAL_CALL getNativeHandleCapabilitiesD3D12(PalAdapter* adapter);
+uint32_t PAL_CALL getNativeHandleCapabilitiesD3D12(PalAdapter* adapter);
 
 PalResult PAL_CALL getNativeHandleD3D12(
     PalNativeHandleType type,

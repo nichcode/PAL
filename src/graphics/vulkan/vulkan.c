@@ -654,7 +654,7 @@ PalBool PAL_CALL canQueueUsePipelineStagesVk(
  * Vtable3
  * ========================================================================= */
 
-uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter);
+uint32_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter);
 
 PalResult PAL_CALL getNativeHandleVk(
     PalNativeHandleType type,

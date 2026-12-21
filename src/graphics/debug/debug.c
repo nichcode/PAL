@@ -652,7 +652,7 @@ PalBool PAL_CALL canQueueUsePipelineStagesDebug(
  * Vtable3
  * ========================================================================= */
 
-uint64_t PAL_CALL getNativeHandleCapabilitiesDebug(PalAdapter* adapter);
+uint32_t PAL_CALL getNativeHandleCapabilitiesDebug(PalAdapter* adapter);
 
 PalResult PAL_CALL getNativeHandleDebug(
     PalNativeHandleType type,

@@ -315,9 +315,9 @@ void PAL_CALL destroyImageViewDebug(PalImageView* imageView)
 
     inner->backend->vtbl1->destroyImageView(inner);
     deviceDebug->childObjectCount--;
-    palFree(g_Debug.allocator, imageViewDebug);
-
     if (imageViewDebug->swapchain) {
         imageViewDebug->swapchain->aliveViewCount--;
     }
+
+    palFree(g_Debug.allocator, imageViewDebug);
 }

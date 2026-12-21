@@ -270,7 +270,7 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     return PAL_RESULT_SUCCESS;
 }
 
-void PAL_CALL updateDescriptorSetDebug(
+PalResult PAL_CALL updateDescriptorSetDebug(
     PalDevice* device,
     uint32_t count,
     const PalDescriptorSetWriteInfo* infos)
@@ -290,7 +290,7 @@ void PAL_CALL updateDescriptorSetDebug(
                 i,
                 (const void*)writeInfo->descriptorSet,
                 (const void*)setDebug->base.device);
-            return;
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
         if (hasNullDescriptorHandle(writeInfo) &&
@@ -301,7 +301,7 @@ void PAL_CALL updateDescriptorSetDebug(
                 (const void*)device,
                 i,
                 writeInfo->descriptorType);
-            return;
+            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
@@ -309,11 +309,9 @@ void PAL_CALL updateDescriptorSetDebug(
         g_Debug.allocator,
         sizeof(PalDescriptorSetWriteInfo) * count,
         0);
+
     if (!innerWriteInfos) {
-#ifndef NDEBUG
-        palLog(nullptr, "Failed to allocate temporary PalDescriptorSetWriteInfo array for debug layer");
-#endif // NDEBUG
-        return;
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     memset(innerWriteInfos, 0, sizeof(PalDescriptorSetWriteInfo) * count);
@@ -411,9 +409,7 @@ void PAL_CALL updateDescriptorSetDebug(
     if (!allocFailed) {
         inner->backend->vtbl1->updateDescriptorSet(inner, count, innerWriteInfos);
     } else {
-#ifndef NDEBUG
-        palLog(nullptr, "Failed to allocate temporary descriptor sub-infos for debug layer");
-#endif // NDEBUG
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     for (uint32_t i = 0; i < count; i++) {
@@ -435,6 +431,7 @@ void PAL_CALL updateDescriptorSetDebug(
     }
 
     palFree(g_Debug.allocator, innerWriteInfos);
+    return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL queryDescriptorIndexingCapabilitiesDebug(

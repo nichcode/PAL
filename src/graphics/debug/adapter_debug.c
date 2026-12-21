@@ -117,7 +117,7 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetDebug(
     }
 
     AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
-    InnerObject* inner = &adapterDebug->base.inner;
+    InnerObject* inner = adapterDebug->base.inner;
     return inner->backend->vtbl1->getHighestSupportedShaderTarget(inner, shaderFormat);
 }
 
