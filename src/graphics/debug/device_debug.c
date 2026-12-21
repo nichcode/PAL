@@ -22,8 +22,8 @@
 
 #include "debug_helper.h"
 #include "pal2/graphics/device.h"
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
 static const char* s_AdapterFeatureNames[] = {
     [1] = "PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY",
@@ -105,6 +105,12 @@ PalResult PAL_CALL createDeviceDebug(
     PalDevice** device)
 {
     AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
+    ENTER_DEBUG_OBJECT(
+        adapterDebug,
+        DEBUG_VUID_CREATE_DEVICE_ADAPTER_CONCURRENT_ACCESS,
+        "\n  [adapter=%p]",
+        (const void*)adapter);
+
     PalAdapter* inner = adapterDebug->base.inner;
 
     PalAdapterFeatures unsupported = features & ~adapterDebug->features;
@@ -117,11 +123,13 @@ PalResult PAL_CALL createDeviceDebug(
             "\n  [adapter=%p]\n  [unsupportedFeatures=%s]",
             (const void*)adapter,
             unsupportedStr);
+        LEAVE_DEBUG_OBJECT(adapterDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     DeviceDebug* deviceDebug = palAllocate(g_Debug.allocator, sizeof(DeviceDebug), 0);
     if (!deviceDebug) {
+        LEAVE_DEBUG_OBJECT(adapterDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -131,23 +139,34 @@ PalResult PAL_CALL createDeviceDebug(
     PalResult result = inner->backend->vtbl1->createDevice(inner, features, &tmpDevice);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, deviceDebug);
+        LEAVE_DEBUG_OBJECT(adapterDebug);
         return result;
     }
 
     deviceDebug->adapter = adapterDebug;
-    deviceDebug->base.backend = adapterDebug->base.backend;
+    deviceDebug->base.backend = inner->backend;
+    deviceDebug->base.device = deviceDebug;
     deviceDebug->base.inner = tmpDevice;
     deviceDebug->base.type = PAL_NATIVE_HANDLE_TYPE_DEVICE;
     deviceDebug->enabledFeatures = features;
 
-    g_Debug.unfreedObjectCount++;
+    incrementCounter(&g_Debug.unfreedObjectCount);
     *device = (PalDevice*)deviceDebug;
+    LEAVE_DEBUG_OBJECT(adapterDebug);
     return PAL_RESULT_SUCCESS;
 }
 
 void PAL_CALL destroyDeviceDebug(PalDevice* device)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    AdapterDebug* adapterDebug = deviceDebug->adapter;
+
+    ENTER_DEBUG_OBJECT(
+        adapterDebug,
+        DEBUG_VUID_DESTROY_DEVICE_ADAPTER_CONCURRENT_ACCESS,
+        "\n  [adapter=%p]",
+        (const void*)adapterDebug);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     if (deviceDebug->childObjectCount > 0) {
@@ -159,8 +178,9 @@ void PAL_CALL destroyDeviceDebug(PalDevice* device)
     }
 
     inner->backend->vtbl1->destroyDevice(inner);
-    g_Debug.unfreedObjectCount--;
+    decrementCounter(&g_Debug.unfreedObjectCount);
     palFree(g_Debug.allocator, deviceDebug);
+    LEAVE_DEBUG_OBJECT(adapterDebug);
 }
 
 uint32_t PAL_CALL getDeviceLostReasonDebug(PalDevice* device)

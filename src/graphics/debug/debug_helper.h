@@ -243,6 +243,27 @@ static inline void leaveDebugObject(uint32_t* inUse)
 #endif // _MSC_VER
 }
 
+static inline void incrementCounter(uint32_t* counter)
+{
+#if defined(_MSC_VER)
+    _InterlockedIncrement((volatile long*)counter);
+#else
+    __atomic_fetch_add(counter, 1, __ATOMIC_RELAXED);
+#endif // _MSC_VER
+}
+
+static inline void decrementCounter(uint32_t* counter)
+{
+#if defined(_MSC_VER)
+    uint32_t prev = (uint32_t)_InterlockedDecrement((volatile long*)counter) + 1;
+#else
+    uint32_t prev = __atomic_fetch_sub(counter, 1, __ATOMIC_RELAXED);
+#endif // _MSC_VER
+
+    ASSERT(prev > 0, "Destroying more debug objects than created");
+    (void)prev;
+}
+
 #define DEBUG_LOG_ERROR(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_ERROR, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_WARNING(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_WARNING, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_INFO(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_INFO, (vuid), __VA_ARGS__)

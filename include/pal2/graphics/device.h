@@ -49,6 +49,7 @@ typedef struct PalDevice PalDevice;
  *
  * Valid Usage:
  * - [DEVICE_FEATURE_NOT_SUPPORTED] All features requested in `features` must be supported by `adapter`.
+ * - [ADAPTER_CONCURRENT_ACCESS] `adapter` must not be accessed concurrently by multiple threads.
  *
  * @param[in] adapter Adapter that creates the device.
  * @param[in] features Adapter features to enable.
@@ -78,6 +79,8 @@ PAL_API PalResult PAL_CALL palCreateDevice(
  * Valid Usage:
  * - [DEVICE_CHILD_OBJECTS_ALIVE] All resources and child objects created with `device` must be destroyed before this
  *   call.
+ * - [ADAPTER_CONCURRENT_ACCESS] The adapter used to create `device` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] device Pointer to the device to destroy.
  *
