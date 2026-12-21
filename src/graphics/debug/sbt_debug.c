@@ -8,6 +8,12 @@ PalResult PAL_CALL createShaderBindingTableDebug(
     PalShaderBindingTable** sbt)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SHADER_BINDING_TABLE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     PipelineDebug* pipelineDebug = (PipelineDebug*)info->rayTracingPipeline;
 
@@ -16,6 +22,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
             DEBUG_VUID_CREATE_SHADER_BINDING_TABLE_RAY_TRACING_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -24,6 +31,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
             DEBUG_VUID_CREATE_SHADER_BINDING_TABLE_SBT_PIPELINE_NOT_RAY_TRACING,
             "\n  [rayTracingPipeline=%p]",
             (const void*)info->rayTracingPipeline);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -34,6 +42,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
             (const void*)info->rayTracingPipeline,
             info->recordCount,
             pipelineDebug->shaderGroupCount);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -47,6 +56,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
                 i,
                 groupIndex,
                 pipelineDebug->shaderGroupCount);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -61,12 +71,14 @@ PalResult PAL_CALL createShaderBindingTableDebug(
                 groupIndex,
                 info->records[i].localDataSize,
                 maxDataSize);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     ShaderBindingTableDebug* sbtDebug = palAllocate(g_Debug.allocator, sizeof(ShaderBindingTableDebug), 0);
     if (!sbtDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -81,6 +93,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
     PalResult result = inner->backend->vtbl1->createShaderBindingTable(inner, &innerCreateInfo, &tmpSbt);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, sbtDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -92,6 +105,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
 
     deviceDebug->childObjectCount++;
     *sbt = (PalShaderBindingTable*)sbtDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -101,9 +115,16 @@ void PAL_CALL destroyShaderBindingTableDebug(PalShaderBindingTable* sbt)
     PalShaderBindingTable* inner = sbtDebug->base.inner;
     DeviceDebug* deviceDebug = sbtDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SHADER_BINDING_TABLE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyShaderBindingTable(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, sbtDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL updateShaderBindingTableDebug(
@@ -112,6 +133,12 @@ void PAL_CALL updateShaderBindingTableDebug(
     const PalShaderBindingTableRecordInfo* infos)
 {
     ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
+    ENTER_DEBUG_OBJECT(
+        sbtDebug,
+        DEBUG_VUID_UPDATE_SHADER_BINDING_TABLE_SBT_CONCURRENT_ACCESS,
+        "\n  [sbt=%p]",
+        (const void*)sbt);
+
     PipelineDebug* pipelineDebug = sbtDebug->pipeline;
     PalShaderBindingTable* inner = sbtDebug->base.inner;
 
@@ -125,6 +152,7 @@ void PAL_CALL updateShaderBindingTableDebug(
                 i,
                 groupIndex,
                 pipelineDebug->shaderGroupCount);
+            LEAVE_DEBUG_OBJECT(sbtDebug);
             return;
         }
 
@@ -138,9 +166,11 @@ void PAL_CALL updateShaderBindingTableDebug(
                 groupIndex,
                 infos[i].localDataSize,
                 maxDataSize);
+            LEAVE_DEBUG_OBJECT(sbtDebug);
             return;
         }
     }
 
     inner->backend->vtbl1->updateShaderBindingTable(inner, count, infos);
+    LEAVE_DEBUG_OBJECT(sbtDebug);
 }

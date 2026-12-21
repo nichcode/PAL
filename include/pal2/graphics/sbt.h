@@ -86,6 +86,7 @@ typedef struct PalShaderBindingTableCreateInfo {
  *   count of `info->rayTracingPipeline`.
  * - [SBT_RECORD_DATA_SIZE_EXCEEDED] Each record's `localDataSize` in `info->records` must not exceed the `maxDataSize`
  *   of its shader group in `info->rayTracingPipeline`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the shader binding table.
  * @param[in] info Pointer to a PalShaderBindingTableCreateInfo struct that specifies parameters.
@@ -114,6 +115,9 @@ PAL_API PalResult PAL_CALL palCreateShaderBindingTable(
 /**
  * @brief Destroys a shader binding table.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `sbt` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] sbt Shader binding table to destroy.
  *
  * @thread-safety The device used to create `sbt` must be externally synchronized.
@@ -137,6 +141,7 @@ PAL_API void PAL_CALL palDestroyShaderBindingTable(PalShaderBindingTable* sbt);
  *   the ray tracing pipeline used to create `sbt`.
  * - [SBT_RECORD_DATA_SIZE_EXCEEDED] Each record's `localDataSize` in `infos` must not exceed the `maxDataSize` of its
  *   shader group in the ray tracing pipeline used to create `sbt`.
+ * - [SBT_CONCURRENT_ACCESS] `sbt` must not be accessed concurrently by multiple threads.
  *
  * @param[in] sbt The shader binding table to update.
  * @param[in] count Capacity of the PalShaderBindingTableRecordInfo array.
