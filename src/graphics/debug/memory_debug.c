@@ -32,10 +32,17 @@ PalResult PAL_CALL allocateMemoryDebug(
     PalMemory** memory)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_ALLOCATE_MEMORY_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     MemoryDebug* memoryDebug = palAllocate(g_Debug.allocator, sizeof(MemoryDebug), 0);
     if (!memoryDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -45,6 +52,7 @@ PalResult PAL_CALL allocateMemoryDebug(
     PalResult result = inner->backend->vtbl1->allocateMemory(inner, type, memoryMask, size, &tmpMemory);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, memoryDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -59,6 +67,7 @@ PalResult PAL_CALL allocateMemoryDebug(
 
     deviceDebug->childObjectCount++;
     *memory = (PalMemory*)memoryDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -68,7 +77,14 @@ void PAL_CALL freeMemoryDebug(PalMemory* memory)
     PalMemory* inner = memoryDebug->base.inner;
     DeviceDebug* deviceDebug = memoryDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_FREE_MEMORY_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->freeMemory(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, memoryDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }

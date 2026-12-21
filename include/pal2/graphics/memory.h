@@ -87,6 +87,9 @@ typedef struct PalMemoryRequirements {
  * treats shared memory as VRAM and reports it as `PAL_MEMORY_TYPE_GPU_ONLY`, so the type is
  * always available.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] device Device to allocate memory for.
  * @param[in] type Memory type.
  * @param[in] memoryMask Memory mask.
@@ -116,6 +119,10 @@ PAL_API PalResult PAL_CALL palAllocateMemory(
  * @brief Frees memory allocated by @ref palAllocateMemory().
  *
  * If `memory` is `nullptr`, this function will return silently.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to allocate `memory` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] memory Memory to free.
  *
