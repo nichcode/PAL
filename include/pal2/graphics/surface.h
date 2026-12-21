@@ -169,6 +169,7 @@ typedef struct PalSurfaceCapabilities {
  *
  * Valid Usage:
  * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the surface.
  * @param[in] window Window to create the surface for.
@@ -197,6 +198,10 @@ PAL_API PalResult PAL_CALL palCreateSurface(
 
 /**
  * @brief Destroys a presentation surface.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `surface` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] surface Surface to destroy.
  *

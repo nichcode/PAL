@@ -32,15 +32,23 @@ PalResult PAL_CALL createSurfaceDebug(
     PalSurface** surface)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SURFACE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
         DEBUG_LOG_ERROR(DEBUG_VUID_CREATE_SURFACE_SWAPCHAIN_NOT_ENABLED, "\n  [device=%p]", (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     SurfaceDebug* surfaceDebug = palAllocate(g_Debug.allocator, sizeof(SurfaceDebug), 0);
     if (!surfaceDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -50,6 +58,7 @@ PalResult PAL_CALL createSurfaceDebug(
     PalResult result = inner->backend->vtbl1->createSurface(inner, window, windowInstance, instanceType, &tmpSurface);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, surfaceDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -60,6 +69,7 @@ PalResult PAL_CALL createSurfaceDebug(
 
     deviceDebug->childObjectCount++;
     *surface = (PalSurface*)surfaceDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -69,9 +79,16 @@ void PAL_CALL destroySurfaceDebug(PalSurface* surface)
     PalSurface* inner = surfaceDebug->base.inner;
     DeviceDebug* deviceDebug = surfaceDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SURFACE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroySurface(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, surfaceDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL getSurfaceCapabilitiesDebug(
