@@ -54,6 +54,12 @@ PalResult PAL_CALL createQueueDebug(
     PalQueue** queue)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_QUEUE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     AdapterDebug* adapterDebug = deviceDebug->adapter;
 
@@ -63,11 +69,13 @@ PalResult PAL_CALL createQueueDebug(
             "\n  [device=%p]\n  [queueType=%u]",
             (const void*)device,
             type);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     QueueDebug* queueDebug = palAllocate(g_Debug.allocator, sizeof(QueueDebug), 0);
     if (!queueDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -77,6 +85,7 @@ PalResult PAL_CALL createQueueDebug(
     PalResult result = inner->backend->vtbl1->createQueue(inner, type, &tmpQueue);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, queueDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -89,6 +98,7 @@ PalResult PAL_CALL createQueueDebug(
 
     deviceDebug->childObjectCount++;
     *queue = (PalQueue*)queueDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -98,9 +108,16 @@ void PAL_CALL destroyQueueDebug(PalQueue* queue)
     PalQueue* inner = queueDebug->base.inner;
     DeviceDebug* deviceDebug = queueDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_QUEUE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyQueue(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, queueDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalBool PAL_CALL canQueuePresentDebug(
@@ -178,6 +195,10 @@ PalBool PAL_CALL canQueueUsePipelineStagesDebug(
 PalResult PAL_CALL waitQueueDebug(PalQueue* queue)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
+    ENTER_DEBUG_OBJECT(queueDebug, DEBUG_VUID_WAIT_QUEUE_QUEUE_CONCURRENT_ACCESS, "\n  [queue=%p]", (const void*)queue);
+
     PalQueue* inner = queueDebug->base.inner;
-    return inner->backend->vtbl1->waitQueue(inner);
+    PalResult result = inner->backend->vtbl1->waitQueue(inner);
+    LEAVE_DEBUG_OBJECT(queueDebug);
+    return result;
 }

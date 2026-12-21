@@ -167,6 +167,7 @@ typedef struct PalQueue PalQueue;
  *
  * Valid Usage:
  * - [QUEUE_TYPE_NOT_SUPPORTED] `type` must be supported by the adapter of `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the queue.
  * @param[in] type Queue type.
@@ -192,6 +193,9 @@ PAL_API PalResult PAL_CALL palCreateQueue(
 
 /**
  * @brief Destroys a queue.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `queue` must not be accessed concurrently by multiple threads.
  *
  * @param[in] queue Queue to destroy.
  *
@@ -291,6 +295,9 @@ PAL_API PalBool PAL_CALL palCanQueueUsePipelineStages(
  *
  * This function blocks until all previously submitted work on the queue has completed.
  * Returns `PAL_RESULT_SUCCESS` when all previously submitted work has completed.
+ *
+ * Valid Usage:
+ * - [QUEUE_CONCURRENT_ACCESS] `queue` must not be accessed concurrently by multiple threads.
  *
  * @param[in] queue Queue to wait.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
