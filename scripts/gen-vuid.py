@@ -34,6 +34,10 @@ FUNC_DECL_RE = re.compile(
     r"\bPAL_API\b[^;]*?\bPAL_CALL\s+(pal[A-Za-z0-9_]+)\s*\(")
 KEY_BULLET_RE = re.compile(r"^\[([A-Z0-9_]+)\]\s*(.+)$")
 
+SOURCE_SUFFIXES = {".c", ".h"}
+VUID_REF_RE = re.compile(r"\bDEBUG_VUID_([A-Z0-9_]+)\b")
+C_COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+
 
 @dataclass(frozen=True)
 class VuidRule:
@@ -234,6 +238,31 @@ def generate_vuid_c(entries: list[VuidEntry]) -> str:
     return "\n".join(lines)
 
 
+def find_unused_vuids(entries: list[VuidEntry], search_dir: Path,
+                      exclude: set[Path]) -> list[str]:
+    """Return the VUIDs that are never referenced in the debug sources."""
+    used: set[str] = set()
+
+    for path in sorted(search_dir.rglob("*")):
+        if not path.is_file() or path.suffix not in SOURCE_SUFFIXES:
+            continue
+
+        if path.resolve() in exclude:
+            continue
+
+        text = path.read_text(encoding="utf-8", errors="replace")
+        text = C_COMMENT_RE.sub("", text)
+        used.update(VUID_REF_RE.findall(text))
+
+    return [entry.vuid for entry in entries if entry.vuid not in used]
+
+
+def report_unused_vuids(unused: list[str], total: int) -> None:
+    print(f"{len(unused)} of {total} VUIDs are never referenced in the debug sources:")
+    for vuid in unused:
+        print(f"  - DEBUG_VUID_{vuid}")
+
+
 def main() -> None:
     root_dir = Path(__file__).resolve().parents[1]
     headers_dir = root_dir / "include/pal2/graphics"
@@ -289,6 +318,7 @@ def main() -> None:
 
     vuid_h_path = out_dir / "vuid.h"
     vuid_c_path = out_dir / "vuid.c"
+    generated_files = {vuid_h_path.resolve(), vuid_c_path.resolve()}
     c_content = generate_vuid_c(entries)
     h_content = generate_vuid_h(entries)
 
@@ -305,6 +335,13 @@ def main() -> None:
             sys.exit(1)
 
         print(f"VUID files are up to date ({len(entries)} VUIDs).")
+
+        unused = find_unused_vuids(entries, out_dir, generated_files)
+        if unused:
+            report_unused_vuids(unused, len(entries))
+            sys.exit(1)
+
+        print("All VUIDs are referenced in the debug sources.")
         return
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -314,6 +351,11 @@ def main() -> None:
     print(f"Generated {len(entries)} VUIDs from {len(header_files)} headers.")
     print(f"  -> {vuid_h_path.relative_to(root_dir)}")
     print(f"  -> {vuid_c_path.relative_to(root_dir)}")
+
+    unused = find_unused_vuids(entries, out_dir, generated_files)
+    if unused:
+        print()
+        report_unused_vuids(unused, len(entries))
 
 
 if __name__ == "__main__":
