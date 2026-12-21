@@ -98,6 +98,9 @@ typedef struct PalCommandBufferSubmitInfo {
  *
  * The created command pool must be destroyed using @ref palDestroyCommandPool().
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] device Device that creates the command pool.
  * @param[in] queue Queue the command pool buffers will be submitted to.
  * @param[out] pool Pointer to a PalCommandPool to receive the created command pool.
@@ -125,6 +128,7 @@ PAL_API PalResult PAL_CALL palCreateCommandPool(
  *
  * Valid Usage:
  * - [COMMAND_POOL_BUFFERS_NOT_FREED] All command buffers allocated from `pool` must be freed before this call.
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `pool` must not be accessed concurrently by multiple threads.
  *
  * @param[in] pool Command pool to destroy.
  *
@@ -139,6 +143,10 @@ PAL_API void PAL_CALL palDestroyCommandPool(PalCommandPool* pool);
 
 /**
  * @brief Allocates a command buffer from the provided command pool.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [COMMAND_POOL_CONCURRENT_ACCESS] `pool` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device to allocate command buffer on.
  * @param[in] pool Command pool to allocate command buffer from.
@@ -167,6 +175,10 @@ PAL_API PalResult PAL_CALL palAllocateCommandBuffer(
 /**
  * @brief Frees an allocated command buffer.
  *
+ * Valid Usage:
+ * - [COMMAND_POOL_CONCURRENT_ACCESS] The command pool used to create `cmdBuffer` must not be accessed concurrently by
+ *   multiple threads.
+ *
  * @param[in] cmdBuffer Command buffer to free.
  *
  * @thread-safety The command pool used to create `cmdBuffer` must be externally synchronized.
@@ -180,6 +192,9 @@ PAL_API void PAL_CALL palFreeCommandBuffer(PalCommandBuffer* cmdBuffer);
 
 /**
  * @brief Resets the provided command buffer.
+ *
+ * Valid Usage:
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer to reset.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -201,6 +216,7 @@ PAL_API PalResult PAL_CALL palResetCommandBuffer(PalCommandBuffer* cmdBuffer);
  *
  * Valid Usage:
  * - [CMDBUFFER_RECORDING] `info->cmdBuffer` must not be in the recording state.
+ * - [QUEUE_CONCURRENT_ACCESS] `queue` must not be accessed concurrently by multiple threads.
  *
  * @param[in] queue Queue to execute the command buffer.
  * @param[in] info Pointer to a PalCommandBufferSubmitInfo struct that specifies parameters.

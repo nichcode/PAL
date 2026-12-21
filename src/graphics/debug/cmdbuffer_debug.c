@@ -30,11 +30,18 @@ PalResult PAL_CALL createCommandPoolDebug(
     PalCommandPool** pool)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_COMMAND_POOL_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     QueueDebug* queueDebug = (QueueDebug*)queue;
 
     CommandPoolDebug* poolDebug = palAllocate(g_Debug.allocator, sizeof(CommandPoolDebug), 0);
     if (!poolDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -44,6 +51,7 @@ PalResult PAL_CALL createCommandPoolDebug(
     PalResult result = inner->backend->vtbl1->createCommandPool(inner, queueDebug->base.inner, &tmpPool);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -54,6 +62,7 @@ PalResult PAL_CALL createCommandPoolDebug(
 
     deviceDebug->childObjectCount++;
     *pool = (PalCommandPool*)poolDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -63,18 +72,26 @@ void PAL_CALL destroyCommandPoolDebug(PalCommandPool* pool)
     PalCommandPool* inner = poolDebug->base.inner;
     DeviceDebug* deviceDebug = poolDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_COMMAND_POOL_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     if (poolDebug->allocatedBufferCount > 0) {
         DEBUG_LOG_ERROR(
             DEBUG_VUID_DESTROY_COMMAND_POOL_COMMAND_POOL_BUFFERS_NOT_FREED,
             "\n  [pool=%p]\n  [allocatedBufferCount=%u]",
             (const void*)pool,
             poolDebug->allocatedBufferCount);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return;
     }
 
     inner->backend->vtbl1->destroyCommandPool(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, poolDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL allocateCommandBufferDebug(
@@ -84,11 +101,26 @@ PalResult PAL_CALL allocateCommandBufferDebug(
     PalCommandBuffer** cmdBuffer)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    PalDevice* inner = deviceDebug->base.inner;
     CommandPoolDebug* poolDebug = (CommandPoolDebug*)pool;
+
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_ALLOCATE_COMMAND_BUFFER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
+    ENTER_DEBUG_OBJECT(
+        poolDebug,
+        DEBUG_VUID_ALLOCATE_COMMAND_BUFFER_COMMAND_POOL_CONCURRENT_ACCESS,
+        "\n  [pool=%p]",
+        (const void*)pool);
+
+    PalDevice* inner = deviceDebug->base.inner;
 
     CommandBufferDebug* cmdBufferDebug = palAllocate(g_Debug.allocator, sizeof(CommandBufferDebug), 0);
     if (!cmdBufferDebug) {
+        LEAVE_DEBUG_OBJECT(poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -98,6 +130,8 @@ PalResult PAL_CALL allocateCommandBufferDebug(
     PalResult result = inner->backend->vtbl1->allocateCommandBuffer(inner, poolDebug->base.inner, type, &tmpCmdBuffer);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, cmdBufferDebug);
+        LEAVE_DEBUG_OBJECT(poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -112,6 +146,8 @@ PalResult PAL_CALL allocateCommandBufferDebug(
 
     poolDebug->allocatedBufferCount++;
     *cmdBuffer = (PalCommandBuffer*)cmdBufferDebug;
+    LEAVE_DEBUG_OBJECT(poolDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -119,15 +155,29 @@ void PAL_CALL freeCommandBufferDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
+    CommandPoolDebug* poolDebug = cmdBufferDebug->pool;
+
+    ENTER_DEBUG_OBJECT(
+        poolDebug,
+        DEBUG_VUID_FREE_COMMAND_BUFFER_COMMAND_POOL_CONCURRENT_ACCESS,
+        "\n  [pool=%p]",
+        (const void*)poolDebug);
 
     inner->backend->vtbl1->freeCommandBuffer(inner);
-    cmdBufferDebug->pool->allocatedBufferCount--;
+    poolDebug->allocatedBufferCount--;
     palFree(g_Debug.allocator, cmdBufferDebug);
+    LEAVE_DEBUG_OBJECT(poolDebug);
 }
 
 PalResult PAL_CALL resetCommandBufferDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_RESET_COMMAND_BUFFER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     PalResult result = inner->backend->vtbl1->resetCommandBuffer(inner);
@@ -139,6 +189,7 @@ PalResult PAL_CALL resetCommandBufferDebug(PalCommandBuffer* cmdBuffer)
         cmdBufferDebug->isInsideRenderingPass = PAL_FALSE;
     }
 
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
     return result;
 }
 
@@ -148,6 +199,13 @@ PalResult PAL_CALL submitCommandBufferDebug(
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)info->cmdBuffer;
     QueueDebug* queueDebug = (QueueDebug*)queue;
+
+    ENTER_DEBUG_OBJECT(
+        queueDebug,
+        DEBUG_VUID_SUBMIT_COMMAND_BUFFER_QUEUE_CONCURRENT_ACCESS,
+        "\n  [queue=%p]",
+        (const void*)queue);
+
     PalQueue* inner = queueDebug->base.inner;
 
     PalSemaphore* waitSemaphoreInner = nullptr;
@@ -160,6 +218,7 @@ PalResult PAL_CALL submitCommandBufferDebug(
             "\n  [queue=%p]\n  [cmdBuffer=%p]",
             (const void*)queue,
             (const void*)info->cmdBuffer);
+        LEAVE_DEBUG_OBJECT(queueDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -188,5 +247,7 @@ PalResult PAL_CALL submitCommandBufferDebug(
     innerSubmitInfo.waitStages = info->waitStages;
     innerSubmitInfo.signalStages = info->signalStages;
 
-    return inner->backend->vtbl1->submitCommandBuffer(inner, &innerSubmitInfo);
+    PalResult result = inner->backend->vtbl1->submitCommandBuffer(inner, &innerSubmitInfo);
+    LEAVE_DEBUG_OBJECT(queueDebug);
+    return result;
 }
