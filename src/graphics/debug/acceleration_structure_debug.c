@@ -55,7 +55,7 @@ PalResult PAL_CALL createAccelerationStructureDebug(
     innerCreateInfo.type = info->type;
 
     PalAccelerationStructure* tmpAs = nullptr;
-    PalResult result = inner->backend->vtbl1->createAccelerationstructure(inner, &innerCreateInfo, &tmpAs);
+    PalResult result = inner->backend->vtbl1->createAccelerationStructure(inner, &innerCreateInfo, &tmpAs);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, asDebug);
         return result;
@@ -77,7 +77,7 @@ void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as)
     InnerObject* inner = asDebug->base.inner;
     DeviceDebug* deviceDebug = asDebug->base.device;
 
-    inner->backend->vtbl1->destroyAccelerationstructure(inner);
+    inner->backend->vtbl1->destroyAccelerationStructure(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, asDebug);
 }

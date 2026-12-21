@@ -205,7 +205,7 @@ static PalBool testPushCallback(void)
         }
     }
 
-    for (uint32_t i = 0; i < PAL_DEFAULT_QUEUE_EVENT_COUNT; i++) {
+    for (uint32_t i = 0; i < PAL_DEFAULT_QUEUE_CAPACITY; i++) {
         PalEvent event = {0};
         event.type = i % PAL_EVENT_TYPE_COUNT;
         event.data = 1;
@@ -222,7 +222,7 @@ static PalBool testPushCallback(void)
     }
 
     palDestroyEventDriver(eventDriver);
-    if (context.counter != PAL_DEFAULT_QUEUE_EVENT_COUNT) {
+    if (context.counter != PAL_DEFAULT_QUEUE_CAPACITY) {
         palLog(nullptr, "Callback event count mismatch");
         return PAL_FALSE;
     }
@@ -243,7 +243,7 @@ static PalBool testPushPoll(void)
         palSetEventDispatchMode(eventDriver, i, PAL_DISPATCH_MODE_POLL);
     }
 
-    for (uint32_t i = 0; i < PAL_DEFAULT_QUEUE_EVENT_COUNT + 1; i++) {
+    for (uint32_t i = 0; i < PAL_DEFAULT_QUEUE_CAPACITY + 1; i++) {
         PalEvent event = {0};
         event.type = i % PAL_EVENT_TYPE_COUNT;
         event.data = i;
@@ -265,7 +265,7 @@ static PalBool testPushPoll(void)
     }
 
     palDestroyEventDriver(eventDriver);
-    if (context.counter != PAL_DEFAULT_QUEUE_EVENT_COUNT) {
+    if (context.counter != PAL_DEFAULT_QUEUE_CAPACITY) {
         palLog(nullptr, "Polled event count mismatch");
         return PAL_FALSE;
     }

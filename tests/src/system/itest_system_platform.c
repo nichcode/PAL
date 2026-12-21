@@ -39,7 +39,7 @@ static const char* platformAPITypeToString(PalPlatformApiType type)
     case PAL_PLATFORM_API_TYPE_COCOA:
         return "Cocoa";
 
-    case PAL_PLATFORM_API_TYPE_ANDRIOD:
+    case PAL_PLATFORM_API_TYPE_ANDROID:
         return "Android";
 
     case PAL_PLATFORM_API_TYPE_UIKIT:
@@ -71,7 +71,7 @@ static PalBool testInspectPlatformInfo(void)
     palLog(nullptr, " Name: %s", info.name);
     palLog(nullptr, " API: %s", platformAPITypeToString(info.apiType));
     palLog(nullptr, " Total RAM: %u MB", info.totalRAM);
-    palLog(nullptr, " Total Disk: %u GB", info.totalMemory);
+    palLog(nullptr, " Total Disk: %u GB", info.totalDisk);
 
     palLog(nullptr, " Version: (%u.%u.%u)", info.version.major, info.version.minor, info.version.build);
 
@@ -86,7 +86,7 @@ static PalBool testInspectPlatformInfo(void)
         return PAL_FALSE;
     }
 
-    if (info.totalRAM == 0 || info.totalMemory == 0) {
+    if (info.totalRAM == 0 || info.totalDisk == 0) {
         palLog(nullptr, "Total RAM or total disk space reported as 0");
         return PAL_FALSE;
     }

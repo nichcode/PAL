@@ -183,7 +183,7 @@ typedef struct PalRenderingInfo {
     uint32_t fragmentShadingRateTexelHeight;    /**< Texel height for fragment shading rate. */
     uint32_t viewCount;                         /**< Number of views. */
     uint32_t arrayLayerCount;                   /**< Number of array layers. */
-    uint32_t colorAttachentCount;               /**< Number of color attachments. */
+    uint32_t colorAttachmentCount;               /**< Number of color attachments. */
 } PalRenderingInfo;
 
 /**
@@ -230,8 +230,8 @@ typedef struct PalDrawIndexedIndirectData {
  */
 typedef struct PalDispatchIndirectData {
     uint32_t groupCountXOrWidth;  /**< Number of groups on the x dimension or dispatch width. */
-    uint32_t groupCountXOrHeight; /**< Number of groups on the y dimension or dispatch height. */
-    uint32_t groupCountXOrDepth;  /**< Number of groups on the z dimension or dispatch depth. */
+    uint32_t groupCountYOrHeight; /**< Number of groups on the y dimension or dispatch height. */
+    uint32_t groupCountZOrDepth;  /**< Number of groups on the z dimension or dispatch depth. */
 } PalDispatchIndirectData;
 
 /**

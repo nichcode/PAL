@@ -310,7 +310,7 @@ void PAL_CALL cmdBeginRenderingD3D12(
     D3D12_CPU_DESCRIPTOR_HANDLE depthStencilCpuHandle = {0};
     memset(colorAttachments, 0, sizeof(D3D12_RENDER_PASS_RENDER_TARGET_DESC) * MAX_ATTACHMENTS);
 
-    for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
+    for (uint32_t i = 0; i < info->colorAttachmentCount; i++) {
         D3D12_RENDER_PASS_RENDER_TARGET_DESC* attachment = &colorAttachments[i];
         const PalAttachmentDesc* desc = &info->colorAttachments[i];
         ImageViewD3D12* imageView = (ImageViewD3D12*)desc->imageView;
@@ -431,7 +431,7 @@ void PAL_CALL cmdBeginRenderingD3D12(
 
     cmdBufferDx->handle->lpVtbl->OMSetRenderTargets(
         cmdBufferDx->handle,
-        info->colorAttachentCount,
+        info->colorAttachmentCount,
         colorCpuHandles,
         FALSE,
         tmpCpuHandle);
@@ -439,7 +439,7 @@ void PAL_CALL cmdBeginRenderingD3D12(
     D3D12_RENDER_PASS_FLAGS flags = renderingFlagToD3D12(info->flags);
     cmdBufferDx->handle->lpVtbl->BeginRenderPass(
         cmdBufferDx->handle,
-        info->colorAttachentCount,
+        info->colorAttachmentCount,
         colorAttachments,
         tmpDesc,
         flags);
@@ -502,8 +502,8 @@ void PAL_CALL cmdCopyBufferToImageD3D12(
     box.bottom = copyInfo->imageHeight;
     box.back = layout.depth;
 
-    uint32_t level = copyInfo->ImageMipLevel;
-    uint32_t startLayer = copyInfo->ImageStartArrayLayer;
+    uint32_t level = copyInfo->imageMipLevel;
+    uint32_t startLayer = copyInfo->imageStartArrayLayer;
     uint32_t maxLayers = dst->info.arrayLayerCount;
     uint32_t maxLevels = dst->info.mipLevelCount;
 
@@ -628,8 +628,8 @@ void PAL_CALL cmdCopyImageToBufferD3D12(
     box.bottom = (UINT)copyInfo->imageOffsetY + copyInfo->imageHeight;
     box.back = (UINT)copyInfo->imageOffsetZ + layout.depth;
 
-    uint32_t level = copyInfo->ImageMipLevel;
-    uint32_t startLayer = copyInfo->ImageStartArrayLayer;
+    uint32_t level = copyInfo->imageMipLevel;
+    uint32_t startLayer = copyInfo->imageStartArrayLayer;
     uint32_t maxLayers = src->info.arrayLayerCount;
     uint32_t maxLevels = src->info.mipLevelCount;
 
@@ -1138,8 +1138,8 @@ void PAL_CALL cmdTraceRaysIndirectD3D12(
     bufferDx->handle->lpVtbl->Unmap(bufferDx->handle, 0, nullptr);
 
     desc.Width = data.groupCountXOrWidth;
-    desc.Height = data.groupCountXOrHeight;
-    desc.Depth = data.groupCountXOrDepth;
+    desc.Height = data.groupCountYOrHeight;
+    desc.Depth = data.groupCountZOrDepth;
     uint64_t stride = sbtDx->raygen.region.StrideInBytes;
 
     D3D12_GPU_VIRTUAL_ADDRESS_RANGE raygenAddress = {0};

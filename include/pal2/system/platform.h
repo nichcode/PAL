@@ -85,7 +85,7 @@ typedef uint32_t PalPlatformApiType;
 #define PAL_PLATFORM_API_TYPE_WAYLAND 1  /**< Wayland (Linux). */
 #define PAL_PLATFORM_API_TYPE_X11 2      /**< X11 (Linux). */
 #define PAL_PLATFORM_API_TYPE_COCOA 3    /**< Cocoa (MacOS). */
-#define PAL_PLATFORM_API_TYPE_ANDRIOD 4  /**< Android native windowing. */
+#define PAL_PLATFORM_API_TYPE_ANDROID 4  /**< Android native windowing. */
 #define PAL_PLATFORM_API_TYPE_UIKIT 5    /**< UIKit (IOS). */
 #define PAL_PLATFORM_API_TYPE_HEADLESS 6 /**< No windowing system available. */
 #define PAL_PLATFORM_API_TYPE_COUNT 7    /**< Number of platform API types. */
@@ -103,7 +103,7 @@ typedef uint32_t PalPlatformApiType;
 typedef struct PalPlatformInfo {
     PalPlatformType type;              /**< Platform type. */
     PalPlatformApiType apiType;        /**< Platform API type. */
-    uint32_t totalMemory;              /**< Total disk size in GB. */
+    uint32_t totalDisk;              /**< Total disk size in GB. */
     uint32_t totalRAM;                 /**< Total system memory (RAM) in MB. */
     PalVersion version;                /**< Platform version. */
     char name[PAL_PLATFORM_NAME_SIZE]; /**< Platform name (NULL-terminated). */

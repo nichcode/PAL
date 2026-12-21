@@ -56,7 +56,7 @@ PalBorderColor: PAL_BORDER_COLOR_
 PalCompareOp: PAL_COMPARE_OP_
 PalShaderStage: PAL_SHADER_STAGE_
 PalPresentMode: PAL_PRESENT_MODE_
-PalCompositeAplha: PAL_COMPOSITE_ALPHA_
+PalCompositeAlpha: PAL_COMPOSITE_ALPHA_
 PalSurfaceFormat: PAL_SURFACE_FORMAT_
 PalWindowInstanceType: PAL_WINDOW_INSTANCE_TYPE_
 PalVertexType: PAL_VERTEX_TYPE_

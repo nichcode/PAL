@@ -148,7 +148,7 @@ static PalBool testCreateComputeAndGraphicsPipelines(GraphicsTestEnv* env)
     PalFormat colorFormat = PAL_FORMAT_R8G8B8A8_UNORM;
     PalRenderingLayoutInfo renderingLayout = {0};
     renderingLayout.colorAttachmentsFormat = &colorFormat;
-    renderingLayout.colorAttachentCount = 1;
+    renderingLayout.colorAttachmentCount = 1;
     renderingLayout.viewCount = 1;
     renderingLayout.sampleCount = PAL_SAMPLE_COUNT_1;
     renderingLayout.flags = PAL_RENDERING_FLAG_NONE;

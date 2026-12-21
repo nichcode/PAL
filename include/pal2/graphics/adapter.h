@@ -573,7 +573,7 @@ PAL_API uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
  * @sa palIsSupported
  * @sa palGetNativeHandle
  */
-PAL_API uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter);
+PAL_API uint32_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter);
 
 /**
  * @brief Gets the underlying backend native handle for a PAL graphics object.

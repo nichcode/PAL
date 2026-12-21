@@ -93,8 +93,8 @@ typedef uint32_t PalFormat;
  * @{
  */
 #define PAL_IMAGE_USAGE_UNDEFINED 0                     /**< Invalid image usage. */
-#define PAL_IMAGE_USAGE_COLOR_ATTACHEMENT (1U << 0)     /**< Color attachment. */
-#define PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT (1U << 1)     /**< Depth/stencil attachment. */
+#define PAL_IMAGE_USAGE_COLOR_ATTACHMENT (1U << 0)     /**< Color attachment. */
+#define PAL_IMAGE_USAGE_DEPTH_ATTACHMENT (1U << 1)     /**< Depth/stencil attachment. */
 #define PAL_IMAGE_USAGE_TRANSFER_SRC (1U << 2)          /**< Source of a transfer (copy) operation. */
 #define PAL_IMAGE_USAGE_TRANSFER_DST (1U << 3)          /**< Destination of a transfer (copy) operation. */
 #define PAL_IMAGE_USAGE_STORAGE (1U << 4)               /**< Storage image. */

@@ -130,7 +130,7 @@ uint32_t PAL_CALL palGetHighestSupportedShaderTarget(
     return adapter->backend->vtbl1->getHighestSupportedShaderTarget(adapter, shaderFormat);
 }
 
-uint64_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter)
+uint32_t PAL_CALL palGetNativeHandleCapabilities(PalAdapter* adapter)
 {
     if (!adapter || !adapter->backend->vtbl3 || !adapter->backend->vtbl3->getNativeHandleCapabilities) {
         return 0;

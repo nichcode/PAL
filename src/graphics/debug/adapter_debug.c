@@ -121,7 +121,7 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetDebug(
     return inner->backend->vtbl1->getHighestSupportedShaderTarget(inner, shaderFormat);
 }
 
-uint64_t PAL_CALL getNativeHandleCapabilitiesDebug(PalAdapter* adapter)
+uint32_t PAL_CALL getNativeHandleCapabilitiesDebug(PalAdapter* adapter)
 {
     AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
 

@@ -37,7 +37,7 @@
 typedef uint32_t PalTLSId;
 
 /**
- * @typedef PaTlsDestructorFn
+ * @typedef PalTlsDestructorFn
  * @brief Thread-local storage destructor function.
  *
  * Called when a thread exits and the value associated with the TLS slot on
@@ -57,7 +57,7 @@ typedef uint32_t PalTLSId;
  * @since Added in version 2.0
  * @ingroup pal_thread
  */
-typedef void(PAL_CALL* PaTlsDestructorFn)(void* userData);
+typedef void(PAL_CALL* PalTlsDestructorFn)(void* userData);
 
 /**
  * @brief Creates a TLS.
@@ -78,7 +78,7 @@ typedef void(PAL_CALL* PaTlsDestructorFn)(void* userData);
  *
  * @sa palDestroyTLS
  */
-PAL_API PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor);
+PAL_API PalTLSId PAL_CALL palCreateTLS(PalTlsDestructorFn destructor);
 
 /**
  * @brief Destroys the TLS.

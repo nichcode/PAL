@@ -51,7 +51,7 @@
  * Additional rules:
  * - Every field of `info` must be written, defaults must be used if there is
  *   no real information.
- * - `totalMemory` reports the OS/root volume size in GB (for example `C:\` or `/`).
+ * - `totalDisk` reports the OS/root volume size in GB (for example `C:\` or `/`).
  */
 void backendGetPlatformInfo(PalPlatformInfo* info);
 

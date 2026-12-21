@@ -26,7 +26,7 @@
 #if PLATFORM_POSIX
 #include <pthread.h>
 
-PalTLSId backendCreateTLS(PaTlsDestructorFn destructor)
+PalTLSId backendCreateTLS(PalTlsDestructorFn destructor)
 {
     pthread_key_t key;
     if (pthread_key_create(&key, destructor) != 0) {

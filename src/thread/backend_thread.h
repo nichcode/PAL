@@ -165,7 +165,7 @@ PalResult backendSetThreadName(
  * - Register `destructor` with native thread-exit teardown when supported.
  * - `PalTLSId(0)` is not a valid id.
  */
-PalTLSId backendCreateTLS(PaTlsDestructorFn destructor);
+PalTLSId backendCreateTLS(PalTlsDestructorFn destructor);
 
 /** This function has the same semantics and rules as palDestroyTLS(). */
 void backendDestroyTLS(PalTLSId tls);

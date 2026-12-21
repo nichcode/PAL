@@ -112,9 +112,9 @@ static PalBool testImageStagingRequirementsAndWrite(GraphicsTestEnv* env)
     copyInfo.imageAspect = PAL_IMAGE_ASPECT_COLOR;
     copyInfo.bufferRowLength = width;
     copyInfo.bufferImageHeight = height;
-    copyInfo.ImageMipLevel = 0;
-    copyInfo.ImageStartArrayLayer = 0;
-    copyInfo.ImageArrayLayerCount = 1;
+    copyInfo.imageMipLevel = 0;
+    copyInfo.imageStartArrayLayer = 0;
+    copyInfo.imageArrayLayerCount = 1;
     copyInfo.imageOffsetX = 0;
     copyInfo.imageOffsetY = 0;
     copyInfo.imageOffsetZ = 0;

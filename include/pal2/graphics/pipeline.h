@@ -533,7 +533,7 @@ typedef struct PalFragmentShadingRateCapabilities {
  */
 typedef struct PalRenderingLayoutInfo {
     PalFormat* colorAttachmentsFormat;             /**< Color attachments formats. */
-    uint32_t colorAttachentCount;                  /**< Number of color attachment formats. */
+    uint32_t colorAttachmentCount;                  /**< Number of color attachment formats. */
     uint32_t viewCount;                            /**< Number of views. */
     PalSampleCount sampleCount;                    /**< Number of samples per pixel. */
     PalRenderingFlags flags;                       /**< Rendering flags. */

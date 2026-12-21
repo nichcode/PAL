@@ -216,9 +216,9 @@ typedef struct PalBufferImageCopyInfo {
     PalImageAspect imageAspect;    /**< Image aspect. */
     uint32_t bufferRowLength;      /**< Buffer row length in texels. */
     uint32_t bufferImageHeight;    /**< Buffer image height in texels. */
-    uint32_t ImageMipLevel;        /**< Mipmap level of the image. */
-    uint32_t ImageStartArrayLayer; /**< Starting array layer of the image. */
-    uint32_t ImageArrayLayerCount; /**< Number of array layers of the image. */
+    uint32_t imageMipLevel;        /**< Mipmap level of the image. */
+    uint32_t imageStartArrayLayer; /**< Starting array layer of the image. */
+    uint32_t imageArrayLayerCount; /**< Number of array layers of the image. */
     int32_t imageOffsetX;          /**< X image offset in texels. */
     int32_t imageOffsetY;          /**< Y image offset in texels. */
     int32_t imageOffsetZ;          /**< Z image offset in texels. */

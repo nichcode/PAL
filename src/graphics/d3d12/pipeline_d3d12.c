@@ -603,8 +603,8 @@ static void fillGraphicsPipelineStatesD3D12(
     RTVStream* rtvStream = &graphicsStreamDesc->RTV;
     *totalSize += sizeof(RTVStream);
     rtvStream->type = D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_RENDER_TARGET_FORMATS;
-    rtvStream->data.NumRenderTargets = info->renderingLayout->colorAttachentCount;
-    for (uint32_t i = 0; i < info->renderingLayout->colorAttachentCount; i++) {
+    rtvStream->data.NumRenderTargets = info->renderingLayout->colorAttachmentCount;
+    for (uint32_t i = 0; i < info->renderingLayout->colorAttachmentCount; i++) {
         rtvStream->data.RTFormats[i] = formatToD3D12(info->renderingLayout->colorAttachmentsFormat[i]);
     }
 

@@ -170,7 +170,7 @@ void backendGetPlatformInfo(PalPlatformInfo* info)
     struct statvfs stats;
     if (statvfs("/", &stats) == 0) {
         uint64_t size = ((uint64_t)stats.f_blocks * (uint64_t)stats.f_frsize) / (1024ULL * 1024ULL * 1024ULL);
-        info->totalMemory = (uint32_t)size;
+        info->totalDisk = (uint32_t)size;
     }
 }
 

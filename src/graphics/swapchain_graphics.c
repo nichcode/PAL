@@ -75,13 +75,13 @@ void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain)
 
 PalImage* PAL_CALL palGetSwapchainImage(
     PalSwapchain* swapchain,
-    uint32_t index)
+    uint32_t imageIndex)
 {
     if (!swapchain) {
         return nullptr;
     }
 
-    return swapchain->backend->vtbl1->getSwapchainImage(swapchain, index);
+    return swapchain->backend->vtbl1->getSwapchainImage(swapchain, imageIndex);
 }
 
 PalResult PAL_CALL palGetNextSwapchainImage(

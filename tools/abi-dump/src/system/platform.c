@@ -7,7 +7,7 @@ PalBool platformInfoStruct(void)
     FieldInfo fields[] = {
         {"type", {0, 4}, FIELD(PalPlatformInfo, type)},
         {"apiType", {4, 4}, FIELD(PalPlatformInfo, apiType)},
-        {"totalMemory", {8, 4}, FIELD(PalPlatformInfo, totalMemory)},
+        {"totalDisk", {8, 4}, FIELD(PalPlatformInfo, totalDisk)},
         {"totalRAM", {12, 4}, FIELD(PalPlatformInfo, totalRAM)},
         {"version", {16, 12}, FIELD(PalPlatformInfo, version)},
         {"name", {28, 32}, FIELD(PalPlatformInfo, name)}

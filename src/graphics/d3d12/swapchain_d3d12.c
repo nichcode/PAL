@@ -178,7 +178,7 @@ PalResult PAL_CALL createSwapchainD3D12(
         image->info.depth = 1;
         image->info.arrayLayerCount = 1;
         image->info.format = imageFormat;
-        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHMENT;
         image->info.height = info->height;
         image->info.width = info->width;
         image->info.mipLevelCount = 1;

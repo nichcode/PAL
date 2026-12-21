@@ -40,7 +40,7 @@
  * @since Added in version 2.2
  * @ingroup pal_graphics
  */
-typedef uint64_t(PAL_CALL* GetNativeHandleCapabilitiesFn)(PalAdapter* adapter);
+typedef uint32_t(PAL_CALL* GetNativeHandleCapabilitiesFn)(PalAdapter* adapter);
 
 /**
  * @typedef GetNativeHandleFn

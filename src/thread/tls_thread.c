@@ -23,7 +23,7 @@
 #include "backend_thread.h"
 #include "pal2/thread/tls.h"
 
-PalTLSId PAL_CALL palCreateTLS(PaTlsDestructorFn destructor)
+PalTLSId PAL_CALL palCreateTLS(PalTlsDestructorFn destructor)
 {
     return backendCreateTLS(destructor);
 }

@@ -138,7 +138,7 @@ PalResult PAL_CALL createSwapchainVk(
         image->info.arrayLayerCount = createInfo.imageArrayLayers;
         image->info.depth = 1;
         image->info.format = imageFormat;
-        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHMENT;
         image->info.height = createInfo.imageExtent.height;
         image->info.width = createInfo.imageExtent.width;
         image->info.mipLevelCount = 1;
@@ -318,7 +318,7 @@ PalResult PAL_CALL resizeSwapchainVk(
         image->info.arrayLayerCount = createInfo.imageArrayLayers;
         image->info.depth = 1;
         image->info.format = swapchainVk->imageFormat;
-        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+        image->info.usages = PAL_IMAGE_USAGE_COLOR_ATTACHMENT;
         image->info.height = newHeight;
         image->info.width = newWidth;
         image->info.mipLevelCount = 1;

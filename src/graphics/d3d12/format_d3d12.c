@@ -35,11 +35,11 @@ static PalImageUsages getFormatUsages(
 {
     PalImageUsages usages = 0;
     if (support->Support1 & D3D12_FORMAT_SUPPORT1_RENDER_TARGET) {
-        usages |= PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+        usages |= PAL_IMAGE_USAGE_COLOR_ATTACHMENT;
     }
 
     if (support->Support1 & D3D12_FORMAT_SUPPORT1_DEPTH_STENCIL) {
-        usages |= PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT;
+        usages |= PAL_IMAGE_USAGE_DEPTH_ATTACHMENT;
     }
 
     if (support->Support1 & D3D12_FORMAT_SUPPORT1_SHADER_SAMPLE) {

@@ -142,11 +142,11 @@ static uint32_t getFormatSize(PalFormat format)
 static VkImageUsageFlags imageUsageToVk(PalImageUsages usages)
 {
     VkImageUsageFlags flags = 0;
-    if (usages & PAL_IMAGE_USAGE_COLOR_ATTACHEMENT) {
+    if (usages & PAL_IMAGE_USAGE_COLOR_ATTACHMENT) {
         flags |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     }
 
-    if (usages & PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT) {
+    if (usages & PAL_IMAGE_USAGE_DEPTH_ATTACHMENT) {
         flags |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
     }
 
@@ -410,7 +410,7 @@ void PAL_CALL computeImageStagingRequirementsVk(
     uint32_t imageFormatSize = getFormatSize(imageFormat);
     uint32_t length = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
     uint32_t height = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
-    uint32_t layers = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    uint32_t layers = copyInfo->imageArrayLayerCount ? copyInfo->imageArrayLayerCount : 1;
     uint64_t rowPitch = (uint64_t)length * imageFormatSize;
 
     requirements->bufferRowLength = length;
@@ -430,7 +430,7 @@ void PAL_CALL writeImageStagingVk(
     uint32_t imageFormatSize = getFormatSize(imageFormat);
     uint32_t rowLength = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
     uint32_t imageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
-    uint32_t layers = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    uint32_t layers = copyInfo->imageArrayLayerCount ? copyInfo->imageArrayLayerCount : 1;
 
     size_t dstRowPitch = (size_t)rowLength * imageFormatSize;
     size_t srcRowPitch = (size_t)copyInfo->imageWidth * imageFormatSize;

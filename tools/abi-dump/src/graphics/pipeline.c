@@ -389,7 +389,7 @@ PalBool renderingLayoutInfoStruct(void)
 {
     FieldInfo fields[] = {
         { "colorAttachmentsFormat", {0, 8}, FIELD(PalRenderingLayoutInfo, colorAttachmentsFormat) },
-        { "colorAttachentCount", {8, 4}, FIELD(PalRenderingLayoutInfo, colorAttachentCount) },
+        { "colorAttachmentCount", {8, 4}, FIELD(PalRenderingLayoutInfo, colorAttachmentCount) },
         { "viewCount", {12, 4}, FIELD(PalRenderingLayoutInfo, viewCount) },
         { "sampleCount", {16, 4}, FIELD(PalRenderingLayoutInfo, sampleCount) },
         { "flags", {20, 4}, FIELD(PalRenderingLayoutInfo, flags) },

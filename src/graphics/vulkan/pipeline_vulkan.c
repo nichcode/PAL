@@ -624,22 +624,22 @@ PalResult PAL_CALL createGraphicsPipelineVk(
     }
 
     PalRenderingLayoutInfo* renderingLayout = info->renderingLayout;
-    if (renderingLayout->colorAttachentCount > 0) {
+    if (renderingLayout->colorAttachmentCount > 0) {
         colorAttachments = palAllocate(
             g_Vk.allocator,
-            sizeof(VkFormat) * (size_t)renderingLayout->colorAttachentCount,
+            sizeof(VkFormat) * (size_t)renderingLayout->colorAttachmentCount,
             0);
         if (!colorAttachments) {
             palResult = palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
             goto cleanup;
         }
 
-        for (uint32_t i = 0; i < renderingLayout->colorAttachentCount; i++) {
+        for (uint32_t i = 0; i < renderingLayout->colorAttachmentCount; i++) {
             colorAttachments[i] = formatToVk(renderingLayout->colorAttachmentsFormat[i]);
         }
     }
 
-    dynRendering.colorAttachmentCount = renderingLayout->colorAttachentCount;
+    dynRendering.colorAttachmentCount = renderingLayout->colorAttachmentCount;
     dynRendering.pColorAttachmentFormats = colorAttachments;
 
     VkFormat depthStencilFormat = formatToVk(renderingLayout->depthStencilAttachmentFormat);

@@ -57,11 +57,11 @@ PalResult PAL_CALL createImageD3D12(
         imageDx->desc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE1D;
     }
 
-    if (info->usages & PAL_IMAGE_USAGE_COLOR_ATTACHEMENT) {
+    if (info->usages & PAL_IMAGE_USAGE_COLOR_ATTACHMENT) {
         imageDx->desc.Flags |= D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
     }
 
-    if (info->usages & PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT) {
+    if (info->usages & PAL_IMAGE_USAGE_DEPTH_ATTACHMENT) {
         imageDx->desc.Flags |= D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
     }
 

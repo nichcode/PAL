@@ -58,9 +58,9 @@ static PalSurfaceFormat selectSurfaceFormat(uint32_t supportedFormatsMask)
     return PAL_SURFACE_FORMAT_BGRA8_UNORM_SRGB_NONLINEAR;
 }
 
-static PalCompositeAplha selectCompositeAlpha(uint32_t supportedAlphasMask)
+static PalCompositeAlpha selectCompositeAlpha(uint32_t supportedAlphasMask)
 {
-    const PalCompositeAplha candidates[] = {
+    const PalCompositeAlpha candidates[] = {
         PAL_COMPOSITE_ALPHA_OPAQUE,
         PAL_COMPOSITE_ALPHA_PRE_MULTIPLIED,
         PAL_COMPOSITE_ALPHA_POST_MULTIPLIED,
@@ -457,7 +457,7 @@ int main(void)
 
         PalRenderingInfo renderingInfo = {0};
         renderingInfo.colorAttachments = &colorAttachment;
-        renderingInfo.colorAttachentCount = 1;
+        renderingInfo.colorAttachmentCount = 1;
         renderingInfo.renderArea.x = 0;
         renderingInfo.renderArea.y = 0;
         renderingInfo.renderArea.width = currentWidth;

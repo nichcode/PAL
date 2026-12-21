@@ -36,13 +36,13 @@ PalResult PAL_CALL palCreateAccelerationstructure(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (!device->backend->vtbl1->createAccelerationstructure) {
+    if (!device->backend->vtbl1->createAccelerationStructure) {
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalResult result = PAL_RESULT_SUCCESS;
     PalAccelerationStructure* backendAs = nullptr;
-    result = device->backend->vtbl1->createAccelerationstructure(device, info, &backendAs);
+    result = device->backend->vtbl1->createAccelerationStructure(device, info, &backendAs);
     if (result != PAL_RESULT_SUCCESS) {
         return result;
     }
@@ -59,7 +59,7 @@ void PAL_CALL palDestroyAccelerationStructure(PalAccelerationStructure* as)
         return;
     }
 
-    as->backend->vtbl1->destroyAccelerationstructure(as);
+    as->backend->vtbl1->destroyAccelerationStructure(as);
 }
 
 void PAL_CALL palGetAccelerationStructureBuildSize(

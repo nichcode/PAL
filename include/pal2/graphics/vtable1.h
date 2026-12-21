@@ -1899,7 +1899,7 @@ typedef PalResult(PAL_CALL* ResizeSwapchainFn)(
  * @brief Graphics backend vtable version 1.
  *
  * Every function pointer in this struct is required and must not be `nullptr`,
- * except optional feature entry points (`createAccelerationstructure`,
+ * except optional feature entry points (`createAccelerationStructure`,
  * `createRayTracingPipeline`, `createShaderBindingTable`, and
  * `getBufferDeviceAddress`), which may be `nullptr` if unsupported.
  *
@@ -2026,8 +2026,8 @@ typedef struct PalGraphicsBackendVtable1 {
     CmdSetDepthWriteEnableFn cmdSetDepthWriteEnable;
     CmdSetStencilOpFn cmdSetStencilOp;
 
-    CreateAccelerationStructureFn createAccelerationstructure;
-    DestroyAccelerationStructureFn destroyAccelerationstructure;
+    CreateAccelerationStructureFn createAccelerationStructure;
+    DestroyAccelerationStructureFn destroyAccelerationStructure;
     GetAccelerationStructureBuildSizeFn getAccelerationStructureBuildSize;
     CreateBufferFn createBuffer;
     DestroyBufferFn destroyBuffer;

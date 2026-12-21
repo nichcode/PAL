@@ -44,7 +44,7 @@
 typedef uint32_t PalPresentMode;
 
 /**
- * @typedef PalCompositeAplha
+ * @typedef PalCompositeAlpha
  * @brief Swapchain composite alpha.
  *
  * Identifies how a swapchain is composited with other surfaces.
@@ -55,7 +55,7 @@ typedef uint32_t PalPresentMode;
  * @since Added in version 2.0
  * @ingroup pal_graphics
  */
-typedef uint32_t PalCompositeAplha;
+typedef uint32_t PalCompositeAlpha;
 
 /**
  * @typedef PalSurfaceFormat

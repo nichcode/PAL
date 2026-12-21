@@ -77,7 +77,7 @@ typedef struct PalSwapchainCreateInfo {
     uint32_t imageCount;              /**< Number of images or back buffers. */
     uint32_t imageArrayLayerCount;    /**< Number of array layers. */
     PalPresentMode presentMode;       /**< Present mode. */
-    PalCompositeAplha compositeAlpha; /**< Composite alpha. */
+    PalCompositeAlpha compositeAlpha; /**< Composite alpha. */
     PalSurfaceFormat format;          /**< Swapchain format. */
 } PalSwapchainCreateInfo;
 
@@ -138,10 +138,10 @@ PAL_API void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain);
  * @brief Gets a swapchain image by index.
  *
  * Valid Usage:
- * - [SWAPCHAIN_IMAGE_INDEX_OUT_OF_BOUNDS] `index` must be less than the image count of `swapchain`.
+ * - [SWAPCHAIN_IMAGE_INDEX_OUT_OF_BOUNDS] `imageIndex` must be less than the image count of `swapchain`.
  *
  * @param[in] swapchain Swapchain to get image from.
- * @param[in] index Index of the swapchain image.
+ * @param[in] imageIndex Index of the swapchain image.
  * @return A pointer to the image on success otherwise `nullptr` on failure.
  *
  * @thread-safety Thread safe.
@@ -153,7 +153,7 @@ PAL_API void PAL_CALL palDestroySwapchain(PalSwapchain* swapchain);
  */
 PAL_API PalImage* PAL_CALL palGetSwapchainImage(
     PalSwapchain* swapchain,
-    uint32_t index);
+    uint32_t imageIndex);
 
 /**
  * @brief Acquires the next available image from the swapchain.

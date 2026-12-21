@@ -219,9 +219,9 @@ static PalBool testImageCopyAndBarriers(GraphicsTestEnv* env)
     stagingCopyInfo.imageAspect = PAL_IMAGE_ASPECT_COLOR;
     stagingCopyInfo.bufferRowLength = width;
     stagingCopyInfo.bufferImageHeight = height;
-    stagingCopyInfo.ImageMipLevel = 0;
-    stagingCopyInfo.ImageStartArrayLayer = 0;
-    stagingCopyInfo.ImageArrayLayerCount = 1;
+    stagingCopyInfo.imageMipLevel = 0;
+    stagingCopyInfo.imageStartArrayLayer = 0;
+    stagingCopyInfo.imageArrayLayerCount = 1;
     stagingCopyInfo.imageOffsetX = 0;
     stagingCopyInfo.imageOffsetY = 0;
     stagingCopyInfo.imageOffsetZ = 0;

@@ -82,7 +82,7 @@ typedef PalBool(PAL_CALL* PalPollFn)(
  * @brief Number of events the default queue can hold at a time.
  * @ingroup pal_event
  */
-#define PAL_DEFAULT_QUEUE_EVENT_COUNT 512
+#define PAL_DEFAULT_QUEUE_CAPACITY 512
 
 /**
  * @struct PalEventQueue
@@ -94,7 +94,7 @@ typedef PalBool(PAL_CALL* PalPollFn)(
  *
  * The event queue will not be copied, so it must remain valid for as long
  * as the event driver uses it. The default event queue is not thread-safe
- * and can only contain @ref PAL_DEFAULT_QUEUE_EVENT_COUNT events at a time.
+ * and can only contain @ref PAL_DEFAULT_QUEUE_CAPACITY events at a time.
  *
  * Uninitialized fields may result in undefined behavior.
  *

@@ -103,7 +103,7 @@ void backendGetPlatformInfo(PalPlatformInfo* info)
     /** We follow the rules of system_platform.h to only get C drive size.*/
     ULARGE_INTEGER free, total, available;
     if (GetDiskFreeSpaceExW(L"C:\\", &available, &total, &free)) {
-        info->totalMemory = (uint32_t)(total.QuadPart / (1024ULL * 1024ULL * 1024ULL));
+        info->totalDisk = (uint32_t)(total.QuadPart / (1024ULL * 1024ULL * 1024ULL));
     }
 
     MEMORYSTATUSEX status = {0};

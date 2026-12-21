@@ -28,7 +28,7 @@ typedef struct QueueData
 {
     uint32_t head;
     uint32_t tail;
-    PalEvent data[PAL_DEFAULT_QUEUE_EVENT_COUNT];
+    PalEvent data[PAL_DEFAULT_QUEUE_CAPACITY];
 } QueueData;
 
 typedef struct DefaultEventQueue
@@ -43,11 +43,11 @@ static void PAL_CALL eventPush(
 {
     QueueData* data = userData;
 
-    if ((data->tail - data->head) >= PAL_DEFAULT_QUEUE_EVENT_COUNT) {
+    if ((data->tail - data->head) >= PAL_DEFAULT_QUEUE_CAPACITY) {
         data->head++;
     }
 
-    data->data[data->tail++ % PAL_DEFAULT_QUEUE_EVENT_COUNT] = *event;
+    data->data[data->tail++ % PAL_DEFAULT_QUEUE_CAPACITY] = *event;
 }
 
 static PalBool PAL_CALL eventPoll(
@@ -59,7 +59,7 @@ static PalBool PAL_CALL eventPoll(
         return PAL_FALSE;
     }
 
-    *outEvent = data->data[data->head++ % PAL_DEFAULT_QUEUE_EVENT_COUNT];
+    *outEvent = data->data[data->head++ % PAL_DEFAULT_QUEUE_CAPACITY];
     return PAL_TRUE;
 }
 

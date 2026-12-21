@@ -710,11 +710,11 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetVk(
     return 0;
 }
 
-uint64_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter)
+uint32_t PAL_CALL getNativeHandleCapabilitiesVk(PalAdapter* adapter)
 {
     (void)adapter;
 
-    uint64_t supportedMask = (1ULL << PAL_NATIVE_HANDLE_TYPE_ADAPTER);
+    uint32_t supportedMask = (1ULL << PAL_NATIVE_HANDLE_TYPE_ADAPTER);
 
     supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_DEVICE);
     supportedMask |= (1ULL << PAL_NATIVE_HANDLE_TYPE_QUEUE);

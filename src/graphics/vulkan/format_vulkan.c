@@ -57,11 +57,11 @@ static PalImageUsages imageUsageFromVk(VkFormatFeatureFlags flags)
 {
     PalImageUsages usages = 0;
     if (flags & VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) {
-        usages |= PAL_IMAGE_USAGE_COLOR_ATTACHEMENT;
+        usages |= PAL_IMAGE_USAGE_COLOR_ATTACHMENT;
     }
 
     if (flags & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) {
-        usages |= PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT;
+        usages |= PAL_IMAGE_USAGE_DEPTH_ATTACHMENT;
     }
 
     if (flags & VK_FORMAT_FEATURE_TRANSFER_SRC_BIT) {
@@ -121,9 +121,9 @@ void PAL_CALL enumerateFormatsVk(
                 fmtInfo->sampleCount = PAL_SAMPLE_COUNT_COUNT;
 
                 VkImageUsageFlags imageUsageVk = 0;
-                if (fmtInfo->usages & PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT) {
+                if (fmtInfo->usages & PAL_IMAGE_USAGE_DEPTH_ATTACHMENT) {
                     imageUsageVk = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-                } else if (fmtInfo->usages & PAL_IMAGE_USAGE_COLOR_ATTACHEMENT) {
+                } else if (fmtInfo->usages & PAL_IMAGE_USAGE_COLOR_ATTACHMENT) {
                     imageUsageVk = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
                 } else {
                     fmtInfo->sampleCount = PAL_SAMPLE_COUNT_1;
@@ -213,9 +213,9 @@ PalSampleCount PAL_CALL queryFormatSampleCountVk(
 
     VkImageUsageFlags imageUsageVk = 0;
     PalImageUsages imageUsages = imageUsageFromVk(props.optimalTilingFeatures);
-    if (imageUsages & PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT) {
+    if (imageUsages & PAL_IMAGE_USAGE_DEPTH_ATTACHMENT) {
         imageUsageVk = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-    } else if (imageUsages & PAL_IMAGE_USAGE_COLOR_ATTACHEMENT) {
+    } else if (imageUsages & PAL_IMAGE_USAGE_COLOR_ATTACHMENT) {
         imageUsageVk = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     } else {
         return PAL_SAMPLE_COUNT_1;

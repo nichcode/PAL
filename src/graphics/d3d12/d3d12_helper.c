@@ -1217,7 +1217,7 @@ StagingLayoutD3D12 getStagingLayoutD3D12(
 
     layout.bufferImageHeight = copyInfo->bufferImageHeight ? copyInfo->bufferImageHeight : copyInfo->imageHeight;
     layout.depth = copyInfo->imageDepth ? copyInfo->imageDepth : 1;
-    layout.layerCount = copyInfo->ImageArrayLayerCount ? copyInfo->ImageArrayLayerCount : 1;
+    layout.layerCount = copyInfo->imageArrayLayerCount ? copyInfo->imageArrayLayerCount : 1;
     layout.planeCount = (copyInfo->imageAspect == PAL_IMAGE_ASPECT_DEPTH_STENCIL) ? 2 : 1;
     layout.sliceCount = layout.layerCount * layout.planeCount;
 

@@ -267,22 +267,22 @@ PalResult PAL_CALL cmdBeginVk(
         beginInfo.pInheritanceInfo = &inheritanceInfo;
 
         if (info) {
-            if (info->colorAttachentCount > 0) {
+            if (info->colorAttachmentCount > 0) {
                 colorAttachments = palLinearAlloc(
                     &cmdBufferVk->allocator,
-                    sizeof(VkFormat) * (size_t)info->colorAttachentCount,
+                    sizeof(VkFormat) * (size_t)info->colorAttachmentCount,
                     0);
 
                 if (!colorAttachments) {
                     return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_VULKAN, 0);
                 }
 
-                for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
+                for (uint32_t i = 0; i < info->colorAttachmentCount; i++) {
                     colorAttachments[i] = formatToVk(info->colorAttachmentsFormat[i]);
                 }
             }
 
-            layout.colorAttachmentCount = info->colorAttachentCount;
+            layout.colorAttachmentCount = info->colorAttachmentCount;
             layout.pColorAttachmentFormats = colorAttachments;
 
             VkFormat dsFormat = formatToVk(info->depthStencilAttachmentFormat);
@@ -446,7 +446,7 @@ void PAL_CALL cmdBeginRenderingVk(
     VkRenderingAttachmentInfoKHR* colorAttachments = nullptr;
     colorAttachments = palLinearAlloc(
         &cmdBufferVk->allocator,
-        sizeof(VkRenderingAttachmentInfoKHR) * info->colorAttachentCount,
+        sizeof(VkRenderingAttachmentInfoKHR) * info->colorAttachmentCount,
         0);
 
     VkRenderingAttachmentInfoKHR* attachment = nullptr;
@@ -458,7 +458,7 @@ void PAL_CALL cmdBeginRenderingVk(
     VkRenderingFragmentShadingRateAttachmentInfoKHR fsrInfo = {0};
     fsrInfo.sType = VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR;
 
-    for (uint32_t i = 0; i < info->colorAttachentCount; i++) {
+    for (uint32_t i = 0; i < info->colorAttachmentCount; i++) {
         attachment = &colorAttachments[i];
         desc = &info->colorAttachments[i];
         imageView = (ImageViewVk*)desc->imageView;
@@ -499,7 +499,7 @@ void PAL_CALL cmdBeginRenderingVk(
         attachment->imageLayout = layout;
     }
 
-    rendering.colorAttachmentCount = info->colorAttachentCount;
+    rendering.colorAttachmentCount = info->colorAttachmentCount;
     rendering.pColorAttachments = colorAttachments;
 
     if (info->depthStencilAttachment) {
@@ -646,9 +646,9 @@ void PAL_CALL cmdCopyBufferToImageVk(
     copyRegion.imageExtent.depth = copyInfo->imageDepth;
 
     copyRegion.imageSubresource.aspectMask = imageAspectToVk(copyInfo->imageAspect);
-    copyRegion.imageSubresource.baseArrayLayer = copyInfo->ImageStartArrayLayer;
-    copyRegion.imageSubresource.layerCount = copyInfo->ImageArrayLayerCount;
-    copyRegion.imageSubresource.mipLevel = copyInfo->ImageMipLevel;
+    copyRegion.imageSubresource.baseArrayLayer = copyInfo->imageStartArrayLayer;
+    copyRegion.imageSubresource.layerCount = copyInfo->imageArrayLayerCount;
+    copyRegion.imageSubresource.mipLevel = copyInfo->imageMipLevel;
 
     g_Vk.cmdCopyBufferToImage(
         cmdBufferVk->handle,
@@ -726,9 +726,9 @@ void PAL_CALL cmdCopyImageToBufferVk(
     copyRegion.imageExtent.depth = copyInfo->imageDepth;
 
     copyRegion.imageSubresource.aspectMask = imageAspectToVk(copyInfo->imageAspect);
-    copyRegion.imageSubresource.baseArrayLayer = copyInfo->ImageStartArrayLayer;
-    copyRegion.imageSubresource.layerCount = copyInfo->ImageArrayLayerCount;
-    copyRegion.imageSubresource.mipLevel = copyInfo->ImageMipLevel;
+    copyRegion.imageSubresource.baseArrayLayer = copyInfo->imageStartArrayLayer;
+    copyRegion.imageSubresource.layerCount = copyInfo->imageArrayLayerCount;
+    copyRegion.imageSubresource.mipLevel = copyInfo->imageMipLevel;
 
     g_Vk.cmdCopyImageToBuffer(
         cmdBufferVk->handle,
