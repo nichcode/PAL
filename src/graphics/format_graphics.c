@@ -28,14 +28,16 @@ void PAL_CALL palEnumerateFormats(
     uint32_t* count,
     PalFormatInfo* formats)
 {
-    adapter->backend->vtbl1->enumerateFormats(adapter, count, formats);
+    if (adapter) {
+        adapter->backend->vtbl1->enumerateFormats(adapter, count, formats);
+    }
 }
 
 PalBool PAL_CALL palIsFormatSupported(
     PalAdapter* adapter,
     PalFormat format)
 {
-    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+    if (!adapter || format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
         return PAL_FALSE;
     }
 
@@ -46,8 +48,8 @@ PalImageUsages PAL_CALL palQueryFormatImageUsages(
     PalAdapter* adapter,
     PalFormat format)
 {
-    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
-        return 0;
+    if (!adapter || format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+        return PAL_IMAGE_USAGE_UNDEFINED;
     }
 
     return adapter->backend->vtbl1->queryFormatImageUsages(adapter, format);
@@ -57,7 +59,7 @@ PalSampleCount PAL_CALL palQueryFormatSampleCount(
     PalAdapter* adapter,
     PalFormat format)
 {
-    if (format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
+    if (!adapter || format == PAL_FORMAT_UNDEFINED || format >= PAL_FORMAT_COUNT) {
         return PAL_SAMPLE_COUNT_1;
     }
 
