@@ -33,7 +33,7 @@
 #include "video/backend_video.h"
 
 #include "wayland_listeners.h"
-#include "video/video_egl.h"
+#include "video/egl_video.h"
 #include "wayland_helper.h"
 
 #include <errno.h>

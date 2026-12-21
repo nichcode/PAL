@@ -30,12 +30,12 @@
 #include "vuid.h"
 
 /* First member of every object. */
-#define DEBUG_OBJECT_BASE(InnerType)    \
-    struct {                            \
-        const GraphicsBackend* backend; \
-        InnerType* inner;               \
-        struct DeviceDebug* device;     \
-        PalNativeHandleType type;       \
+#define DEBUG_OBJECT_BASE(InnerType)                                                                                   \
+    struct {                                                                                                           \
+        const GraphicsBackend* backend;                                                                                \
+        InnerType* inner; /* NOLINT(bugprone-macro-parentheses) */                                                     \
+        struct DeviceDebug* device;                                                                                    \
+        PalNativeHandleType type;                                                                                      \
     } base
 
 typedef struct ObjectDebug {

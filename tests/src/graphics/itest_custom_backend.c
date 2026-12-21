@@ -10,7 +10,7 @@ typedef struct CustomAdapter {
 static CustomAdapter s_Vtable1Adapter = {0};
 static CustomAdapter s_Vtable2Adapter = {0};
 
-static void initCustomBackend()
+static void initCustomBackend(void)
 {
     PalAdapterInfo* info = nullptr;
 

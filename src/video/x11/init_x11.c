@@ -32,7 +32,7 @@
 #include "pal2/core/memory.h"
 #include "pal2/video/init.h"
 #include "video/backend_video.h"
-#include "video/video_egl.h"
+#include "video/egl_video.h"
 #include "x11_video_glx.h"
 #include "x11_helper.h"
 

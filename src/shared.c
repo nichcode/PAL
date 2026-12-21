@@ -52,7 +52,6 @@ void formatMsgArgs(
     size_t bufferSize)
 {
     if (!buffer || bufferSize == 0 || !fmt) {
-        buffer[0] = '\0';
         return;
     }
 
