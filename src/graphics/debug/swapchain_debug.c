@@ -64,12 +64,19 @@ PalResult PAL_CALL createSwapchainDebug(
     PalSwapchain** swapchain)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SWAPCHAIN_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     QueueDebug* queueDebug = (QueueDebug*)queue;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
         DEBUG_LOG_ERROR(DEBUG_VUID_CREATE_SWAPCHAIN_SWAPCHAIN_NOT_ENABLED, "\n  [device=%p]", (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -79,11 +86,13 @@ PalResult PAL_CALL createSwapchainDebug(
             "\n  [queue=%p]\n  [queueType=%u]",
             (const void*)queue,
             queueDebug->type);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     SwapchainDebug* swapchainDebug = palAllocate(g_Debug.allocator, sizeof(SwapchainDebug), 0);
     if (!swapchainDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -91,6 +100,7 @@ PalResult PAL_CALL createSwapchainDebug(
     ImageDebug* imagesDebug = palAllocate(g_Debug.allocator, imagesSizeInBytes, 0);
     if (!imagesDebug) {
         palFree(g_Debug.allocator, swapchainDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -98,6 +108,7 @@ PalResult PAL_CALL createSwapchainDebug(
     if (!acquireImages) {
         palFree(g_Debug.allocator, swapchainDebug);
         palFree(g_Debug.allocator, imagesDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -117,6 +128,7 @@ PalResult PAL_CALL createSwapchainDebug(
         palFree(g_Debug.allocator, swapchainDebug);
         palFree(g_Debug.allocator, imagesDebug);
         palFree(g_Debug.allocator, acquireImages);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -134,6 +146,7 @@ PalResult PAL_CALL createSwapchainDebug(
 
     deviceDebug->childObjectCount++;
     *swapchain = (PalSwapchain*)swapchainDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -143,11 +156,18 @@ void PAL_CALL destroySwapchainDebug(PalSwapchain* swapchain)
     PalSwapchain* inner = swapchainDebug->base.inner;
     DeviceDebug* deviceDebug = swapchainDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SWAPCHAIN_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroySwapchain(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, swapchainDebug->acquiredImages);
     palFree(g_Debug.allocator, swapchainDebug->images);
     palFree(g_Debug.allocator, swapchainDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalImage* PAL_CALL getSwapchainImageDebug(
@@ -175,6 +195,12 @@ PalResult PAL_CALL getNextSwapchainImageDebug(
     uint32_t* index)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
+    ENTER_DEBUG_OBJECT(
+        swapchainDebug,
+        DEBUG_VUID_GET_NEXT_SWAPCHAIN_IMAGE_SWAPCHAIN_CONCURRENT_ACCESS,
+        "\n  [swapchain=%p]",
+        (const void*)swapchain);
+
     PalSwapchain* inner = swapchainDebug->base.inner;
     PalFence* fenceInner = nullptr;
     PalSemaphore* semaphoreInner = nullptr;
@@ -189,6 +215,7 @@ PalResult PAL_CALL getNextSwapchainImageDebug(
                 "\n  [swapchain=%p]\n  [signalSemaphore=%p]",
                 (const void*)swapchain,
                 (const void*)info->signalSemaphore);
+            LEAVE_DEBUG_OBJECT(swapchainDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
@@ -209,6 +236,7 @@ PalResult PAL_CALL getNextSwapchainImageDebug(
         swapchainDebug->acquiredCount++;
     }
 
+    LEAVE_DEBUG_OBJECT(swapchainDebug);
     return result;
 }
 
@@ -260,6 +288,12 @@ PalResult PAL_CALL resizeSwapchainDebug(
     uint32_t newHeight)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
+    ENTER_DEBUG_OBJECT(
+        swapchainDebug,
+        DEBUG_VUID_RESIZE_SWAPCHAIN_SWAPCHAIN_CONCURRENT_ACCESS,
+        "\n  [swapchain=%p]",
+        (const void*)swapchain);
+
     PalSwapchain* inner = swapchainDebug->base.inner;
 
     if (swapchainDebug->acquiredCount > 0) {
@@ -268,6 +302,7 @@ PalResult PAL_CALL resizeSwapchainDebug(
             "\n  [swapchain=%p]\n  [acquiredCount=%u]",
             (const void*)swapchain,
             swapchainDebug->acquiredCount);
+        LEAVE_DEBUG_OBJECT(swapchainDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -277,6 +312,7 @@ PalResult PAL_CALL resizeSwapchainDebug(
             "\n  [swapchain=%p]\n  [aliveViewCount=%u]",
             (const void*)swapchain,
             swapchainDebug->aliveViewCount);
+        LEAVE_DEBUG_OBJECT(swapchainDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -285,5 +321,6 @@ PalResult PAL_CALL resizeSwapchainDebug(
         populateImages(swapchainDebug, swapchainDebug->images);
     }
 
+    LEAVE_DEBUG_OBJECT(swapchainDebug);
     return result;
 }

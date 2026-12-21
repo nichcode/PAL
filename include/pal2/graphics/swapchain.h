@@ -93,6 +93,7 @@ typedef struct PalSwapchainCreateInfo {
  * - `info` must remain valid for the duration of this call.
  * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
  * - [SWAPCHAIN_QUEUE_NOT_GRAPHICS] `queue` must be a graphics queue (@ref PAL_QUEUE_TYPE_GRAPHICS).
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the swapchain.
  * @param[in] queue Queue to create swapchain with.
@@ -122,6 +123,10 @@ PAL_API PalResult PAL_CALL palCreateSwapchain(
 
 /**
  * @brief Destroys a swapchain.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `swapchain` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] swapchain Swapchain to destroy.
  *
@@ -161,6 +166,7 @@ PAL_API PalImage* PAL_CALL palGetSwapchainImage(
  * Valid Usage:
  * - [SWAPCHAIN_ACQUIRE_SEMAPHORE_NOT_BINARY] If `info->signalSemaphore` is not `nullptr`, it must be a binary
  *   semaphore.
+ * - [SWAPCHAIN_CONCURRENT_ACCESS] `swapchain` must not be accessed concurrently by multiple threads.
  *
  * @param[in] swapchain Swapchain to get image index from.
  * @param[in] info Next image acquisition parameters.
@@ -216,6 +222,7 @@ PAL_API PalResult PAL_CALL palPresentSwapchain(
  * Valid Usage:
  * - [SWAPCHAIN_IMAGES_IN_USE] Swapchain images must not be in use when this call is made.
  * - [SWAPCHAIN_IMAGE_VIEWS_ALIVE] Image views referencing the old swapchain images must be destroyed before this call.
+ * - [SWAPCHAIN_CONCURRENT_ACCESS] `swapchain` must not be accessed concurrently by multiple threads.
  *
  * @param[in] swapchain Swapchain to resize.
  * @param[in] newWidth New swapchain width.
