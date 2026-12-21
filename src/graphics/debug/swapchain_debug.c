@@ -64,7 +64,7 @@ PalResult PAL_CALL createSwapchainDebug(
     PalSwapchain** swapchain)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     QueueDebug* queueDebug = (QueueDebug*)queue;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
 
@@ -140,7 +140,7 @@ PalResult PAL_CALL createSwapchainDebug(
 void PAL_CALL destroySwapchainDebug(PalSwapchain* swapchain)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
-    InnerObject* inner = swapchainDebug->base.inner;
+    PalSwapchain* inner = swapchainDebug->base.inner;
     DeviceDebug* deviceDebug = swapchainDebug->base.device;
 
     inner->backend->vtbl1->destroySwapchain(inner);
@@ -175,9 +175,9 @@ PalResult PAL_CALL getNextSwapchainImageDebug(
     uint32_t* index)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
-    InnerObject* inner = swapchainDebug->base.inner;
-    InnerObject* fenceInner = nullptr;
-    InnerObject* semaphoreInner = nullptr;
+    PalSwapchain* inner = swapchainDebug->base.inner;
+    PalFence* fenceInner = nullptr;
+    PalSemaphore* semaphoreInner = nullptr;
 
     if (info->signalSemaphore) {
         SemaphoreDebug* semaphoreDebug = (SemaphoreDebug*)info->signalSemaphore;
@@ -218,8 +218,8 @@ PalResult PAL_CALL presentSwapchainDebug(
     PalSemaphore* waitSemaphore)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
-    InnerObject* inner = swapchainDebug->base.inner;
-    InnerObject* semaphoreInner = nullptr;
+    PalSwapchain* inner = swapchainDebug->base.inner;
+    PalSemaphore* semaphoreInner = nullptr;
 
     if (imageIndex >= swapchainDebug->imageCount) {
         DEBUG_LOG_ERROR(
@@ -260,7 +260,7 @@ PalResult PAL_CALL resizeSwapchainDebug(
     uint32_t newHeight)
 {
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
-    InnerObject* inner = swapchainDebug->base.inner;
+    PalSwapchain* inner = swapchainDebug->base.inner;
 
     if (swapchainDebug->acquiredCount > 0) {
         DEBUG_LOG_ERROR(

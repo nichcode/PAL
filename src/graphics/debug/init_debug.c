@@ -22,6 +22,7 @@
 
 #include "debug_helper.h"
 #include "pal2/graphics/init.h"
+#include <string.h>
 
 PalResult PAL_CALL initGraphicsDebug(
     const PalGraphicsDebugger* debugger,

@@ -8,7 +8,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
     PalShaderBindingTable** sbt)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     PipelineDebug* pipelineDebug = (PipelineDebug*)info->rayTracingPipeline;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING) == 0) {
@@ -98,7 +98,7 @@ PalResult PAL_CALL createShaderBindingTableDebug(
 void PAL_CALL destroyShaderBindingTableDebug(PalShaderBindingTable* sbt)
 {
     ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
-    InnerObject* inner = sbtDebug->base.inner;
+    PalShaderBindingTable* inner = sbtDebug->base.inner;
     DeviceDebug* deviceDebug = sbtDebug->base.device;
 
     inner->backend->vtbl1->destroyShaderBindingTable(inner);
@@ -113,7 +113,7 @@ void PAL_CALL updateShaderBindingTableDebug(
 {
     ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
     PipelineDebug* pipelineDebug = sbtDebug->pipeline;
-    InnerObject* inner = sbtDebug->base.inner;
+    PalShaderBindingTable* inner = sbtDebug->base.inner;
 
     for (uint32_t i = 0; i < count; i++) {
         uint32_t groupIndex = infos[i].groupIndex;

@@ -32,7 +32,7 @@ PalResult PAL_CALL allocateMemoryDebug(
     PalMemory** memory)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     MemoryDebug* memoryDebug = palAllocate(g_Debug.allocator, sizeof(MemoryDebug), 0);
     if (!memoryDebug) {
@@ -65,7 +65,7 @@ PalResult PAL_CALL allocateMemoryDebug(
 void PAL_CALL freeMemoryDebug(PalMemory* memory)
 {
     MemoryDebug* memoryDebug = (MemoryDebug*)memory;
-    InnerObject* inner = memoryDebug->base.inner;
+    PalMemory* inner = memoryDebug->base.inner;
     DeviceDebug* deviceDebug = memoryDebug->base.device;
 
     inner->backend->vtbl1->freeMemory(inner);

@@ -69,7 +69,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
     PalPipelineLayout** layout)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     PipelineLayoutDebug* layoutDebug = palAllocate(g_Debug.allocator, sizeof(PipelineLayoutDebug), 0);
     if (!layoutDebug) {
@@ -147,7 +147,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
 void PAL_CALL destroyPipelineLayoutDebug(PalPipelineLayout* layout)
 {
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)layout;
-    InnerObject* inner = layoutDebug->base.inner;
+    PalPipelineLayout* inner = layoutDebug->base.inner;
     DeviceDebug* deviceDebug = layoutDebug->base.device;
 
     inner->backend->vtbl1->destroyPipelineLayout(inner);
@@ -166,7 +166,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     PalShader* shaders[7] = {0};
 
@@ -281,7 +281,7 @@ PalResult PAL_CALL createComputePipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     ShaderDebug* shaderDebug = (ShaderDebug*)info->computeShader;
 
@@ -322,7 +322,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     PalShader** shaders = nullptr;
 
@@ -420,7 +420,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
 void PAL_CALL destroyPipelineDebug(PalPipeline* pipeline)
 {
     PipelineDebug* pipelineDebug = (PipelineDebug*)pipeline;
-    InnerObject* inner = pipelineDebug->base.inner;
+    PalPipeline* inner = pipelineDebug->base.inner;
     DeviceDebug* deviceDebug = pipelineDebug->base.device;
 
     inner->backend->vtbl1->destroyPipeline(inner);
@@ -446,7 +446,7 @@ void PAL_CALL queryMultiViewportCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MULTI_VIEWPORT) == 0) {
         DEBUG_LOG_ERROR(
@@ -473,7 +473,7 @@ void PAL_CALL queryMultiViewCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MULTI_VIEW) == 0) {
         DEBUG_LOG_ERROR(
@@ -500,7 +500,7 @@ void PAL_CALL queryDepthStencilCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_DEPTH_STENCIL_RESOLVE) == 0) {
         DEBUG_LOG_ERROR(
@@ -527,7 +527,7 @@ void PAL_CALL queryFragmentShadingRateCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE) == 0) {
         DEBUG_LOG_ERROR(
@@ -554,7 +554,7 @@ void PAL_CALL queryRayTracingCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING) == 0) {
         DEBUG_LOG_ERROR(

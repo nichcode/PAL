@@ -54,7 +54,7 @@ PalResult PAL_CALL createQueueDebug(
     PalQueue** queue)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     AdapterDebug* adapterDebug = deviceDebug->adapter;
 
     if (!isQueueTypeSupported(&adapterDebug->caps, type)) {
@@ -95,7 +95,7 @@ PalResult PAL_CALL createQueueDebug(
 void PAL_CALL destroyQueueDebug(PalQueue* queue)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
     DeviceDebug* deviceDebug = queueDebug->base.device;
 
     inner->backend->vtbl1->destroyQueue(inner);
@@ -108,7 +108,7 @@ PalBool PAL_CALL canQueuePresentDebug(
     PalSurface* surface)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
     return inner->backend->vtbl1->canQueuePresent(inner, surfaceDebug->base.inner);
 }
@@ -118,7 +118,7 @@ PalBool PAL_CALL canQueueShareOwnershipDebug(
     PalQueue* b)
 {
     QueueDebug* queueA = (QueueDebug*)a;
-    InnerObject* inner = queueA->base.inner;
+    PalQueue* inner = queueA->base.inner;
     QueueDebug* queueB = (QueueDebug*)b;
     AdapterDebug* adapterDebug = queueA->base.device->adapter;
 
@@ -140,7 +140,7 @@ PalBool PAL_CALL canQueueUseUsageStateDebug(
     PalUsageState state)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
     AdapterDebug* adapterDebug = queueDebug->base.device->adapter;
 
     if (adapterDebug->info.vtableVersion < PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2) {
@@ -160,7 +160,7 @@ PalBool PAL_CALL canQueueUsePipelineStagesDebug(
     PalPipelineStages stages)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
     AdapterDebug* adapterDebug = queueDebug->base.device->adapter;
 
     if (adapterDebug->info.vtableVersion < PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2) {
@@ -178,6 +178,6 @@ PalBool PAL_CALL canQueueUsePipelineStagesDebug(
 PalResult PAL_CALL waitQueueDebug(PalQueue* queue)
 {
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
     return inner->backend->vtbl1->waitQueue(inner);
 }

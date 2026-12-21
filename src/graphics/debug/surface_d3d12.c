@@ -32,7 +32,7 @@ PalResult PAL_CALL createSurfaceDebug(
     PalSurface** surface)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
         DEBUG_LOG_ERROR(DEBUG_VUID_CREATE_SURFACE_SWAPCHAIN_NOT_ENABLED, "\n  [device=%p]", (const void*)device);
@@ -66,7 +66,7 @@ PalResult PAL_CALL createSurfaceDebug(
 void PAL_CALL destroySurfaceDebug(PalSurface* surface)
 {
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
-    InnerObject* inner = surfaceDebug->base.inner;
+    PalSurface* inner = surfaceDebug->base.inner;
     DeviceDebug* deviceDebug = surfaceDebug->base.device;
 
     inner->backend->vtbl1->destroySurface(inner);
@@ -81,7 +81,7 @@ void PAL_CALL getSurfaceCapabilitiesDebug(
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
         DEBUG_LOG_ERROR(

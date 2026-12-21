@@ -22,6 +22,7 @@
 
 #include "debug_helper.h"
 #include "pal2/graphics/acceleration_structure.h"
+#include "pal2/core/log.h"
 #include <string.h>
 
 PalResult PAL_CALL createAccelerationStructureDebug(
@@ -30,7 +31,7 @@ PalResult PAL_CALL createAccelerationStructureDebug(
     PalAccelerationStructure** as)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     BufferDebug* bufferDebug = (BufferDebug*)info->buffer;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING) == 0) {
@@ -74,7 +75,7 @@ PalResult PAL_CALL createAccelerationStructureDebug(
 void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as)
 {
     AccelerationStructureDebug* asDebug = (AccelerationStructureDebug*)as;
-    InnerObject* inner = asDebug->base.inner;
+    PalAccelerationStructure* inner = asDebug->base.inner;
     DeviceDebug* deviceDebug = asDebug->base.device;
 
     inner->backend->vtbl1->destroyAccelerationStructure(inner);
@@ -106,7 +107,7 @@ void PAL_CALL getAccelerationStructureBuildSizeDebug(
         return;
     }
 
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     inner->backend->vtbl1->getAccelerationStructureBuildSize(inner, info, size);
 }
 
@@ -133,7 +134,7 @@ void PAL_CALL computeInstanceStagingSizeDebug(
         return;
     }
 
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     inner->backend->vtbl1->computeInstanceStagingSize(inner, instanceCount, size);
 }
 
@@ -163,7 +164,7 @@ void PAL_CALL writeInstanceStagingDebug(
         return;
     }
 
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     if (instanceCount == 0) {
         inner->backend->vtbl1->writeInstanceStaging(inner, 0, nullptr, ptr);
         return;

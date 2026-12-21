@@ -34,7 +34,7 @@ PalResult PAL_CALL createBufferDebug(
     PalBuffer** buffer)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((info->usages & PAL_BUFFER_USAGE_DEVICE_ADDRESS) != 0 &&
         (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_BUFFER_DEVICE_ADDRESS) == 0) {
@@ -95,7 +95,7 @@ PalResult PAL_CALL createBufferDebug(
 void PAL_CALL destroyBufferDebug(PalBuffer* buffer)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
     DeviceDebug* deviceDebug = bufferDebug->base.device;
 
     inner->backend->vtbl1->destroyBuffer(inner);
@@ -117,7 +117,7 @@ void PAL_CALL getBufferMemoryRequirementsDebug(
     }
 
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
     inner->backend->vtbl1->getBufferMemoryRequirements(inner, requirements);
     bufferDebug->requirements = *requirements;
 }
@@ -129,7 +129,7 @@ PalResult PAL_CALL bindBufferMemoryDebug(
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
     MemoryDebug* memoryDebug = (MemoryDebug*)memory;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
 
     if (bufferDebug->isBound) {
         DEBUG_LOG_ERROR(DEBUG_VUID_BIND_BUFFER_MEMORY_BUFFER_ALREADY_BOUND, "\n  [buffer=%p]", (const void*)buffer);
@@ -185,7 +185,7 @@ PalResult PAL_CALL mapBufferDebug(
     void** ptr)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
 
     if (!bufferDebug->isBound) {
         DEBUG_LOG_ERROR(DEBUG_VUID_MAP_BUFFER_BUFFER_NOT_BOUND, "\n  [buffer=%p]", (const void*)buffer);
@@ -219,7 +219,7 @@ PalResult PAL_CALL mapBufferDebug(
 void PAL_CALL unmapBufferDebug(PalBuffer* buffer)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
 
     if (!bufferDebug->isMapped) {
         DEBUG_LOG_ERROR(DEBUG_VUID_UNMAP_BUFFER_BUFFER_NOT_MAPPED, "\n  [buffer=%p]", (const void*)buffer);
@@ -233,7 +233,7 @@ void PAL_CALL unmapBufferDebug(PalBuffer* buffer)
 PalDeviceAddress PAL_CALL getBufferDeviceAddressDebug(PalBuffer* buffer)
 {
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
-    InnerObject* inner = bufferDebug->base.inner;
+    PalBuffer* inner = bufferDebug->base.inner;
 
     if ((bufferDebug->usages & PAL_BUFFER_USAGE_DEVICE_ADDRESS) == 0) {
         DEBUG_LOG_ERROR(

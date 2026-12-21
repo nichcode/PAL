@@ -62,7 +62,7 @@ PalResult PAL_CALL createShaderDebug(
     PalShader** shader)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
         const PalShaderEntryInfo* entry = &info->entries[i];
@@ -162,7 +162,7 @@ PalResult PAL_CALL createShaderDebug(
 void PAL_CALL destroyShaderDebug(PalShader* shader)
 {
     ShaderDebug* shaderDebug = (ShaderDebug*)shader;
-    InnerObject* inner = shaderDebug->base.inner;
+    PalShader* inner = shaderDebug->base.inner;
     DeviceDebug* deviceDebug = shaderDebug->base.device;
 
     inner->backend->vtbl1->destroyShader(inner);
@@ -185,7 +185,7 @@ void PAL_CALL queryMeshShaderCapabilitiesDebug(
     }
     
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MESH_SHADER) == 0) {
         DEBUG_LOG_ERROR(

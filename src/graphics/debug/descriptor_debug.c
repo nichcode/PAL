@@ -97,7 +97,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
     PalDescriptorSetLayout** layout)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     DescriptorSetLayoutDebug* layoutDebug = palAllocate(g_Debug.allocator, sizeof(DescriptorSetLayoutDebug), 0);
     if (!layoutDebug) {
@@ -147,7 +147,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
 void PAL_CALL destroyDescriptorSetLayoutDebug(PalDescriptorSetLayout* layout)
 {
     DescriptorSetLayoutDebug* layoutDebug = (DescriptorSetLayoutDebug*)layout;
-    InnerObject* inner = layoutDebug->base.inner;
+    PalDescriptorSetLayout* inner = layoutDebug->base.inner;
     DeviceDebug* deviceDebug = layoutDebug->base.device;
 
     inner->backend->vtbl1->destroyDescriptorSetLayout(inner);
@@ -162,7 +162,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
     PalDescriptorPool** pool)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     DescriptorPoolDebug* poolDebug = palAllocate(g_Debug.allocator, sizeof(DescriptorPoolDebug), 0);
     if (!poolDebug) {
@@ -203,7 +203,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
 void PAL_CALL destroyDescriptorPoolDebug(PalDescriptorPool* pool)
 {
     DescriptorPoolDebug* poolDebug = (DescriptorPoolDebug*)pool;
-    InnerObject* inner = poolDebug->base.inner;
+    PalDescriptorPool* inner = poolDebug->base.inner;
     DeviceDebug* deviceDebug = poolDebug->base.device;
 
     inner->backend->vtbl1->destroyDescriptorPool(inner);
@@ -215,7 +215,7 @@ void PAL_CALL destroyDescriptorPoolDebug(PalDescriptorPool* pool)
 PalResult PAL_CALL resetDescriptorPoolDebug(PalDescriptorPool* pool)
 {
     DescriptorPoolDebug* poolDebug = (DescriptorPoolDebug*)pool;
-    InnerObject* inner = poolDebug->base.inner;
+    PalDescriptorPool* inner = poolDebug->base.inner;
     poolDebug->usedSetCount = 0;
     return inner->backend->vtbl1->resetDescriptorPool(inner);
 }
@@ -227,7 +227,7 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     PalDescriptorSet** set)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     DescriptorPoolDebug* poolDebug = (DescriptorPoolDebug*)pool;
     DescriptorSetLayoutDebug* layoutDebug = (DescriptorSetLayoutDebug*)layout;
 
@@ -276,7 +276,7 @@ PalResult PAL_CALL updateDescriptorSetDebug(
     const PalDescriptorSetWriteInfo* infos)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     for (uint32_t i = 0; i < count; i++) {
         const PalDescriptorSetWriteInfo* writeInfo = &infos[i];
@@ -448,7 +448,7 @@ void PAL_CALL queryDescriptorIndexingCapabilitiesDebug(
     }
 
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_DESCRIPTOR_INDEXING) == 0) {
         DEBUG_LOG_ERROR(

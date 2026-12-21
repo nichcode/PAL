@@ -51,11 +51,10 @@ PalResult PAL_CALL enumerateAdaptersDebug(
             adapterDebug->nativeHandleCaps = 0;
         }
 
-        ObjectDebug* base = &adapterDebug->base;
-        base->backend = &g_DebugBackend;
-        base->device = nullptr;
-        base->inner = adapter;
-        base->type = PAL_NATIVE_HANDLE_TYPE_ADAPTER;
+        adapterDebug->base.backend = &g_DebugBackend;
+        adapterDebug->base.device = nullptr;
+        adapterDebug->base.inner = adapter;
+        adapterDebug->base.type = PAL_NATIVE_HANDLE_TYPE_ADAPTER;
 
         adapters[i] = (PalAdapter*)adapterDebug;
     }
@@ -117,7 +116,7 @@ uint32_t PAL_CALL getHighestSupportedShaderTargetDebug(
     }
 
     AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
-    InnerObject* inner = adapterDebug->base.inner;
+    PalAdapter* inner = adapterDebug->base.inner;
     return inner->backend->vtbl1->getHighestSupportedShaderTarget(inner, shaderFormat);
 }
 
@@ -151,8 +150,8 @@ PalResult PAL_CALL getNativeHandleDebug(
         nativeHandleCaps = adapter->nativeHandleCaps;
         vtableVersion = adapter->info.vtableVersion;
     } else {
-        nativeHandleCaps = base->device->adapter->nativeHandleCaps;
-        vtableVersion = base->device->adapter->info.vtableVersion;
+        nativeHandleCaps = base->base.device->adapter->nativeHandleCaps;
+        vtableVersion = base->base.device->adapter->info.vtableVersion;
     }
 
     if (vtableVersion < PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3) {
@@ -173,16 +172,16 @@ PalResult PAL_CALL getNativeHandleDebug(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (base->type != type) {
+    if (base->base.type != type) {
         DEBUG_LOG_ERROR(
             DEBUG_VUID_GET_NATIVE_HANDLE_NATIVE_HANDLE_MISMATCH,
             "[handle=%p]\n  [expectedType=%u]\n  [actualType=%u]",
             handle,
             type,
-            base->type);
+            base->base.type);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    InnerObject* inner = base->inner;
-    return inner->backend->vtbl3->getNativeHandle(type, inner, nativeHandle);
+    const GraphicsBackend* backend = base->base.device->adapter->base.backend;
+    return backend->vtbl3->getNativeHandle(type, base->base.inner, nativeHandle);
 }

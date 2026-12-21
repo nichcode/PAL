@@ -30,7 +30,7 @@ PalResult PAL_CALL createSamplerDebug(
     PalSampler** sampler)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if (info->enableAnisotropy == PAL_TRUE &&
         (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY) == 0) {
@@ -68,7 +68,7 @@ PalResult PAL_CALL createSamplerDebug(
 void PAL_CALL destroySamplerDebug(PalSampler* sampler)
 {
     SamplerDebug* samplerDebug = (SamplerDebug*)sampler;
-    InnerObject* inner = samplerDebug->base.inner;
+    PalSampler* inner = samplerDebug->base.inner;
     DeviceDebug* deviceDebug = samplerDebug->base.device;
 
     inner->backend->vtbl1->destroySampler(inner);
@@ -81,7 +81,7 @@ void PAL_CALL querySamplerAnisotropyCapabilitiesDebug(
     PalSamplerAnisotropyCapabilities* caps)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
 
     if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY) == 0) {
         DEBUG_LOG_ERROR(

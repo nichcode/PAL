@@ -29,6 +29,19 @@
 #include "pal2/graphics/pipeline.h"
 #include "vuid.h"
 
+/* First member of every object. */
+#define DEBUG_OBJECT_BASE(InnerType)    \
+    struct {                            \
+        const GraphicsBackend* backend; \
+        InnerType* inner;               \
+        struct DeviceDebug* device;     \
+        PalNativeHandleType type;       \
+    } base
+
+typedef struct ObjectDebug {
+    DEBUG_OBJECT_BASE(void);
+} ObjectDebug;
+
 typedef enum PipelineBindPoint {
     PIPELINE_BIND_POINT_GRAPHICS,
     PIPELINE_BIND_POINT_COMPUTE,
@@ -45,20 +58,8 @@ typedef enum CommandBufferStateDebug {
 typedef struct DeviceDebug DeviceDebug;
 typedef struct SwapchainDebug SwapchainDebug;
 
-typedef struct InnerObject {
-    const GraphicsBackend* backend;
-} InnerObject;
-
-/* First member of every object. */
-typedef struct ObjectDebug {
-    const GraphicsBackend* backend;
-    InnerObject* inner;
-    struct DeviceDebug* device;
-    PalNativeHandleType type;
-} ObjectDebug;
-
 typedef struct AdapterDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalAdapter);
     uint32_t nativeHandleCaps;
     PalAdapterFeatures features;
     PalAdapterInfo info;
@@ -66,21 +67,21 @@ typedef struct AdapterDebug {
 } AdapterDebug;
 
 struct DeviceDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalDevice);
     AdapterDebug* adapter;
     uint32_t childObjectCount;
     PalAdapterFeatures enabledFeatures;
 };
 
 typedef struct MemoryDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalMemory);
     PalMemoryType type;
     uint64_t memoryMask;
     uint64_t size;
 } MemoryDebug;
 
 typedef struct BufferDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalBuffer);
     PalBool isMapped;
     PalBool isBound;
     uint64_t size;
@@ -90,7 +91,7 @@ typedef struct BufferDebug {
 } BufferDebug;
 
 typedef struct ImageDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalImage);
     PalBool isBound;
     PalBool belongsToSwapchain;
     PalImageType type;
@@ -100,34 +101,34 @@ typedef struct ImageDebug {
 } ImageDebug;
 
 typedef struct ImageViewDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalImageView);
     SwapchainDebug* swapchain;
 } ImageViewDebug;
 
 typedef struct SamplerDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalSampler);
 } SamplerDebug;
 
 typedef struct SurfaceDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalSurface);
 } SurfaceDebug;
 
 typedef struct QueueDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalQueue);
     PalQueueType type;
 } QueueDebug;
 
 typedef struct FenceDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalFence);
 } FenceDebug;
 
 typedef struct SemaphoreDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalSemaphore);
     PalBool isTimeline;
 } SemaphoreDebug;
 
 struct SwapchainDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalSwapchain);
     uint32_t aliveViewCount;
     uint32_t imageCount;
     uint32_t acquiredCount;
@@ -136,43 +137,39 @@ struct SwapchainDebug {
 };
 
 typedef struct DescriptorSetLayoutDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalDescriptorSetLayout);
     PalDescriptorIndexingFlags descriptorIndexingFlags;
     uint32_t bindingCount;
     PalDescriptorSetLayoutBinding* bindings;
 } DescriptorSetLayoutDebug;
 
 typedef struct DescriptorSetDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalDescriptorSet);
     DescriptorSetLayoutDebug* layout;
 } DescriptorSetDebug;
 
 typedef struct DescriptorPoolDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalDescriptorPool);
     PalDescriptorIndexingFlags descriptorIndexingFlags;
     uint32_t setCount;
     uint32_t usedSetCount;
     DescriptorSetDebug* sets;
 } DescriptorPoolDebug;
 
-typedef struct AccelerationStructureDebug {
-    ObjectDebug base;
-} AccelerationStructureDebug;
-
 typedef struct ShaderDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalShader);
     uint32_t entryCount;
     PalShaderEntryInfo* entries;
 } ShaderDebug;
 
 typedef struct PipelineLayoutDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalPipelineLayout);
     uint32_t setLayoutCount;
     DescriptorSetLayoutDebug** setLayouts;
 } PipelineLayoutDebug;
 
 typedef struct PipelineDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalPipeline);
     PipelineBindPoint bindPoint;
     PipelineLayoutDebug* layout;
     uint32_t shaderGroupCount;
@@ -180,21 +177,21 @@ typedef struct PipelineDebug {
 } PipelineDebug;
 
 typedef struct AccelerationStructureDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalAccelerationStructure);
 } AccelerationStructureDebug;
 
 typedef struct ShaderBindingTableDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalShaderBindingTable);
     PipelineDebug* pipeline;
 } ShaderBindingTableDebug;
 
 typedef struct CommandPoolDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalCommandPool);
     uint32_t allocatedBufferCount;
 } CommandPoolDebug;
 
 typedef struct CommandBufferDebug {
-    ObjectDebug base;
+    DEBUG_OBJECT_BASE(PalCommandBuffer);
     CommandPoolDebug* pool;
     PalCommandBufferType type;
     CommandBufferStateDebug state;

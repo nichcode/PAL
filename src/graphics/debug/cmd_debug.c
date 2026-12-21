@@ -22,6 +22,7 @@
 
 #include "debug_helper.h"
 #include "pal2/graphics/cmd.h"
+#include "pal2/core/log.h"
 #include <string.h>
 
 /* =========================================================================
@@ -143,7 +144,7 @@ PalResult PAL_CALL cmdBeginDebug(
     const PalRenderingLayoutInfo* info)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     if (cmdBufferDebug->state != COMMAND_BUFFER_STATE_INITIAL && cmdBufferDebug->state != COMMAND_BUFFER_STATE_RESET) {
         DEBUG_LOG_ERROR(
@@ -192,7 +193,7 @@ PalResult PAL_CALL cmdBeginDebug(
 PalResult PAL_CALL cmdEndDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_END_CMDBUFFER_NOT_RECORDING)) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
@@ -258,8 +259,8 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
         return;
     }
 
-    InnerObject* primaryInner = primaryDebug->base.inner;
-    InnerObject* secondaryInner = secondaryDebug->base.inner;
+    PalCommandBuffer* primaryInner = primaryDebug->base.inner;
+    PalCommandBuffer* secondaryInner = secondaryDebug->base.inner;
     primaryInner->backend->vtbl1->cmdExecuteCommandBuffer(primaryInner, secondaryInner);
 }
 
@@ -283,7 +284,7 @@ void PAL_CALL cmdSetFragmentShadingRateDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetFragmentShadingRate(inner, state);
 }
 
@@ -316,7 +317,7 @@ void PAL_CALL cmdDrawMeshTasksDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawMeshTasks(inner, groupCountX, groupCountY, groupCountZ);
 }
 
@@ -360,7 +361,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawMeshTasksIndirect(inner, bufferDebug->base.inner, drawCount);
 }
 
@@ -412,7 +413,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawMeshTasksIndirectCount(
         inner,
         bufferDebug->base.inner,
@@ -425,9 +426,9 @@ void PAL_CALL cmdBuildAccelerationStructureDebug(
     const PalAccelerationStructureBuildInfo* info)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
-    InnerObject* inner = cmdBufferDebug->base.inner;
-    InnerObject* innerDstAs = nullptr;
-    InnerObject* innerSrcAs = nullptr;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
+    PalAccelerationStructure* innerDstAs = nullptr;
+    PalAccelerationStructure* innerSrcAs = nullptr;
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
@@ -480,7 +481,7 @@ void PAL_CALL cmdBeginRenderingDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     PalRenderingInfo innerInfo = *info;
 
     PalAttachmentDesc* innerColorAttachments = nullptr;
@@ -568,7 +569,7 @@ void PAL_CALL cmdEndRenderingDebug(PalCommandBuffer* cmdBuffer)
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdEndRendering(inner);
     cmdBufferDebug->isInsideRenderingPass = PAL_FALSE;
 
@@ -595,7 +596,7 @@ void PAL_CALL cmdCopyBufferDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyBuffer(inner, dstDebug->base.inner, srcDebug->base.inner, copyInfo);
 }
 
@@ -616,7 +617,7 @@ void PAL_CALL cmdCopyBufferToImageDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyBufferToImage(inner, dstImageDebug->base.inner, srcBufferDebug->base.inner, copyInfo);
 }
 
@@ -637,7 +638,7 @@ void PAL_CALL cmdCopyImageDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyImage(inner, dstDebug->base.inner, srcDebug->base.inner, copyInfo);
 }
 
@@ -658,7 +659,7 @@ void PAL_CALL cmdCopyImageToBufferDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyImageToBuffer(inner, dstBufferDebug->base.inner, srcImageDebug->base.inner, copyInfo);
 }
 
@@ -681,7 +682,7 @@ void PAL_CALL cmdBindPipelineDebug(
         cmdBufferDebug->boundRayTracingPipeline = pipelineDebug;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindPipeline(inner, pipelineDebug->base.inner);
 }
 
@@ -699,7 +700,7 @@ void PAL_CALL cmdSetViewportDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetViewport(inner, count, viewports);
 }
 
@@ -717,7 +718,7 @@ void PAL_CALL cmdSetScissorsDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetScissors(inner, count, scissors);
 }
 
@@ -741,7 +742,7 @@ void PAL_CALL cmdBindVertexBuffersDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     if (count == 0 || !buffers) {
         inner->backend->vtbl1->cmdBindVertexBuffers(inner, firstSlot, count, nullptr, offsets);
         return;
@@ -794,7 +795,7 @@ void PAL_CALL cmdBindIndexBufferDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindIndexBuffer(inner, bufferDebug->base.inner, offset, type);
 }
 
@@ -815,7 +816,7 @@ void PAL_CALL cmdDrawDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDraw(inner, vertexCount, instanceCount, firstVertex, firstInstance);
 }
 
@@ -849,7 +850,7 @@ void PAL_CALL cmdDrawIndirectDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndirect(inner, bufferDebug->base.inner, count);
 }
 
@@ -892,7 +893,7 @@ void PAL_CALL cmdDrawIndirectCountDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndirectCount(
         inner,
         bufferDebug->base.inner,
@@ -921,7 +922,7 @@ void PAL_CALL cmdDrawIndexedDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndexed(inner, indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
 }
 
@@ -955,7 +956,7 @@ void PAL_CALL cmdDrawIndexedIndirectDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndexedIndirect(inner, bufferDebug->base.inner, count);
 }
 
@@ -1000,7 +1001,7 @@ void PAL_CALL cmdDrawIndexedIndirectCountDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndexedIndirectCount(
         inner,
         bufferDebug->base.inner,
@@ -1030,7 +1031,7 @@ void PAL_CALL cmdAccelerationStructureBarrierDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdAccelerationStructureBarrier(inner, asDebug->base.inner, info);
 }
 
@@ -1050,7 +1051,7 @@ void PAL_CALL cmdImageBarrierDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdImageBarrier(inner, imageDebug->base.inner, subresourceRange, info);
 }
 
@@ -1094,8 +1095,8 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
         return;
     }
 
-    InnerObject* srcInner = srcDebug->base.inner;
-    InnerObject* dstInner = dstDebug->base.inner;
+    PalCommandBuffer* srcInner = srcDebug->base.inner;
+    PalCommandBuffer* dstInner = dstDebug->base.inner;
     srcInner->backend->vtbl2->cmdImageOwnershipTransfer(
         srcInner,
         dstInner,
@@ -1120,7 +1121,7 @@ void PAL_CALL cmdBufferBarrierDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBufferBarrier(inner, bufferDebug->base.inner, info);
 }
 
@@ -1163,8 +1164,8 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
         return;
     }
 
-    InnerObject* srcInner = srcDebug->base.inner;
-    InnerObject* dstInner = dstDebug->base.inner;
+    PalCommandBuffer* srcInner = srcDebug->base.inner;
+    PalCommandBuffer* dstInner = dstDebug->base.inner;
     srcInner->backend->vtbl2->cmdBufferOwnershipTransfer(
         srcInner,
         dstInner,
@@ -1189,7 +1190,7 @@ void PAL_CALL cmdDispatchDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDispatch(inner, groupCountX, groupCountY, groupCountZ);
 }
 
@@ -1225,7 +1226,7 @@ void PAL_CALL cmdDispatchBaseDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDispatchBase(
         inner,
         baseGroupX,
@@ -1265,7 +1266,7 @@ void PAL_CALL cmdDispatchIndirectDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDispatchIndirect(inner, bufferDebug->base.inner);
 }
 
@@ -1301,7 +1302,7 @@ void PAL_CALL cmdTraceRaysDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdTraceRays(inner, sbtDebug->base.inner, raygenIndex, width, height, depth);
 }
 
@@ -1349,7 +1350,7 @@ void PAL_CALL cmdTraceRaysIndirectDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdTraceRaysIndirect(inner, raygenIndex, sbtDebug->base.inner, bufferDebug->base.inner);
 }
 
@@ -1394,7 +1395,7 @@ void PAL_CALL cmdBindDescriptorSetDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindDescriptorSet(inner, setIndex, setDebug->base.inner);
 }
 
@@ -1424,7 +1425,7 @@ void PAL_CALL cmdPushConstantsDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdPushConstants(inner, offset, size, value);
 }
 
@@ -1448,7 +1449,7 @@ void PAL_CALL cmdSetCullModeDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetCullMode(inner, cullMode);
 }
 
@@ -1472,7 +1473,7 @@ void PAL_CALL cmdSetFrontFaceDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetFrontFace(inner, frontFace);
 }
 
@@ -1493,7 +1494,7 @@ void PAL_CALL cmdSetPrimitiveTopologyDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetPrimitiveTopology(inner, topology);
 }
 
@@ -1517,7 +1518,7 @@ void PAL_CALL cmdSetDepthTestEnableDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetDepthTestEnable(inner, enable);
 }
 
@@ -1541,7 +1542,7 @@ void PAL_CALL cmdSetDepthWriteEnableDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetDepthWriteEnable(inner, enable);
 }
 
@@ -1569,6 +1570,6 @@ void PAL_CALL cmdSetStencilOpDebug(
         return;
     }
 
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetStencilOp(inner, faceMask, failOp, passOp, depthFailOp, compareOp);
 }

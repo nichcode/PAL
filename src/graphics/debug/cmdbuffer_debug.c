@@ -30,7 +30,7 @@ PalResult PAL_CALL createCommandPoolDebug(
     PalCommandPool** pool)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     QueueDebug* queueDebug = (QueueDebug*)queue;
 
     CommandPoolDebug* poolDebug = palAllocate(g_Debug.allocator, sizeof(CommandPoolDebug), 0);
@@ -60,7 +60,7 @@ PalResult PAL_CALL createCommandPoolDebug(
 void PAL_CALL destroyCommandPoolDebug(PalCommandPool* pool)
 {
     CommandPoolDebug* poolDebug = (CommandPoolDebug*)pool;
-    InnerObject* inner = poolDebug->base.inner;
+    PalCommandPool* inner = poolDebug->base.inner;
     DeviceDebug* deviceDebug = poolDebug->base.device;
 
     if (poolDebug->allocatedBufferCount > 0) {
@@ -84,7 +84,7 @@ PalResult PAL_CALL allocateCommandBufferDebug(
     PalCommandBuffer** cmdBuffer)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     CommandPoolDebug* poolDebug = (CommandPoolDebug*)pool;
 
     CommandBufferDebug* cmdBufferDebug = palAllocate(g_Debug.allocator, sizeof(CommandBufferDebug), 0);
@@ -118,7 +118,7 @@ PalResult PAL_CALL allocateCommandBufferDebug(
 void PAL_CALL freeCommandBufferDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     inner->backend->vtbl1->freeCommandBuffer(inner);
     cmdBufferDebug->pool->allocatedBufferCount--;
@@ -128,7 +128,7 @@ void PAL_CALL freeCommandBufferDebug(PalCommandBuffer* cmdBuffer)
 PalResult PAL_CALL resetCommandBufferDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
-    InnerObject* inner = cmdBufferDebug->base.inner;
+    PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     PalResult result = inner->backend->vtbl1->resetCommandBuffer(inner);
     if (result == PAL_RESULT_SUCCESS) {
@@ -148,11 +148,11 @@ PalResult PAL_CALL submitCommandBufferDebug(
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)info->cmdBuffer;
     QueueDebug* queueDebug = (QueueDebug*)queue;
-    InnerObject* inner = queueDebug->base.inner;
+    PalQueue* inner = queueDebug->base.inner;
 
-    InnerObject* waitSemaphoreInner = nullptr;
-    InnerObject* signalSemaphoreInner = nullptr;
-    InnerObject* fenceInner = nullptr;
+    PalSemaphore* waitSemaphoreInner = nullptr;
+    PalSemaphore* signalSemaphoreInner = nullptr;
+    PalFence* fenceInner = nullptr;
 
     if (cmdBufferDebug->state == COMMAND_BUFFER_STATE_RECORDING) {
         DEBUG_LOG_ERROR(

@@ -62,7 +62,7 @@ PalResult PAL_CALL createImageDebug(
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
     AdapterDebug* adapterDebug = deviceDebug->adapter;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     const PalImageCapabilities* imgCaps = &adapterDebug->caps.imageCaps;
 
     if (info->width > imgCaps->maxWidth || info->height > imgCaps->maxHeight || info->depth > imgCaps->maxDepth) {
@@ -125,7 +125,7 @@ PalResult PAL_CALL createImageDebug(
 void PAL_CALL destroyImageDebug(PalImage* image)
 {
     ImageDebug* imageDebug = (ImageDebug*)image;
-    InnerObject* inner = imageDebug->base.inner;
+    PalImage* inner = imageDebug->base.inner;
     DeviceDebug* deviceDebug = imageDebug->base.device;
 
     inner->backend->vtbl1->destroyImage(inner);
@@ -147,7 +147,7 @@ void PAL_CALL getImageInfoDebug(
     }
 
     ImageDebug* imageDebug = (ImageDebug*)image;
-    InnerObject* inner = imageDebug->base.inner;
+    PalImage* inner = imageDebug->base.inner;
     inner->backend->vtbl1->getImageInfo(inner, info);
 }
 
@@ -165,7 +165,7 @@ void PAL_CALL getImageMemoryRequirementsDebug(
     }
 
     ImageDebug* imageDebug = (ImageDebug*)image;
-    InnerObject* inner = imageDebug->base.inner;
+    PalImage* inner = imageDebug->base.inner;
     inner->backend->vtbl1->getImageMemoryRequirements(inner, requirements);
     imageDebug->requirements = *requirements;
 }
@@ -176,7 +176,7 @@ PalResult PAL_CALL bindImageMemoryDebug(
     uint64_t offset)
 {
     ImageDebug* imageDebug = (ImageDebug*)image;
-    InnerObject* inner = imageDebug->base.inner;
+    PalImage* inner = imageDebug->base.inner;
     MemoryDebug* memoryDebug = (MemoryDebug*)memory;
 
     if (imageDebug->isBound) {
@@ -232,7 +232,7 @@ void PAL_CALL computeImageStagingRequirementsDebug(
     PalImageStagingRequirements* requirements)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     inner->backend->vtbl1->computeImageStagingRequirements(inner, imageFormat, copyInfo, requirements);
 }
 
@@ -244,7 +244,7 @@ void PAL_CALL writeImageStagingDebug(
     void* ptr)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     inner->backend->vtbl1->writeImageStaging(inner, imageFormat, copyInfo, srcData, ptr);
 }
 
@@ -255,7 +255,7 @@ PalResult PAL_CALL createImageViewDebug(
     PalImageView** imageView)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    InnerObject* inner = deviceDebug->base.inner;
+    PalDevice* inner = deviceDebug->base.inner;
     ImageDebug* imageDebug = (ImageDebug*)image;
 
     if (!isImageViewTypeCompatible(imageDebug->type, info->type)) {
@@ -310,7 +310,7 @@ PalResult PAL_CALL createImageViewDebug(
 void PAL_CALL destroyImageViewDebug(PalImageView* imageView)
 {
     ImageViewDebug* imageViewDebug = (ImageViewDebug*)imageView;
-    InnerObject* inner = imageViewDebug->base.inner;
+    PalImageView* inner = imageViewDebug->base.inner;
     DeviceDebug* deviceDebug = imageViewDebug->base.device;
 
     inner->backend->vtbl1->destroyImageView(inner);
