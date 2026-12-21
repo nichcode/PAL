@@ -62,6 +62,12 @@ PalResult PAL_CALL createShaderDebug(
     PalShader** shader)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SHADER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
@@ -74,6 +80,7 @@ PalResult PAL_CALL createShaderDebug(
                 (const void*)device,
                 i,
                 PAL_SHADER_ENTRY_NAME_SIZE);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -85,6 +92,7 @@ PalResult PAL_CALL createShaderDebug(
                 (const void*)device,
                 i,
                 entry->stage);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -96,6 +104,7 @@ PalResult PAL_CALL createShaderDebug(
                 (const void*)device,
                 i,
                 entry->stage);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -107,6 +116,7 @@ PalResult PAL_CALL createShaderDebug(
                 (const void*)device,
                 i,
                 entry->stage);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -118,17 +128,21 @@ PalResult PAL_CALL createShaderDebug(
                 (const void*)device,
                 i,
                 entry->stage);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
     ShaderDebug* shaderDebug = palAllocate(g_Debug.allocator, sizeof(ShaderDebug), 0);
     if (!shaderDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PalShaderEntryInfo* entries = palAllocate(g_Debug.allocator, sizeof(PalShaderEntryInfo) * info->entryCount, 0);
     if (!entries) {
+        palFree(g_Debug.allocator, shaderDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -139,6 +153,8 @@ PalResult PAL_CALL createShaderDebug(
     PalResult result = inner->backend->vtbl1->createShader(inner, info, &tmpShader);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, shaderDebug);
+        palFree(g_Debug.allocator, entries);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -156,6 +172,7 @@ PalResult PAL_CALL createShaderDebug(
 
     deviceDebug->childObjectCount++;
     *shader = (PalShader*)shaderDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -165,10 +182,17 @@ void PAL_CALL destroyShaderDebug(PalShader* shader)
     PalShader* inner = shaderDebug->base.inner;
     DeviceDebug* deviceDebug = shaderDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SHADER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyShader(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, shaderDebug->entries);
     palFree(g_Debug.allocator, shaderDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL queryMeshShaderCapabilitiesDebug(
@@ -183,7 +207,7 @@ void PAL_CALL queryMeshShaderCapabilitiesDebug(
             (const void*)caps);
         return;
     }
-    
+
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
     PalDevice* inner = deviceDebug->base.inner;
 

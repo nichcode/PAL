@@ -156,6 +156,7 @@ typedef struct PalShaderCreateInfo {
  *   enabled by `device`.
  * - [RAY_TRACING_NOT_ENABLED] If any entry uses a ray tracing stage, @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be
  *   supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the shader.
  * @param[in] info Shader creation parameters.
@@ -181,6 +182,10 @@ PAL_API PalResult PAL_CALL palCreateShader(
 
 /**
  * @brief Destroys a shader.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `shader` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] shader Shader to destroy.
  *
