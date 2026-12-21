@@ -142,6 +142,7 @@ PalResult PAL_CALL getNativeHandleDebug(
     PalNativeHandle* nativeHandle)
 {
     const ObjectDebug* base = (const ObjectDebug*)handle;
+    const GraphicsBackend* backend = nullptr;
     uint64_t nativeHandleCaps = 0;
     uint32_t vtableVersion = 0;
 
@@ -149,9 +150,11 @@ PalResult PAL_CALL getNativeHandleDebug(
         const AdapterDebug* adapter = (const AdapterDebug*)handle;
         nativeHandleCaps = adapter->nativeHandleCaps;
         vtableVersion = adapter->info.vtableVersion;
+        backend = adapter->base.inner->backend;
     } else {
         nativeHandleCaps = base->base.device->adapter->nativeHandleCaps;
         vtableVersion = base->base.device->adapter->info.vtableVersion;
+        backend = base->base.backend;
     }
 
     if (vtableVersion < PAL_GRAPHICS_BACKEND_VTABLE_VERSION_3) {
@@ -182,6 +185,5 @@ PalResult PAL_CALL getNativeHandleDebug(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    const GraphicsBackend* backend = base->base.device->adapter->base.backend;
     return backend->vtbl3->getNativeHandle(type, base->base.inner, nativeHandle);
 }
