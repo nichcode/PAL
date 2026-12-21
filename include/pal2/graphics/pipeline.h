@@ -533,7 +533,7 @@ typedef struct PalFragmentShadingRateCapabilities {
  */
 typedef struct PalRenderingLayoutInfo {
     PalFormat* colorAttachmentsFormat;             /**< Color attachments formats. */
-    uint32_t colorAttachmentCount;                  /**< Number of color attachment formats. */
+    uint32_t colorAttachmentCount;                 /**< Number of color attachment formats. */
     uint32_t viewCount;                            /**< Number of views. */
     PalSampleCount sampleCount;                    /**< Number of samples per pixel. */
     PalRenderingFlags flags;                       /**< Rendering flags. */
@@ -783,6 +783,9 @@ typedef struct PalRayTracingPipelineCreateInfo {
  *
  * The created pipeline layout must be destroyed using @ref palDestroyPipelineLayout().
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] device Device that creates the pipeline layout.
  * @param[in] info Pointer to a PalPipelineLayoutCreateInfo struct that specifies parameters.
  * @param[out] layout Pointer to a PalPipelineLayout to receive the created pipeline layout.
@@ -807,6 +810,10 @@ PAL_API PalResult PAL_CALL palCreatePipelineLayout(
 
 /**
  * @brief Destroys a pipeline layout.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `layout` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] layout Pipeline layout to destroy.
  *
@@ -836,6 +843,7 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  *   PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE must be supported and enabled by `device`.
  * - [GRAPHICS_PIPELINE_DUPLICATE_SHADER_STAGE] Each shader in `info->shaders` must target a unique graphics pipeline
  *   stage.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the graphics pipeline.
  * @param[in] info Pointer to a PalGraphicsPipelineCreateInfo struct that specifies parameters.
@@ -863,6 +871,9 @@ PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
  * @brief Creates a compute pipeline.
  *
  * The created pipeline must be destroyed using @ref palDestroyPipeline().
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the compute pipeline.
  * @param[in] info Pointer to a PalComputePipelineCreateInfo struct that specifies parameters.
@@ -898,6 +909,7 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by `device`.
  * - [RAY_TRACING_SHADER_GROUP_ORDER] `info->shaderGroups` must be ordered as general (raygen, miss), hit groups, and
  *   callable groups.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the ray tracing pipeline.
  * @param[in] info Pointer to a PalRayTracingPipelineCreateInfo struct that specifies parameters.
@@ -924,6 +936,10 @@ PAL_API PalResult PAL_CALL palCreateRayTracingPipeline(
 
 /**
  * @brief Destroys a pipeline.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `pipeline` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] pipeline Pipeline to destroy.
  *

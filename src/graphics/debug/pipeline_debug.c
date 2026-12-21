@@ -69,10 +69,17 @@ PalResult PAL_CALL createPipelineLayoutDebug(
     PalPipelineLayout** layout)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_PIPELINE_LAYOUT_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     PipelineLayoutDebug* layoutDebug = palAllocate(g_Debug.allocator, sizeof(PipelineLayoutDebug), 0);
     if (!layoutDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -87,6 +94,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
 
         if (!setLayouts) {
             palFree(g_Debug.allocator, layoutDebug);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -98,6 +106,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
         if (!setLayoutsDebug) {
             palFree(g_Debug.allocator, layoutDebug);
             palFree(g_Debug.allocator, setLayouts);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
@@ -124,6 +133,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
             palFree(g_Debug.allocator, setLayouts);
             palFree(g_Debug.allocator, setLayoutsDebug);
         }
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -141,6 +151,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
 
     deviceDebug->childObjectCount++;
     *layout = (PalPipelineLayout*)layoutDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -150,6 +161,12 @@ void PAL_CALL destroyPipelineLayoutDebug(PalPipelineLayout* layout)
     PalPipelineLayout* inner = layoutDebug->base.inner;
     DeviceDebug* deviceDebug = layoutDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_PIPELINE_LAYOUT_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyPipelineLayout(inner);
     deviceDebug->childObjectCount--;
 
@@ -158,6 +175,7 @@ void PAL_CALL destroyPipelineLayoutDebug(PalPipelineLayout* layout)
     }
 
     palFree(g_Debug.allocator, layoutDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL createGraphicsPipelineDebug(
@@ -166,6 +184,12 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     PalShader* shaders[7] = {0};
@@ -183,6 +207,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
                     (const void*)device,
                     i,
                     tmp->entries[j].stage);
+                LEAVE_DEBUG_OBJECT(deviceDebug);
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
             }
 
@@ -198,6 +223,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
             DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_POLYGON_MODE_LINE_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -207,6 +233,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
             DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SAMPLE_RATE_SHADING_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -217,6 +244,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
             "\n  [device=%p]\n  [viewCount=%u]",
             (const void*)device,
             info->renderingLayout->viewCount);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -226,11 +254,13 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
             DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_FRAGMENT_SHADING_RATE_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     PipelineDebug* pipelineDebug = palAllocate(g_Debug.allocator, sizeof(PipelineDebug), 0);
     if (!pipelineDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -259,6 +289,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
     PalResult result = inner->backend->vtbl1->createGraphicsPipeline(inner, &innerCreateInfo, &tmpPipeline);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, pipelineDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -272,6 +303,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
 
     deviceDebug->childObjectCount++;
     *pipeline = (PalPipeline*)pipelineDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -281,12 +313,19 @@ PalResult PAL_CALL createComputePipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_COMPUTE_PIPELINE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     ShaderDebug* shaderDebug = (ShaderDebug*)info->computeShader;
 
     PipelineDebug* pipelineDebug = palAllocate(g_Debug.allocator, sizeof(PipelineDebug), 0);
     if (!pipelineDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -300,6 +339,7 @@ PalResult PAL_CALL createComputePipelineDebug(
     PalResult result = inner->backend->vtbl1->createComputePipeline(inner, &innerCreateInfo, &tmpPipeline);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, pipelineDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -313,6 +353,7 @@ PalResult PAL_CALL createComputePipelineDebug(
 
     deviceDebug->childObjectCount++;
     *pipeline = (PalPipeline*)pipelineDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -322,6 +363,12 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
     PalPipeline** pipeline)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     PalShader** shaders = nullptr;
@@ -331,6 +378,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
             DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_RAY_TRACING_NOT_ENABLED,
             "\n  [device=%p]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -344,6 +392,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
                 (const void*)device,
                 i,
                 info->shaderGroups[i].type);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
         currentRank = rank;
@@ -351,12 +400,14 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
 
     PipelineDebug* pipelineDebug = palAllocate(g_Debug.allocator, sizeof(PipelineDebug), 0);
     if (!pipelineDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     shaders = palAllocate(g_Debug.allocator, sizeof(PalShader*) * info->shaderCount, 0);
     if (!shaders) {
         palFree(g_Debug.allocator, pipelineDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -364,6 +415,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
     if (!dataSizes) {
         palFree(g_Debug.allocator, pipelineDebug);
         palFree(g_Debug.allocator, shaders);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -393,6 +445,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
         palFree(g_Debug.allocator, pipelineDebug);
         palFree(g_Debug.allocator, shaders);
         palFree(g_Debug.allocator, dataSizes);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -414,6 +467,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
 
     deviceDebug->childObjectCount++;
     *pipeline = (PalPipeline*)pipelineDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -423,6 +477,12 @@ void PAL_CALL destroyPipelineDebug(PalPipeline* pipeline)
     PalPipeline* inner = pipelineDebug->base.inner;
     DeviceDebug* deviceDebug = pipelineDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_PIPELINE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyPipeline(inner);
     deviceDebug->childObjectCount--;
 
@@ -430,6 +490,7 @@ void PAL_CALL destroyPipelineDebug(PalPipeline* pipeline)
         palFree(g_Debug.allocator, pipelineDebug->shaderGroupMaxDataSizes);
     }
     palFree(g_Debug.allocator, pipelineDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL queryMultiViewportCapabilitiesDebug(
