@@ -97,10 +97,17 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
     PalDescriptorSetLayout** layout)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_DESCRIPTOR_SET_LAYOUT_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     DescriptorSetLayoutDebug* layoutDebug = palAllocate(g_Debug.allocator, sizeof(DescriptorSetLayoutDebug), 0);
     if (!layoutDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -111,6 +118,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
 
     if (!bindings) {
         palFree(g_Debug.allocator, layoutDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -122,6 +130,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, layoutDebug);
         palFree(g_Debug.allocator, bindings);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -141,6 +150,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
 
     deviceDebug->childObjectCount++;
     *layout = (PalDescriptorSetLayout*)layoutDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -150,10 +160,17 @@ void PAL_CALL destroyDescriptorSetLayoutDebug(PalDescriptorSetLayout* layout)
     PalDescriptorSetLayout* inner = layoutDebug->base.inner;
     DeviceDebug* deviceDebug = layoutDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_DESCRIPTOR_SET_LAYOUT_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyDescriptorSetLayout(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, layoutDebug->bindings);
     palFree(g_Debug.allocator, layoutDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL createDescriptorPoolDebug(
@@ -162,16 +179,24 @@ PalResult PAL_CALL createDescriptorPoolDebug(
     PalDescriptorPool** pool)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_DESCRIPTOR_POOL_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     DescriptorPoolDebug* poolDebug = palAllocate(g_Debug.allocator, sizeof(DescriptorPoolDebug), 0);
     if (!poolDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     DescriptorSetDebug* sets = palAllocate(g_Debug.allocator, sizeof(DescriptorSetDebug) * info->maxDescriptorSets, 0);
     if (!sets) {
         palFree(g_Debug.allocator, poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -183,6 +208,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, poolDebug);
         palFree(g_Debug.allocator, sets);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -197,6 +223,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
 
     deviceDebug->childObjectCount++;
     *pool = (PalDescriptorPool*)poolDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -206,18 +233,33 @@ void PAL_CALL destroyDescriptorPoolDebug(PalDescriptorPool* pool)
     PalDescriptorPool* inner = poolDebug->base.inner;
     DeviceDebug* deviceDebug = poolDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_DESCRIPTOR_POOL_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyDescriptorPool(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, poolDebug->sets);
     palFree(g_Debug.allocator, poolDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL resetDescriptorPoolDebug(PalDescriptorPool* pool)
 {
     DescriptorPoolDebug* poolDebug = (DescriptorPoolDebug*)pool;
+    ENTER_DEBUG_OBJECT(
+        poolDebug,
+        DEBUG_VUID_RESET_DESCRIPTOR_POOL_DESCRIPTOR_POOL_CONCURRENT_ACCESS,
+        "\n  [pool=%p]",
+        (const void*)pool);
+
     PalDescriptorPool* inner = poolDebug->base.inner;
     poolDebug->usedSetCount = 0;
-    return inner->backend->vtbl1->resetDescriptorPool(inner);
+    PalResult result = inner->backend->vtbl1->resetDescriptorPool(inner);
+    LEAVE_DEBUG_OBJECT(poolDebug);
+    return result;
 }
 
 PalResult PAL_CALL allocateDescriptorSetDebug(
@@ -227,8 +269,21 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     PalDescriptorSet** set)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    PalDevice* inner = deviceDebug->base.inner;
     DescriptorPoolDebug* poolDebug = (DescriptorPoolDebug*)pool;
+
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_ALLOCATE_DESCRIPTOR_SET_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
+    ENTER_DEBUG_OBJECT(
+        poolDebug,
+        DEBUG_VUID_ALLOCATE_DESCRIPTOR_SET_DESCRIPTOR_POOL_CONCURRENT_ACCESS,
+        "\n  [pool=%p]",
+        (const void*)pool);
+
+    PalDevice* inner = deviceDebug->base.inner;
     DescriptorSetLayoutDebug* layoutDebug = (DescriptorSetLayoutDebug*)layout;
 
     if (poolDebug->descriptorIndexingFlags != layoutDebug->descriptorIndexingFlags) {
@@ -239,10 +294,14 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
             poolDebug->descriptorIndexingFlags,
             (const void*)layout,
             layoutDebug->descriptorIndexingFlags);
+        LEAVE_DEBUG_OBJECT(poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (poolDebug->usedSetCount >= poolDebug->setCount) {
+        LEAVE_DEBUG_OBJECT(poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -254,6 +313,8 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
         &tmpSet);
 
     if (result != PAL_RESULT_SUCCESS) {
+        LEAVE_DEBUG_OBJECT(poolDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -267,6 +328,8 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     poolDebug->usedSetCount++;
 
     *set = (PalDescriptorSet*)setDebug;
+    LEAVE_DEBUG_OBJECT(poolDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -276,6 +339,12 @@ PalResult PAL_CALL updateDescriptorSetDebug(
     const PalDescriptorSetWriteInfo* infos)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_UPDATE_DESCRIPTOR_SET_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     for (uint32_t i = 0; i < count; i++) {
@@ -290,6 +359,7 @@ PalResult PAL_CALL updateDescriptorSetDebug(
                 i,
                 (const void*)writeInfo->descriptorSet,
                 (const void*)setDebug->base.device);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
@@ -301,6 +371,7 @@ PalResult PAL_CALL updateDescriptorSetDebug(
                 (const void*)device,
                 i,
                 writeInfo->descriptorType);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
@@ -311,6 +382,7 @@ PalResult PAL_CALL updateDescriptorSetDebug(
         0);
 
     if (!innerWriteInfos) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -406,11 +478,27 @@ PalResult PAL_CALL updateDescriptorSetDebug(
         }
     }
 
-    if (!allocFailed) {
-        inner->backend->vtbl1->updateDescriptorSet(inner, count, innerWriteInfos);
-    } else {
+    if (allocFailed) {
+        for (uint32_t i = 0; i < count; i++) {
+            if (innerWriteInfos[i].bufferInfos) {
+                palFree(g_Debug.allocator, (void*)innerWriteInfos[i].bufferInfos);
+            }
+            if (innerWriteInfos[i].tlasInfos) {
+                palFree(g_Debug.allocator, (void*)innerWriteInfos[i].tlasInfos);
+            }
+            if (innerWriteInfos[i].imageViewInfos) {
+                palFree(g_Debug.allocator, (void*)innerWriteInfos[i].imageViewInfos);
+            }
+            if (innerWriteInfos[i].samplerInfos) {
+                palFree(g_Debug.allocator, (void*)innerWriteInfos[i].samplerInfos);
+            }
+        }
+        palFree(g_Debug.allocator, innerWriteInfos);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
+
+    inner->backend->vtbl1->updateDescriptorSet(inner, count, innerWriteInfos);
 
     for (uint32_t i = 0; i < count; i++) {
         if (innerWriteInfos[i].bufferInfos) {
@@ -431,6 +519,7 @@ PalResult PAL_CALL updateDescriptorSetDebug(
     }
 
     palFree(g_Debug.allocator, innerWriteInfos);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 

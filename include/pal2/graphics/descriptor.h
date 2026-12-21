@@ -301,6 +301,9 @@ typedef struct PalDescriptorPoolCreateInfo {
  * descriptorBindings[2] = { sampler, sampled image } is different from
  * descriptorBindings[2] = { sampled image, sampler }. The ordering must be correct.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] device Device that creates the descriptor set layout.
  * @param[in] info Pointer to a PalDescriptorSetLayoutCreateInfo struct that specifies parameters.
  * @param[out] layout Pointer to a PalDescriptorSetLayout to receive the created layout.
@@ -326,6 +329,9 @@ PAL_API PalResult PAL_CALL palCreateDescriptorSetLayout(
 /**
  * @brief Destroys a descriptor set layout.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `layout` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] layout Descriptor set layout to destroy.
  *
  * @thread-safety The device used to create `layout` must be externally synchronized.
@@ -341,6 +347,9 @@ PAL_API void PAL_CALL palDestroyDescriptorSetLayout(PalDescriptorSetLayout* layo
  * @brief Creates a descriptor pool to allocate descriptor sets.
  *
  * The created descriptor pool must be destroyed using @ref palDestroyDescriptorPool().
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the descriptor pool.
  * @param[in] info Pointer to a PalDescriptorPoolCreateInfo struct that specifies parameters.
@@ -367,6 +376,9 @@ PAL_API PalResult PAL_CALL palCreateDescriptorPool(
 /**
  * @brief Destroys a descriptor pool.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `pool` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] pool Descriptor pool to destroy.
  *
  * @thread-safety The device used to create `pool` must be externally synchronized.
@@ -380,6 +392,9 @@ PAL_API void PAL_CALL palDestroyDescriptorPool(PalDescriptorPool* pool);
 
 /**
  * @brief Resets the provided descriptor pool. This resets all allocated descriptor sets.
+ *
+ * Valid Usage:
+ * - [DESCRIPTOR_POOL_CONCURRENT_ACCESS] `pool` must not be accessed concurrently by multiple threads.
  *
  * @param[in] pool Descriptor pool to reset.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -405,6 +420,8 @@ PAL_API PalResult PAL_CALL palResetDescriptorPool(PalDescriptorPool* pool);
  * Valid Usage:
  * - [DESCRIPTOR_INDEXING_MISMATCH] `pool` and `layout` must both have descriptor indexing enabled or both have it
  *   disabled.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [DESCRIPTOR_POOL_CONCURRENT_ACCESS] `pool` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device to allocate descriptor set on.
  * @param[in] pool Descriptor pool to allocate descriptor set from.
@@ -436,6 +453,7 @@ PAL_API PalResult PAL_CALL palAllocateDescriptorSet(
  * - [DEVICE_MISMATCH] Each descriptor set in `infos` must have been allocated from `device`.
  * - [NULL_DESCRIPTORS_NOT_ENABLED] If a write info specifies a `nullptr` resource handle, @ref
  *   PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device The Device.
  * @param[in] count Capacity of the PalDescriptorSetWriteInfo array.
