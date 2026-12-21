@@ -30,6 +30,12 @@ PalResult PAL_CALL createSamplerDebug(
     PalSampler** sampler)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SAMPLER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     if (info->enableAnisotropy == PAL_TRUE &&
@@ -38,11 +44,13 @@ PalResult PAL_CALL createSamplerDebug(
             DEBUG_VUID_CREATE_SAMPLER_SAMPLER_ANISOTROPY_NOT_ENABLED,
             "\n  [device=%p]\n  [enableAnisotropy=PAL_TRUE]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     SamplerDebug* samplerDebug = palAllocate(g_Debug.allocator, sizeof(SamplerDebug), 0);
     if (!samplerDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -52,6 +60,7 @@ PalResult PAL_CALL createSamplerDebug(
     PalResult result = inner->backend->vtbl1->createSampler(inner, info, &tmpSampler);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, samplerDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -62,6 +71,7 @@ PalResult PAL_CALL createSamplerDebug(
 
     deviceDebug->childObjectCount++;
     *sampler = (PalSampler*)samplerDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -71,9 +81,16 @@ void PAL_CALL destroySamplerDebug(PalSampler* sampler)
     PalSampler* inner = samplerDebug->base.inner;
     DeviceDebug* deviceDebug = samplerDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SAMPLER_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroySampler(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, samplerDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 void PAL_CALL querySamplerAnisotropyCapabilitiesDebug(

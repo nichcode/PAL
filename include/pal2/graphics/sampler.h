@@ -221,6 +221,7 @@ typedef struct PalSamplerCreateInfo {
  * - `info` must remain valid for the duration of this call.
  * - [SAMPLER_ANISOTROPY_NOT_ENABLED] If `info->enableAnisotropy` is `PAL_TRUE`, @ref
  *   PAL_ADAPTER_FEATURE_SAMPLER_ANISOTROPY must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the sampler.
  * @param[in] info Sampler creation parameters.
@@ -245,6 +246,10 @@ PAL_API PalResult PAL_CALL palCreateSampler(
 
 /**
  * @brief Destroys a sampler.
+ *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `sampler` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] sampler Sampler to destroy.
  *
