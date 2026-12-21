@@ -53,6 +53,9 @@ typedef struct PalSemaphore PalSemaphore;
  *
  * The created fence must be destroyed using @ref palDestroyFence().
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] device Device that creates the fence.
  * @param[in] signaled `PAL_TRUE` if the fence should be created in the signaled state.
  *                     If `PAL_TRUE`, reset the fence with @ref palResetFence() before
@@ -80,6 +83,9 @@ PAL_API PalResult PAL_CALL palCreateFence(
 /**
  * @brief Destroys a fence.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `fence` must not be accessed concurrently by multiple threads.
+ *
  * @param[in] fence Fence to destroy.
  *
  * @thread-safety The device used to create `fence` must be externally synchronized.
@@ -96,6 +102,9 @@ PAL_API void PAL_CALL palDestroyFence(PalFence* fence);
  *
  * This function blocks until the fence is signaled or `timeout` expires.
  * It returns `PAL_RESULT_SUCCESS` when the fence is signaled.
+ *
+ * Valid Usage:
+ * - [FENCE_CONCURRENT_ACCESS] `fence` must not be accessed concurrently by multiple threads.
  *
  * @param[in] fence Fence to wait for.
  * @param[in] timeout Maximum time to wait in milliseconds. Set to `PAL_INFINITE` to wait indefinitely.
@@ -121,6 +130,7 @@ PAL_API PalResult PAL_CALL palWaitFence(
  *
  * Valid Usage:
  * - [FENCE_RESET_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_FENCE_RESET must be supported and enabled by `device`.
+ * - [FENCE_CONCURRENT_ACCESS] `fence` must not be accessed concurrently by multiple threads.
  *
  * @param[in] fence Fence to reset.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -162,6 +172,7 @@ PAL_API PalBool PAL_CALL palIsFenceSignaled(PalFence* fence);
  * Valid Usage:
  * - [TIMELINE_SEMAPHORE_NOT_ENABLED] If `enableTimeline` is `PAL_TRUE`, @ref PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE
  *   must be supported and enabled by `device`.
+ * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *
  * @param[in] device Device that creates the semaphore.
  * @param[in] enableTimeline `PAL_TRUE` to create a timeline semaphore, otherwise `PAL_FALSE`.
@@ -188,6 +199,10 @@ PAL_API PalResult PAL_CALL palCreateSemaphore(
 /**
  * @brief Destroys a semaphore.
  *
+ * Valid Usage:
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `semaphore` must not be accessed concurrently by multiple
+ *   threads.
+ *
  * @param[in] semaphore Semaphore to destroy.
  *
  * @thread-safety The device used to create `semaphore` must be externally synchronized.
@@ -204,6 +219,7 @@ PAL_API void PAL_CALL palDestroySemaphore(PalSemaphore* semaphore);
  *
  * Valid Usage:
  * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
+ * - [SEMAPHORE_CONCURRENT_ACCESS] `semaphore` must not be accessed concurrently by multiple threads.
  *
  * @param[in] semaphore Semaphore to wait on.
  * @param[in] value Value to wait for.
@@ -239,6 +255,7 @@ PAL_API PalResult PAL_CALL palWaitSemaphore(
  * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
  * - [SEMAPHORE_QUEUE_DEVICE_MISMATCH] If `queue` is not `nullptr`, `queue` must belong to the same device as
  *   `semaphore`.
+ * - [QUEUE_CONCURRENT_ACCESS] `queue` if not `nullptr` must not be accessed concurrently by multiple threads.
  *
  * @param[in] semaphore Pointer to the timeline semaphore to signal.
  * @param[in] queue Optional pointer to a queue to signal on, or `nullptr` for host-side signaling.
@@ -262,6 +279,7 @@ PAL_API PalResult PAL_CALL palSignalSemaphore(
  *
  * Valid Usage:
  * - [SEMAPHORE_NOT_TIMELINE] `semaphore` must have been created as a timeline semaphore.
+ * - [SEMAPHORE_CONCURRENT_ACCESS] `semaphore` must not be accessed concurrently by multiple threads.
  *
  * @param[in] semaphore Semaphore to get its value.
  * @param[out] value Output to receive the semaphore value.

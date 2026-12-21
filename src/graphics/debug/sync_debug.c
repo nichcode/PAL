@@ -30,10 +30,17 @@ PalResult PAL_CALL createFenceDebug(
     PalFence** fence)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_FENCE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     FenceDebug* fenceDebug = palAllocate(g_Debug.allocator, sizeof(FenceDebug), 0);
     if (!fenceDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -43,6 +50,7 @@ PalResult PAL_CALL createFenceDebug(
     PalResult result = inner->backend->vtbl1->createFence(inner, signaled, &tmpFence);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, fenceDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -53,6 +61,7 @@ PalResult PAL_CALL createFenceDebug(
 
     deviceDebug->childObjectCount++;
     *fence = (PalFence*)fenceDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -62,9 +71,16 @@ void PAL_CALL destroyFenceDebug(PalFence* fence)
     PalFence* inner = fenceDebug->base.inner;
     DeviceDebug* deviceDebug = fenceDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_FENCE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroyFence(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, fenceDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL waitFenceDebug(
@@ -72,13 +88,23 @@ PalResult PAL_CALL waitFenceDebug(
     uint64_t timeout)
 {
     FenceDebug* fenceDebug = (FenceDebug*)fence;
+    ENTER_DEBUG_OBJECT(fenceDebug, DEBUG_VUID_WAIT_FENCE_FENCE_CONCURRENT_ACCESS, "\n  [fence=%p]", (const void*)fence);
+
     PalFence* inner = fenceDebug->base.inner;
-    return inner->backend->vtbl1->waitFence(inner, timeout);
+    PalResult result = inner->backend->vtbl1->waitFence(inner, timeout);
+    LEAVE_DEBUG_OBJECT(fenceDebug);
+    return result;
 }
 
 PalResult PAL_CALL resetFenceDebug(PalFence* fence)
 {
     FenceDebug* fenceDebug = (FenceDebug*)fence;
+    ENTER_DEBUG_OBJECT(
+        fenceDebug,
+        DEBUG_VUID_RESET_FENCE_FENCE_CONCURRENT_ACCESS,
+        "\n  [fence=%p]",
+        (const void*)fence);
+
     PalFence* inner = fenceDebug->base.inner;
     DeviceDebug* deviceDebug = fenceDebug->base.device;
 
@@ -88,10 +114,13 @@ PalResult PAL_CALL resetFenceDebug(PalFence* fence)
             "\n  [fence=%p]\n  [device=%p]",
             (const void*)fence,
             (const void*)deviceDebug);
+        LEAVE_DEBUG_OBJECT(fenceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return inner->backend->vtbl1->resetFence(inner);
+    PalResult result = inner->backend->vtbl1->resetFence(inner);
+    LEAVE_DEBUG_OBJECT(fenceDebug);
+    return result;
 }
 
 PalBool PAL_CALL isFenceSignaledDebug(PalFence* fence)
@@ -107,6 +136,12 @@ PalResult PAL_CALL createSemaphoreDebug(
     PalSemaphore** semaphore)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_CREATE_SEMAPHORE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)device);
+
     PalDevice* inner = deviceDebug->base.inner;
 
     if (enableTimeline == PAL_TRUE && (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_TIMELINE_SEMAPHORE) == 0) {
@@ -114,11 +149,13 @@ PalResult PAL_CALL createSemaphoreDebug(
             DEBUG_VUID_CREATE_SEMAPHORE_TIMELINE_SEMAPHORE_NOT_ENABLED,
             "\n  [device=%p]\n  [enableTimeline=PAL_TRUE]",
             (const void*)device);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     SemaphoreDebug* semaphoreDebug = palAllocate(g_Debug.allocator, sizeof(SemaphoreDebug), 0);
     if (!semaphoreDebug) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -128,6 +165,7 @@ PalResult PAL_CALL createSemaphoreDebug(
     PalResult result = inner->backend->vtbl1->createSemaphore(inner, enableTimeline, &tmpSemaphore);
     if (result != PAL_RESULT_SUCCESS) {
         palFree(g_Debug.allocator, semaphoreDebug);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
         return result;
     }
 
@@ -140,6 +178,7 @@ PalResult PAL_CALL createSemaphoreDebug(
 
     deviceDebug->childObjectCount++;
     *semaphore = (PalSemaphore*)semaphoreDebug;
+    LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
 }
 
@@ -149,9 +188,16 @@ void PAL_CALL destroySemaphoreDebug(PalSemaphore* semaphore)
     PalSemaphore* inner = semaphoreDebug->base.inner;
     DeviceDebug* deviceDebug = semaphoreDebug->base.device;
 
+    ENTER_DEBUG_OBJECT(
+        deviceDebug,
+        DEBUG_VUID_DESTROY_SEMAPHORE_DEVICE_CONCURRENT_ACCESS,
+        "\n  [device=%p]",
+        (const void*)deviceDebug);
+
     inner->backend->vtbl1->destroySemaphore(inner);
     deviceDebug->childObjectCount--;
     palFree(g_Debug.allocator, semaphoreDebug);
+    LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
 PalResult PAL_CALL waitSemaphoreDebug(
@@ -160,14 +206,23 @@ PalResult PAL_CALL waitSemaphoreDebug(
     uint64_t timeout)
 {
     SemaphoreDebug* semaphoreDebug = (SemaphoreDebug*)semaphore;
+    ENTER_DEBUG_OBJECT(
+        semaphoreDebug,
+        DEBUG_VUID_WAIT_SEMAPHORE_SEMAPHORE_CONCURRENT_ACCESS,
+        "\n  [semaphore=%p]",
+        (const void*)semaphore);
+
     PalSemaphore* inner = semaphoreDebug->base.inner;
 
     if (!semaphoreDebug->isTimeline) {
         DEBUG_LOG_ERROR(DEBUG_VUID_WAIT_SEMAPHORE_SEMAPHORE_NOT_TIMELINE, "\n  [semaphore=%p]", (const void*)semaphore);
+        LEAVE_DEBUG_OBJECT(semaphoreDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return inner->backend->vtbl1->waitSemaphore(inner, value, timeout);
+    PalResult result = inner->backend->vtbl1->waitSemaphore(inner, value, timeout);
+    LEAVE_DEBUG_OBJECT(semaphoreDebug);
+    return result;
 }
 
 PalResult PAL_CALL signalSemaphoreDebug(
@@ -178,17 +233,28 @@ PalResult PAL_CALL signalSemaphoreDebug(
     SemaphoreDebug* semaphoreDebug = (SemaphoreDebug*)semaphore;
     PalSemaphore* inner = semaphoreDebug->base.inner;
     PalQueue* queueInner = nullptr;
+    QueueDebug* queueDebug = (QueueDebug*)queue;
+
+    if (queueDebug) {
+        ENTER_DEBUG_OBJECT(
+            queueDebug,
+            DEBUG_VUID_SIGNAL_SEMAPHORE_QUEUE_CONCURRENT_ACCESS,
+            "\n  [queue=%p]",
+            (const void*)queue);
+    }
 
     if (!semaphoreDebug->isTimeline) {
         DEBUG_LOG_ERROR(
             DEBUG_VUID_SIGNAL_SEMAPHORE_SEMAPHORE_NOT_TIMELINE,
             "\n  [semaphore=%p]",
             (const void*)semaphore);
+        if (queueDebug) {
+            LEAVE_DEBUG_OBJECT(queueDebug);
+        }
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (queue) {
-        QueueDebug* queueDebug = (QueueDebug*)queue;
+    if (queueDebug) {
         queueInner = queueDebug->base.inner;
 
         if (queueDebug->base.device != semaphoreDebug->base.device) {
@@ -199,11 +265,16 @@ PalResult PAL_CALL signalSemaphoreDebug(
                 (const void*)semaphoreDebug->base.device,
                 (const void*)queue,
                 (const void*)queueDebug->base.device);
+            LEAVE_DEBUG_OBJECT(queueDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
     }
 
-    return inner->backend->vtbl1->signalSemaphore(inner, queueInner, value);
+    PalResult result = inner->backend->vtbl1->signalSemaphore(inner, queueInner, value);
+    if (queueDebug) {
+        LEAVE_DEBUG_OBJECT(queueDebug);
+    }
+    return result;
 }
 
 PalResult PAL_CALL getSemaphoreValueDebug(
@@ -211,6 +282,12 @@ PalResult PAL_CALL getSemaphoreValueDebug(
     uint64_t* value)
 {
     SemaphoreDebug* semaphoreDebug = (SemaphoreDebug*)semaphore;
+    ENTER_DEBUG_OBJECT(
+        semaphoreDebug,
+        DEBUG_VUID_GET_SEMAPHORE_VALUE_SEMAPHORE_CONCURRENT_ACCESS,
+        "\n  [semaphore=%p]",
+        (const void*)semaphore);
+
     PalSemaphore* inner = semaphoreDebug->base.inner;
 
     if (!semaphoreDebug->isTimeline) {
@@ -218,8 +295,11 @@ PalResult PAL_CALL getSemaphoreValueDebug(
             DEBUG_VUID_GET_SEMAPHORE_VALUE_SEMAPHORE_NOT_TIMELINE,
             "\n  [semaphore=%p]",
             (const void*)semaphore);
+        LEAVE_DEBUG_OBJECT(semaphoreDebug);
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    return inner->backend->vtbl1->getSemaphoreValue(inner, value);
+    PalResult result = inner->backend->vtbl1->getSemaphoreValue(inner, value);
+    LEAVE_DEBUG_OBJECT(semaphoreDebug);
+    return result;
 }
