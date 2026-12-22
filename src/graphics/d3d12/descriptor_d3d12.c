@@ -524,7 +524,7 @@ PalResult PAL_CALL updateDescriptorSetD3D12(
                     desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
                     type = PAL_IMAGE_VIEW_TYPE_2D;
                     range.mipLevelCount = 1;
-                    range.layerArrayCount = 1;
+                    range.arrayLayerCount = 1;
                     range.aspect = PAL_IMAGE_ASPECT_COLOR;
                 }
 
@@ -548,7 +548,7 @@ PalResult PAL_CALL updateDescriptorSetD3D12(
                     desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
                     type = PAL_IMAGE_VIEW_TYPE_2D;
                     range.mipLevelCount = 1;
-                    range.layerArrayCount = 1;
+                    range.arrayLayerCount = 1;
                     range.aspect = PAL_IMAGE_ASPECT_COLOR;
                 }
 

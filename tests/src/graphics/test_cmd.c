@@ -294,7 +294,7 @@ static PalBool testImageCopyAndBarriers(GraphicsTestEnv* env)
     subresourceRange.startMipLevel = 0;
     subresourceRange.mipLevelCount = 1;
     subresourceRange.startArrayLayer = 0;
-    subresourceRange.layerArrayCount = 1;
+    subresourceRange.arrayLayerCount = 1;
 
     PalBarrierInfo toTransferDst = {0};
     toTransferDst.oldState = PAL_USAGE_STATE_UNDEFINED;

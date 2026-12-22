@@ -137,7 +137,7 @@ PalResult PAL_CALL palCreateImageView(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (info->subresourceRange.mipLevelCount == 0 || info->subresourceRange.layerArrayCount == 0) {
+    if (info->subresourceRange.mipLevelCount == 0 || info->subresourceRange.arrayLayerCount == 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 

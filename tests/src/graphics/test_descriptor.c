@@ -161,7 +161,7 @@ static PalBool testUpdateDescriptorSets(GraphicsTestEnv* env)
     viewCreateInfo.subresourceRange.startMipLevel = 0;
     viewCreateInfo.subresourceRange.mipLevelCount = 1;
     viewCreateInfo.subresourceRange.startArrayLayer = 0;
-    viewCreateInfo.subresourceRange.layerArrayCount = 1;
+    viewCreateInfo.subresourceRange.arrayLayerCount = 1;
 
     result = palCreateImageView(env->device, image, &viewCreateInfo, &imageView);
     if (result != PAL_RESULT_SUCCESS) {

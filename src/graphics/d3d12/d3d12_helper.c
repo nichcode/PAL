@@ -893,7 +893,7 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_1D_ARRAY) {
             rtvDesc->Texture1DArray.MipSlice = range->startMipLevel;
             rtvDesc->Texture1DArray.FirstArraySlice = range->startArrayLayer;
-            rtvDesc->Texture1DArray.ArraySize = range->layerArrayCount;
+            rtvDesc->Texture1DArray.ArraySize = range->arrayLayerCount;
             rtvDesc->ViewDimension = D3D12_RTV_DIMENSION_TEXTURE1DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D) {
@@ -903,13 +903,13 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D_ARRAY) {
             rtvDesc->Texture2DArray.MipSlice = range->startMipLevel;
             rtvDesc->Texture2DArray.FirstArraySlice = range->startArrayLayer;
-            rtvDesc->Texture2DArray.ArraySize = range->layerArrayCount;
+            rtvDesc->Texture2DArray.ArraySize = range->arrayLayerCount;
             rtvDesc->ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_3D) {
             rtvDesc->Texture3D.MipSlice = range->startMipLevel;
             rtvDesc->Texture3D.FirstWSlice = range->startArrayLayer;
-            rtvDesc->Texture3D.WSize = range->layerArrayCount;
+            rtvDesc->Texture3D.WSize = range->arrayLayerCount;
             rtvDesc->ViewDimension = D3D12_RTV_DIMENSION_TEXTURE3D;
         }
 
@@ -924,7 +924,7 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_1D_ARRAY) {
             dsvDesc->Texture1DArray.MipSlice = range->startMipLevel;
             dsvDesc->Texture1DArray.FirstArraySlice = range->startArrayLayer;
-            dsvDesc->Texture1DArray.ArraySize = range->layerArrayCount;
+            dsvDesc->Texture1DArray.ArraySize = range->arrayLayerCount;
             dsvDesc->ViewDimension = D3D12_DSV_DIMENSION_TEXTURE1DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D) {
@@ -934,7 +934,7 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D_ARRAY) {
             dsvDesc->Texture2DArray.MipSlice = range->startMipLevel;
             dsvDesc->Texture2DArray.FirstArraySlice = range->startArrayLayer;
-            dsvDesc->Texture2DArray.ArraySize = range->layerArrayCount;
+            dsvDesc->Texture2DArray.ArraySize = range->arrayLayerCount;
             dsvDesc->ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2DARRAY;
         }
 
@@ -950,7 +950,7 @@ void fillSubresourceD3D12(
             srvDesc->Texture1DArray.MipLevels = range->mipLevelCount;
             srvDesc->Texture1DArray.MostDetailedMip = range->startMipLevel;
             srvDesc->Texture1DArray.FirstArraySlice = range->startArrayLayer;
-            srvDesc->Texture1DArray.ArraySize = range->layerArrayCount;
+            srvDesc->Texture1DArray.ArraySize = range->arrayLayerCount;
             srvDesc->ViewDimension = D3D12_SRV_DIMENSION_TEXTURE1DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D) {
@@ -962,7 +962,7 @@ void fillSubresourceD3D12(
             srvDesc->Texture2DArray.MipLevels = range->mipLevelCount;
             srvDesc->Texture2DArray.MostDetailedMip = range->startMipLevel;
             srvDesc->Texture2DArray.FirstArraySlice = range->startArrayLayer;
-            srvDesc->Texture2DArray.ArraySize = range->layerArrayCount;
+            srvDesc->Texture2DArray.ArraySize = range->arrayLayerCount;
             srvDesc->ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_3D) {
@@ -979,7 +979,7 @@ void fillSubresourceD3D12(
             srvDesc->TextureCubeArray.MipLevels = range->mipLevelCount;
             srvDesc->TextureCubeArray.MostDetailedMip = range->startMipLevel;
             srvDesc->TextureCubeArray.First2DArrayFace = range->startArrayLayer;
-            srvDesc->TextureCubeArray.NumCubes = range->layerArrayCount / 6;
+            srvDesc->TextureCubeArray.NumCubes = range->arrayLayerCount / 6;
             srvDesc->ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBEARRAY;
         }
 
@@ -993,7 +993,7 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_1D_ARRAY) {
             uavDesc->Texture1DArray.MipSlice = range->startMipLevel;
             uavDesc->Texture1DArray.FirstArraySlice = range->startArrayLayer;
-            uavDesc->Texture1DArray.ArraySize = range->layerArrayCount;
+            uavDesc->Texture1DArray.ArraySize = range->arrayLayerCount;
             uavDesc->ViewDimension = D3D12_UAV_DIMENSION_TEXTURE1DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D) {
@@ -1003,13 +1003,13 @@ void fillSubresourceD3D12(
         } else if (type == PAL_IMAGE_VIEW_TYPE_2D_ARRAY) {
             uavDesc->Texture2DArray.MipSlice = range->startMipLevel;
             uavDesc->Texture2DArray.FirstArraySlice = range->startArrayLayer;
-            uavDesc->Texture2DArray.ArraySize = range->layerArrayCount;
+            uavDesc->Texture2DArray.ArraySize = range->arrayLayerCount;
             uavDesc->ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2DARRAY;
 
         } else if (type == PAL_IMAGE_VIEW_TYPE_3D) {
             uavDesc->Texture3D.MipSlice = range->startMipLevel;
             uavDesc->Texture3D.FirstWSlice = range->startArrayLayer;
-            uavDesc->Texture3D.WSize = range->layerArrayCount;
+            uavDesc->Texture3D.WSize = range->arrayLayerCount;
             uavDesc->ViewDimension = D3D12_UAV_DIMENSION_TEXTURE3D;
         }
         return;

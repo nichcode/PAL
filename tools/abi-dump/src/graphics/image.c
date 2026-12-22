@@ -36,7 +36,7 @@ PalBool imageSubresourceRangeStruct(void)
         { "startMipLevel", {4, 4}, FIELD(PalImageSubresourceRange, startMipLevel) },
         { "mipLevelCount", {8, 4}, FIELD(PalImageSubresourceRange, mipLevelCount) },
         { "startArrayLayer", {12, 4}, FIELD(PalImageSubresourceRange, startArrayLayer) },
-        { "layerArrayCount", {16, 4}, FIELD(PalImageSubresourceRange, layerArrayCount) }
+        { "arrayLayerCount", {16, 4}, FIELD(PalImageSubresourceRange, arrayLayerCount) }
     };
 
     StructInfo info = {0};

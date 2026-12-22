@@ -195,7 +195,7 @@ static PalBool testCreateAndDestroyImageViews(GraphicsTestEnv* env)
     view2DInfo.subresourceRange.startMipLevel = 0;
     view2DInfo.subresourceRange.mipLevelCount = 1;
     view2DInfo.subresourceRange.startArrayLayer = 0;
-    view2DInfo.subresourceRange.layerArrayCount = 1;
+    view2DInfo.subresourceRange.arrayLayerCount = 1;
 
     PalImageView* view2D = nullptr;
     result = palCreateImageView(env->device, image2D, &view2DInfo, &view2D);
@@ -209,7 +209,7 @@ static PalBool testCreateAndDestroyImageViews(GraphicsTestEnv* env)
     PalImageViewCreateInfo view2DArrayInfo = view2DInfo;
     view2DArrayInfo.type = PAL_IMAGE_VIEW_TYPE_2D_ARRAY;
     view2DArrayInfo.subresourceRange.mipLevelCount = 2;
-    view2DArrayInfo.subresourceRange.layerArrayCount = 6;
+    view2DArrayInfo.subresourceRange.arrayLayerCount = 6;
 
     PalImageView* view2DArray = nullptr;
     result = palCreateImageView(env->device, image2D, &view2DArrayInfo, &view2DArray);
@@ -223,7 +223,7 @@ static PalBool testCreateAndDestroyImageViews(GraphicsTestEnv* env)
     // cube view (6 array layers)
     PalImageViewCreateInfo viewCubeInfo = view2DInfo;
     viewCubeInfo.type = PAL_IMAGE_VIEW_TYPE_CUBE;
-    viewCubeInfo.subresourceRange.layerArrayCount = 6;
+    viewCubeInfo.subresourceRange.arrayLayerCount = 6;
 
     PalImageView* viewCube = nullptr;
     result = palCreateImageView(env->device, image2D, &viewCubeInfo, &viewCube);
@@ -286,7 +286,7 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
     viewInfo.subresourceRange.startMipLevel = 0;
     viewInfo.subresourceRange.mipLevelCount = 1;
     viewInfo.subresourceRange.startArrayLayer = 0;
-    viewInfo.subresourceRange.layerArrayCount = 1;
+    viewInfo.subresourceRange.arrayLayerCount = 1;
 
     PalImageView* view = nullptr;
 

@@ -125,7 +125,7 @@ static PalBool createSwapchainImageViews(
         viewInfo.subresourceRange.startMipLevel = 0;
         viewInfo.subresourceRange.mipLevelCount = 1;
         viewInfo.subresourceRange.startArrayLayer = 0;
-        viewInfo.subresourceRange.layerArrayCount = 1;
+        viewInfo.subresourceRange.arrayLayerCount = 1;
 
         PalResult result = palCreateImageView(device, outImages[i], &viewInfo, &outViews[i]);
         if (result != PAL_RESULT_SUCCESS || !outViews[i]) {
@@ -437,7 +437,7 @@ int main(void)
         subresourceRange.startMipLevel = 0;
         subresourceRange.mipLevelCount = 1;
         subresourceRange.startArrayLayer = 0;
-        subresourceRange.layerArrayCount = 1;
+        subresourceRange.arrayLayerCount = 1;
 
         PalBarrierInfo toColorBarrier = {0};
         toColorBarrier.oldState = PAL_USAGE_STATE_UNDEFINED;

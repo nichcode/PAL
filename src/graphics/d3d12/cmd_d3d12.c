@@ -924,7 +924,7 @@ void PAL_CALL cmdImageBarrierD3D12(
     }
 
     uint32_t levelCount = subresourceRange->mipLevelCount;
-    uint32_t layerCount = subresourceRange->layerArrayCount;
+    uint32_t layerCount = subresourceRange->arrayLayerCount;
     uint32_t startLevel = subresourceRange->startMipLevel;
     uint32_t startLayer = subresourceRange->startArrayLayer;
     uint32_t maxLevels = imageImpl->info.mipLevelCount;

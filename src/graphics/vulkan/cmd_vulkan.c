@@ -972,7 +972,7 @@ void PAL_CALL cmdImageBarrierVk(
     barrier.subresourceRange.aspectMask = imageAspectToVk(subresourceRange->aspect);
     barrier.subresourceRange.baseArrayLayer = subresourceRange->startArrayLayer;
     barrier.subresourceRange.baseMipLevel = subresourceRange->startMipLevel;
-    barrier.subresourceRange.layerCount = subresourceRange->layerArrayCount;
+    barrier.subresourceRange.layerCount = subresourceRange->arrayLayerCount;
     barrier.subresourceRange.levelCount = subresourceRange->mipLevelCount;
 
     VkDependencyInfo dependencyInfo = {0};
@@ -1010,7 +1010,7 @@ void PAL_CALL cmdImageOwnershipTransferVk(
     range.aspectMask = imageAspectToVk(subresourceRange->aspect);
     range.baseArrayLayer = subresourceRange->startArrayLayer;
     range.baseMipLevel = subresourceRange->startMipLevel;
-    range.layerCount = subresourceRange->layerArrayCount;
+    range.layerCount = subresourceRange->arrayLayerCount;
     range.levelCount = subresourceRange->mipLevelCount;
 
     BarrierInfo old = barrierToVk(srcUsageState);

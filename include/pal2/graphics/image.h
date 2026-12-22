@@ -256,7 +256,7 @@ typedef struct PalImageSubresourceRange {
     uint32_t startMipLevel;   /**< Image start mipmap level. */
     uint32_t mipLevelCount;   /**< Number of image mipmap levels. */
     uint32_t startArrayLayer; /**< Image start array layer. */
-    uint32_t layerArrayCount; /**< Number of image array layers. */
+    uint32_t arrayLayerCount; /**< Number of image array layers. */
 } PalImageSubresourceRange;
 
 /**

@@ -103,7 +103,7 @@ static PalBool testNativeHandleExtraction(PalAdapter* adapter)
     viewInfo.subresourceRange.startMipLevel = 0;
     viewInfo.subresourceRange.mipLevelCount = 1;
     viewInfo.subresourceRange.startArrayLayer = 0;
-    viewInfo.subresourceRange.layerArrayCount = 1;
+    viewInfo.subresourceRange.arrayLayerCount = 1;
 
     if (palCreateImageView(device, image, &viewInfo, &imageView) == PAL_RESULT_SUCCESS) {
         if (!verifyNativeHandle(caps, PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW, imageView, "ImageView")) {

@@ -480,7 +480,7 @@ PalResult PAL_CALL createImageViewVk(
     createInfo.subresourceRange.baseArrayLayer = info->subresourceRange.startArrayLayer;
     createInfo.subresourceRange.baseMipLevel = info->subresourceRange.startMipLevel;
     createInfo.subresourceRange.levelCount = info->subresourceRange.mipLevelCount;
-    createInfo.subresourceRange.layerCount = info->subresourceRange.layerArrayCount;
+    createInfo.subresourceRange.layerCount = info->subresourceRange.arrayLayerCount;
 
     result = g_Vk.createImageView(deviceVk->handle, &createInfo, nullptr, &imageViewVk->handle);
 
