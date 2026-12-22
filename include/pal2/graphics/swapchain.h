@@ -196,6 +196,7 @@ PAL_API PalResult PAL_CALL palGetNextSwapchainImage(
  * Valid Usage:
  * - [SWAPCHAIN_IMAGE_INDEX_OUT_OF_BOUNDS] `imageIndex` must be less than the image count of `swapchain`.
  * - [SWAPCHAIN_IMAGE_NOT_ACQUIRED] `imageIndex` must refer to a currently acquired swapchain image.
+ * - [NOT_MAIN_THREAD] Must be called from the main thread (the thread that called `palInitGraphics`).
  *
  * @param[in] swapchain Swapchain containing the image to present.
  * @param[in] imageIndex Index of the swapchain image to present.

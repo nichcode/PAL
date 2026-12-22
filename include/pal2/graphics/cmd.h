@@ -1530,7 +1530,7 @@ PAL_API void PAL_CALL palCmdSetStencilOp(
  * @param[in, out] count Capacity of the work group info array.
  * @param[out] infos Output array to receive the work group infos, or `nullptr` to get the number of work group infos.
  *
- * @thread-safety Must be called from the main thread.
+ * @thread-safety `count` and `infos` must be per thread.
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

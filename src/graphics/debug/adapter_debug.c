@@ -28,6 +28,12 @@ PalResult PAL_CALL enumerateAdaptersDebug(
     uint32_t* count,
     PalAdapter** adapters)
 {
+    CHECK_MAIN_THREAD(DEBUG_VUID_ENUMERATE_ADAPTERS_NOT_MAIN_THREAD, "");
+
+    if (!adapters) {
+        return PAL_RESULT_SUCCESS;
+    }
+
     if (g_Debug.adapters) {
         palFree(g_Debug.allocator, g_Debug.adapters);
         g_Debug.adapters = nullptr;

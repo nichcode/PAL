@@ -30,6 +30,7 @@ PalResult PAL_CALL initGraphicsDebug(
 {
     g_Debug.allocator = allocator;
     g_Debug.unfreedObjectCount = 0;
+    g_Debug.mainThreadId = getCurrentDebugThreadId();
     g_Debug.debugger = *debugger;
 
     return PAL_RESULT_SUCCESS;
@@ -37,6 +38,8 @@ PalResult PAL_CALL initGraphicsDebug(
 
 void PAL_CALL shutdownGraphicsDebug(void)
 {
+    CHECK_MAIN_THREAD(DEBUG_VUID_SHUTDOWN_GRAPHICS_NOT_MAIN_THREAD, "");
+    
     uint32_t unfreedObjectCount = loadCounter(&g_Debug.unfreedObjectCount);
     if (unfreedObjectCount > 0) {
         DEBUG_LOG_ERROR(

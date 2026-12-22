@@ -36,6 +36,15 @@ static void* concurrentDeviceWorker(void* userData)
     return nullptr;
 }
 
+static void* offMainThreadEnumerateWorker(void* userData)
+{
+    (void)userData;
+
+    uint32_t adapterCount = 0;
+    palEnumerateAdapters(&adapterCount, nullptr);
+    return nullptr;
+}
+
 static PalBool testBufferDebugValidation(GraphicsTestEnv* env)
 {
     PalBufferCreateInfo createInfo = {0};
@@ -478,6 +487,121 @@ static PalBool testConcurrentAccessValidation(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
+static PalBool testMainThreadValidation(GraphicsTestEnv* env)
+{
+    beginDebugExpectation(env, "NOT_MAIN_THREAD");
+
+    PalThread* worker = nullptr;
+    PalThreadCreateInfo threadInfo = {
+        .entry = offMainThreadEnumerateWorker,
+        .arg = nullptr,
+    };
+
+    PalResult res = palCreateThread(&threadInfo, &worker);
+    if (res != PAL_RESULT_SUCCESS) {
+        logResultError("Failed to create worker thread for main-thread validation test", res);
+        return PAL_FALSE;
+    }
+
+    palJoinThread(worker, nullptr);
+
+    return verifyDebugExpectation(env);
+}
+
+static PalBool testDescriptorAndPipelineDebugValidation(GraphicsTestEnv* env)
+{
+    PalDescriptorSetLayoutBinding bindingA = {
+        .descriptorType = PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+        .descriptorCount = 1,
+    };
+
+    PalDescriptorSetLayoutCreateInfo layoutInfoA = {
+        .bindingCount = 1,
+        .bindings = &bindingA,
+    };
+
+    PalDescriptorSetLayout* layoutA = nullptr;
+    if (palCreateDescriptorSetLayout(env->device, &layoutInfoA, &layoutA) != PAL_RESULT_SUCCESS) {
+        return PAL_FALSE;
+    }
+
+    PalDescriptorSetLayoutBinding bindingB = {
+        .descriptorType = PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        .descriptorCount = 1,
+    };
+
+    PalDescriptorSetLayoutCreateInfo layoutInfoB = {
+        .bindingCount = 1,
+        .bindings = &bindingB,
+    };
+
+    PalDescriptorSetLayout* layoutB = nullptr;
+    if (palCreateDescriptorSetLayout(env->device, &layoutInfoB, &layoutB) != PAL_RESULT_SUCCESS) {
+        palDestroyDescriptorSetLayout(layoutA);
+        return PAL_FALSE;
+    }
+
+    PalPipelineLayoutCreateInfo pipeLayoutInfo = {
+        .descriptorSetLayoutCount = 1,
+        .descriptorSetLayouts = &layoutA,
+    };
+
+    PalPipelineLayout* pipeLayout = nullptr;
+    if (palCreatePipelineLayout(env->device, &pipeLayoutInfo, &pipeLayout) != PAL_RESULT_SUCCESS) {
+        palDestroyDescriptorSetLayout(layoutB);
+        palDestroyDescriptorSetLayout(layoutA);
+        return PAL_FALSE;
+    }
+
+    PalDescriptorPoolBindingSize poolSize = {
+        .descriptorType = PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        .bindingCount = 1,
+    };
+
+    PalDescriptorPoolCreateInfo poolInfo = {
+        .maxDescriptorSets = 1,
+        .bindingSizeCount = 1,
+        .bindingSizes = &poolSize,
+    };
+
+    PalDescriptorPool* descPool = nullptr;
+    if (palCreateDescriptorPool(env->device, &poolInfo, &descPool) != PAL_RESULT_SUCCESS) {
+        palDestroyPipelineLayout(pipeLayout);
+        palDestroyDescriptorSetLayout(layoutB);
+        palDestroyDescriptorSetLayout(layoutA);
+        return PAL_FALSE;
+    }
+
+    PalDescriptorSet* descSetB = nullptr;
+    if (palAllocateDescriptorSet(env->device, descPool, layoutB, &descSetB) != PAL_RESULT_SUCCESS) {
+        palDestroyDescriptorPool(descPool);
+        palDestroyPipelineLayout(pipeLayout);
+        palDestroyDescriptorSetLayout(layoutB);
+        palDestroyDescriptorSetLayout(layoutA);
+        return PAL_FALSE;
+    }
+
+    // Binding descSetB when no pipeline is bound must trigger PIPELINE_NOT_BOUND
+    if (!beginOneTimeCommands(env)) {
+        palDestroyDescriptorPool(descPool);
+        palDestroyPipelineLayout(pipeLayout);
+        palDestroyDescriptorSetLayout(layoutB);
+        palDestroyDescriptorSetLayout(layoutA);
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "PIPELINE_NOT_BOUND");
+    palCmdBindDescriptorSet(env->cmdBuffer, 0, descSetB);
+    PalBool ok = verifyDebugExpectation(env);
+
+    palCmdEnd(env->cmdBuffer);
+    palDestroyDescriptorPool(descPool);
+    palDestroyPipelineLayout(pipeLayout);
+    palDestroyDescriptorSetLayout(layoutB);
+    palDestroyDescriptorSetLayout(layoutA);
+    return ok;
+}
+
 int main(void)
 {
     palLog(nullptr, "Running graphics debug test...");
@@ -526,6 +650,16 @@ int main(void)
     }
 
     if (!testConcurrentAccessValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testMainThreadValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testDescriptorAndPipelineDebugValidation(&env)) {
         ret = -1;
         goto cleanup;
     }

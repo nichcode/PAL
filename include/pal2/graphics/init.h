@@ -244,6 +244,7 @@ PAL_API PalResult PAL_CALL palInitGraphics(
  * Valid Usage:
  * - [GRAPHICS_CHILD_OBJECTS_ALIVE] All devices, swapchains, and other objects created through the graphics system must
  *   be destroyed before this call.
+ * - [NOT_MAIN_THREAD] Must be called from the main thread (the thread that called `palInitGraphics`).
  *
  * @thread-safety Must be called from the main thread.
  *

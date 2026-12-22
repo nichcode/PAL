@@ -33,6 +33,18 @@
 #include <intrin.h>
 #endif // _MSC_VER
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif // WIN32_LEAN_AND_MEAN
+
+#include <windows.h>
+typedef DWORD DebugThreadId;
+#else
+#include <pthread.h>
+typedef pthread_t DebugThreadId;
+#endif // _WIN32
+
 /* First member of every object. */
 #define DEBUG_OBJECT_BASE(InnerType)                                                                                   \
     struct {                                                                                                           \
@@ -215,6 +227,7 @@ typedef struct CommandBufferDebug {
 typedef struct Debug {
     const PalAllocator* allocator;
     uint32_t unfreedObjectCount;
+    DebugThreadId mainThreadId;
     AdapterDebug* adapters;
     PalGraphicsDebugger debugger;
 } Debug;
@@ -276,6 +289,26 @@ static inline uint32_t loadCounter(const uint32_t* counter)
 #endif // _MSC_VER
 }
 
+static inline DebugThreadId getCurrentDebugThreadId(void)
+{
+#if _WIN32
+    return GetCurrentThreadId();
+#else
+    return pthread_self();
+#endif // _WIN32
+}
+
+static inline PalBool isSameDebugThreadId(
+    DebugThreadId a,
+    DebugThreadId b)
+{
+#if _WIN32
+    return a == b ? PAL_TRUE : PAL_FALSE;
+#else
+    return pthread_equal(a, b) != 0 ? PAL_TRUE : PAL_FALSE;
+#endif // _WIN32
+}
+
 #define DEBUG_LOG_ERROR(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_ERROR, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_WARNING(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_WARNING, (vuid), __VA_ARGS__)
 #define DEBUG_LOG_INFO(vuid, ...) debugLog(PAL_DEBUG_MESSAGE_SEVERITY_INFO, (vuid), __VA_ARGS__)
@@ -288,5 +321,12 @@ static inline uint32_t loadCounter(const uint32_t* counter)
     } while (0)
 
 #define LEAVE_DEBUG_OBJECT(obj) leaveDebugObject(&(obj)->base.inUse)
+
+#define CHECK_MAIN_THREAD(...)                                                                                         \
+    do {                                                                                                               \
+        if (!isSameDebugThreadId(getCurrentDebugThreadId(), g_Debug.mainThreadId)) {                                     \
+            DEBUG_LOG_ERROR(__VA_ARGS__);                                                                              \
+        }                                                                                                              \
+    } while (0)
 
 #endif // DEBUG_HELPER_H

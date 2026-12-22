@@ -451,6 +451,7 @@ typedef struct PalAdapterCapabilities {
  *
  * Valid Usage:
  * - The graphics system must be initialized before this call.
+ * - [NOT_MAIN_THREAD] Must be called from the main thread (the thread that called `palInitGraphics`).
  *
  * @param[in, out] count Capacity of the adapter array.
  * @param[out] adapters Output array to receive the adapters, or `nullptr` to get the number of adapters.

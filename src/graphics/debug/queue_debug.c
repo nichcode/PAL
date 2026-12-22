@@ -125,6 +125,12 @@ PalBool PAL_CALL canQueuePresentDebug(
     PalQueue* queue,
     PalSurface* surface)
 {
+    CHECK_MAIN_THREAD(
+        DEBUG_VUID_CAN_QUEUE_PRESENT_NOT_MAIN_THREAD,
+        "\n  [queue=%p]\n  [surface=%p]",
+        (const void*)queue,
+        (const void*)surface);
+
     QueueDebug* queueDebug = (QueueDebug*)queue;
     PalQueue* inner = queueDebug->base.inner;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
