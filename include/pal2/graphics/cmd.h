@@ -183,7 +183,7 @@ typedef struct PalRenderingInfo {
     uint32_t fragmentShadingRateTexelHeight;    /**< Texel height for fragment shading rate. */
     uint32_t viewCount;                         /**< Number of views. */
     uint32_t arrayLayerCount;                   /**< Number of array layers. */
-    uint32_t colorAttachmentCount;               /**< Number of color attachments. */
+    uint32_t colorAttachmentCount;              /**< Number of color attachments. */
 } PalRenderingInfo;
 
 /**
@@ -297,6 +297,7 @@ typedef struct PalWorkGroupInfo {
  *   rendering pass, `info` must be valid.
  * - [SECONDARY_CMDBUFFER_RENDERING_INFO_NOT_NULL] If `cmdBuffer` is a secondary command buffer executed outside a
  *   rendering pass, `info` must be `nullptr`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer to begin recording.
  * @param[in] info Rendering layout information for secondary command buffers
@@ -327,6 +328,7 @@ PAL_API PalResult PAL_CALL palCmdBegin(
  *
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer to end recording.
  * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
@@ -362,6 +364,7 @@ PAL_API PalResult PAL_CALL palCmdEnd(PalCommandBuffer* cmdBuffer);
  *   `primaryCmdBuffer` must be inside a matching active rendering pass.
  * - [SECONDARY_CMDBUFFER_OUTSIDE_RENDER_PASS] If `secondaryCmdBuffer` was begun with `nullptr`, `primaryCmdBuffer` must
  *   not be inside an active rendering pass.
+ * - [PRIMARY_CMDBUFFER_CONCURRENT_ACCESS] `primaryCmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] primaryCmdBuffer Primary command buffer. Must be in recording state.
  * @param[in] secondaryCmdBuffer Secondary command buffer.
@@ -387,6 +390,7 @@ PAL_API void PAL_CALL palCmdExecuteCommandBuffer(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [FRAGMENT_SHADING_RATE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE must be supported and enabled by
  *   the device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] state Pointer to a PalFragmentShadingRateState struct that specifies parameters.
@@ -409,6 +413,7 @@ PAL_API void PAL_CALL palCmdSetFragmentShadingRate(
  * - [MESH_SHADER_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_MESH_SHADER must be supported and enabled by the device of
  *   `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] groupCountX Number of mesh shader groups to dispatch on the x axis.
@@ -440,6 +445,7 @@ PAL_API void PAL_CALL palCmdDrawMeshTasks(
  *   device of `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDispatchIndirectData structs.
@@ -470,6 +476,7 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirect(
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
  * - [COUNT_BUFFER_MISSING_INDIRECT_USAGE] `countBuffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDispatchIndirectData structs.
@@ -497,6 +504,7 @@ PAL_API void PAL_CALL palCmdDrawMeshTasksIndirectCount(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by the device of
  *   `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] info Pointer to a PalAccelerationStructureBuildInfo struct that specifies parameters.
@@ -516,6 +524,7 @@ PAL_API void PAL_CALL palCmdBuildAccelerationStructure(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] info Pointer to a PalRenderingInfo struct that specifies parameters.
@@ -535,6 +544,7 @@ PAL_API void PAL_CALL palCmdBeginRendering(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  *
@@ -551,6 +561,7 @@ PAL_API void PAL_CALL palCmdEndRendering(PalCommandBuffer* cmdBuffer);
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] dst Destination buffer.
@@ -574,6 +585,7 @@ PAL_API void PAL_CALL palCmdCopyBuffer(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] dstImage Destination image.
@@ -597,6 +609,7 @@ PAL_API void PAL_CALL palCmdCopyBufferToImage(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] dst Destination image.
@@ -620,6 +633,7 @@ PAL_API void PAL_CALL palCmdCopyImage(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] dstBuffer Destination buffer.
@@ -645,6 +659,7 @@ PAL_API void PAL_CALL palCmdCopyImageToBuffer(
  *
  *  Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] pipeline Pipeline to bind.
@@ -667,6 +682,7 @@ PAL_API void PAL_CALL palCmdBindPipeline(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] count Capacity of the PalViewport array.
@@ -691,6 +707,7 @@ PAL_API void PAL_CALL palCmdSetViewport(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] count Capacity of the PalRect2D array.
@@ -712,6 +729,7 @@ PAL_API void PAL_CALL palCmdSetScissors(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] firstSlot Index of the first vertex buffer binding slot.
@@ -737,6 +755,7 @@ PAL_API void PAL_CALL palCmdBindVertexBuffers(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Index buffer to bind.
@@ -760,6 +779,7 @@ PAL_API void PAL_CALL palCmdBindIndexBuffer(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] vertexCount Number of vertices to draw.
@@ -790,6 +810,7 @@ PAL_API void PAL_CALL palCmdDraw(
  *   `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndirectData structs.
@@ -819,6 +840,7 @@ PAL_API void PAL_CALL palCmdDrawIndirect(
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
  * - [COUNT_BUFFER_MISSING_INDIRECT_USAGE] `countBuffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndirectData structs.
@@ -844,6 +866,7 @@ PAL_API void PAL_CALL palCmdDrawIndirectCount(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] indexCount Number of indices to draw.
@@ -876,6 +899,7 @@ PAL_API void PAL_CALL palCmdDrawIndexed(
  *   `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndexedIndirectData structs.
@@ -904,6 +928,7 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirect(
  * - [PIPELINE_NOT_BOUND] A graphics pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
  * - [COUNT_BUFFER_MISSING_INDIRECT_USAGE] `countBuffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing an array of PalDrawIndexedIndirectData structs.
@@ -953,6 +978,7 @@ PAL_API void PAL_CALL palCmdDrawIndexedIndirectCount(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by the device of
  *   `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] as Acceleration structure to set barrier on.
@@ -998,6 +1024,7 @@ PAL_API void PAL_CALL palCmdAccelerationStructureBarrier(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] image Image to set barrier on.
@@ -1039,6 +1066,8 @@ PAL_API void PAL_CALL palCmdImageBarrier(
  * - [CMDBUFFER_NOT_RECORDING] `srcCmdBuffer` and `dstCmdBuffer` must be in the recording state.
  * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `srcCmdBuffer` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2
  *   or later.
+ * - [SRC_CMDBUFFER_CONCURRENT_ACCESS] `srcCmdBuffer` must not be accessed concurrently by multiple threads.
+ * - [DST_CMDBUFFER_CONCURRENT_ACCESS] `dstCmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] srcCmdBuffer Source command buffer being recorded.
  * @param[in] dstCmdBuffer Destination command buffer being recorded.
@@ -1089,6 +1118,7 @@ PAL_API void PAL_CALL palCmdImageOwnershipTransfer(
  * Valid Usage:
  * - [CMDBUFFER_NOT_PRIMARY] `cmdBuffer` must be a primary command buffer.
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer to set barrier on.
@@ -1128,6 +1158,8 @@ PAL_API void PAL_CALL palCmdBufferBarrier(
  * - [CMDBUFFER_NOT_RECORDING] `srcCmdBuffer` and `dstCmdBuffer` must be in the recording state.
  * - [VTABLE_VERSION_UNSUPPORTED] The adapter of `srcCmdBuffer` must support @ref PAL_GRAPHICS_BACKEND_VTABLE_VERSION_2
  *   or later.
+ * - [SRC_CMDBUFFER_CONCURRENT_ACCESS] `srcCmdBuffer` must not be accessed concurrently by multiple threads.
+ * - [DST_CMDBUFFER_CONCURRENT_ACCESS] `dstCmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] srcCmdBuffer Source command buffer being recorded.
  * @param[in] dstCmdBuffer Destination command buffer being recorded.
@@ -1157,6 +1189,7 @@ PAL_API void PAL_CALL palCmdBufferOwnershipTransfer(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A compute pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] groupCountX Number of compute shader groups to dispatch on the x axis.
@@ -1185,6 +1218,7 @@ PAL_API void PAL_CALL palCmdDispatch(
  * - [DISPATCH_BASE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DISPATCH_BASE must be supported and enabled by the device of
  *   `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A compute pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] baseGroupX Base group offset on the x axis.
@@ -1219,6 +1253,7 @@ PAL_API void PAL_CALL palCmdDispatchBase(
  *   device of `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A compute pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] buffer Buffer containing the PalDispatchIndirectData struct.
@@ -1243,6 +1278,7 @@ PAL_API void PAL_CALL palCmdDispatchIndirect(
  * - [RAY_TRACING_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be supported and enabled by the device of
  *   `cmdBuffer`.
  * - [PIPELINE_NOT_BOUND] A ray tracing pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] sbt The shader binding table to use.
@@ -1275,6 +1311,7 @@ PAL_API void PAL_CALL palCmdTraceRays(
  * - [INDIRECT_TRACE_RAYS_CPU_UPLOAD_MEMORY] `buffer` must not be backed by @ref PAL_MEMORY_TYPE_CPU_UPLOAD memory.
  * - [PIPELINE_NOT_BOUND] A ray tracing pipeline must be bound to `cmdBuffer` before this call.
  * - [BUFFER_MISSING_INDIRECT_USAGE] `buffer` must have been created with @ref PAL_BUFFER_USAGE_INDIRECT.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] raygenIndex Index of the raygen shader to execute.
@@ -1300,6 +1337,7 @@ PAL_API void PAL_CALL palCmdTraceRaysIndirect(
  * - [PIPELINE_NOT_BOUND] A pipeline must be bound to `cmdBuffer` before this call.
  * - [DESCRIPTOR_SET_LAYOUT_MISMATCH] `set` must be compatible with the pipeline layout of the bound pipeline at
  *   `setIndex`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] setIndex Index of the descriptor set to bind.
@@ -1321,6 +1359,7 @@ PAL_API void PAL_CALL palCmdBindDescriptorSet(
  * Valid Usage:
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [PIPELINE_NOT_BOUND] A pipeline must be bound to `cmdBuffer` before this call.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] offset Offset in bytes into the push constant range.
@@ -1346,6 +1385,7 @@ PAL_API void PAL_CALL palCmdPushConstants(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_CULL_MODE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE must be supported and enabled by the
  *   device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] cullMode Cull mode to set.
@@ -1367,6 +1407,7 @@ PAL_API void PAL_CALL palCmdSetCullMode(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_FRONT_FACE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE must be supported and enabled by the
  *   device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] frontFace Front face to set.
@@ -1387,6 +1428,7 @@ PAL_API void PAL_CALL palCmdSetFrontFace(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_PRIMITIVE_TOPOLOGY_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY must be supported and
  *   enabled by the device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] topology Topology to set.
@@ -1408,6 +1450,7 @@ PAL_API void PAL_CALL palCmdSetPrimitiveTopology(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_DEPTH_TEST_ENABLE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE must be supported and
  *   enabled by the device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] enable True to enable.
@@ -1429,6 +1472,7 @@ PAL_API void PAL_CALL palCmdSetDepthTestEnable(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_DEPTH_WRITE_ENABLE_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE must be supported and
  *   enabled by the device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] enable True to enable.
@@ -1450,6 +1494,7 @@ PAL_API void PAL_CALL palCmdSetDepthWriteEnable(
  * - [CMDBUFFER_NOT_RECORDING] `cmdBuffer` must be in the recording state.
  * - [DYNAMIC_STENCIL_OP_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP must be supported and enabled by the
  *   device of `cmdBuffer`.
+ * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer being recorded.
  * @param[in] faceMask Bitmask specifying faces to apply the stencil to.

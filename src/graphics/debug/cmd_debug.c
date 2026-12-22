@@ -21,8 +21,8 @@
  */
 
 #include "debug_helper.h"
-#include "pal2/graphics/cmd.h"
 #include "pal2/core/log.h"
+#include "pal2/graphics/cmd.h"
 #include <string.h>
 
 /* =========================================================================
@@ -144,6 +144,12 @@ PalResult PAL_CALL cmdBeginDebug(
     const PalRenderingLayoutInfo* info)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BEGIN_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     if (cmdBufferDebug->state != COMMAND_BUFFER_STATE_INITIAL && cmdBufferDebug->state != COMMAND_BUFFER_STATE_RESET) {
@@ -152,6 +158,7 @@ PalResult PAL_CALL cmdBeginDebug(
             "\n  [cmdBuffer=%p]\n  [state=%u]",
             (const void*)cmdBuffer,
             cmdBufferDebug->state);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -170,6 +177,7 @@ PalResult PAL_CALL cmdBeginDebug(
             size_t formatsSize = sizeof(PalFormat) * (size_t)info->colorAttachmentCount;
             PalFormat* formats = palAllocate(g_Debug.allocator, formatsSize, 0);
             if (!formats) {
+                LEAVE_DEBUG_OBJECT(cmdBufferDebug);
                 return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
             }
 
@@ -187,15 +195,23 @@ PalResult PAL_CALL cmdBeginDebug(
         cmdBufferDebug->isInsideRenderingPass = PAL_FALSE;
     }
 
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
     return result;
 }
 
 PalResult PAL_CALL cmdEndDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_END_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_END_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
@@ -204,6 +220,7 @@ PalResult PAL_CALL cmdEndDebug(PalCommandBuffer* cmdBuffer)
         cmdBufferDebug->state = COMMAND_BUFFER_STATE_EXECUTABLE;
     }
 
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
     return result;
 }
 
@@ -214,10 +231,17 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
     CommandBufferDebug* primaryDebug = (CommandBufferDebug*)primaryCmdBuffer;
     CommandBufferDebug* secondaryDebug = (CommandBufferDebug*)secondaryCmdBuffer;
 
+    ENTER_DEBUG_OBJECT(
+        primaryDebug,
+        DEBUG_VUID_CMD_EXECUTE_COMMAND_BUFFER_PRIMARY_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [primaryCmdBuffer=%p]",
+        (const void*)primaryCmdBuffer);
+
     if (!checkPrimaryAndRecording(
             primaryDebug,
             DEBUG_VUID_CMD_EXECUTE_COMMAND_BUFFER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_EXECUTE_COMMAND_BUFFER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(primaryDebug);
         return;
     }
 
@@ -227,6 +251,7 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
             "\n  [secondaryCmdBuffer=%p]\n  [type=%u]",
             (const void*)secondaryCmdBuffer,
             secondaryDebug->type);
+        LEAVE_DEBUG_OBJECT(primaryDebug);
         return;
     }
 
@@ -236,6 +261,7 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
             "\n  [secondaryCmdBuffer=%p]\n  [state=%u]",
             (const void*)secondaryCmdBuffer,
             secondaryDebug->state);
+        LEAVE_DEBUG_OBJECT(primaryDebug);
         return;
     }
 
@@ -247,6 +273,7 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
                 "\n  [primaryCmdBuffer=%p]\n  [secondaryCmdBuffer=%p]",
                 (const void*)primaryCmdBuffer,
                 (const void*)secondaryCmdBuffer);
+            LEAVE_DEBUG_OBJECT(primaryDebug);
             return;
         }
 
@@ -256,12 +283,14 @@ void PAL_CALL cmdExecuteCommandBufferDebug(
             "\n  [primaryCmdBuffer=%p]\n  [secondaryCmdBuffer=%p]",
             (const void*)primaryCmdBuffer,
             (const void*)secondaryCmdBuffer);
+        LEAVE_DEBUG_OBJECT(primaryDebug);
         return;
     }
 
     PalCommandBuffer* primaryInner = primaryDebug->base.inner;
     PalCommandBuffer* secondaryInner = secondaryDebug->base.inner;
     primaryInner->backend->vtbl1->cmdExecuteCommandBuffer(primaryInner, secondaryInner);
+    LEAVE_DEBUG_OBJECT(primaryDebug);
 }
 
 void PAL_CALL cmdSetFragmentShadingRateDebug(
@@ -269,11 +298,17 @@ void PAL_CALL cmdSetFragmentShadingRateDebug(
     const PalFragmentShadingRateState* state)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_FRAGMENT_SHADING_RATE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_FRAGMENT_SHADING_RATE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_FRAGMENT_SHADING_RATE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -281,11 +316,13 @@ void PAL_CALL cmdSetFragmentShadingRateDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_FRAGMENT_SHADING_RATE,
             DEBUG_VUID_CMD_SET_FRAGMENT_SHADING_RATE_FRAGMENT_SHADING_RATE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetFragmentShadingRate(inner, state);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawMeshTasksDebug(
@@ -295,11 +332,17 @@ void PAL_CALL cmdDrawMeshTasksDebug(
     uint32_t groupCountZ)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_MESH_TASKS_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -307,6 +350,7 @@ void PAL_CALL cmdDrawMeshTasksDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_MESH_SHADER,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_MESH_SHADER_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -314,11 +358,13 @@ void PAL_CALL cmdDrawMeshTasksDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawMeshTasks(inner, groupCountX, groupCountY, groupCountZ);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawMeshTasksIndirectDebug(
@@ -329,10 +375,17 @@ void PAL_CALL cmdDrawMeshTasksIndirectDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -340,6 +393,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_MESH_SHADER,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_MESH_SHADER_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -347,6 +401,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_INDIRECT_DRAW_MESH_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -354,15 +409,18 @@ void PAL_CALL cmdDrawMeshTasksIndirectDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawMeshTasksIndirect(inner, bufferDebug->base.inner, drawCount);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
@@ -375,10 +433,17 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
     BufferDebug* countBufferDebug = (BufferDebug*)countBuffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -386,6 +451,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_MESH_SHADER,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_MESH_SHADER_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -393,6 +459,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH_COUNT,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_INDIRECT_DRAW_MESH_COUNT_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -400,16 +467,19 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(
             countBuffer,
             DEBUG_VUID_CMD_DRAW_MESH_TASKS_INDIRECT_COUNT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -419,6 +489,7 @@ void PAL_CALL cmdDrawMeshTasksIndirectCountDebug(
         bufferDebug->base.inner,
         countBufferDebug->base.inner,
         maxDrawCount);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBuildAccelerationStructureDebug(
@@ -426,6 +497,12 @@ void PAL_CALL cmdBuildAccelerationStructureDebug(
     const PalAccelerationStructureBuildInfo* info)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BUILD_ACCELERATION_STRUCTURE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     PalAccelerationStructure* innerDstAs = nullptr;
     PalAccelerationStructure* innerSrcAs = nullptr;
@@ -434,6 +511,7 @@ void PAL_CALL cmdBuildAccelerationStructureDebug(
             cmdBufferDebug,
             DEBUG_VUID_CMD_BUILD_ACCELERATION_STRUCTURE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_BUILD_ACCELERATION_STRUCTURE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -441,6 +519,7 @@ void PAL_CALL cmdBuildAccelerationStructureDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_RAY_TRACING,
             DEBUG_VUID_CMD_BUILD_ACCELERATION_STRUCTURE_RAY_TRACING_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -466,6 +545,7 @@ void PAL_CALL cmdBuildAccelerationStructureDebug(
     innerCreateInfo.src = innerSrcAs;
     innerCreateInfo.dst = innerDstAs;
     inner->backend->vtbl1->cmdBuildAccelerationStructure(inner, &innerCreateInfo);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBeginRenderingDebug(
@@ -473,11 +553,17 @@ void PAL_CALL cmdBeginRenderingDebug(
     const PalRenderingInfo* info)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BEGIN_RENDERING_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_BEGIN_RENDERING_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_BEGIN_RENDERING_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -494,6 +580,7 @@ void PAL_CALL cmdBeginRenderingDebug(
 #ifndef NDEBUG
             palLog(nullptr, "Failed to allocate temporary PalAttachmentDesc array for debug layer");
 #endif // NDEBUG
+            LEAVE_DEBUG_OBJECT(cmdBufferDebug);
             return;
         }
 
@@ -556,16 +643,24 @@ void PAL_CALL cmdBeginRenderingDebug(
             cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat = formats;
         }
     }
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdEndRenderingDebug(PalCommandBuffer* cmdBuffer)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_END_RENDERING_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_END_RENDERING_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_END_RENDERING_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -577,6 +672,8 @@ void PAL_CALL cmdEndRenderingDebug(PalCommandBuffer* cmdBuffer)
         palFree(g_Debug.allocator, cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat);
         memset(&cmdBufferDebug->activeRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
     }
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdCopyBufferDebug(
@@ -589,15 +686,23 @@ void PAL_CALL cmdCopyBufferDebug(
     BufferDebug* dstDebug = (BufferDebug*)dst;
     BufferDebug* srcDebug = (BufferDebug*)src;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_COPY_BUFFER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_COPY_BUFFER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_COPY_BUFFER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyBuffer(inner, dstDebug->base.inner, srcDebug->base.inner, copyInfo);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdCopyBufferToImageDebug(
@@ -610,15 +715,23 @@ void PAL_CALL cmdCopyBufferToImageDebug(
     ImageDebug* dstImageDebug = (ImageDebug*)dstImage;
     BufferDebug* srcBufferDebug = (BufferDebug*)srcBuffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_COPY_BUFFER_TO_IMAGE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_COPY_BUFFER_TO_IMAGE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_COPY_BUFFER_TO_IMAGE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyBufferToImage(inner, dstImageDebug->base.inner, srcBufferDebug->base.inner, copyInfo);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdCopyImageDebug(
@@ -631,15 +744,23 @@ void PAL_CALL cmdCopyImageDebug(
     ImageDebug* dstDebug = (ImageDebug*)dst;
     ImageDebug* srcDebug = (ImageDebug*)src;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_COPY_IMAGE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_COPY_IMAGE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_COPY_IMAGE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyImage(inner, dstDebug->base.inner, srcDebug->base.inner, copyInfo);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdCopyImageToBufferDebug(
@@ -652,15 +773,23 @@ void PAL_CALL cmdCopyImageToBufferDebug(
     BufferDebug* dstBufferDebug = (BufferDebug*)dstBuffer;
     ImageDebug* srcImageDebug = (ImageDebug*)srcImage;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_COPY_IMAGE_TO_BUFFER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_COPY_IMAGE_TO_BUFFER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_COPY_IMAGE_TO_BUFFER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdCopyImageToBuffer(inner, dstBufferDebug->base.inner, srcImageDebug->base.inner, copyInfo);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBindPipelineDebug(
@@ -670,7 +799,14 @@ void PAL_CALL cmdBindPipelineDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     PipelineDebug* pipelineDebug = (PipelineDebug*)pipeline;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BIND_PIPELINE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_BIND_PIPELINE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -684,6 +820,7 @@ void PAL_CALL cmdBindPipelineDebug(
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindPipeline(inner, pipelineDebug->base.inner);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetViewportDebug(
@@ -692,16 +829,23 @@ void PAL_CALL cmdSetViewportDebug(
     const PalViewport* viewports)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_VIEWPORT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_VIEWPORT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_VIEWPORT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetViewport(inner, count, viewports);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetScissorsDebug(
@@ -710,16 +854,23 @@ void PAL_CALL cmdSetScissorsDebug(
     const PalRect2D* scissors)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_SCISSORS_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_SCISSORS_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_SCISSORS_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetScissors(inner, count, scissors);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBindVertexBuffersDebug(
@@ -730,8 +881,14 @@ void PAL_CALL cmdBindVertexBuffersDebug(
     const uint64_t* offsets)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BIND_VERTEX_BUFFERS_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_BIND_VERTEX_BUFFERS_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -739,12 +896,14 @@ void PAL_CALL cmdBindVertexBuffersDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_BIND_VERTEX_BUFFERS_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     if (count == 0 || !buffers) {
         inner->backend->vtbl1->cmdBindVertexBuffers(inner, firstSlot, count, nullptr, offsets);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -758,6 +917,7 @@ void PAL_CALL cmdBindVertexBuffersDebug(
 #ifndef NDEBUG
             palLog(nullptr, "Failed to allocate temporary PalBuffer* array for debug layer");
 #endif // NDEBUG
+            LEAVE_DEBUG_OBJECT(cmdBufferDebug);
             return;
         }
         heapAllocated = PAL_TRUE;
@@ -773,6 +933,8 @@ void PAL_CALL cmdBindVertexBuffersDebug(
     if (heapAllocated) {
         palFree(g_Debug.allocator, innerBuffers);
     }
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBindIndexBufferDebug(
@@ -784,7 +946,14 @@ void PAL_CALL cmdBindIndexBufferDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BIND_INDEX_BUFFER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_BIND_INDEX_BUFFER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -792,11 +961,13 @@ void PAL_CALL cmdBindIndexBufferDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_BIND_INDEX_BUFFER_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindIndexBuffer(inner, bufferDebug->base.inner, offset, type);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawDebug(
@@ -807,17 +978,25 @@ void PAL_CALL cmdDrawDebug(
     uint32_t firstInstance)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DRAW_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkBoundPipeline(cmdBufferDebug, PIPELINE_BIND_POINT_GRAPHICS, DEBUG_VUID_CMD_DRAW_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDraw(inner, vertexCount, instanceCount, firstVertex, firstInstance);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawIndirectDebug(
@@ -828,7 +1007,14 @@ void PAL_CALL cmdDrawIndirectDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_INDIRECT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DRAW_INDIRECT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -836,6 +1022,7 @@ void PAL_CALL cmdDrawIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW,
             DEBUG_VUID_CMD_DRAW_INDIRECT_INDIRECT_DRAW_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -843,15 +1030,18 @@ void PAL_CALL cmdDrawIndirectDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_INDIRECT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_INDIRECT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndirect(inner, bufferDebug->base.inner, count);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawIndirectCountDebug(
@@ -864,10 +1054,17 @@ void PAL_CALL cmdDrawIndirectCountDebug(
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
     BufferDebug* countBufferDebug = (BufferDebug*)countBuffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -875,6 +1072,7 @@ void PAL_CALL cmdDrawIndirectCountDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT,
             DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_INDIRECT_DRAW_COUNT_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -882,14 +1080,17 @@ void PAL_CALL cmdDrawIndirectCountDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(countBuffer, DEBUG_VUID_CMD_DRAW_INDIRECT_COUNT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -899,6 +1100,8 @@ void PAL_CALL cmdDrawIndirectCountDebug(
         bufferDebug->base.inner,
         countBufferDebug->base.inner,
         maxDrawCount);
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawIndexedDebug(
@@ -910,8 +1113,14 @@ void PAL_CALL cmdDrawIndexedDebug(
     uint32_t firstInstance)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_INDEXED_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DRAW_INDEXED_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -919,11 +1128,13 @@ void PAL_CALL cmdDrawIndexedDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_INDEXED_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndexed(inner, indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawIndexedIndirectDebug(
@@ -934,7 +1145,14 @@ void PAL_CALL cmdDrawIndexedIndirectDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -942,6 +1160,7 @@ void PAL_CALL cmdDrawIndexedIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_INDIRECT_DRAW_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -949,15 +1168,18 @@ void PAL_CALL cmdDrawIndexedIndirectDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDrawIndexedIndirect(inner, bufferDebug->base.inner, count);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDrawIndexedIndirectCountDebug(
@@ -970,10 +1192,17 @@ void PAL_CALL cmdDrawIndexedIndirectCountDebug(
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
     BufferDebug* countBufferDebug = (BufferDebug*)countBuffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -981,6 +1210,7 @@ void PAL_CALL cmdDrawIndexedIndirectCountDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DRAW_COUNT,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_INDIRECT_DRAW_COUNT_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -988,16 +1218,19 @@ void PAL_CALL cmdDrawIndexedIndirectCountDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_GRAPHICS,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(
             countBuffer,
             DEBUG_VUID_CMD_DRAW_INDEXED_INDIRECT_COUNT_COUNT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1007,6 +1240,8 @@ void PAL_CALL cmdDrawIndexedIndirectCountDebug(
         bufferDebug->base.inner,
         countBufferDebug->base.inner,
         maxDrawCount);
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdAccelerationStructureBarrierDebug(
@@ -1017,10 +1252,17 @@ void PAL_CALL cmdAccelerationStructureBarrierDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     AccelerationStructureDebug* asDebug = (AccelerationStructureDebug*)as;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_ACCELERATION_STRUCTURE_BARRIER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_ACCELERATION_STRUCTURE_BARRIER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_ACCELERATION_STRUCTURE_BARRIER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1028,11 +1270,13 @@ void PAL_CALL cmdAccelerationStructureBarrierDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_RAY_TRACING,
             DEBUG_VUID_CMD_ACCELERATION_STRUCTURE_BARRIER_RAY_TRACING_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdAccelerationStructureBarrier(inner, asDebug->base.inner, info);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdImageBarrierDebug(
@@ -1044,15 +1288,23 @@ void PAL_CALL cmdImageBarrierDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     ImageDebug* imageDebug = (ImageDebug*)image;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_IMAGE_BARRIER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_IMAGE_BARRIER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_IMAGE_BARRIER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdImageBarrier(inner, imageDebug->base.inner, subresourceRange, info);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdImageOwnershipTransferDebug(
@@ -1065,6 +1317,19 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
 {
     CommandBufferDebug* srcDebug = (CommandBufferDebug*)srcCmdBuffer;
     CommandBufferDebug* dstDebug = (CommandBufferDebug*)dstCmdBuffer;
+
+    ENTER_DEBUG_OBJECT(
+        srcDebug,
+        DEBUG_VUID_CMD_IMAGE_OWNERSHIP_TRANSFER_SRC_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [srcCmdBuffer=%p]",
+        (const void*)srcCmdBuffer);
+
+    ENTER_DEBUG_OBJECT(
+        dstDebug,
+        DEBUG_VUID_CMD_IMAGE_OWNERSHIP_TRANSFER_DST_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [dstCmdBuffer=%p]",
+        (const void*)dstCmdBuffer);
+
     ImageDebug* imageDebug = (ImageDebug*)image;
     AdapterDebug* adapterDebug = srcDebug->base.device->adapter;
 
@@ -1074,6 +1339,9 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [vtableVersion=%u]",
             (const void*)srcCmdBuffer,
             adapterDebug->info.vtableVersion);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1083,6 +1351,9 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [dstCmdBuffer=%p]",
             (const void*)srcCmdBuffer,
             (const void*)dstCmdBuffer);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1092,6 +1363,9 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [dstCmdBuffer=%p]",
             (const void*)srcCmdBuffer,
             (const void*)dstCmdBuffer);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1104,6 +1378,9 @@ void PAL_CALL cmdImageOwnershipTransferDebug(
         subresourceRange,
         srcUsageState,
         srcPipelineStages);
+
+    LEAVE_DEBUG_OBJECT(dstDebug);
+    LEAVE_DEBUG_OBJECT(srcDebug);
 }
 
 void PAL_CALL cmdBufferBarrierDebug(
@@ -1114,15 +1391,23 @@ void PAL_CALL cmdBufferBarrierDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BUFFER_BARRIER_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_BUFFER_BARRIER_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_BUFFER_BARRIER_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBufferBarrier(inner, bufferDebug->base.inner, info);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBufferOwnershipTransferDebug(
@@ -1134,6 +1419,19 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
 {
     CommandBufferDebug* srcDebug = (CommandBufferDebug*)srcCmdBuffer;
     CommandBufferDebug* dstDebug = (CommandBufferDebug*)dstCmdBuffer;
+
+    ENTER_DEBUG_OBJECT(
+        srcDebug,
+        DEBUG_VUID_CMD_BUFFER_OWNERSHIP_TRANSFER_SRC_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [srcCmdBuffer=%p]",
+        (const void*)srcCmdBuffer);
+
+    ENTER_DEBUG_OBJECT(
+        dstDebug,
+        DEBUG_VUID_CMD_BUFFER_OWNERSHIP_TRANSFER_DST_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [dstCmdBuffer=%p]",
+        (const void*)dstCmdBuffer);
+
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
     AdapterDebug* adapterDebug = srcDebug->base.device->adapter;
 
@@ -1143,6 +1441,9 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [vtableVersion=%u]",
             (const void*)srcCmdBuffer,
             adapterDebug->info.vtableVersion);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1152,6 +1453,9 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [dstCmdBuffer=%p]",
             (const void*)srcCmdBuffer,
             (const void*)dstCmdBuffer);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1161,6 +1465,9 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
             "\n  [srcCmdBuffer=%p]\n  [dstCmdBuffer=%p]",
             (const void*)srcCmdBuffer,
             (const void*)dstCmdBuffer);
+
+        LEAVE_DEBUG_OBJECT(dstDebug);
+        LEAVE_DEBUG_OBJECT(srcDebug);
         return;
     }
 
@@ -1172,6 +1479,9 @@ void PAL_CALL cmdBufferOwnershipTransferDebug(
         bufferDebug->base.inner,
         srcUsageState,
         srcPipelineStages);
+
+    LEAVE_DEBUG_OBJECT(dstDebug);
+    LEAVE_DEBUG_OBJECT(srcDebug);
 }
 
 void PAL_CALL cmdDispatchDebug(
@@ -1181,17 +1491,25 @@ void PAL_CALL cmdDispatchDebug(
     uint32_t groupCountZ)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DISPATCH_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DISPATCH_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkBoundPipeline(cmdBufferDebug, PIPELINE_BIND_POINT_COMPUTE, DEBUG_VUID_CMD_DISPATCH_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDispatch(inner, groupCountX, groupCountY, groupCountZ);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDispatchBaseDebug(
@@ -1204,11 +1522,17 @@ void PAL_CALL cmdDispatchBaseDebug(
     uint32_t groupCountZ)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DISPATCH_BASE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_DISPATCH_BASE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_DISPATCH_BASE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1216,6 +1540,7 @@ void PAL_CALL cmdDispatchBaseDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DISPATCH_BASE,
             DEBUG_VUID_CMD_DISPATCH_BASE_DISPATCH_BASE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1223,6 +1548,7 @@ void PAL_CALL cmdDispatchBaseDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_COMPUTE,
             DEBUG_VUID_CMD_DISPATCH_BASE_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1235,6 +1561,8 @@ void PAL_CALL cmdDispatchBaseDebug(
         groupCountX,
         groupCountY,
         groupCountZ);
+
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdDispatchIndirectDebug(
@@ -1244,7 +1572,14 @@ void PAL_CALL cmdDispatchIndirectDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_DISPATCH_INDIRECT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_DISPATCH_INDIRECT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1252,6 +1587,7 @@ void PAL_CALL cmdDispatchIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH,
             DEBUG_VUID_CMD_DISPATCH_INDIRECT_INDIRECT_DISPATCH_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1259,15 +1595,18 @@ void PAL_CALL cmdDispatchIndirectDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_COMPUTE,
             DEBUG_VUID_CMD_DISPATCH_INDIRECT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_DISPATCH_INDIRECT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdDispatchIndirect(inner, bufferDebug->base.inner);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdTraceRaysDebug(
@@ -1281,10 +1620,17 @@ void PAL_CALL cmdTraceRaysDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_TRACE_RAYS_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_TRACE_RAYS_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_TRACE_RAYS_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1292,6 +1638,7 @@ void PAL_CALL cmdTraceRaysDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_RAY_TRACING,
             DEBUG_VUID_CMD_TRACE_RAYS_RAY_TRACING_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1299,11 +1646,13 @@ void PAL_CALL cmdTraceRaysDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_RAY_TRACING,
             DEBUG_VUID_CMD_TRACE_RAYS_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdTraceRays(inner, sbtDebug->base.inner, raygenIndex, width, height, depth);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdTraceRaysIndirectDebug(
@@ -1316,10 +1665,17 @@ void PAL_CALL cmdTraceRaysIndirectDebug(
     ShaderBindingTableDebug* sbtDebug = (ShaderBindingTableDebug*)sbt;
     BufferDebug* bufferDebug = (BufferDebug*)buffer;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1327,6 +1683,7 @@ void PAL_CALL cmdTraceRaysIndirectDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING,
             DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_INDIRECT_RAY_TRACING_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1334,10 +1691,12 @@ void PAL_CALL cmdTraceRaysIndirectDebug(
             cmdBufferDebug,
             PIPELINE_BIND_POINT_RAY_TRACING,
             DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_PIPELINE_NOT_BOUND)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     if (!checkIndirectBuffer(buffer, DEBUG_VUID_CMD_TRACE_RAYS_INDIRECT_BUFFER_MISSING_INDIRECT_USAGE)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1347,11 +1706,13 @@ void PAL_CALL cmdTraceRaysIndirectDebug(
             "\n  [buffer=%p]\n  [memoryType=%u]",
             (const void*)buffer,
             bufferDebug->memoryType);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdTraceRaysIndirect(inner, raygenIndex, sbtDebug->base.inner, bufferDebug->base.inner);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdBindDescriptorSetDebug(
@@ -1362,7 +1723,14 @@ void PAL_CALL cmdBindDescriptorSetDebug(
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
     DescriptorSetDebug* setDebug = (DescriptorSetDebug*)set;
 
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_BIND_DESCRIPTOR_SET_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
+
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_BIND_DESCRIPTOR_SET_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1380,6 +1748,7 @@ void PAL_CALL cmdBindDescriptorSetDebug(
             DEBUG_VUID_CMD_BIND_DESCRIPTOR_SET_PIPELINE_NOT_BOUND,
             "\n  [cmdBuffer=%p]",
             (const void*)cmdBuffer);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1392,11 +1761,13 @@ void PAL_CALL cmdBindDescriptorSetDebug(
             (const void*)cmdBuffer,
             setIndex,
             (const void*)set);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdBindDescriptorSet(inner, setIndex, setDebug->base.inner);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdPushConstantsDebug(
@@ -1406,8 +1777,14 @@ void PAL_CALL cmdPushConstantsDebug(
     const void* value)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_PUSH_CONSTANTS_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_PUSH_CONSTANTS_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1422,11 +1799,13 @@ void PAL_CALL cmdPushConstantsDebug(
 
     if (!activePipeline) {
         DEBUG_LOG_ERROR(DEBUG_VUID_CMD_PUSH_CONSTANTS_PIPELINE_NOT_BOUND, "\n  [cmdBuffer=%p]", (const void*)cmdBuffer);
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdPushConstants(inner, offset, size, value);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetCullModeDebug(
@@ -1434,11 +1813,17 @@ void PAL_CALL cmdSetCullModeDebug(
     PalCullMode cullMode)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_CULL_MODE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_CULL_MODE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_CULL_MODE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1446,11 +1831,13 @@ void PAL_CALL cmdSetCullModeDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_CULL_MODE,
             DEBUG_VUID_CMD_SET_CULL_MODE_DYNAMIC_CULL_MODE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetCullMode(inner, cullMode);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetFrontFaceDebug(
@@ -1458,11 +1845,17 @@ void PAL_CALL cmdSetFrontFaceDebug(
     PalFrontFace frontFace)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_FRONT_FACE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_FRONT_FACE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_FRONT_FACE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1470,11 +1863,13 @@ void PAL_CALL cmdSetFrontFaceDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_FRONT_FACE,
             DEBUG_VUID_CMD_SET_FRONT_FACE_DYNAMIC_FRONT_FACE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetFrontFace(inner, frontFace);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetPrimitiveTopologyDebug(
@@ -1482,8 +1877,14 @@ void PAL_CALL cmdSetPrimitiveTopologyDebug(
     PalPrimitiveTopology topology)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_PRIMITIVE_TOPOLOGY_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkRecording(cmdBufferDebug, DEBUG_VUID_CMD_SET_PRIMITIVE_TOPOLOGY_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1491,11 +1892,13 @@ void PAL_CALL cmdSetPrimitiveTopologyDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_PRIMITIVE_TOPOLOGY,
             DEBUG_VUID_CMD_SET_PRIMITIVE_TOPOLOGY_DYNAMIC_PRIMITIVE_TOPOLOGY_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetPrimitiveTopology(inner, topology);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetDepthTestEnableDebug(
@@ -1503,11 +1906,17 @@ void PAL_CALL cmdSetDepthTestEnableDebug(
     PalBool enable)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_DEPTH_TEST_ENABLE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_DEPTH_TEST_ENABLE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_DEPTH_TEST_ENABLE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1515,11 +1924,13 @@ void PAL_CALL cmdSetDepthTestEnableDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_TEST_ENABLE,
             DEBUG_VUID_CMD_SET_DEPTH_TEST_ENABLE_DYNAMIC_DEPTH_TEST_ENABLE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetDepthTestEnable(inner, enable);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetDepthWriteEnableDebug(
@@ -1527,11 +1938,17 @@ void PAL_CALL cmdSetDepthWriteEnableDebug(
     PalBool enable)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_DEPTH_WRITE_ENABLE_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_DEPTH_WRITE_ENABLE_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_DEPTH_WRITE_ENABLE_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1539,11 +1956,13 @@ void PAL_CALL cmdSetDepthWriteEnableDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_DEPTH_WRITE_ENABLE,
             DEBUG_VUID_CMD_SET_DEPTH_WRITE_ENABLE_DYNAMIC_DEPTH_WRITE_ENABLE_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetDepthWriteEnable(inner, enable);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
 
 void PAL_CALL cmdSetStencilOpDebug(
@@ -1555,11 +1974,17 @@ void PAL_CALL cmdSetStencilOpDebug(
     PalCompareOp compareOp)
 {
     CommandBufferDebug* cmdBufferDebug = (CommandBufferDebug*)cmdBuffer;
+    ENTER_DEBUG_OBJECT(
+        cmdBufferDebug,
+        DEBUG_VUID_CMD_SET_STENCIL_OP_CMDBUFFER_CONCURRENT_ACCESS,
+        "\n  [cmdBuffer=%p]",
+        (const void*)cmdBuffer);
 
     if (!checkPrimaryAndRecording(
             cmdBufferDebug,
             DEBUG_VUID_CMD_SET_STENCIL_OP_CMDBUFFER_NOT_PRIMARY,
             DEBUG_VUID_CMD_SET_STENCIL_OP_CMDBUFFER_NOT_RECORDING)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
@@ -1567,9 +1992,11 @@ void PAL_CALL cmdSetStencilOpDebug(
             cmdBufferDebug,
             PAL_ADAPTER_FEATURE_DYNAMIC_STENCIL_OP,
             DEBUG_VUID_CMD_SET_STENCIL_OP_DYNAMIC_STENCIL_OP_NOT_ENABLED)) {
+        LEAVE_DEBUG_OBJECT(cmdBufferDebug);
         return;
     }
 
     PalCommandBuffer* inner = cmdBufferDebug->base.inner;
     inner->backend->vtbl1->cmdSetStencilOp(inner, faceMask, failOp, passOp, depthFailOp, compareOp);
+    LEAVE_DEBUG_OBJECT(cmdBufferDebug);
 }
