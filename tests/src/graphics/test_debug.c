@@ -3,7 +3,38 @@
 #include "pal2/graphics/descriptor.h"
 #include "pal2/graphics/image.h"
 #include "pal2/graphics/pipeline.h"
+
+#include "pal2/thread/thread.h"
 #include <stdint.h>
+
+typedef struct ConcurrentDeviceWorkerData {
+    PalDevice* device;
+    uint32_t* startLock;
+    uint32_t iterations;
+} ConcurrentDeviceWorkerData;
+
+static void* concurrentDeviceWorker(void* userData)
+{
+    ConcurrentDeviceWorkerData* data = (ConcurrentDeviceWorkerData*)userData;
+
+    // Wait until main thread releases startLock
+    spinLock(data->startLock);
+    spinUnlock(data->startLock);
+
+    PalBufferCreateInfo info = {0};
+    info.size = 64;
+    info.usages = PAL_BUFFER_USAGE_TRANSFER_SRC;
+    info.memoryUsage = PAL_BUFFER_MEMORY_USAGE_AUTO_GPU_ONLY;
+
+    for (uint32_t i = 0; i < data->iterations; i++) {
+        PalBuffer* buffer = nullptr;
+        if (palCreateBuffer(data->device, &info, &buffer) == PAL_RESULT_SUCCESS && buffer) {
+            palDestroyBuffer(buffer);
+        }
+    }
+
+    return nullptr;
+}
 
 static PalBool testBufferDebugValidation(GraphicsTestEnv* env)
 {
@@ -225,4 +256,281 @@ static PalBool testSyncDebugValidation(GraphicsTestEnv* env)
 
     palDestroySemaphore(binarySemaphore);
     return PAL_TRUE;
+}
+
+static PalBool testCommandBufferDebugValidation(GraphicsTestEnv* env)
+{
+    // Calling palCmdEnd when not recording
+    beginDebugExpectation(env, "CMDBUFFER_NOT_RECORDING");
+    palCmdEnd(env->cmdBuffer);
+    if (!verifyDebugExpectation(env)) {
+        return PAL_FALSE;
+    }
+
+    // Drawing without a bound graphics pipeline
+    if (!beginOneTimeCommands(env)) {
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "PIPELINE_NOT_BOUND");
+    palCmdDraw(env->cmdBuffer, 3, 1, 0, 0);
+    if (!verifyDebugExpectation(env)) {
+        palCmdEnd(env->cmdBuffer);
+        return PAL_FALSE;
+    }
+
+    // Submitting a command buffer that is still recording
+    PalCommandBufferSubmitInfo submitInfo = {0};
+    submitInfo.cmdBuffer = env->cmdBuffer;
+
+    beginDebugExpectation(env, "CMDBUFFER_RECORDING");
+    palSubmitCommandBuffer(env->queue, &submitInfo);
+    if (!verifyDebugExpectation(env)) {
+        palCmdEnd(env->cmdBuffer);
+        return PAL_FALSE;
+    }
+
+    // Calling palCmdBegin while already recording
+    beginDebugExpectation(env, "CMDBUFFER_NOT_INITIAL_OR_RESET");
+    palCmdBegin(env->cmdBuffer, nullptr);
+    if (!verifyDebugExpectation(env)) {
+        palCmdEnd(env->cmdBuffer);
+        return PAL_FALSE;
+    }
+
+    if (palCmdEnd(env->cmdBuffer) != PAL_RESULT_SUCCESS) {
+        return PAL_FALSE;
+    }
+
+    // Secondary command buffer rules
+    PalCommandBuffer* secondaryCmd = nullptr;
+    PalResult result = palAllocateCommandBuffer(
+        env->device,
+        env->cmdPool,
+        PAL_COMMAND_BUFFER_TYPE_SECONDARY,
+        &secondaryCmd);
+
+    if (result != PAL_RESULT_SUCCESS || !secondaryCmd) {
+        logResultError("Failed to allocate secondary command buffer", result);
+        return PAL_FALSE;
+    }
+
+    // Calling a primary-only command (palCmdBeginRendering) on a secondary command buffer
+    result = palCmdBegin(secondaryCmd, nullptr);
+    if (result != PAL_RESULT_SUCCESS) {
+        palFreeCommandBuffer(secondaryCmd);
+        return PAL_FALSE;
+    }
+
+    PalRenderingInfo renderingInfo = {0};
+    beginDebugExpectation(env, "CMDBUFFER_NOT_PRIMARY");
+    palCmdBeginRendering(secondaryCmd, &renderingInfo);
+    if (!verifyDebugExpectation(env)) {
+        palCmdEnd(secondaryCmd);
+        palFreeCommandBuffer(secondaryCmd);
+        return PAL_FALSE;
+    }
+
+    // Executing a secondary command buffer that is not executable (still recording)
+    if (!beginOneTimeCommands(env)) {
+        palCmdEnd(secondaryCmd);
+        palFreeCommandBuffer(secondaryCmd);
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "CMDBUFFER_NOT_EXECUTABLE");
+    palCmdExecuteCommandBuffer(env->cmdBuffer, secondaryCmd);
+    if (!verifyDebugExpectation(env)) {
+        palCmdEnd(env->cmdBuffer);
+        palCmdEnd(secondaryCmd);
+        palFreeCommandBuffer(secondaryCmd);
+        return PAL_FALSE;
+    }
+
+    palCmdEnd(env->cmdBuffer);
+    palCmdEnd(secondaryCmd);
+    palFreeCommandBuffer(secondaryCmd);
+    return PAL_TRUE;
+}
+
+static PalBool testLifecycleLeakValidation(GraphicsTestEnv* env)
+{
+    // Destroying a command pool while a command buffer is still allocated
+    PalCommandPool* tempPool = nullptr;
+    PalResult result = palCreateCommandPool(env->device, env->queue, &tempPool);
+    if (result != PAL_RESULT_SUCCESS || !tempPool) {
+        logResultError("Failed to create temp command pool", result);
+        return PAL_FALSE;
+    }
+
+    PalCommandBuffer* leakedCmd = nullptr;
+    result = palAllocateCommandBuffer(env->device, tempPool, PAL_COMMAND_BUFFER_TYPE_PRIMARY, &leakedCmd);
+    if (result != PAL_RESULT_SUCCESS || !leakedCmd) {
+        logResultError("Failed to allocate temp command buffer", result);
+        palDestroyCommandPool(tempPool);
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "COMMAND_POOL_BUFFERS_NOT_FREED");
+    palDestroyCommandPool(tempPool);
+    if (!verifyDebugExpectation(env)) {
+        palFreeCommandBuffer(leakedCmd);
+        palDestroyCommandPool(tempPool);
+        return PAL_FALSE;
+    }
+
+    // Clean up properly afterward
+    palFreeCommandBuffer(leakedCmd);
+    palDestroyCommandPool(tempPool);
+
+    // Destroying a device while a child object (buffer) is still alive
+    PalDevice* tempDevice = nullptr;
+    result = palCreateDevice(env->adapter, 0, &tempDevice);
+    if (result != PAL_RESULT_SUCCESS || !tempDevice) {
+        logResultError("Failed to create temp device", result);
+        return PAL_FALSE;
+    }
+
+    PalBufferCreateInfo bufInfo = {0};
+    bufInfo.size = 64;
+    bufInfo.usages = PAL_BUFFER_USAGE_TRANSFER_SRC;
+    bufInfo.memoryUsage = PAL_BUFFER_MEMORY_USAGE_AUTO_GPU_ONLY;
+
+    PalBuffer* leakedBuffer = nullptr;
+    result = palCreateBuffer(tempDevice, &bufInfo, &leakedBuffer);
+    if (result != PAL_RESULT_SUCCESS || !leakedBuffer) {
+        logResultError("Failed to create temp buffer", result);
+        palDestroyDevice(tempDevice);
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "DEVICE_CHILD_OBJECTS_ALIVE");
+    palDestroyDevice(tempDevice);
+    if (!verifyDebugExpectation(env)) {
+        palDestroyBuffer(leakedBuffer);
+        palDestroyDevice(tempDevice);
+        return PAL_FALSE;
+    }
+
+    // Clean up properly afterward
+    palDestroyBuffer(leakedBuffer);
+    palDestroyDevice(tempDevice);
+    return PAL_TRUE;
+}
+
+static PalBool testConcurrentAccessValidation(GraphicsTestEnv* env)
+{
+    const uint32_t threadCount = 2;
+    const uint32_t iterations = 500;
+    uint32_t startLock = 0;
+
+    ConcurrentDeviceWorkerData workerData = {
+        .device = env->device,
+        .startLock = &startLock,
+        .iterations = iterations,
+    };
+
+    beginDebugExpectation(env, "DEVICE_CONCURRENT_ACCESS");
+    spinLock(&startLock);
+
+    PalThread* threads[2] = {0};
+    for (uint32_t i = 0; i < threadCount; i++) {
+        PalThreadCreateInfo threadInfo = {
+            .entry = concurrentDeviceWorker,
+            .arg = &workerData,
+        };
+
+        PalResult res = palCreateThread(&threadInfo, &threads[i]);
+        if (res != PAL_RESULT_SUCCESS) {
+            logResultError("Failed to create worker thread", res);
+            spinUnlock(&startLock);
+            for (uint32_t j = 0; j < i; j++) {
+                palJoinThread(threads[j], nullptr);
+            }
+            return PAL_FALSE;
+        }
+    }
+
+    // Release both threads simultaneously
+    spinUnlock(&startLock);
+
+    for (uint32_t i = 0; i < threadCount; i++) {
+        palJoinThread(threads[i], nullptr);
+    }
+
+    if (!verifyDebugExpectationConcurrent(env)) {
+        return PAL_FALSE;
+    }
+
+    PalBufferCreateInfo info = {0};
+    info.size = 64;
+    info.usages = PAL_BUFFER_USAGE_TRANSFER_SRC;
+    info.memoryUsage = PAL_BUFFER_MEMORY_USAGE_AUTO_GPU_ONLY;
+
+    PalBuffer* checkBuffer = nullptr;
+    PalResult result = palCreateBuffer(env->device, &info, &checkBuffer);
+    if (result != PAL_RESULT_SUCCESS) {
+        logResultError("Sequential palCreateBuffer failed after concurrent access test", result);
+        return PAL_FALSE;
+    }
+
+    palDestroyBuffer(checkBuffer);
+    return PAL_TRUE;
+}
+
+int main(void)
+{
+    palLog(nullptr, "Running graphics debug test...");
+
+    GraphicsTestCreateInfo createInfo = {
+        .requiredFeatures = 0,
+        .preferredQueueType = PAL_QUEUE_TYPE_GRAPHICS,
+        .createCommandResources = PAL_TRUE,
+        .enableDebugging = PAL_TRUE,
+    };
+
+    GraphicsTestEnv env = {0};
+    if (!createGraphicsTestEnv(&createInfo, &env)) {
+        return -1;
+    }
+
+    if (!env.supported) {
+        return 0;
+    }
+
+    int ret = 0;
+
+    if (!testBufferDebugValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testImageDebugValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testSyncDebugValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testCommandBufferDebugValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testLifecycleLeakValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testConcurrentAccessValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+cleanup:
+    destroyGraphicsTestEnv(&env);
+    return ret;
 }
