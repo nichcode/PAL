@@ -293,10 +293,6 @@ typedef struct PalWorkGroupInfo {
  *
  * Valid Usage:
  * - [CMDBUFFER_NOT_INITIAL_OR_RESET] `cmdBuffer` must be in the initial or reset state.
- * - [SECONDARY_CMDBUFFER_MISSING_RENDERING_INFO] If `cmdBuffer` is a secondary command buffer executed inside a
- *   rendering pass, `info` must be valid.
- * - [SECONDARY_CMDBUFFER_RENDERING_INFO_NOT_NULL] If `cmdBuffer` is a secondary command buffer executed outside a
- *   rendering pass, `info` must be `nullptr`.
  * - [CMDBUFFER_CONCURRENT_ACCESS] `cmdBuffer` must not be accessed concurrently by multiple threads.
  *
  * @param[in] cmdBuffer Command buffer to begin recording.

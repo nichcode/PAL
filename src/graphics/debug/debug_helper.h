@@ -101,12 +101,15 @@ typedef struct ImageDebug {
     PalBool belongsToSwapchain;
     PalImageType type;
     PalFormat format;
+    PalSampleCount sampleCount;
     SwapchainDebug* swapchain;
     PalMemoryRequirements requirements;
 } ImageDebug;
 
 typedef struct ImageViewDebug {
     DEBUG_OBJECT_BASE(PalImageView);
+    PalFormat format;
+    PalSampleCount sampleCount;
     SwapchainDebug* swapchain;
 } ImageViewDebug;
 

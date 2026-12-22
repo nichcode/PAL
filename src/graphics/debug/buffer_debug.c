@@ -64,6 +64,20 @@ PalResult PAL_CALL createBufferDebug(
         return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    PalAdapterFeatures indirectFeatures = PAL_ADAPTER_FEATURE_INDIRECT_DRAW | PAL_ADAPTER_FEATURE_INDIRECT_DISPATCH |
+                                          PAL_ADAPTER_FEATURE_INDIRECT_DRAW_MESH |
+                                          PAL_ADAPTER_FEATURE_INDIRECT_RAY_TRACING;
+
+    if ((info->usages & PAL_BUFFER_USAGE_INDIRECT) != 0 && (deviceDebug->enabledFeatures & indirectFeatures) == 0) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_CREATE_BUFFER_INDIRECT_DRAW_OR_DISPATCH_NOT_ENABLED,
+            "\n  [device=%p]\n  [usages=0x%x]",
+            (const void*)device,
+            info->usages);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     BufferDebug* bufferDebug = palAllocate(g_Debug.allocator, sizeof(BufferDebug), 0);
     if (!bufferDebug) {
         LEAVE_DEBUG_OBJECT(deviceDebug);

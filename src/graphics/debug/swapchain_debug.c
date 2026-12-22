@@ -49,6 +49,7 @@ static void populateImages(
         image->isBound = PAL_TRUE;
         image->swapchain = swapchain;
         image->type = baseImageInfo.type;
+        image->sampleCount = baseImageInfo.sampleCount;
     }
 }
 

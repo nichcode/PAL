@@ -163,6 +163,14 @@ void PAL_CALL freeCommandBufferDebug(PalCommandBuffer* cmdBuffer)
         "\n  [pool=%p]",
         (const void*)poolDebug);
 
+    if (cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat) {
+        palFree(g_Debug.allocator, cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat);
+    }
+
+    if (cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat) {
+        palFree(g_Debug.allocator, cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat);
+    }
+
     inner->backend->vtbl1->freeCommandBuffer(inner);
     poolDebug->allocatedBufferCount--;
     palFree(g_Debug.allocator, cmdBufferDebug);
@@ -187,6 +195,17 @@ PalResult PAL_CALL resetCommandBufferDebug(PalCommandBuffer* cmdBuffer)
         cmdBufferDebug->boundComputePipeline = nullptr;
         cmdBufferDebug->boundRayTracingPipeline = nullptr;
         cmdBufferDebug->isInsideRenderingPass = PAL_FALSE;
+        cmdBufferDebug->hasSecondaryRenderingInfo = PAL_FALSE;
+
+        if (cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat) {
+            palFree(g_Debug.allocator, cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat);
+            memset(&cmdBufferDebug->activeRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
+        }
+
+        if (cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat) {
+            palFree(g_Debug.allocator, cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat);
+            memset(&cmdBufferDebug->secondaryRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
+        }
     }
 
     LEAVE_DEBUG_OBJECT(cmdBufferDebug);

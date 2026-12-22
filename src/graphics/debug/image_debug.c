@@ -125,6 +125,7 @@ PalResult PAL_CALL createImageDebug(
 
     imageDebug->type = info->type;
     imageDebug->format = info->format;
+    imageDebug->sampleCount = 0;
     imageDebug->isBound = (info->memoryUsage == PAL_IMAGE_MEMORY_USAGE_MANUAL) ? PAL_FALSE : PAL_TRUE;
 
     deviceDebug->childObjectCount++;
@@ -335,6 +336,9 @@ PalResult PAL_CALL createImageViewDebug(
     imageViewDebug->base.device = deviceDebug;
     imageViewDebug->base.inner = tmpImageView;
     imageViewDebug->base.type = PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW;
+
+    imageViewDebug->format = info->format;
+    imageViewDebug->sampleCount = imageDebug->sampleCount;
 
     imageViewDebug->swapchain = imageDebug->swapchain;
     if (imageViewDebug->swapchain) {

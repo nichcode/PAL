@@ -164,8 +164,13 @@ PalResult PAL_CALL cmdBeginDebug(
 
     if (cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat) {
         palFree(g_Debug.allocator, cmdBufferDebug->secondaryRenderingInfo.colorAttachmentsFormat);
-        memset(&cmdBufferDebug->secondaryRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
     }
+    memset(&cmdBufferDebug->secondaryRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
+
+    if (cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat) {
+        palFree(g_Debug.allocator, cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat);
+    }
+    memset(&cmdBufferDebug->activeRenderingInfo, 0, sizeof(PalRenderingLayoutInfo));
 
     cmdBufferDebug->hasSecondaryRenderingInfo = PAL_FALSE;
     if (cmdBufferDebug->type == PAL_COMMAND_BUFFER_TYPE_SECONDARY && info != nullptr) {
@@ -636,12 +641,34 @@ void PAL_CALL cmdBeginRenderingDebug(
     if (info->colorAttachmentCount > 0 && info->colorAttachments) {
         size_t formatsSize = sizeof(PalFormat) * (size_t)info->colorAttachmentCount;
         PalFormat* formats = palAllocate(g_Debug.allocator, formatsSize, 0);
+
         if (formats) {
             for (uint32_t i = 0; i < info->colorAttachmentCount; i++) {
-                formats[i] = PAL_FORMAT_UNDEFINED;
+                if (info->colorAttachments[i].imageView) {
+                    ImageViewDebug* viewDebug = (ImageViewDebug*)info->colorAttachments[i].imageView;
+                    formats[i] = viewDebug->format;
+                    if (i == 0) {
+                        cmdBufferDebug->activeRenderingInfo.sampleCount = viewDebug->sampleCount;
+                    }
+                } else {
+                    formats[i] = PAL_FORMAT_UNDEFINED;
+                }
             }
             cmdBufferDebug->activeRenderingInfo.colorAttachmentsFormat = formats;
         }
+    }
+
+    if (info->depthStencilAttachment && info->depthStencilAttachment->imageView) {
+        ImageViewDebug* dsViewDebug = (ImageViewDebug*)info->depthStencilAttachment->imageView;
+        cmdBufferDebug->activeRenderingInfo.depthStencilAttachmentFormat = dsViewDebug->format;
+        if (info->colorAttachmentCount == 0) {
+            cmdBufferDebug->activeRenderingInfo.sampleCount = dsViewDebug->sampleCount;
+        }
+    }
+
+    if (info->fragmentShadingRateImageView) {
+        ImageViewDebug* fsrViewDebug = (ImageViewDebug*)info->fragmentShadingRateImageView;
+        cmdBufferDebug->activeRenderingInfo.fragmentShadingRateAttachmentFormat = fsrViewDebug->format;
     }
 
     LEAVE_DEBUG_OBJECT(cmdBufferDebug);
