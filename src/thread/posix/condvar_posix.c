@@ -26,7 +26,7 @@
 #include "pal2/thread/condvar.h"
 
 #if PLATFORM_POSIX
-#include "posix_thread.h"
+#include "thread_posix.h"
 #include <errno.h>
 #include <time.h>
 

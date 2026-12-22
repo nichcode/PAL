@@ -25,6 +25,8 @@
 #include <stdio.h>
 #include <string.h>
 
+Debug g_Debug = {0};
+
 static PalBool isMessageAllowed(PalDebugMessageSeverity severity)
 {
     if (!g_Debug.debugger.callback || g_Debug.debugger.denyValidation) {

@@ -94,7 +94,7 @@ PalResult PAL_CALL initGraphicsD3D12(
     }
 
     UINT factoryFlags = 0;
-    if (debugger && debugger->callback) {
+    if (debugger && debugger->callback && debugger->disableDriverValidation) {
         g_D3D12.getDebugInterface = (PFN_D3D12_GET_DEBUG_INTERFACE)palGetSymbol(
             g_D3D12.d3d12,
             "D3D12GetDebugInterface");

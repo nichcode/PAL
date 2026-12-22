@@ -18,6 +18,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif // _MSC_VER
+
 #define TEST_BACKEND_PATH "custom_backends"
 
 typedef struct GraphicsTestCreateInfo {
@@ -37,7 +41,29 @@ typedef struct GraphicsTestEnv {
     PalFence* fence;
     PalAdapterFeatures enabledFeatures;
     PalBool supported;
+    const char* expectedVuid;
+    uint32_t debugLock;
+    uint32_t debugErrorCount;
+    uint32_t matchedVuidCount;
 } GraphicsTestEnv;
+
+static inline void spinLock(uint32_t* lock)
+{
+#if defined(_MSC_VER)
+    while (_InterlockedExchange((volatile long*)lock, 1) != 0) {}
+#else
+    while (__atomic_exchange_n(lock, 1, __ATOMIC_ACQUIRE) != 0) {}
+#endif // _MSC_VER
+}
+
+static inline void spinUnlock(uint32_t* lock)
+{
+#if defined(_MSC_VER)
+    _InterlockedExchange((volatile long*)lock, 0);
+#else
+    __atomic_store_n(lock, 0, __ATOMIC_RELEASE);
+#endif // _MSC_VER
+}
 
 static inline void logResultError(
     const char* message,
@@ -54,11 +80,75 @@ static void PAL_CALL onGraphicsDebug(
     PalDebugMessageType type,
     const char* msg)
 {
-    (void)userData;
-    (void)severity;
     (void)type;
 
-    palLog(nullptr, msg);
+    GraphicsTestEnv* env = (GraphicsTestEnv*)userData;
+    spinLock(&env->debugLock);
+
+    if (severity == PAL_DEBUG_MESSAGE_SEVERITY_ERROR) {
+        env->debugErrorCount++;
+        if (env->expectedVuid && strstr(msg, env->expectedVuid) != nullptr) {
+            env->matchedVuidCount++;
+        }
+    }
+
+    palLog(nullptr, "%s", msg);
+    spinUnlock(&env->debugLock);
+}
+
+static inline void beginDebugExpectation(
+    GraphicsTestEnv* env,
+    const char* expectedVuid)
+{
+    spinLock(&env->debugLock);
+    env->expectedVuid = expectedVuid;
+    env->debugErrorCount = 0;
+    env->matchedVuidCount = 0;
+    spinUnlock(&env->debugLock);
+}
+
+static inline PalBool verifyDebugExpectation(GraphicsTestEnv* env)
+{
+    spinLock(&env->debugLock);
+    const char* expected = env->expectedVuid;
+    uint32_t totalErrors = env->debugErrorCount;
+    uint32_t matchedErrors = env->matchedVuidCount;
+    env->expectedVuid = nullptr;
+    spinUnlock(&env->debugLock);
+
+    if (totalErrors != 1 || matchedErrors != 1) {
+        palLog(
+            nullptr,
+            "Debug validation expectation failed for '%s' (totalErrors=%u, matchedErrors=%u)",
+            expected ? expected : "NONE",
+            totalErrors,
+            matchedErrors);
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
+}
+
+static inline PalBool verifyDebugExpectationConcurrent(GraphicsTestEnv* env)
+{
+    spinLock(&env->debugLock);
+    const char* expected = env->expectedVuid;
+    uint32_t totalErrors = env->debugErrorCount;
+    uint32_t matchedErrors = env->matchedVuidCount;
+    env->expectedVuid = nullptr;
+    spinUnlock(&env->debugLock);
+
+    if (totalErrors == 0 || matchedErrors != totalErrors) {
+        palLog(
+            nullptr,
+            "Concurrent debug expectation failed for '%s' (totalErrors=%u, matchedErrors=%u)",
+            expected ? expected : "NONE",
+            totalErrors,
+            matchedErrors);
+        return PAL_FALSE;
+    }
+
+    return PAL_TRUE;
 }
 
 static inline const char* getNonEmptyEnv(const char* name)
@@ -236,7 +326,9 @@ static inline PalBool createGraphicsTestEnv(
 
     PalGraphicsDebugger debugger = {0};
     debugger.callback = onGraphicsDebug;
+    debugger.userData = env;
     debugger.enableGPUValidation = PAL_TRUE;
+    debugger.disableDriverValidation = PAL_TRUE;
 
     PalResult result = palInitGraphics(
         info->enableDebugging ? &debugger : nullptr,

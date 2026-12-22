@@ -24,7 +24,7 @@
 #include "pal2/thread/mutex.h"
 
 #if PLATFORM_POSIX
-#include "posix_thread.h"
+#include "thread_posix.h"
 
 PalResult backendCreateMutex(
     const PalAllocator* allocator,

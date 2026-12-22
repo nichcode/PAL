@@ -464,7 +464,7 @@ PalResult PAL_CALL initGraphicsVk(
 
     uint32_t layerCount = 0;
     PalBool hasValidationLayer = PAL_FALSE;
-    PalBool wantDebug = (debugger && debugger->callback) ? PAL_TRUE : PAL_FALSE;
+    PalBool wantDebug = (debugger && debugger->callback && !debugger->disableDriverValidation) ? PAL_TRUE : PAL_FALSE;
     VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo = {0};
     debugCreateInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
 
