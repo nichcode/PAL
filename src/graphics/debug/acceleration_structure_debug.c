@@ -71,12 +71,13 @@ PalResult PAL_CALL createAccelerationStructureDebug(
         return result;
     }
 
+    tmpAs->backend = inner->backend;
     asDebug->base.backend = deviceDebug->base.backend;
     asDebug->base.device = deviceDebug;
     asDebug->base.inner = tmpAs;
     asDebug->base.type = PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *as = (PalAccelerationStructure*)asDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -95,7 +96,7 @@ void PAL_CALL destroyAccelerationStructureDebug(PalAccelerationStructure* as)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyAccelerationStructure(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, asDebug);
 
     LEAVE_DEBUG_OBJECT(deviceDebug);

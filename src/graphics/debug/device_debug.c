@@ -143,6 +143,7 @@ PalResult PAL_CALL createDeviceDebug(
         return result;
     }
 
+    tmpDevice->backend = inner->backend;
     deviceDebug->adapter = adapterDebug;
     deviceDebug->base.backend = inner->backend;
     deviceDebug->base.device = deviceDebug;
@@ -159,7 +160,6 @@ PalResult PAL_CALL createDeviceDebug(
 void PAL_CALL destroyDeviceDebug(PalDevice* device)
 {
     DeviceDebug* deviceDebug = (DeviceDebug*)device;
-    PalDevice* inner = deviceDebug->base.inner;
     AdapterDebug* adapterDebug = deviceDebug->adapter;
 
     ENTER_DEBUG_OBJECT(
@@ -168,16 +168,17 @@ void PAL_CALL destroyDeviceDebug(PalDevice* device)
         "\n  [adapter=%p]",
         (const void*)adapterDebug);
 
-    if (deviceDebug->childObjectCount > 0) {
+    if (loadCounter(&deviceDebug->childObjectCount) > 0) {
         DEBUG_LOG_ERROR(
             DEBUG_VUID_DESTROY_DEVICE_DEVICE_CHILD_OBJECTS_ALIVE,
             "\n  [device=%p]\n  [childObjectCount=%u]",
             (const void*)device,
-            deviceDebug->childObjectCount);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
+            loadCounter(&deviceDebug->childObjectCount));
+        LEAVE_DEBUG_OBJECT(adapterDebug);
         return;
     }
 
+    PalDevice* inner = deviceDebug->base.inner;
     inner->backend->vtbl1->destroyDevice(inner);
     decrementCounter(&g_Debug.unfreedObjectCount);
     palFree(g_Debug.allocator, deviceDebug);

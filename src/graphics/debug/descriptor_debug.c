@@ -134,6 +134,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
         return result;
     }
 
+    tmpLayout->backend = inner->backend;
     layoutDebug->base.backend = deviceDebug->base.backend;
     layoutDebug->base.device = deviceDebug;
     layoutDebug->base.inner = tmpLayout;
@@ -148,7 +149,7 @@ PalResult PAL_CALL createDescriptorSetLayoutDebug(
     layoutDebug->bindings = bindings;
     layoutDebug->descriptorIndexingFlags = info->flags;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *layout = (PalDescriptorSetLayout*)layoutDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -167,7 +168,7 @@ void PAL_CALL destroyDescriptorSetLayoutDebug(PalDescriptorSetLayout* layout)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyDescriptorSetLayout(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, layoutDebug->bindings);
     palFree(g_Debug.allocator, layoutDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
@@ -212,6 +213,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
         return result;
     }
 
+    tmpPool->backend = inner->backend;
     poolDebug->base.backend = deviceDebug->base.backend;
     poolDebug->base.device = deviceDebug;
     poolDebug->base.inner = tmpPool;
@@ -221,7 +223,7 @@ PalResult PAL_CALL createDescriptorPoolDebug(
     poolDebug->sets = sets;
     poolDebug->descriptorIndexingFlags = info->flags;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *pool = (PalDescriptorPool*)poolDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -240,7 +242,7 @@ void PAL_CALL destroyDescriptorPoolDebug(PalDescriptorPool* pool)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyDescriptorPool(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, poolDebug->sets);
     palFree(g_Debug.allocator, poolDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
@@ -319,6 +321,8 @@ PalResult PAL_CALL allocateDescriptorSetDebug(
     }
 
     DescriptorSetDebug* setDebug = &poolDebug->sets[poolDebug->usedSetCount];
+
+    tmpSet->backend = inner->backend;
     setDebug->base.backend = poolDebug->base.backend;
     setDebug->base.device = poolDebug->base.device;
     setDebug->base.inner = tmpSet;

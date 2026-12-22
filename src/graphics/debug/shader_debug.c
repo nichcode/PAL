@@ -158,6 +158,7 @@ PalResult PAL_CALL createShaderDebug(
         return result;
     }
 
+    tmpShader->backend = inner->backend;
     shaderDebug->base.backend = deviceDebug->base.backend;
     shaderDebug->base.device = deviceDebug;
     shaderDebug->base.inner = tmpShader;
@@ -170,7 +171,7 @@ PalResult PAL_CALL createShaderDebug(
     shaderDebug->entries = entries;
     shaderDebug->entryCount = info->entryCount;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *shader = (PalShader*)shaderDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -189,7 +190,7 @@ void PAL_CALL destroyShaderDebug(PalShader* shader)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyShader(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, shaderDebug->entries);
     palFree(g_Debug.allocator, shaderDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);

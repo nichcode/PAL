@@ -89,6 +89,7 @@ PalResult PAL_CALL createQueueDebug(
         return result;
     }
 
+    tmpQueue->backend = inner->backend;
     queueDebug->base.backend = deviceDebug->base.backend;
     queueDebug->base.device = deviceDebug;
     queueDebug->base.inner = tmpQueue;
@@ -96,7 +97,7 @@ PalResult PAL_CALL createQueueDebug(
 
     queueDebug->type = type;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *queue = (PalQueue*)queueDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -115,7 +116,7 @@ void PAL_CALL destroyQueueDebug(PalQueue* queue)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyQueue(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, queueDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }

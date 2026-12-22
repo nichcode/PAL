@@ -97,13 +97,14 @@ PalResult PAL_CALL createShaderBindingTableDebug(
         return result;
     }
 
+    tmpSbt->backend = inner->backend;
     sbtDebug->base.backend = deviceDebug->base.backend;
     sbtDebug->base.device = deviceDebug;
     sbtDebug->base.inner = tmpSbt;
     sbtDebug->base.type = PAL_NATIVE_HANDLE_TYPE_SHADER_BINDING_TABLE;
     sbtDebug->pipeline = pipelineDebug;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *sbt = (PalShaderBindingTable*)sbtDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -122,7 +123,7 @@ void PAL_CALL destroyShaderBindingTableDebug(PalShaderBindingTable* sbt)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyShaderBindingTable(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, sbtDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }

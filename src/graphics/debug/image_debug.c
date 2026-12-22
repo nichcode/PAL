@@ -118,6 +118,7 @@ PalResult PAL_CALL createImageDebug(
         return result;
     }
 
+    tmpImage->backend = inner->backend;
     imageDebug->base.backend = deviceDebug->base.backend;
     imageDebug->base.device = deviceDebug;
     imageDebug->base.inner = tmpImage;
@@ -128,7 +129,7 @@ PalResult PAL_CALL createImageDebug(
     imageDebug->sampleCount = 0;
     imageDebug->isBound = (info->memoryUsage == PAL_IMAGE_MEMORY_USAGE_MANUAL) ? PAL_FALSE : PAL_TRUE;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *image = (PalImage*)imageDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -147,7 +148,7 @@ void PAL_CALL destroyImageDebug(PalImage* image)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyImage(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, imageDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }
@@ -332,6 +333,7 @@ PalResult PAL_CALL createImageViewDebug(
         return result;
     }
 
+    tmpImageView->backend = inner->backend;
     imageViewDebug->base.backend = deviceDebug->base.backend;
     imageViewDebug->base.device = deviceDebug;
     imageViewDebug->base.inner = tmpImageView;
@@ -345,7 +347,7 @@ PalResult PAL_CALL createImageViewDebug(
         imageViewDebug->swapchain->aliveViewCount++;
     }
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *imageView = (PalImageView*)imageViewDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -364,7 +366,7 @@ void PAL_CALL destroyImageViewDebug(PalImageView* imageView)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyImageView(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     if (imageViewDebug->swapchain) {
         imageViewDebug->swapchain->aliveViewCount--;
     }

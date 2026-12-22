@@ -141,6 +141,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
         palFree(g_Debug.allocator, setLayouts);
     }
 
+    tmpLayout->backend = inner->backend;
     layoutDebug->base.backend = deviceDebug->base.backend;
     layoutDebug->base.device = deviceDebug;
     layoutDebug->base.inner = tmpLayout;
@@ -149,7 +150,7 @@ PalResult PAL_CALL createPipelineLayoutDebug(
     layoutDebug->setLayoutCount = info->descriptorSetLayoutCount;
     layoutDebug->setLayouts = setLayoutsDebug;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *layout = (PalPipelineLayout*)layoutDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -168,7 +169,7 @@ void PAL_CALL destroyPipelineLayoutDebug(PalPipelineLayout* layout)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyPipelineLayout(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
 
     if (layoutDebug->setLayouts) {
         palFree(g_Debug.allocator, layoutDebug->setLayouts);
@@ -293,6 +294,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
         return result;
     }
 
+    tmpPipeline->backend = inner->backend;
     pipelineDebug->base.backend = deviceDebug->base.backend;
     pipelineDebug->base.device = deviceDebug;
     pipelineDebug->base.inner = tmpPipeline;
@@ -301,7 +303,7 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
     pipelineDebug->bindPoint = PIPELINE_BIND_POINT_GRAPHICS;
     pipelineDebug->layout = layoutDebug;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *pipeline = (PalPipeline*)pipelineDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -343,6 +345,7 @@ PalResult PAL_CALL createComputePipelineDebug(
         return result;
     }
 
+    tmpPipeline->backend = inner->backend;
     pipelineDebug->base.backend = deviceDebug->base.backend;
     pipelineDebug->base.device = deviceDebug;
     pipelineDebug->base.inner = tmpPipeline;
@@ -351,7 +354,7 @@ PalResult PAL_CALL createComputePipelineDebug(
     pipelineDebug->bindPoint = PIPELINE_BIND_POINT_COMPUTE;
     pipelineDebug->layout = layoutDebug;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *pipeline = (PalPipeline*)pipelineDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -449,6 +452,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
         return result;
     }
 
+    tmpPipeline->backend = inner->backend;
     pipelineDebug->base.backend = deviceDebug->base.backend;
     pipelineDebug->base.device = deviceDebug;
     pipelineDebug->base.inner = tmpPipeline;
@@ -465,7 +469,7 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
 
     palFree(g_Debug.allocator, shaders);
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *pipeline = (PalPipeline*)pipelineDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -484,7 +488,7 @@ void PAL_CALL destroyPipelineDebug(PalPipeline* pipeline)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyPipeline(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
 
     if (pipelineDebug->shaderGroupMaxDataSizes) {
         palFree(g_Debug.allocator, pipelineDebug->shaderGroupMaxDataSizes);

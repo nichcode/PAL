@@ -41,6 +41,7 @@ typedef struct GraphicsTestEnv {
     PalFence* fence;
     PalAdapterFeatures enabledFeatures;
     PalBool supported;
+    PalBool suppressDebugLog;
     const char* expectedVuid;
     uint32_t debugLock;
     uint32_t debugErrorCount;
@@ -92,7 +93,10 @@ static void PAL_CALL onGraphicsDebug(
         }
     }
 
-    palLog(nullptr, "%s", msg);
+    if (!env->suppressDebugLog) {
+        palLog(nullptr, "%s", msg);
+    }
+
     spinUnlock(&env->debugLock);
 }
 
@@ -104,6 +108,7 @@ static inline void beginDebugExpectation(
     env->expectedVuid = expectedVuid;
     env->debugErrorCount = 0;
     env->matchedVuidCount = 0;
+    env->suppressDebugLog = PAL_TRUE;
     spinUnlock(&env->debugLock);
 }
 
@@ -113,6 +118,7 @@ static inline PalBool verifyDebugExpectation(GraphicsTestEnv* env)
     const char* expected = env->expectedVuid;
     uint32_t totalErrors = env->debugErrorCount;
     uint32_t matchedErrors = env->matchedVuidCount;
+    env->suppressDebugLog = PAL_FALSE;
     env->expectedVuid = nullptr;
     spinUnlock(&env->debugLock);
 
@@ -135,6 +141,7 @@ static inline PalBool verifyDebugExpectationConcurrent(GraphicsTestEnv* env)
     const char* expected = env->expectedVuid;
     uint32_t totalErrors = env->debugErrorCount;
     uint32_t matchedErrors = env->matchedVuidCount;
+    env->suppressDebugLog = PAL_FALSE;
     env->expectedVuid = nullptr;
     spinUnlock(&env->debugLock);
 

@@ -133,6 +133,7 @@ PalResult PAL_CALL createSwapchainDebug(
         return result;
     }
 
+    tmpSwapchain->backend = inner->backend;
     swapchainDebug->base.backend = deviceDebug->base.backend;
     swapchainDebug->base.device = deviceDebug;
     swapchainDebug->base.inner = tmpSwapchain;
@@ -145,7 +146,7 @@ PalResult PAL_CALL createSwapchainDebug(
 
     populateImages(swapchainDebug, imagesDebug);
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *swapchain = (PalSwapchain*)swapchainDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -164,7 +165,7 @@ void PAL_CALL destroySwapchainDebug(PalSwapchain* swapchain)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroySwapchain(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, swapchainDebug->acquiredImages);
     palFree(g_Debug.allocator, swapchainDebug->images);
     palFree(g_Debug.allocator, swapchainDebug);

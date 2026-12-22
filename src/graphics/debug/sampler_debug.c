@@ -64,12 +64,13 @@ PalResult PAL_CALL createSamplerDebug(
         return result;
     }
 
+    tmpSampler->backend = inner->backend;
     samplerDebug->base.backend = deviceDebug->base.backend;
     samplerDebug->base.device = deviceDebug;
     samplerDebug->base.inner = tmpSampler;
     samplerDebug->base.type = PAL_NATIVE_HANDLE_TYPE_SAMPLER;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *sampler = (PalSampler*)samplerDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -88,7 +89,7 @@ void PAL_CALL destroySamplerDebug(PalSampler* sampler)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroySampler(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, samplerDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }

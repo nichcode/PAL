@@ -56,6 +56,7 @@ PalResult PAL_CALL allocateMemoryDebug(
         return result;
     }
 
+    tmpMemory->backend = inner->backend;
     memoryDebug->base.backend = deviceDebug->base.backend;
     memoryDebug->base.device = deviceDebug;
     memoryDebug->base.inner = tmpMemory;
@@ -65,7 +66,7 @@ PalResult PAL_CALL allocateMemoryDebug(
     memoryDebug->size = size;
     memoryDebug->type = type;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *memory = (PalMemory*)memoryDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -84,7 +85,7 @@ void PAL_CALL freeMemoryDebug(PalMemory* memory)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->freeMemory(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, memoryDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }

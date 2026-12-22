@@ -62,12 +62,13 @@ PalResult PAL_CALL createSurfaceDebug(
         return result;
     }
 
+    tmpSurface->backend = inner->backend;
     surfaceDebug->base.backend = deviceDebug->base.backend;
     surfaceDebug->base.device = deviceDebug;
     surfaceDebug->base.inner = tmpSurface;
     surfaceDebug->base.type = PAL_NATIVE_HANDLE_TYPE_SURFACE;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *surface = (PalSurface*)surfaceDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -86,7 +87,7 @@ void PAL_CALL destroySurfaceDebug(PalSurface* surface)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroySurface(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, surfaceDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }

@@ -94,6 +94,7 @@ PalResult PAL_CALL createBufferDebug(
         return result;
     }
 
+    tmpBuffer->backend = inner->backend;
     bufferDebug->base.backend = deviceDebug->base.backend;
     bufferDebug->base.device = deviceDebug;
     bufferDebug->base.inner = tmpBuffer;
@@ -111,7 +112,7 @@ PalResult PAL_CALL createBufferDebug(
         bufferDebug->memoryType = PAL_MEMORY_TYPE_GPU_ONLY;
     }
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *buffer = (PalBuffer*)bufferDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -130,7 +131,7 @@ void PAL_CALL destroyBufferDebug(PalBuffer* buffer)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyBuffer(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, bufferDebug);
 
     LEAVE_DEBUG_OBJECT(deviceDebug);

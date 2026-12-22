@@ -22,6 +22,7 @@
 
 #include "debug_helper.h"
 #include "pal2/graphics/adapter.h"
+#include <string.h>
 
 PalResult PAL_CALL enumerateAdaptersDebug(
     uint32_t* count,
@@ -36,6 +37,8 @@ PalResult PAL_CALL enumerateAdaptersDebug(
     if (!g_Debug.adapters) {
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
+
+    memset(g_Debug.adapters, 0, sizeof(AdapterDebug) * (*count));
 
     for (uint32_t i = 0; i < *count; i++) {
         AdapterDebug* adapterDebug = &g_Debug.adapters[i];

@@ -55,12 +55,13 @@ PalResult PAL_CALL createCommandPoolDebug(
         return result;
     }
 
+    tmpPool->backend = inner->backend;
     poolDebug->base.backend = deviceDebug->base.backend;
     poolDebug->base.device = deviceDebug;
     poolDebug->base.inner = tmpPool;
     poolDebug->base.type = PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *pool = (PalCommandPool*)poolDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -89,7 +90,7 @@ void PAL_CALL destroyCommandPoolDebug(PalCommandPool* pool)
     }
 
     inner->backend->vtbl1->destroyCommandPool(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, poolDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }
@@ -135,6 +136,7 @@ PalResult PAL_CALL allocateCommandBufferDebug(
         return result;
     }
 
+    tmpCmdBuffer->backend = inner->backend;
     cmdBufferDebug->base.backend = deviceDebug->base.backend;
     cmdBufferDebug->base.device = deviceDebug;
     cmdBufferDebug->base.inner = tmpCmdBuffer;

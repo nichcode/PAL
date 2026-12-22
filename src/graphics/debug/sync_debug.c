@@ -54,12 +54,13 @@ PalResult PAL_CALL createFenceDebug(
         return result;
     }
 
+    tmpFence->backend = inner->backend;
     fenceDebug->base.backend = deviceDebug->base.backend;
     fenceDebug->base.device = deviceDebug;
     fenceDebug->base.inner = tmpFence;
     fenceDebug->base.type = PAL_NATIVE_HANDLE_TYPE_FENCE;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *fence = (PalFence*)fenceDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -78,7 +79,7 @@ void PAL_CALL destroyFenceDebug(PalFence* fence)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyFence(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, fenceDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }
@@ -169,6 +170,7 @@ PalResult PAL_CALL createSemaphoreDebug(
         return result;
     }
 
+    tmpSemaphore->backend = inner->backend;
     semaphoreDebug->base.backend = deviceDebug->base.backend;
     semaphoreDebug->base.device = deviceDebug;
     semaphoreDebug->base.inner = tmpSemaphore;
@@ -176,7 +178,7 @@ PalResult PAL_CALL createSemaphoreDebug(
 
     semaphoreDebug->isTimeline = enableTimeline;
 
-    deviceDebug->childObjectCount++;
+    incrementCounter(&deviceDebug->childObjectCount);
     *semaphore = (PalSemaphore*)semaphoreDebug;
     LEAVE_DEBUG_OBJECT(deviceDebug);
     return PAL_RESULT_SUCCESS;
@@ -195,7 +197,7 @@ void PAL_CALL destroySemaphoreDebug(PalSemaphore* semaphore)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroySemaphore(inner);
-    deviceDebug->childObjectCount--;
+    decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, semaphoreDebug);
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }
