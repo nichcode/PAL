@@ -24,14 +24,17 @@
 #include "pal2/graphics/shader.h"
 #include <string.h>
 
-#define PAL_SHADER_TESSELLATION_STAGES                                                                                 \
-    (PAL_SHADER_STAGE_TESSELLATION_CONTROL | PAL_SHADER_STAGE_TESSELLATION_EVALUATION)
+#define STAGE_BIT(stage) (1U << (stage))
 
-#define PAL_SHADER_MESH_STAGES (PAL_SHADER_STAGE_MESH | PAL_SHADER_STAGE_TASK)
+#define TESSELLATION_STAGES                                                                                            \
+    (STAGE_BIT(PAL_SHADER_STAGE_TESSELLATION_CONTROL) | STAGE_BIT(PAL_SHADER_STAGE_TESSELLATION_EVALUATION))
 
-#define PAL_SHADER_RT_STAGES                                                                                           \
-    (PAL_SHADER_STAGE_RAYGEN | PAL_SHADER_STAGE_ANY_HIT | PAL_SHADER_STAGE_CLOSEST_HIT | PAL_SHADER_STAGE_MISS |       \
-     PAL_SHADER_STAGE_INTERSECTION | PAL_SHADER_STAGE_CALLABLE)
+#define MESH_STAGES (STAGE_BIT(PAL_SHADER_STAGE_MESH) | STAGE_BIT(PAL_SHADER_STAGE_TASK))
+
+#define RAY_TRACING_STAGES                                                                                             \
+    (STAGE_BIT(PAL_SHADER_STAGE_RAYGEN) | STAGE_BIT(PAL_SHADER_STAGE_ANY_HIT) |                                        \
+     STAGE_BIT(PAL_SHADER_STAGE_CLOSEST_HIT) | STAGE_BIT(PAL_SHADER_STAGE_MISS) |                                      \
+     STAGE_BIT(PAL_SHADER_STAGE_INTERSECTION) | STAGE_BIT(PAL_SHADER_STAGE_CALLABLE))
 
 /* =========================================================================
  * Helper
@@ -50,6 +53,102 @@ static PalBool isEntryNameTooLong(const char* name)
     }
 
     return PAL_TRUE;
+}
+
+static void freeShaderReflections(
+    PalShaderReflectionInfo* reflections,
+    PalBool* hasReflections,
+    uint32_t entryCount)
+{
+    if (reflections) {
+        for (uint32_t i = 0; i < entryCount; i++) {
+            palFree(g_Debug.allocator, reflections[i].bindings);
+            palFree(g_Debug.allocator, reflections[i].inputs);
+            palFree(g_Debug.allocator, reflections[i].outputs);
+        }
+        palFree(g_Debug.allocator, reflections);
+    }
+
+    palFree(g_Debug.allocator, hasReflections);
+}
+
+static PalResult reflectDebugShaderEntries(
+    PalAdapter* innerAdapter,
+    const PalShaderCreateInfo* info,
+    PalShaderReflectionInfo* reflections,
+    PalBool* hasReflections)
+{
+    for (uint32_t i = 0; i < info->entryCount; i++) {
+        const PalShaderEntryInfo* entry = &info->entries[i];
+
+        PalShaderReflectionInfo reflectionInfo = {0};
+        PalResult result = palReflectShader(
+            innerAdapter,
+            info->code,
+            info->codeSize,
+            entry->entryName,
+            entry->stage,
+            &reflectionInfo);
+
+        if (palGetResultCode(result) == PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED) {
+            hasReflections[i] = PAL_FALSE;
+            continue;
+        }
+
+        if (result != PAL_RESULT_SUCCESS) {
+            return result;
+        }
+
+        if (reflectionInfo.bindingCount > 0) {
+            reflectionInfo.bindings = (PalShaderBindingInfo*)
+                palAllocate(g_Debug.allocator, sizeof(PalShaderBindingInfo) * reflectionInfo.bindingCount, 0);
+
+            if (!reflectionInfo.bindings) {
+                return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+            }
+        }
+
+        if (reflectionInfo.inputCount > 0) {
+            reflectionInfo.inputs = (PalShaderVariable*)
+                palAllocate(g_Debug.allocator, sizeof(PalShaderVariable) * reflectionInfo.inputCount, 0);
+
+            if (!reflectionInfo.inputs) {
+                palFree(g_Debug.allocator, reflectionInfo.bindings);
+                return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+            }
+        }
+
+        if (reflectionInfo.outputCount > 0) {
+            reflectionInfo.outputs = (PalShaderVariable*)
+                palAllocate(g_Debug.allocator, sizeof(PalShaderVariable) * reflectionInfo.outputCount, 0);
+
+            if (!reflectionInfo.outputs) {
+                palFree(g_Debug.allocator, reflectionInfo.bindings);
+                palFree(g_Debug.allocator, reflectionInfo.inputs);
+                return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+            }
+        }
+
+        result = palReflectShader(
+            innerAdapter,
+            info->code,
+            info->codeSize,
+            entry->entryName,
+            entry->stage,
+            &reflectionInfo);
+
+        if (result != PAL_RESULT_SUCCESS) {
+            palFree(g_Debug.allocator, reflectionInfo.bindings);
+            palFree(g_Debug.allocator, reflectionInfo.inputs);
+            palFree(g_Debug.allocator, reflectionInfo.outputs);
+            return result;
+        }
+
+        reflections[i] = reflectionInfo;
+        hasReflections[i] = PAL_TRUE;
+    }
+
+    return PAL_RESULT_SUCCESS;
 }
 
 /* =========================================================================
@@ -72,6 +171,7 @@ PalResult PAL_CALL createShaderDebug(
 
     for (uint32_t i = 0; i < info->entryCount; i++) {
         const PalShaderEntryInfo* entry = &info->entries[i];
+        uint32_t stageBit = STAGE_BIT(entry->stage);
 
         if (isEntryNameTooLong(entry->entryName)) {
             DEBUG_LOG_ERROR(
@@ -84,7 +184,7 @@ PalResult PAL_CALL createShaderDebug(
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
 
-        if ((entry->stage & PAL_SHADER_TESSELLATION_STAGES) != 0 &&
+        if ((stageBit & TESSELLATION_STAGES) != 0 &&
             (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_TESSELLATION_SHADER) == 0) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_SHADER_TESSELLATION_SHADER_NOT_ENABLED,
@@ -96,7 +196,7 @@ PalResult PAL_CALL createShaderDebug(
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
-        if ((entry->stage & PAL_SHADER_STAGE_GEOMETRY) != 0 &&
+        if (entry->stage == PAL_SHADER_STAGE_GEOMETRY &&
             (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_GEOMETRY_SHADER) == 0) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_SHADER_GEOMETRY_SHADER_NOT_ENABLED,
@@ -108,7 +208,7 @@ PalResult PAL_CALL createShaderDebug(
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
-        if ((entry->stage & PAL_SHADER_MESH_STAGES) != 0 &&
+        if ((stageBit & MESH_STAGES) != 0 &&
             (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MESH_SHADER) == 0) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_SHADER_MESH_SHADER_NOT_ENABLED,
@@ -120,7 +220,7 @@ PalResult PAL_CALL createShaderDebug(
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
-        if ((entry->stage & PAL_SHADER_RT_STAGES) != 0 &&
+        if ((stageBit & RAY_TRACING_STAGES) != 0 &&
             (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING) == 0) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_SHADER_RAY_TRACING_NOT_ENABLED,
@@ -146,12 +246,46 @@ PalResult PAL_CALL createShaderDebug(
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    PalShaderReflectionInfo* reflections = palAllocate(
+        g_Debug.allocator,
+        sizeof(PalShaderReflectionInfo) * info->entryCount,
+        0);
+
+    PalBool* hasReflections = palAllocate(g_Debug.allocator, sizeof(PalBool) * info->entryCount, 0);
+
+    if (!reflections || !hasReflections) {
+        palFree(g_Debug.allocator, shaderDebug);
+        palFree(g_Debug.allocator, entries);
+        palFree(g_Debug.allocator, reflections);
+        palFree(g_Debug.allocator, hasReflections);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
+        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    memset(reflections, 0, sizeof(PalShaderReflectionInfo) * info->entryCount);
+    memset(hasReflections, 0, sizeof(PalBool) * info->entryCount);
+
+    PalResult reflResult = reflectDebugShaderEntries(
+        deviceDebug->adapter->base.inner,
+        info,
+        reflections,
+        hasReflections);
+
+    if (reflResult != PAL_RESULT_SUCCESS) {
+        freeShaderReflections(reflections, hasReflections, info->entryCount);
+        palFree(g_Debug.allocator, shaderDebug);
+        palFree(g_Debug.allocator, entries);
+        LEAVE_DEBUG_OBJECT(deviceDebug);
+        return reflResult;
+    }
+
     memset(shaderDebug, 0, sizeof(ShaderDebug));
     memset(entries, 0, sizeof(PalShaderEntryInfo) * info->entryCount);
 
     PalShader* tmpShader = nullptr;
     PalResult result = inner->backend->vtbl1->createShader(inner, info, &tmpShader);
     if (result != PAL_RESULT_SUCCESS) {
+        freeShaderReflections(reflections, hasReflections, info->entryCount);
         palFree(g_Debug.allocator, shaderDebug);
         palFree(g_Debug.allocator, entries);
         LEAVE_DEBUG_OBJECT(deviceDebug);
@@ -169,6 +303,8 @@ PalResult PAL_CALL createShaderDebug(
     }
 
     shaderDebug->entries = entries;
+    shaderDebug->reflections = reflections;
+    shaderDebug->hasReflections = hasReflections;
     shaderDebug->entryCount = info->entryCount;
 
     incrementCounter(&deviceDebug->childObjectCount);
@@ -190,9 +326,11 @@ void PAL_CALL destroyShaderDebug(PalShader* shader)
         (const void*)deviceDebug);
 
     inner->backend->vtbl1->destroyShader(inner);
+    freeShaderReflections(shaderDebug->reflections, shaderDebug->hasReflections, shaderDebug->entryCount);
     decrementCounter(&deviceDebug->childObjectCount);
     palFree(g_Debug.allocator, shaderDebug->entries);
     palFree(g_Debug.allocator, shaderDebug);
+
     LEAVE_DEBUG_OBJECT(deviceDebug);
 }
 
@@ -221,4 +359,37 @@ void PAL_CALL queryMeshShaderCapabilitiesDebug(
     }
 
     inner->backend->vtbl1->queryMeshShaderCapabilities(inner, caps);
+}
+
+PalResult PAL_CALL reflectShaderDebug(
+    PalAdapter* adapter,
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info)
+{
+    if (isEntryNameTooLong(entryName)) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_REFLECT_SHADER_SHADER_ENTRY_NAME_TOO_LONG,
+            "\n  [adapter=%p]\n  [maxLength=%u]",
+            (const void*)adapter,
+            PAL_SHADER_ENTRY_NAME_SIZE);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    AdapterDebug* adapterDebug = (AdapterDebug*)adapter;
+    PalAdapter* inner = adapterDebug->base.inner;
+
+    PalResult result = palReflectShader(inner, code, codeSize, entryName, stage, info);
+    if (palGetResultCode(result) == PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED) {
+        DEBUG_LOG_ERROR(
+            DEBUG_VUID_REFLECT_SHADER_SHADER_REFLECTION_NOT_SUPPORTED,
+            "\n  [adapter=%p]\n  [entryName=%s]\n  [stage=%u]",
+            (const void*)adapter,
+            entryName,
+            stage);
+    }
+
+    return result;
 }

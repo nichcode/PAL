@@ -178,8 +178,10 @@ typedef struct DescriptorPoolDebug {
 
 typedef struct ShaderDebug {
     DEBUG_OBJECT_BASE(PalShader);
-    uint32_t entryCount;
     PalShaderEntryInfo* entries;
+    PalShaderReflectionInfo* reflections;
+    PalBool* hasReflections;
+    uint32_t entryCount;
 } ShaderDebug;
 
 typedef struct PipelineLayoutDebug {

@@ -303,7 +303,7 @@ PAL_API PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format);
  * - The graphics system must be initialized before this call.
  * - [SHADER_ENTRY_NAME_TOO_LONG] `entryName` length (including the NULL terminator) must not exceed @ref
  *   PAL_SHADER_ENTRY_NAME_SIZE.
- * - The shader format of `code` must be supported by a built-in reflector, check with
+ * - [SHADER_REFLECTION_NOT_SUPPORTED] The shader format of `code` must be supported by a built-in reflector, check with
  *   @ref palHasBuiltinShaderReflector() or or @ref PAL_ADAPTER_FEATURE_SHADER_REFLECTION
  *   must be supported by `adapter`.
  *
