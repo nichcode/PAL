@@ -25,9 +25,11 @@
 #ifndef PAL_GRAPHICS_SHADER_H
 #define PAL_GRAPHICS_SHADER_H
 
+#include "descriptor.h"
 #include "device.h"
 #include "pal2/core/base.h"
 #include "pal2/core/result.h"
+#include "vertex.h"
 
 /**
  * @typedef PalShaderStage
@@ -115,6 +117,54 @@ typedef struct PalShaderEntryInfo {
     PalShaderStage stage;        /**< Shader entry stage. */
     uint32_t patchControlPoints; /**< Patch control points for tessellation shaders. */
 } PalShaderEntryInfo;
+
+/**
+ * @struct PalShaderBindingInfo
+ * @brief Shader descriptor binding reflection information.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef struct PalShaderBindingInfo {
+    uint32_t set;             /**< Descriptor set index. */
+    uint32_t binding;         /**< Binding slot index within the descriptor set. */
+    PalDescriptorType type;   /**< Descriptor type. */
+    uint32_t descriptorCount; /**< Number of descriptors. */
+    uint32_t blockSize;       /**< Padded byte size for buffer descriptors. */
+} PalShaderBindingInfo;
+
+/**
+ * @struct PalShaderVariable
+ * @brief Shader stage input or output variable reflection.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef struct PalShaderVariable {
+    uint32_t location;  /**< Location index. */
+    PalVertexType type; /**< Data type. */
+} PalShaderVariable;
+
+/**
+ * @struct PalShaderReflectionInfo
+ * @brief Shader reflection information.
+ *
+ * Uninitialized fields may result in undefined behavior.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef struct PalShaderReflectionInfo {
+    PalShaderBindingInfo* bindings; /**< Descriptor bindings. */
+    PalShaderVariable* inputs;      /**< Stage input variables. */
+    PalShaderVariable* outputs;     /**< Stage output variables. */
+    uint32_t bindingCount;          /**< Number of descriptor bindings. */
+    uint32_t inputCount;            /**< Number of stage input variables. */
+    uint32_t outputCount;           /**< Number of stage output variables. */
+    uint32_t pushConstantOffset;    /**< Push constant offset in bytes. */
+    uint32_t pushConstantSize;      /**< Push constant size in bytes. */
+    uint32_t localSize[3];          /**< Compute, mesh or task workgroup size (`x`, `y`, `z`). */
+} PalShaderReflectionInfo;
 
 /**
  * @struct PalShaderCreateInfo
@@ -216,5 +266,67 @@ PAL_API void PAL_CALL palDestroyShader(PalShader* shader);
 PAL_API void PAL_CALL palQueryMeshShaderCapabilities(
     PalDevice* device,
     PalMeshShaderCapabilities* caps);
+
+/**
+ * @brief Checks if PAL has a built-in shader reflector for the specified shader format.
+ *
+ * @param[in] format Shader format to query.
+ * @return `PAL_TRUE` if a built-in shader reflector exists for `format`, otherwise `PAL_FALSE`.
+ *
+ * @thread-safety This function is thread-safe.
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ *
+ * @sa palReflectShader
+ */
+PAL_API PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format);
+
+/**
+ * @brief Reflects shader metadata.
+ *
+ * This function reflects metadata using built-in or custom shader reflectors.
+ * This is a two-call function, set `info->bindings`, `info->inputs`, and `info->outputs`
+ * to `nullptr` and `info->bindingCount`, `info->inputCount`, and `info->outputCount` to
+ * `0` to get the number of available resources. Allocate the arrays and call this
+ * function again with the array pointers set to the allocated arrays and their counts
+ * set to the capacity of each array.
+ *
+ * If a specified count is less than the number of available resources, only the items
+ * that fit in the array will be written.
+ *
+ * Valid Usage:
+ * - [SHADER_ENTRY_NAME_TOO_LONG] `entryName` length (including the NULL terminator) must not exceed @ref
+ *   PAL_SHADER_ENTRY_NAME_SIZE.
+ * - [SHADER_REFLECTION_NOT_SUPPORTED] If `code` is not a built-in format, @ref
+ *   PAL_ADAPTER_FEATURE_SHADER_REFLECTION must be supported by `adapter`.
+ *
+ * @param[in] adapter Adapter to reflect the shader for.
+ * @param[in] code Shader code or bytecode.
+ * @param[in] codeSize Size of shader code or bytecode in bytes.
+ * @param[in] entryName Shader entry name (NULL-terminated).
+ * @param[in] stage Shader stage of the entry point.
+ * @param[in, out] info Pointer to a PalShaderReflectionInfo struct to receive the reflected metadata.
+ * @return `PAL_RESULT_SUCCESS` on success or result value on failure.
+ *         Call @ref palFormatResult() for more information.
+ *
+ * @thread-safety `info` must be per thread.
+ *
+ * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
+ * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
+ * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ *
+ * @sa palHasBuiltinShaderReflector
+ */
+PAL_API PalResult PAL_CALL palReflectShader(
+    PalAdapter* adapter,
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
 
 #endif // PAL_GRAPHICS_SHADER_H

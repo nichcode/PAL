@@ -34,6 +34,12 @@ PalNativeHandleType with values
 palGetNativeHandleCapabilities()
 palGetNativeHandle()
 
+PalShaderBindingInfo
+PalShaderVariable
+PalShaderReflectionInfo
+palHasBuiltinShaderReflector()
+palReflectShader()
+
 PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE
 PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE
 - Renamed `reserved` to `disableDriverValidation` in `PalGraphicsDebugger`.

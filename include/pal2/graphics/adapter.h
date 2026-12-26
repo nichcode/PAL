@@ -220,6 +220,7 @@ typedef struct PalAdapter PalAdapter;
 #define PAL_ADAPTER_FEATURE_DISPATCH_BASE (1ULL << 35)            /**< Compute dispatch with a base work group. */
 #define PAL_ADAPTER_FEATURE_NULL_DESCRIPTORS (1ULL << 36)         /**< Empty descriptors. */
 #define PAL_ADAPTER_FEATURE_RAY_QUERY (1ULL << 37)                /**< Ray queries from non ray tracing shaders. */
+#define PAL_ADAPTER_FEATURE_SHADER_REFLECTION (1ULL << 38)        /**< Shader reflection. */
 /** @} */
 
 /**

@@ -56,6 +56,27 @@ typedef PalResult(PAL_CALL* GetNativeHandleFn)(
     const void* handle,
     PalNativeHandle* nativeHandle);
 
+/* =========================================================================
+ * Shader
+ * ========================================================================= */
+
+/**
+ * @typedef ReflectShaderFn
+ * @brief Function pointer for @ref palReflectShader().
+ *
+ * This function has the same semantics and rules as palReflectShader().
+ *
+ * @since Added in version 2.2
+ * @ingroup pal_graphics
+ */
+typedef PalResult(PAL_CALL* ReflectShaderFn)(
+    PalAdapter* adapter,
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
+
 /**
  * @struct PalGraphicsBackendVtable3
  * @brief Graphics backend vtable version 3.
@@ -78,6 +99,7 @@ typedef struct PalGraphicsBackendVtable3 {
     const PalGraphicsBackendVtable2* vtable2;
     GetNativeHandleCapabilitiesFn getNativeHandleCapabilities;
     GetNativeHandleFn getNativeHandle;
+    ReflectShaderFn reflectShaderF;
 } PalGraphicsBackendVtable3;
 
 #endif // PAL_GRAPHICS_VTABLE3_H
