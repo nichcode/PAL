@@ -188,6 +188,8 @@ typedef struct PipelineLayoutDebug {
     DEBUG_OBJECT_BASE(PalPipelineLayout);
     uint32_t setLayoutCount;
     DescriptorSetLayoutDebug** setLayouts;
+    PalBool usePushConstant;
+    PalPushConstantInfo pushConstantInfo;
 } PipelineLayoutDebug;
 
 typedef struct PipelineDebug {

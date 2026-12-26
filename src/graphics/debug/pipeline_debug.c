@@ -28,10 +28,6 @@
  * Helper
  * ========================================================================= */
 
-/* =========================================================================
- * Helper
- * ========================================================================= */
-
 static uint32_t getRayTracingGroupOrderRank(
     const PalRayTracingPipelineCreateInfo* info,
     const PalRayTracingShaderGroupCreateInfo* group)
@@ -57,6 +53,243 @@ static uint32_t getRayTracingGroupOrderRank(
     default:
         return 3;
     }
+}
+
+static PalBool validateShaderEntryReflection(
+    DeviceDebug* deviceDebug,
+    const PipelineLayoutDebug* layoutDebug,
+    const ShaderDebug* shaderDebug,
+    PipelineBindPoint bindPoint,
+    uint32_t entryIndex)
+{
+    if (!shaderDebug->hasReflections || !shaderDebug->hasReflections[entryIndex]) {
+        return PAL_TRUE;
+    }
+
+    DebugVuid VuidBindingOutOfRange = DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE;
+    DebugVuid VuidCountMismatch = DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SHADER_DESCRIPTOR_COUNT_MISMATCH;
+    DebugVuid VuidSetOutOfRange = DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SHADER_DESCRIPTOR_SET_OUT_OF_RANGE;
+    DebugVuid VuidTypeMismatch = DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SHADER_DESCRIPTOR_TYPE_MISMATCH;
+    DebugVuid VuidConstantMismatch = DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_SHADER_PUSH_CONSTANT_MISMATCH;
+
+    if (bindPoint == PIPELINE_BIND_POINT_COMPUTE) {
+        VuidBindingOutOfRange = DEBUG_VUID_CREATE_COMPUTE_PIPELINE_SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE;
+        VuidCountMismatch = DEBUG_VUID_CREATE_COMPUTE_PIPELINE_SHADER_DESCRIPTOR_COUNT_MISMATCH;
+        VuidSetOutOfRange = DEBUG_VUID_CREATE_COMPUTE_PIPELINE_SHADER_DESCRIPTOR_SET_OUT_OF_RANGE;
+        VuidTypeMismatch = DEBUG_VUID_CREATE_COMPUTE_PIPELINE_SHADER_DESCRIPTOR_TYPE_MISMATCH;
+        VuidConstantMismatch = DEBUG_VUID_CREATE_COMPUTE_PIPELINE_SHADER_PUSH_CONSTANT_MISMATCH;
+
+    } else if (bindPoint == PIPELINE_BIND_POINT_RAY_TRACING) {
+        VuidBindingOutOfRange = DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE;
+        VuidCountMismatch = DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_SHADER_DESCRIPTOR_COUNT_MISMATCH;
+        VuidSetOutOfRange = DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_SHADER_DESCRIPTOR_SET_OUT_OF_RANGE;
+        VuidTypeMismatch = DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_SHADER_DESCRIPTOR_TYPE_MISMATCH;
+        VuidConstantMismatch = DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_SHADER_PUSH_CONSTANT_MISMATCH;
+    }
+
+    const PalShaderReflectionInfo* refl = &shaderDebug->reflections[entryIndex];
+
+    // Validate Descriptor Set & Binding Compatibility
+    for (uint32_t b = 0; b < refl->bindingCount; b++) {
+        const PalShaderBindingInfo* binding = &refl->bindings[b];
+
+        if (binding->set >= layoutDebug->setLayoutCount) {
+            DEBUG_LOG_ERROR(
+                VuidSetOutOfRange,
+                "\n  [device=%p]\n  [set=%u]\n  [setLayoutCount=%u]",
+                (const void*)deviceDebug,
+                binding->set,
+                layoutDebug->setLayoutCount);
+            return PAL_FALSE;
+        }
+
+        const DescriptorSetLayoutDebug* setLayout = layoutDebug->setLayouts[binding->set];
+        if (!setLayout || binding->binding >= setLayout->bindingCount) {
+            DEBUG_LOG_ERROR(
+                VuidBindingOutOfRange,
+                "\n  [device=%p]\n  [set=%u]\n  [binding=%u]\n  [layoutBindingCount=%u]",
+                (const void*)deviceDebug,
+                binding->set,
+                binding->binding,
+                setLayout ? setLayout->bindingCount : 0);
+            return PAL_FALSE;
+        }
+
+        const PalDescriptorSetLayoutBinding* layoutBinding = &setLayout->bindings[binding->binding];
+        if (layoutBinding->descriptorType != binding->type) {
+            DEBUG_LOG_ERROR(
+                VuidTypeMismatch,
+                "\n  [device=%p]\n  [set=%u]\n  [binding=%u]\n  [shaderType=%u]\n  [layoutType=%u]",
+                (const void*)deviceDebug,
+                binding->set,
+                binding->binding,
+                binding->type,
+                layoutBinding->descriptorType);
+            return PAL_FALSE;
+        }
+
+        // Fixed-size shader arrays require at least `binding->descriptorCount` descriptors in the layout
+        if (binding->descriptorCount > 0 && layoutBinding->descriptorCount < binding->descriptorCount) {
+            DEBUG_LOG_ERROR(
+                VuidCountMismatch,
+                "\n  [device=%p]\n  [set=%u]\n  [binding=%u]\n  [shaderCount=%u]\n  [layoutCount=%u]",
+                (const void*)deviceDebug,
+                binding->set,
+                binding->binding,
+                binding->descriptorCount,
+                layoutBinding->descriptorCount);
+            return PAL_FALSE;
+        }
+    }
+
+    // Validate Push Constant Range Compatibility
+    if (refl->pushConstantSize > 0) {
+        uint32_t shaderEnd = refl->pushConstantOffset + refl->pushConstantSize;
+        uint32_t layoutEnd = layoutDebug->pushConstantInfo.offset + layoutDebug->pushConstantInfo.size;
+
+        if (!layoutDebug->usePushConstant || refl->pushConstantOffset < layoutDebug->pushConstantInfo.offset ||
+            shaderEnd > layoutEnd) {
+            DEBUG_LOG_ERROR(
+                VuidConstantMismatch,
+                "\n  [device=%p]\n  [shaderOffset=%u]\n  [shaderSize=%u]\n  [usePushConstant=%u]\n  "
+                "[layoutOffset=%u]\n  [layoutSize=%u]",
+                (const void*)deviceDebug,
+                refl->pushConstantOffset,
+                refl->pushConstantSize,
+                layoutDebug->usePushConstant,
+                layoutDebug->pushConstantInfo.offset,
+                layoutDebug->pushConstantInfo.size);
+            return PAL_FALSE;
+        }
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool isVertexAttributeTypeCompatible(
+    PalVertexType shaderType,
+    PalVertexType attributeType)
+{
+    if (shaderType == attributeType || shaderType == PAL_VERTEX_TYPE_UNDEFINED) {
+        return PAL_TRUE;
+    }
+
+    // Normalized integer and half-float vertex attributes widen to float vectors in the shader
+    if (shaderType == PAL_VERTEX_TYPE_FLOAT2) {
+        // clang-format off
+        return (attributeType == PAL_VERTEX_TYPE_INT8_2NORM   || 
+                attributeType == PAL_VERTEX_TYPE_UINT8_2NORM  ||
+                attributeType == PAL_VERTEX_TYPE_INT16_2NORM  || 
+                attributeType == PAL_VERTEX_TYPE_UINT16_2NORM ||
+                attributeType == PAL_VERTEX_TYPE_HALF_FLOAT16_2)
+                   ? PAL_TRUE
+                   : PAL_FALSE;
+        // clang-format on
+    }
+
+    if (shaderType == PAL_VERTEX_TYPE_FLOAT4) {
+        // clang-format off
+        return (attributeType == PAL_VERTEX_TYPE_INT8_4NORM   || 
+                attributeType == PAL_VERTEX_TYPE_UINT8_4NORM  ||
+                attributeType == PAL_VERTEX_TYPE_INT16_4NORM  || 
+                attributeType == PAL_VERTEX_TYPE_UINT16_4NORM ||
+                attributeType == PAL_VERTEX_TYPE_HALF_FLOAT16_4)
+                   ? PAL_TRUE
+                   : PAL_FALSE;
+        // clang-format on
+    }
+
+    // Narrow 8/16-bit integer attributes widen to 32-bit int/uint vectors in the shader
+    if (shaderType == PAL_VERTEX_TYPE_INT32_2) {
+        return (attributeType == PAL_VERTEX_TYPE_INT8_2 || attributeType == PAL_VERTEX_TYPE_INT16_2) ? PAL_TRUE
+                                                                                                     : PAL_FALSE;
+    }
+
+    if (shaderType == PAL_VERTEX_TYPE_INT32_4) {
+        return (attributeType == PAL_VERTEX_TYPE_INT8_4 || attributeType == PAL_VERTEX_TYPE_INT16_4) ? PAL_TRUE
+                                                                                                     : PAL_FALSE;
+    }
+
+    if (shaderType == PAL_VERTEX_TYPE_UINT32_2) {
+        return (attributeType == PAL_VERTEX_TYPE_UINT8_2 || attributeType == PAL_VERTEX_TYPE_UINT16_2) ? PAL_TRUE
+                                                                                                       : PAL_FALSE;
+    }
+
+    if (shaderType == PAL_VERTEX_TYPE_UINT32_4) {
+        return (attributeType == PAL_VERTEX_TYPE_UINT8_4 || attributeType == PAL_VERTEX_TYPE_UINT16_4) ? PAL_TRUE
+                                                                                                       : PAL_FALSE;
+    }
+
+    return PAL_FALSE;
+}
+
+static PalBool validateVertexInputs(
+    DeviceDebug* deviceDebug,
+    const PalGraphicsPipelineCreateInfo* info,
+    const PalShaderReflectionInfo* vsReflection)
+{
+    for (uint32_t i = 0; i < vsReflection->inputCount; i++) {
+        const PalShaderVariable* input = &vsReflection->inputs[i];
+        PalBool found = PAL_FALSE;
+
+        // Match input location against sequential vertex attributes across all vertex layouts
+        uint32_t currentLocation = 0;
+        for (uint32_t l = 0; l < info->vertexLayoutCount && !found; l++) {
+            const PalVertexLayout* layout = &info->vertexLayouts[l];
+            for (uint32_t a = 0; a < layout->attributeCount; a++) {
+                if (currentLocation == input->location) {
+                    if (!isVertexAttributeTypeCompatible(input->type, layout->attributes[a].type)) {
+                        DEBUG_LOG_ERROR(
+                            DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_VERTEX_INPUT_TYPE_MISMATCH,
+                            "\n  [device=%p]\n  [location=%u]\n  [shaderType=%u]\n  [attributeType=%u]",
+                            (const void*)deviceDebug,
+                            input->location,
+                            input->type,
+                            layout->attributes[a].type);
+                        return PAL_FALSE;
+                    }
+                    found = PAL_TRUE;
+                    break;
+                }
+                currentLocation++;
+            }
+        }
+
+        if (!found) {
+            DEBUG_LOG_ERROR(
+                DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_VERTEX_INPUT_MISSING,
+                "\n  [device=%p]\n  [location=%u]",
+                (const void*)deviceDebug,
+                input->location);
+            return PAL_FALSE;
+        }
+    }
+
+    return PAL_TRUE;
+}
+
+static PalBool validateFragmentOutputs(
+    DeviceDebug* deviceDebug,
+    const PalGraphicsPipelineCreateInfo* info,
+    const PalShaderReflectionInfo* fsReflection)
+{
+    uint32_t colorAttachmentCount = info->renderingLayout ? info->renderingLayout->colorAttachmentCount : 0;
+
+    for (uint32_t i = 0; i < fsReflection->outputCount; i++) {
+        const PalShaderVariable* output = &fsReflection->outputs[i];
+        if (output->location >= colorAttachmentCount ||
+            info->renderingLayout->colorAttachmentsFormat[output->location] == PAL_FORMAT_UNDEFINED) {
+            DEBUG_LOG_ERROR(
+                DEBUG_VUID_CREATE_GRAPHICS_PIPELINE_FRAGMENT_OUTPUT_MISMATCH,
+                "\n  [device=%p]\n  [location=%u]\n  [colorAttachmentCount=%u]",
+                (const void*)deviceDebug,
+                output->location,
+                colorAttachmentCount);
+            return PAL_FALSE;
+        }
+    }
+
+    return PAL_TRUE;
 }
 
 /* =========================================================================
@@ -149,6 +382,8 @@ PalResult PAL_CALL createPipelineLayoutDebug(
 
     layoutDebug->setLayoutCount = info->descriptorSetLayoutCount;
     layoutDebug->setLayouts = setLayoutsDebug;
+    layoutDebug->usePushConstant = info->usePushConstant;
+    layoutDebug->pushConstantInfo = info->pushConstantInfo;
 
     incrementCounter(&deviceDebug->childObjectCount);
     *layout = (PalPipelineLayout*)layoutDebug;
@@ -210,6 +445,25 @@ PalResult PAL_CALL createGraphicsPipelineDebug(
                     tmp->entries[j].stage);
                 LEAVE_DEBUG_OBJECT(deviceDebug);
                 return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+            }
+
+            if (!validateShaderEntryReflection(deviceDebug, layoutDebug, tmp, PIPELINE_BIND_POINT_GRAPHICS, j)) {
+                LEAVE_DEBUG_OBJECT(deviceDebug);
+                return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+            }
+
+            if (tmp->entries[j].stage == PAL_SHADER_STAGE_VERTEX && tmp->hasReflections[j]) {
+                if (!validateVertexInputs(deviceDebug, info, &tmp->reflections[j])) {
+                    LEAVE_DEBUG_OBJECT(deviceDebug);
+                    return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+                }
+            }
+
+            if (tmp->entries[j].stage == PAL_SHADER_STAGE_FRAGMENT && tmp->hasReflections[j]) {
+                if (!validateFragmentOutputs(deviceDebug, info, &tmp->reflections[j])) {
+                    LEAVE_DEBUG_OBJECT(deviceDebug);
+                    return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+                }
             }
 
             seenShaderStages |= bit;
@@ -325,6 +579,12 @@ PalResult PAL_CALL createComputePipelineDebug(
     PipelineLayoutDebug* layoutDebug = (PipelineLayoutDebug*)info->pipelineLayout;
     ShaderDebug* shaderDebug = (ShaderDebug*)info->computeShader;
 
+    if (shaderDebug->entryCount > 0 &&
+        !validateShaderEntryReflection(deviceDebug, layoutDebug, shaderDebug, PIPELINE_BIND_POINT_COMPUTE, 0)) {
+        LEAVE_DEBUG_OBJECT(deviceDebug);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PipelineDebug* pipelineDebug = palAllocate(g_Debug.allocator, sizeof(PipelineDebug), 0);
     if (!pipelineDebug) {
         LEAVE_DEBUG_OBJECT(deviceDebug);
@@ -387,17 +647,52 @@ PalResult PAL_CALL createRayTracingPipelineDebug(
 
     uint32_t currentRank = 0;
     for (uint32_t i = 0; i < info->shaderGroupCount; i++) {
-        uint32_t rank = getRayTracingGroupOrderRank(info, &info->shaderGroups[i]);
+        const PalRayTracingShaderGroupCreateInfo* group = &info->shaderGroups[i];
+        uint32_t rank = getRayTracingGroupOrderRank(info, group);
+
         if (rank < currentRank) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_RAY_TRACING_PIPELINE_RAY_TRACING_SHADER_GROUP_ORDER,
                 "\n  [device=%p]\n  [groupIndex=%u]\n  [groupType=%u]",
                 (const void*)device,
                 i,
-                info->shaderGroups[i].type);
+                group->type);
             LEAVE_DEBUG_OBJECT(deviceDebug);
             return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
         }
+
+        const uint32_t shaderIndices[4] = {
+            group->generalShaderIndex,
+            group->closestHitShaderIndex,
+            group->anyHitShaderIndex,
+            group->intersectionShaderIndex,
+        };
+
+        const uint32_t entryIndices[4] = {
+            group->generalShaderEntryIndex,
+            group->closestHitShaderEntryIndex,
+            group->anyHitShaderEntryIndex,
+            group->intersectionShaderEntryIndex,
+        };
+
+        for (uint32_t k = 0; k < 4; k++) {
+            uint32_t sIdx = shaderIndices[k];
+            uint32_t eIdx = entryIndices[k];
+
+            if (sIdx != PAL_UNUSED_SHADER_INDEX && sIdx < info->shaderCount) {
+                const ShaderDebug* tmp = (const ShaderDebug*)info->shaders[sIdx];
+                if (eIdx < tmp->entryCount && !validateShaderEntryReflection(
+                                                  deviceDebug,
+                                                  layoutDebug,
+                                                  tmp,
+                                                  PIPELINE_BIND_POINT_RAY_TRACING,
+                                                  eIdx)) {
+                    LEAVE_DEBUG_OBJECT(deviceDebug);
+                    return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+                }
+            }
+        }
+
         currentRank = rank;
     }
 

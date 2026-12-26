@@ -844,6 +844,22 @@ PAL_API void PAL_CALL palDestroyPipelineLayout(PalPipelineLayout* layout);
  * - [GRAPHICS_PIPELINE_DUPLICATE_SHADER_STAGE] Each shader in `info->shaders` must target a unique graphics pipeline
  *   stage.
  * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [SHADER_DESCRIPTOR_SET_OUT_OF_RANGE] Every descriptor set index referenced by the pipeline's shaders must be less
+ *   than `info->pipelineLayout`'s `descriptorSetLayoutCount`.
+ * - [SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE] Every descriptor binding index referenced by the pipeline's shaders must
+ *   be less than the corresponding descriptor set layout's `bindingCount`.
+ * - [SHADER_DESCRIPTOR_TYPE_MISMATCH] Every descriptor binding type referenced by the pipeline's shaders must match
+ *   the `descriptorType` declared in `info->pipelineLayout`.
+ * - [SHADER_DESCRIPTOR_COUNT_MISMATCH] Every fixed-size descriptor array referenced by the pipeline's shaders must not
+ *   exceed the `descriptorCount` declared in `info->pipelineLayout`.
+ * - [SHADER_PUSH_CONSTANT_MISMATCH] If any shader in the pipeline uses push constants, `info->pipelineLayout` must
+ *   enable `usePushConstant` and its `pushConstantInfo` range must contain the shader's push constant offset and size.
+ * - [VERTEX_INPUT_MISSING] Every vertex shader input location must have a corresponding vertex attribute in
+ *   `info->vertexLayouts`.
+ * - [VERTEX_INPUT_TYPE_MISMATCH] Every vertex shader input type must be compatible with its corresponding vertex
+ *   attribute type in `info->vertexLayouts`.
+ * - [FRAGMENT_OUTPUT_MISMATCH] Every fragment shader output location must have a valid color attachment format in
+ *   `info->renderingLayout`.
  *
  * @param[in] device Device that creates the graphics pipeline.
  * @param[in] info Pointer to a PalGraphicsPipelineCreateInfo struct that specifies parameters.
@@ -874,6 +890,16 @@ PAL_API PalResult PAL_CALL palCreateGraphicsPipeline(
  *
  * Valid Usage:
  * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [SHADER_DESCRIPTOR_SET_OUT_OF_RANGE] Every descriptor set index referenced by the pipeline's shaders must be less
+ *   than `info->pipelineLayout`'s `descriptorSetLayoutCount`.
+ * - [SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE] Every descriptor binding index referenced by the pipeline's shaders must
+ *   be less than the corresponding descriptor set layout's `bindingCount`.
+ * - [SHADER_DESCRIPTOR_TYPE_MISMATCH] Every descriptor binding type referenced by the pipeline's shaders must match
+ *   the `descriptorType` declared in `info->pipelineLayout`.
+ * - [SHADER_DESCRIPTOR_COUNT_MISMATCH] Every fixed-size descriptor array referenced by the pipeline's shaders must not
+ *   exceed the `descriptorCount` declared in `info->pipelineLayout`.
+ * - [SHADER_PUSH_CONSTANT_MISMATCH] If any shader in the pipeline uses push constants, `info->pipelineLayout` must
+ *   enable `usePushConstant` and its `pushConstantInfo` range must contain the shader's push constant offset and size.
  *
  * @param[in] device Device that creates the compute pipeline.
  * @param[in] info Pointer to a PalComputePipelineCreateInfo struct that specifies parameters.
@@ -910,6 +936,16 @@ PAL_API PalResult PAL_CALL palCreateComputePipeline(
  * - [RAY_TRACING_SHADER_GROUP_ORDER] `info->shaderGroups` must be ordered as general (raygen, miss), hit groups, and
  *   callable groups.
  * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [SHADER_DESCRIPTOR_SET_OUT_OF_RANGE] Every descriptor set index referenced by the pipeline's shaders must be less
+ *   than `info->pipelineLayout`'s `descriptorSetLayoutCount`.
+ * - [SHADER_DESCRIPTOR_BINDING_OUT_OF_RANGE] Every descriptor binding index referenced by the pipeline's shaders must
+ *   be less than the corresponding descriptor set layout's `bindingCount`.
+ * - [SHADER_DESCRIPTOR_TYPE_MISMATCH] Every descriptor binding type referenced by the pipeline's shaders must match
+ *   the `descriptorType` declared in `info->pipelineLayout`.
+ * - [SHADER_DESCRIPTOR_COUNT_MISMATCH] Every fixed-size descriptor array referenced by the pipeline's shaders must not
+ *   exceed the `descriptorCount` declared in `info->pipelineLayout`.
+ * - [SHADER_PUSH_CONSTANT_MISMATCH] If any shader in the pipeline uses push constants, `info->pipelineLayout` must
+ *   enable `usePushConstant` and its `pushConstantInfo` range must contain the shader's push constant offset and size.
  *
  * @param[in] device Device that creates the ray tracing pipeline.
  * @param[in] info Pointer to a PalRayTracingPipelineCreateInfo struct that specifies parameters.
