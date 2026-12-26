@@ -22,6 +22,11 @@
 
 #include "backend_graphics.h"
 
+#define PAL_SPIRV_MAGIC 0x07230203u
+#define PAL_DXBC_FOURCC 0x43425844u // "DXBC"
+#define PAL_DXIL_FOURCC 0x4C495844u // "DXIL"
+#define PAL_ILDB_FOURCC 0x42444C49u // "ILDB"
+
 #if PAL_HAS_VULKAN_BACKEND
 extern const GraphicsBackend g_VkBackend;
 #endif // PAL_HAS_VULKAN_BACKEND
@@ -36,13 +41,71 @@ static const GraphicsBackend* backends[] = {
 #if PAL_HAS_D3D12_BACKEND
     &g_D3D12Backend,
 #endif // PAL_HAS_D3D12_BACKEND
-    nullptr
-};
+    nullptr};
+
+PalResult PAL_CALL reflectShaderSpirv(
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
+
+PalResult PAL_CALL reflectShaderDxbc(
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
+
+PalResult PAL_CALL reflectShaderDxil(
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
 
 const GraphicsBackend* const* graphicsGetBackends(uint32_t* count)
 {
     *count = (uint32_t)(ARRAY_SIZE(backends) - 1);
     return backends;
+}
+
+static inline uint32_t readMagicNumber(const uint8_t* ptr)
+{
+    return ((uint32_t)ptr[0]) | ((uint32_t)ptr[1] << 8) | ((uint32_t)ptr[2] << 16) | ((uint32_t)ptr[3] << 24);
+}
+
+static PalBool isDxilContainer(
+    const uint8_t* bytes, 
+    uint64_t codeSize) {
+    // DXBC container header:
+    // [0..3]   FourCC ("DXBC")
+    // [4..19]  16-byte MD5 digest
+    // [20..23] Version (1)
+    // [24..27] Total size in bytes
+    // [28..31] Chunk count
+    // [32..]   uint32_t chunkOffsets[chunkCount]
+    if (codeSize < 32) {
+        return PAL_FALSE;
+    }
+
+    uint32_t chunkCount = readMagicNumber(bytes + 28);
+    uint64_t tableEnd = 32 + (uint64_t)chunkCount * 4;
+    if (tableEnd > codeSize) {
+        return PAL_FALSE;
+    }
+
+    for (uint32_t i = 0; i < chunkCount; ++i) {
+        uint32_t chunkOffset = readMagicNumber(bytes + 32 + i * 4);
+        if ((uint64_t)chunkOffset + 8 <= codeSize) {
+            uint32_t chunkFourCC = readMagicNumber(bytes + chunkOffset);
+            if (chunkFourCC == PAL_DXIL_FOURCC || chunkFourCC == PAL_ILDB_FOURCC) {
+                return PAL_TRUE;
+            }
+        }
+    }
+
+    return PAL_FALSE;
 }
 
 PalBool checkShaderStageSupport(
@@ -100,5 +163,22 @@ PalResult PAL_CALL builtinShaderReflector(
     PalShaderStage stage,
     PalShaderReflectionInfo* info)
 {
-    // TODO:
+    const uint8_t* bytes = (const uint8_t*)code;
+    uint32_t magic = readMagicNumber(bytes);
+
+    if (magic == PAL_SPIRV_MAGIC) {
+        if (codeSize < 20 || (codeSize % 4) != 0) {
+            return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        }
+        return reflectShaderSpirv(code, codeSize, entryName, stage, info);
+    }
+
+    if (magic == PAL_DXBC_FOURCC) {
+        if (isDxilContainer(bytes, codeSize)) {
+            return reflectShaderDxil(code, codeSize, entryName, stage, info);
+        }
+        return reflectShaderDxbc(code, codeSize, entryName, stage, info);
+    }
+
+    return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
 }
