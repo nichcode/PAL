@@ -99,7 +99,7 @@ typedef struct PalGraphicsBackendVtable3 {
     const PalGraphicsBackendVtable2* vtable2;
     GetNativeHandleCapabilitiesFn getNativeHandleCapabilities;
     GetNativeHandleFn getNativeHandle;
-    ReflectShaderFn reflectShaderF;
+    ReflectShaderFn reflectShader;
 } PalGraphicsBackendVtable3;
 
 #endif // PAL_GRAPHICS_VTABLE3_H

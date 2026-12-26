@@ -91,7 +91,7 @@ typedef struct PalSwapchainCreateInfo {
  *
  * Valid Usage:
  * - `info` must remain valid for the duration of this call.
- * - [SWAPCHAIN_NOT_ENABLED] @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
+ * - @ref PAL_ADAPTER_FEATURE_SWAPCHAIN must be supported and enabled by `device`.
  * - [SWAPCHAIN_QUEUE_NOT_GRAPHICS] `queue` must be a graphics queue (@ref PAL_QUEUE_TYPE_GRAPHICS).
  * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
  *

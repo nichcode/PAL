@@ -269,6 +269,9 @@ PAL_API void PAL_CALL palQueryMeshShaderCapabilities(
 
 /**
  * @brief Checks if PAL has a built-in shader reflector for the specified shader format.
+ * 
+ * Valid Usage:
+ * - format must have a single bit set
  *
  * @param[in] format Shader format to query.
  * @return `PAL_TRUE` if a built-in shader reflector exists for `format`, otherwise `PAL_FALSE`.
@@ -298,8 +301,6 @@ PAL_API PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format);
  * Valid Usage:
  * - [SHADER_ENTRY_NAME_TOO_LONG] `entryName` length (including the NULL terminator) must not exceed @ref
  *   PAL_SHADER_ENTRY_NAME_SIZE.
- * - [SHADER_REFLECTION_NOT_SUPPORTED] If `code` is not a built-in format, @ref
- *   PAL_ADAPTER_FEATURE_SHADER_REFLECTION must be supported by `adapter`.
  *
  * @param[in] adapter Adapter to reflect the shader for.
  * @param[in] code Shader code or bytecode.

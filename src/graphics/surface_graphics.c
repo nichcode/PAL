@@ -38,6 +38,10 @@ PalResult PAL_CALL palCreateSurface(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (!device->backend->vtbl1->createSurface) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalSurface* backendSurface = nullptr;
     PalResult ret;
     ret = device->backend->vtbl1->createSurface(device, window, windowInstance, instanceType, &backendSurface);

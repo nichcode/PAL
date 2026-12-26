@@ -43,6 +43,10 @@ PalResult PAL_CALL palCreateSwapchain(
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
+    if (!device->backend->vtbl1->createSwapchain) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     PalResult result = PAL_RESULT_SUCCESS;
     PalSwapchain* backendSwapchain = nullptr;
     result = device->backend->vtbl1->createSwapchain(device, queue, surface, info, &backendSwapchain);

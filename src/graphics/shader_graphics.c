@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/shader.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/shader.h"
 
 PalResult PAL_CALL palCreateShader(
     PalDevice* device,
@@ -70,4 +70,51 @@ void PAL_CALL palQueryMeshShaderCapabilities(
     PalMeshShaderCapabilities* caps)
 {
     device->backend->vtbl1->queryMeshShaderCapabilities(device, caps);
+}
+
+PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format)
+{
+    if (format == 0 || (format & (format - 1)) != 0) {
+        return PAL_FALSE;
+    }
+
+    if (format == PAL_SHADER_FORMAT_SPIRV) {
+        return PAL_TRUE;
+    }
+
+#ifdef _WIN32
+    if (format == PAL_SHADER_FORMAT_DXIL || format == PAL_SHADER_FORMAT_DXBC) {
+        return PAL_TRUE;
+    }
+#endif // _WIN32
+
+    return PAL_FALSE;
+}
+
+PalResult PAL_CALL palReflectShader(
+    PalAdapter* adapter,
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info)
+{
+    if (!adapter || !code || !entryName || !info || codeSize == 0) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    if (stage == PAL_SHADER_STAGE_UNDEFINED || stage >= PAL_SHADER_STAGE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    PalResult result = builtinShaderReflector(code, codeSize, entryName, stage, info);
+    if (result != palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0)) {
+        return result;
+    }
+
+    if (!adapter->backend->vtbl3 || !adapter->backend->vtbl3->reflectShader) {
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
+    return adapter->backend->vtbl3->reflectShader(adapter, code, codeSize, entryName, stage, info);
 }

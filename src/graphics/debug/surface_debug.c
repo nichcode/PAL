@@ -40,12 +40,6 @@ PalResult PAL_CALL createSurfaceDebug(
 
     PalDevice* inner = deviceDebug->base.inner;
 
-    if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
-        DEBUG_LOG_ERROR(DEBUG_VUID_CREATE_SURFACE_SWAPCHAIN_NOT_ENABLED, "\n  [device=%p]", (const void*)device);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
-        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
     SurfaceDebug* surfaceDebug = palAllocate(g_Debug.allocator, sizeof(SurfaceDebug), 0);
     if (!surfaceDebug) {
         LEAVE_DEBUG_OBJECT(deviceDebug);

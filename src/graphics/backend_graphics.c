@@ -92,3 +92,13 @@ PalBool checkShaderStageSupport(
 
     return PAL_TRUE;
 }
+
+PalResult PAL_CALL builtinShaderReflector(
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info)
+{
+    // TODO:
+}

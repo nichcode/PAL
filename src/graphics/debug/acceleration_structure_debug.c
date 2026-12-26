@@ -40,15 +40,6 @@ PalResult PAL_CALL createAccelerationStructureDebug(
     PalDevice* inner = deviceDebug->base.inner;
     BufferDebug* bufferDebug = (BufferDebug*)info->buffer;
 
-    if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_RAY_TRACING) == 0) {
-        DEBUG_LOG_ERROR(
-            DEBUG_VUID_CREATE_ACCELERATIONSTRUCTURE_RAY_TRACING_NOT_ENABLED,
-            "\n  [device=%p]",
-            (const void*)device);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
-        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
     AccelerationStructureDebug* asDebug = palAllocate(g_Debug.allocator, sizeof(AccelerationStructureDebug), 0);
     if (!asDebug) {
         LEAVE_DEBUG_OBJECT(deviceDebug);

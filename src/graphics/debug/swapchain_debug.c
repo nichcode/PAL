@@ -75,12 +75,6 @@ PalResult PAL_CALL createSwapchainDebug(
     QueueDebug* queueDebug = (QueueDebug*)queue;
     SurfaceDebug* surfaceDebug = (SurfaceDebug*)surface;
 
-    if ((deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_SWAPCHAIN) == 0) {
-        DEBUG_LOG_ERROR(DEBUG_VUID_CREATE_SWAPCHAIN_SWAPCHAIN_NOT_ENABLED, "\n  [device=%p]", (const void*)device);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
-        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
-    }
-
     if (queueDebug->type != PAL_QUEUE_TYPE_GRAPHICS) {
         DEBUG_LOG_ERROR(
             DEBUG_VUID_CREATE_SWAPCHAIN_SWAPCHAIN_QUEUE_NOT_GRAPHICS,

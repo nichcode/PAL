@@ -116,4 +116,11 @@ PalBool checkShaderStageSupport(
     PalAdapterFeatures features,
     const PalShaderCreateInfo* info);
 
+PalResult PAL_CALL builtinShaderReflector(
+    const void* code,
+    uint64_t codeSize,
+    const char* entryName,
+    PalShaderStage stage,
+    PalShaderReflectionInfo* info);
+
 #endif // BACKEND_GRAPHICS_H
