@@ -74,7 +74,7 @@ void PAL_CALL palQueryMeshShaderCapabilities(
 
 PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format)
 {
-    if (format == 0 || (format & (format - 1)) != 0) {
+    if (!g_GraphicsInitialized || format == 0 || (format & (format - 1)) != 0) {
         return PAL_FALSE;
     }
 
@@ -99,6 +99,10 @@ PalResult PAL_CALL palReflectShader(
     PalShaderStage stage,
     PalShaderReflectionInfo* info)
 {
+    if (!g_GraphicsInitialized) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
+    }
+
     if (!adapter || !code || !entryName || !info || codeSize == 0) {
         return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }

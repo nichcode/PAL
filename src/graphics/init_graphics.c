@@ -28,13 +28,13 @@
 
 typedef struct Graphics {
     uint32_t backendCount;
-    const PalAllocator* allocator;
     GraphicsBackend backends[MAX_BACKENDS];
 } Graphics;
 
 static Graphics s_Graphics = {0};
 PalBool g_GraphicsInitialized = PAL_FALSE;
 PalBool g_HasDebugBackend = PAL_FALSE;
+PalAllocator* g_Allocator = nullptr;
 extern const GraphicsBackend g_DebugBackend;
 
 /* =========================================================================
@@ -299,7 +299,7 @@ PalResult PAL_CALL palInitGraphics(
         }
     }
 
-    s_Graphics.allocator = allocator;
+    g_Allocator = allocator;
     g_GraphicsInitialized = PAL_TRUE;
     return PAL_RESULT_SUCCESS;
 }
