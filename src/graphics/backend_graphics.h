@@ -105,7 +105,7 @@ GRAPHICS_HANDLE(PalShaderBindingTable)
 
 extern PalBool g_GraphicsInitialized;
 extern PalBool g_HasDebugBackend;
-extern PalAllocator* g_Allocator;
+extern const PalAllocator* g_Allocator;
 
 /** Gets all supported internal backends per platform. */
 const GraphicsBackend* const* graphicsGetBackends(uint32_t* count);

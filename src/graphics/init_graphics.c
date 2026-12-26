@@ -34,7 +34,7 @@ typedef struct Graphics {
 static Graphics s_Graphics = {0};
 PalBool g_GraphicsInitialized = PAL_FALSE;
 PalBool g_HasDebugBackend = PAL_FALSE;
-PalAllocator* g_Allocator = nullptr;
+const PalAllocator* g_Allocator = nullptr;
 extern const GraphicsBackend g_DebugBackend;
 
 /* =========================================================================

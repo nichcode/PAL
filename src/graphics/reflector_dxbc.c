@@ -29,5 +29,15 @@ PalResult PAL_CALL reflectShaderDxbc(
     PalShaderStage stage,
     PalShaderReflectionInfo* info)
 {
+#ifdef _WIN32
     // TODO:
+#else
+    (void)code;
+    (void)codeSize;
+    (void)entryName;
+    (void)stage;
+    (void)info;
+#endif // _WIN32
+
+    return PAL_RESULT_SUCCESS;
 }

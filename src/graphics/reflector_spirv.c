@@ -189,6 +189,14 @@ typedef struct SpvParsedModule {
     uint32_t localSize[3];
 } SpvParsedModule;
 
+static size_t boundedStrlen(
+    const char* str,
+    size_t maxBytes)
+{
+    const char* end = (const char*)memchr(str, '\0', maxBytes);
+    return end ? (size_t)(end - str) : maxBytes;
+}
+
 static SpvExecutionModel shaderStageToExecutionModel(PalShaderStage stage)
 {
     switch (stage) {
@@ -480,7 +488,7 @@ static PalResult parseInstructions(
                 uint32_t entryId = operands[1];
                 const char* name = (const char*)&operands[2];
                 size_t maxStrBytes = (operandCount - 2) * sizeof(uint32_t);
-                size_t nameLength = strnlen(name, maxStrBytes);
+                size_t nameLength = boundedStrlen(name, maxStrBytes);
 
                 if (nameLength < maxStrBytes && model == targetModel && strcmp(name, entryName) == 0) {
                     module->targetEntryId = entryId;
@@ -619,9 +627,9 @@ static PalResult parseInstructions(
         }
 
         case SPV_OP_TYPE_IMAGE: {
-            if (operandCount >= 7 && operands[0] < bound) {
+            if (operandCount >= 8 && operands[0] < bound) {
                 objects[operands[0]].kind = SPV_OBJECT_TYPE_IMAGE;
-                objects[operands[0]].as.image.sampledMode = operands[5];
+                objects[operands[0]].as.image.sampledMode = operands[6];
             }
             break;
         }
