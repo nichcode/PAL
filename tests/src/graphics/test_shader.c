@@ -7,6 +7,22 @@ typedef struct ShaderFileConfig {
     PalAdapterFeatures requiredFeature;
 } ShaderFileConfig;
 
+typedef struct ExpectedShaderReflection {
+    const char* spvPath;
+    const char* dxilPath;
+    const char* entryName;
+    PalShaderStage stage;
+    uint32_t expectedBindingCount;
+    const PalShaderBindingInfo* expectedBindings;
+    uint32_t expectedInputCount;
+    const PalShaderVariable* expectedInputs;
+    uint32_t expectedOutputCount;
+    const PalShaderVariable* expectedOutputs;
+    uint32_t expectedPushOffset;
+    uint32_t expectedPushSize;
+    uint32_t expectedLocalSize[3];
+} ExpectedShaderReflection;
+
 static const ShaderFileConfig s_ShaderConfigs[] = {
     {
         .spvPath = "shaders/spirv/compute.spv",
@@ -46,6 +62,149 @@ static const ShaderFileConfig s_ShaderConfigs[] = {
     },
 };
 
+static const PalShaderBindingInfo s_ExpectedVsBindings[] = {
+    {
+        .set = 0,
+        .binding = 0,
+        .type = PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+        .descriptorCount = 1,
+        .blockSize = 76,
+    },
+    {
+        .set = 1,
+        .binding = 0,
+        .type = PAL_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+        .descriptorCount = 1,
+        .blockSize = 0,
+    },
+};
+
+static const PalShaderVariable s_ExpectedVsInputs[] = {
+    {
+        .location = 0,
+        .type = PAL_VERTEX_TYPE_FLOAT3,
+    },
+    {
+        .location = 1,
+        .type = PAL_VERTEX_TYPE_FLOAT2,
+    },
+    {
+        .location = 2,
+        .type = PAL_VERTEX_TYPE_UINT32,
+    },
+};
+
+static const PalShaderVariable s_ExpectedVsOutputs[] = {
+    {
+        .location = 0,
+        .type = PAL_VERTEX_TYPE_FLOAT2,
+    },
+    {
+        .location = 1,
+        .type = PAL_VERTEX_TYPE_UINT32,
+    },
+};
+
+static const PalShaderBindingInfo s_ExpectedPsBindings[] = {
+    {
+        .set = 0,
+        .binding = 1,
+        .type = PAL_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+        .descriptorCount = 4,
+        .blockSize = 0,
+    },
+    {
+        .set = 0,
+        .binding = 2,
+        .type = PAL_DESCRIPTOR_TYPE_SAMPLER,
+        .descriptorCount = 1,
+        .blockSize = 0,
+    },
+};
+
+static const PalShaderVariable s_ExpectedPsInputs[] = {
+    {
+        .location = 0,
+        .type = PAL_VERTEX_TYPE_FLOAT2,
+    },
+    {
+        .location = 1,
+        .type = PAL_VERTEX_TYPE_UINT32,
+    },
+};
+
+static const PalShaderVariable s_ExpectedPsOutputs[] = {
+    {
+        .location = 0,
+        .type = PAL_VERTEX_TYPE_FLOAT4,
+    },
+};
+
+static const PalShaderBindingInfo s_ExpectedCsBindings[] = {
+    {
+        .set = 0,
+        .binding = 0,
+        .type = PAL_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+        .descriptorCount = 1,
+        .blockSize = 76,
+    },
+    {
+        .set = 1,
+        .binding = 1,
+        .type = PAL_DESCRIPTOR_TYPE_STORAGE_IMAGE,
+        .descriptorCount = 1,
+        .blockSize = 0,
+    },
+};
+
+static const ExpectedShaderReflection s_ExpectedReflections[] = {
+    {
+        .spvPath = "shaders/spirv/vertex_reflection.spv",
+        .dxilPath = "shaders/dxil/vertex_reflection.dxil",
+        .entryName = "main",
+        .stage = PAL_SHADER_STAGE_VERTEX,
+        .expectedBindingCount = 2,
+        .expectedBindings = s_ExpectedVsBindings,
+        .expectedInputCount = 3,
+        .expectedInputs = s_ExpectedVsInputs,
+        .expectedOutputCount = 2,
+        .expectedOutputs = s_ExpectedVsOutputs,
+        .expectedPushOffset = 0,
+        .expectedPushSize = 68,
+        .expectedLocalSize = {0, 0, 0},
+    },
+    {
+        .spvPath = "shaders/spirv/fragment_reflection.spv",
+        .dxilPath = "shaders/dxil/fragment_reflection.dxil",
+        .entryName = "main",
+        .stage = PAL_SHADER_STAGE_FRAGMENT,
+        .expectedBindingCount = 2,
+        .expectedBindings = s_ExpectedPsBindings,
+        .expectedInputCount = 2,
+        .expectedInputs = s_ExpectedPsInputs,
+        .expectedOutputCount = 1,
+        .expectedOutputs = s_ExpectedPsOutputs,
+        .expectedPushOffset = 0,
+        .expectedPushSize = 0,
+        .expectedLocalSize = {0, 0, 0},
+    },
+    {
+        .spvPath = "shaders/spirv/compute_reflection.spv",
+        .dxilPath = "shaders/dxil/compute_reflection.dxil",
+        .entryName = "main",
+        .stage = PAL_SHADER_STAGE_COMPUTE,
+        .expectedBindingCount = 2,
+        .expectedBindings = s_ExpectedCsBindings,
+        .expectedInputCount = 0,
+        .expectedInputs = nullptr,
+        .expectedOutputCount = 0,
+        .expectedOutputs = nullptr,
+        .expectedPushOffset = 0,
+        .expectedPushSize = 0,
+        .expectedLocalSize = {8, 8, 1},
+    },
+};
+
 static const char* getShaderPathForAdapter(
     PalShaderFormats supportedFormats,
     const ShaderFileConfig* config)
@@ -59,6 +218,35 @@ static const char* getShaderPathForAdapter(
     }
 
     return nullptr;
+}
+
+static PalBool matchReflectedBinding(
+    const PalShaderBindingInfo* bindings,
+    uint32_t count,
+    const PalShaderBindingInfo* expected)
+{
+    for (uint32_t i = 0; i < count; i++) {
+        if (bindings[i].set == expected->set && bindings[i].binding == expected->binding) {
+            return (bindings[i].type == expected->type && bindings[i].descriptorCount == expected->descriptorCount &&
+                    bindings[i].blockSize == expected->blockSize)
+                       ? PAL_TRUE
+                       : PAL_FALSE;
+        }
+    }
+    return PAL_FALSE;
+}
+
+static PalBool matchReflectedVariable(
+    const PalShaderVariable* vars,
+    uint32_t count,
+    const PalShaderVariable* expected)
+{
+    for (uint32_t i = 0; i < count; i++) {
+        if (vars[i].location == expected->location) {
+            return (vars[i].type == expected->type) ? PAL_TRUE : PAL_FALSE;
+        }
+    }
+    return PAL_FALSE;
 }
 
 static PalBool testCreateAndDestroyShaders(GraphicsTestEnv* env)
@@ -266,6 +454,155 @@ static PalBool testInvalidArguments(GraphicsTestEnv* env)
     return PAL_TRUE;
 }
 
+static PalBool testShaderReflection(GraphicsTestEnv* env)
+{
+    if (!palHasBuiltinShaderReflector(PAL_SHADER_FORMAT_SPIRV)) {
+        palLog(nullptr, "Expected built-in reflector for SPIRV");
+        return PAL_FALSE;
+    }
+
+#ifdef _WIN32
+    if (!palHasBuiltinShaderReflector(PAL_SHADER_FORMAT_DXIL) ||
+        !palHasBuiltinShaderReflector(PAL_SHADER_FORMAT_DXBC)) {
+        palLog(nullptr, "Expected built-in reflectors for DXIL and DXBC on Windows");
+        return PAL_FALSE;
+    }
+#endif
+
+    if (palHasBuiltinShaderReflector(PAL_SHADER_FORMAT_UNKNOWN) ||
+        palHasBuiltinShaderReflector(PAL_SHADER_FORMAT_SPIRV | PAL_SHADER_FORMAT_DXIL)) {
+        palLog(nullptr, "Expected PAL_FALSE for 0 or multiple shader format bits");
+        return PAL_FALSE;
+    }
+
+    PalAdapterInfo adapterInfo = {0};
+    palGetAdapterInfo(env->adapter, &adapterInfo);
+
+    if (!(adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV)) {
+        return PAL_TRUE;
+    }
+
+    const uint32_t testCount = sizeof(s_ExpectedReflections) / sizeof(s_ExpectedReflections[0]);
+    for (uint32_t i = 0; i < testCount; i++) {
+        const ExpectedShaderReflection* expected = &s_ExpectedReflections[i];
+
+        uint32_t codeSize = 0;
+        void* code = loadTestShaderFile(expected->spvPath, &codeSize);
+        if (!code) {
+            return PAL_FALSE;
+        }
+
+        PalShaderReflectionInfo info = {0};
+        PalResult result = palReflectShader(
+            env->adapter,
+            code,
+            codeSize,
+            expected->entryName,
+            expected->stage,
+            &info);
+
+        if (result != PAL_RESULT_SUCCESS) {
+            palFree(nullptr, code);
+            palLog(nullptr, "Pass 1 palReflectShader failed for %s", expected->spvPath);
+            logResultError("palReflectShader failed", result);
+            return PAL_FALSE;
+        }
+
+        if (info.bindingCount != expected->expectedBindingCount ||
+            info.inputCount != expected->expectedInputCount ||
+            info.outputCount != expected->expectedOutputCount ||
+            info.pushConstantOffset != expected->expectedPushOffset ||
+            info.pushConstantSize != expected->expectedPushSize ||
+            info.localSize[0] != expected->expectedLocalSize[0] ||
+            info.localSize[1] != expected->expectedLocalSize[1] ||
+            info.localSize[2] != expected->expectedLocalSize[2]) {
+            palFree(nullptr, code);
+            palLog(nullptr, "Reflection scalar/count mismatch for %s", expected->spvPath);
+            return PAL_FALSE;
+        }
+
+        if (info.bindingCount > 0) {
+            info.bindings = (PalShaderBindingInfo*)palAllocate(
+                nullptr,
+                sizeof(PalShaderBindingInfo) * info.bindingCount,
+                0);
+        }
+
+        if (info.inputCount > 0) {
+            info.inputs = (PalShaderVariable*)palAllocate(
+                nullptr,
+                sizeof(PalShaderVariable) * info.inputCount,
+                0);
+        }
+
+        if (info.outputCount > 0) {
+            info.outputs = (PalShaderVariable*)palAllocate(
+                nullptr,
+                sizeof(PalShaderVariable) * info.outputCount,
+                0);
+        }
+
+        result = palReflectShader(
+            env->adapter,
+            code,
+            codeSize,
+            expected->entryName,
+            expected->stage,
+            &info);
+        palFree(nullptr, code);
+
+        PalBool passed = (result == PAL_RESULT_SUCCESS) ? PAL_TRUE : PAL_FALSE;
+        if (!passed) {
+            palLog(nullptr, "Pass 2 palReflectShader failed for %s", expected->spvPath);
+            logResultError("palReflectShader failed", result);
+        }
+
+        for (uint32_t b = 0; passed && b < expected->expectedBindingCount; b++) {
+            if (!matchReflectedBinding(info.bindings, info.bindingCount, &expected->expectedBindings[b])) {
+                palLog(
+                    nullptr,
+                    "Binding mismatch in %s (set=%u, binding=%u)",
+                    expected->spvPath,
+                    expected->expectedBindings[b].set,
+                    expected->expectedBindings[b].binding);
+                passed = PAL_FALSE;
+            }
+        }
+
+        for (uint32_t inIdx = 0; passed && inIdx < expected->expectedInputCount; inIdx++) {
+            if (!matchReflectedVariable(info.inputs, info.inputCount, &expected->expectedInputs[inIdx])) {
+                palLog(
+                    nullptr,
+                    "Input mismatch in %s (location=%u)",
+                    expected->spvPath,
+                    expected->expectedInputs[inIdx].location);
+                passed = PAL_FALSE;
+            }
+        }
+
+        for (uint32_t outIdx = 0; passed && outIdx < expected->expectedOutputCount; outIdx++) {
+            if (!matchReflectedVariable(info.outputs, info.outputCount, &expected->expectedOutputs[outIdx])) {
+                palLog(
+                    nullptr,
+                    "Output mismatch in %s (location=%u)",
+                    expected->spvPath,
+                    expected->expectedOutputs[outIdx].location);
+                passed = PAL_FALSE;
+            }
+        }
+
+        palFree(nullptr, info.bindings);
+        palFree(nullptr, info.inputs);
+        palFree(nullptr, info.outputs);
+
+        if (!passed) {
+            return PAL_FALSE;
+        }
+    }
+
+    return PAL_TRUE;
+}
+
 int main(void)
 {
     palLog(nullptr, "Running shader test...");
@@ -320,6 +657,11 @@ int main(void)
     }
 
     if (!testInvalidArguments(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testShaderReflection(&env)) {
         ret = -1;
         goto cleanup;
     }
