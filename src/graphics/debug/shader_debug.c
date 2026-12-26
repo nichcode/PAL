@@ -69,7 +69,9 @@ static void freeShaderReflections(
         palFree(g_Debug.allocator, reflections);
     }
 
-    palFree(g_Debug.allocator, hasReflections);
+    if (hasReflections) {
+        palFree(g_Debug.allocator, hasReflections);
+    }
 }
 
 static PalResult reflectDebugShaderEntries(
@@ -208,8 +210,7 @@ PalResult PAL_CALL createShaderDebug(
             return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
         }
 
-        if ((stageBit & MESH_STAGES) != 0 &&
-            (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MESH_SHADER) == 0) {
+        if ((stageBit & MESH_STAGES) != 0 && (deviceDebug->enabledFeatures & PAL_ADAPTER_FEATURE_MESH_SHADER) == 0) {
             DEBUG_LOG_ERROR(
                 DEBUG_VUID_CREATE_SHADER_MESH_SHADER_NOT_ENABLED,
                 "\n  [device=%p]\n  [entryIndex=%u]\n  [stage=0x%x]",
@@ -246,37 +247,37 @@ PalResult PAL_CALL createShaderDebug(
         return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    PalShaderReflectionInfo* reflections = palAllocate(
-        g_Debug.allocator,
-        sizeof(PalShaderReflectionInfo) * info->entryCount,
-        0);
+    PalShaderReflectionInfo* reflections = nullptr;
+    PalBool* hasReflections = nullptr;
 
-    PalBool* hasReflections = palAllocate(g_Debug.allocator, sizeof(PalBool) * info->entryCount, 0);
+    if (g_Debug.debugger.enableGPUValidation) {
+        reflections = palAllocate(g_Debug.allocator, sizeof(PalShaderReflectionInfo) * info->entryCount, 0);
+        hasReflections = palAllocate(g_Debug.allocator, sizeof(PalBool) * info->entryCount, 0);
+        if (!reflections || !hasReflections) {
+            palFree(g_Debug.allocator, shaderDebug);
+            palFree(g_Debug.allocator, entries);
+            palFree(g_Debug.allocator, reflections);
+            palFree(g_Debug.allocator, hasReflections);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
+            return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
+        }
 
-    if (!reflections || !hasReflections) {
-        palFree(g_Debug.allocator, shaderDebug);
-        palFree(g_Debug.allocator, entries);
-        palFree(g_Debug.allocator, reflections);
-        palFree(g_Debug.allocator, hasReflections);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
-        return palMakeResult(PAL_RESULT_CODE_OUT_OF_MEMORY, PAL_RESULT_SOURCE_NONE, 0);
-    }
+        memset(reflections, 0, sizeof(PalShaderReflectionInfo) * info->entryCount);
+        memset(hasReflections, 0, sizeof(PalBool) * info->entryCount);
 
-    memset(reflections, 0, sizeof(PalShaderReflectionInfo) * info->entryCount);
-    memset(hasReflections, 0, sizeof(PalBool) * info->entryCount);
+        PalResult reflResult = reflectDebugShaderEntries(
+            deviceDebug->adapter->base.inner,
+            info,
+            reflections,
+            hasReflections);
 
-    PalResult reflResult = reflectDebugShaderEntries(
-        deviceDebug->adapter->base.inner,
-        info,
-        reflections,
-        hasReflections);
-
-    if (reflResult != PAL_RESULT_SUCCESS) {
-        freeShaderReflections(reflections, hasReflections, info->entryCount);
-        palFree(g_Debug.allocator, shaderDebug);
-        palFree(g_Debug.allocator, entries);
-        LEAVE_DEBUG_OBJECT(deviceDebug);
-        return reflResult;
+        if (reflResult != PAL_RESULT_SUCCESS) {
+            freeShaderReflections(reflections, hasReflections, info->entryCount);
+            palFree(g_Debug.allocator, shaderDebug);
+            palFree(g_Debug.allocator, entries);
+            LEAVE_DEBUG_OBJECT(deviceDebug);
+            return reflResult;
+        }
     }
 
     memset(shaderDebug, 0, sizeof(ShaderDebug));
