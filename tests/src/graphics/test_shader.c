@@ -72,13 +72,13 @@ static const ShaderFileConfig s_ShaderConfigs[] = {
                 .patchControlPoints = 0,
                 .stage = PAL_SHADER_STAGE_RAYGEN,
             },
-            .entries[1] =
+        .entries[1] =
             {
                 .entryName = "missMain",
                 .patchControlPoints = 0,
                 .stage = PAL_SHADER_STAGE_MISS,
             },
-            .entries[2] =
+        .entries[2] =
             {
                 .entryName = "closestHitMain",
                 .patchControlPoints = 0,
@@ -223,7 +223,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/vertex_reflection.spv",
         .dxilPath = "shaders/dxil/vertex_reflection.dxil",
-        .entryName = "main",
+        .entryName = "vertexMain",
         .stage = PAL_SHADER_STAGE_VERTEX,
         .expectedBindingCount = 2,
         .expectedBindings = s_ExpectedVsBindings,
@@ -238,7 +238,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/fragment_reflection.spv",
         .dxilPath = "shaders/dxil/fragment_reflection.dxil",
-        .entryName = "main",
+        .entryName = "fragmentMain",
         .stage = PAL_SHADER_STAGE_FRAGMENT,
         .expectedBindingCount = 2,
         .expectedBindings = s_ExpectedPsBindings,
@@ -253,7 +253,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/compute_reflection.spv",
         .dxilPath = "shaders/dxil/compute_reflection.dxil",
-        .entryName = "main",
+        .entryName = "computeMain",
         .stage = PAL_SHADER_STAGE_COMPUTE,
         .expectedBindingCount = 2,
         .expectedBindings = s_ExpectedCsBindings,
@@ -268,7 +268,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/ray_tracing_reflection.spv",
         .dxilPath = "shaders/dxil/ray_tracing_reflection.dxil",
-        .entryName = "RayGenMain",
+        .entryName = "rayGenMain",
         .stage = PAL_SHADER_STAGE_RAYGEN,
         .expectedBindingCount = 2,
         .expectedBindings = s_ExpectedRayGenBindings,
@@ -283,7 +283,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/ray_tracing_reflection.spv",
         .dxilPath = "shaders/dxil/ray_tracing_reflection.dxil",
-        .entryName = "MissMain",
+        .entryName = "missMain",
         .stage = PAL_SHADER_STAGE_MISS,
         .expectedBindingCount = 1,
         .expectedBindings = s_ExpectedMissBindings,
@@ -298,7 +298,7 @@ static const ExpectedShaderReflection s_ExpectedReflections[] = {
     {
         .spvPath = "shaders/spirv/ray_tracing_reflection.spv",
         .dxilPath = "shaders/dxil/ray_tracing_reflection.dxil",
-        .entryName = "ClosestHitMain",
+        .entryName = "closestHitMain",
         .stage = PAL_SHADER_STAGE_CLOSEST_HIT,
         .expectedBindingCount = 1,
         .expectedBindings = s_ExpectedClosestHitBindings,
@@ -737,10 +737,10 @@ int main(void)
         goto cleanup;
     }
 
-    // if (!testShaderReflection(&env)) {
-    //     ret = -1;
-    //     goto cleanup;
-    // }
+    if (!testShaderReflection(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
 
 cleanup:
     destroyGraphicsTestEnv(&env);
