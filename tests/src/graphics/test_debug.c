@@ -602,6 +602,85 @@ static PalBool testDescriptorAndPipelineDebugValidation(GraphicsTestEnv* env)
     return ok;
 }
 
+static PalBool testShaderEntryValidation(GraphicsTestEnv* env)
+{
+    PalAdapterInfo adapterInfo = {0};
+    palGetAdapterInfo(env->adapter, &adapterInfo);
+
+    const char* path = nullptr;
+    if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV) {
+        path = "shaders/spirv/compute_reflection.spv";
+    } else if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_DXIL) {
+        path = "shaders/dxil/compute_reflection.dxil";
+    } else {
+        return PAL_TRUE;
+    }
+
+    uint32_t codeSize = 0;
+    void* code = loadTestShaderFile(path, &codeSize);
+    if (!code) {
+        return PAL_FALSE;
+    }
+
+    beginDebugExpectation(env, "SHADER_ENTRY_NAME_TOO_LONG");
+
+    PalShaderEntryInfo longEntry = {0};
+    longEntry.entryName = "this_entry_point_name_is_definitely_longer_than_thirty_two_bytes";
+    longEntry.stage = PAL_SHADER_STAGE_COMPUTE;
+
+    PalShaderCreateInfo createInfo = {0};
+    createInfo.code = code;
+    createInfo.entries = &longEntry;
+    createInfo.codeSize = codeSize;
+    createInfo.entryCount = 1;
+
+    PalShader* shader = nullptr;
+    PalResult result = palCreateShader(env->device, &createInfo, &shader);
+    if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_ARGUMENT) {
+        palFree(nullptr, code);
+        if (shader) {
+            palDestroyShader(shader);
+        }
+
+        palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_ARGUMENT for SHADER_ENTRY_NAME_TOO_LONG");
+        return PAL_FALSE;
+    }
+
+    if (!verifyDebugExpectation(env)) {
+        palFree(nullptr, code);
+        return PAL_FALSE;
+    }
+
+    if (adapterInfo.shaderFormats & PAL_SHADER_FORMAT_SPIRV) {
+        beginDebugExpectation(env, "SHADER_ENTRY_POINT_NOT_FOUND");
+
+        PalShaderEntryInfo missingEntry = {0};
+        missingEntry.entryName = "NonExistentEntry";
+        missingEntry.stage = PAL_SHADER_STAGE_COMPUTE;
+
+        createInfo.entries = &missingEntry;
+
+        result = palCreateShader(env->device, &createInfo, &shader);
+        if (palGetResultCode(result) != PAL_RESULT_CODE_INVALID_OPERATION) {
+            palFree(nullptr, code);
+            if (shader) {
+                palDestroyShader(shader);
+            }
+
+            palLog(nullptr, "Expected PAL_RESULT_CODE_INVALID_OPERATION for SHADER_ENTRY_POINT_NOT_FOUND");
+            return PAL_FALSE;
+        }
+
+        if (!verifyDebugExpectation(env)) {
+            palFree(nullptr, code);
+            return PAL_FALSE;
+        }
+    }
+
+    palFree(nullptr, code);
+    return PAL_TRUE;
+}
+
 int main(void)
 {
     palLog(nullptr, "Running graphics debug test...");
@@ -660,6 +739,11 @@ int main(void)
     }
 
     if (!testDescriptorAndPipelineDebugValidation(&env)) {
+        ret = -1;
+        goto cleanup;
+    }
+
+    if (!testShaderEntryValidation(&env)) {
         ret = -1;
         goto cleanup;
     }
