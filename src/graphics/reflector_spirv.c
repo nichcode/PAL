@@ -726,7 +726,7 @@ static PalResult parseInstructions(
     }
 
     if (module->targetEntryId == 0) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return PAL_RESULT_SUCCESS;

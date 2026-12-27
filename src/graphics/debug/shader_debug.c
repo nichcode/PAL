@@ -92,6 +92,16 @@ static PalResult reflectDebugShaderEntries(
             entry->stage,
             &reflectionInfo);
 
+        if (palGetResultCode(result) == PAL_RESULT_CODE_INVALID_OPERATION) {
+            DEBUG_LOG_ERROR(
+                DEBUG_VUID_CREATE_SHADER_SHADER_ENTRY_POINT_NOT_FOUND,
+                "\n  [entryIndex=%u]\n  [entryName=%s]\n  [stage=%u]",
+                i,
+                entry->entryName,
+                entry->stage);
+            return result;
+        }
+
         if (palGetResultCode(result) == PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED) {
             hasReflections[i] = PAL_FALSE;
             continue;

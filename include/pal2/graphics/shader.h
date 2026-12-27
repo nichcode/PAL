@@ -207,6 +207,7 @@ typedef struct PalShaderCreateInfo {
  * - [RAY_TRACING_NOT_ENABLED] If any entry uses a ray tracing stage, @ref PAL_ADAPTER_FEATURE_RAY_TRACING must be
  *   supported and enabled by `device`.
  * - [DEVICE_CONCURRENT_ACCESS] `device` must not be accessed concurrently by multiple threads.
+ * - [SHADER_ENTRY_POINT_NOT_FOUND] Each `entryName` and `stage` in `info->entries` must exist in `info->code`.
  *
  * @param[in] device Device that creates the shader.
  * @param[in] info Shader creation parameters.
@@ -219,6 +220,7 @@ typedef struct PalShaderCreateInfo {
  * @result-code @ref PAL_RESULT_CODE_INVALID_ARGUMENT
  * @result-code @ref PAL_RESULT_CODE_OUT_OF_MEMORY
  * @result-code @ref PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED
+ * @result-code @ref PAL_RESULT_CODE_INVALID_OPERATION
  *
  * @since Added in version 2.0
  * @ingroup pal_graphics

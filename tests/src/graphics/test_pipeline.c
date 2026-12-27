@@ -220,15 +220,15 @@ static PalBool testCreateRayTracingPipeline(GraphicsTestEnv* env)
     }
 
     PalShaderEntryInfo entries[3] = {0};
-    entries[0].entryName = "RayGenMain";
+    entries[0].entryName = "rayGenMain";
     entries[0].stage = PAL_SHADER_STAGE_RAYGEN;
     entries[0].patchControlPoints = 0;
 
-    entries[1].entryName = "MissMain";
+    entries[1].entryName = "missMain";
     entries[1].stage = PAL_SHADER_STAGE_MISS;
     entries[1].patchControlPoints = 0;
 
-    entries[2].entryName = "ClosestHitMain";
+    entries[2].entryName = "closestHitMain";
     entries[2].stage = PAL_SHADER_STAGE_CLOSEST_HIT;
     entries[2].patchControlPoints = 0;
 
@@ -244,7 +244,7 @@ static PalBool testCreateRayTracingPipeline(GraphicsTestEnv* env)
     palFree(nullptr, code);
     if (result != PAL_RESULT_SUCCESS) {
         palDestroyPipelineLayout(layout);
-        logResultError("Failed to create shader from file", result);
+        logResultError("Failed to create ray tracing shader", result);
         return PAL_FALSE;
     }
 
@@ -288,7 +288,6 @@ static PalBool testCreateRayTracingPipeline(GraphicsTestEnv* env)
     rtInfo.maxRecursionDepth = (rtCaps.maxRecursionDepth > 0) ? 1 : 0;
     rtInfo.maxAttributeSize = (rtCaps.maxHitAttributeSize >= 8) ? 8 : rtCaps.maxHitAttributeSize;
     rtInfo.maxPayloadSize = (rtCaps.maxPayloadSize >= 16) ? 16 : rtCaps.maxPayloadSize;
-    rtInfo.reserved = 0;
 
     PalPipeline* rtPipeline = nullptr;
     result = palCreateRayTracingPipeline(env->device, &rtInfo, &rtPipeline);

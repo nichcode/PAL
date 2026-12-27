@@ -64,11 +64,25 @@ void debugLog(
         return;
     }
 
+    if ((size_t)offset >= sizeof(msg)) {
+        offset = (int)(sizeof(msg) - 1);
+    }
+
     if (fmt && fmt[0] != '\0' && (size_t)offset < sizeof(msg)) {
         va_list args;
         va_start(args, fmt);
         formatMsgArgs(fmt, args, msg + offset, sizeof(msg) - (size_t)offset);
         va_end(args);
+    }
+
+    // Append trailing newline for visual spacing after the message
+    size_t len = strlen(msg);
+    if (len + 1 < sizeof(msg)) {
+        msg[len] = '\n';
+        msg[len + 1] = '\0';
+    } else {
+        msg[sizeof(msg) - 2] = '\n';
+        msg[sizeof(msg) - 1] = '\0';
     }
 
     g_Debug.debugger.callback(g_Debug.debugger.userData, severity, PAL_DEBUG_MESSAGE_TYPE_VALIDATION, msg);

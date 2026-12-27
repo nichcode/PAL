@@ -658,7 +658,7 @@ static PalResult extractLibraryReflection(
     }
 
     if (!matchedFunction) {
-        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     uint32_t bindingCount = 0;
