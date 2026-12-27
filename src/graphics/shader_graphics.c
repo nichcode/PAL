@@ -22,6 +22,15 @@
 
 #include "backend_graphics.h"
 #include "pal2/graphics/shader.h"
+#include "pal2/core/library.h"
+
+#ifdef _WIN32
+#define DXIL_LIB_NAME "dxcompiler.dll"
+#define DXBC_LIB_NAME "d3dcompiler_47.dll"
+#else
+#define DXIL_LIB_NAME "libdxcompiler.so"
+#define DXBC_LIB_NAME ""
+#endif // _WIN32
 
 PalResult PAL_CALL palCreateShader(
     PalDevice* device,
@@ -82,11 +91,23 @@ PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format)
         return PAL_TRUE;
     }
 
-#ifdef _WIN32
-    if (format == PAL_SHADER_FORMAT_DXIL || format == PAL_SHADER_FORMAT_DXBC) {
-        return PAL_TRUE;
+    if (format == PAL_SHADER_FORMAT_DXIL) {
+        PalLibrary* tmp = palLoadLibrary(DXIL_LIB_NAME);
+        if (tmp) {
+            palFreeLibrary(tmp);
+            return PAL_TRUE;
+        }
+        return PAL_FALSE;
     }
-#endif // _WIN32
+
+    if (format == PAL_SHADER_FORMAT_DXBC) {
+        PalLibrary* tmp = palLoadLibrary(DXBC_LIB_NAME);
+        if (tmp) {
+            palFreeLibrary(tmp);
+            return PAL_TRUE;
+        }
+        return PAL_FALSE;
+    }
 
     return PAL_FALSE;
 }

@@ -815,7 +815,7 @@ static PalResult reflectDescriptorBinding(
             bindingInfo.type = PAL_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE;
 
         } else if (resourceObj->kind == SPV_OBJECT_TYPE_SAMPLED_IMAGE) {
-            return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
+            return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);
 
         } else {
             return PAL_RESULT_SUCCESS;
