@@ -3,73 +3,112 @@
 <!-- PAL V2.2.0 -->
 <!-- =========================================================== -->
 
+## 2.2.0
+
 ### Features
-
-// TODO: add API to get native handles
-PAL_LOG_MSG_SIZE
-PalLibrary
-palLoadLibrary()
-palGetSymbol()
-palGetGlobal()
-palFreeLibrary()
-PalVideoDriver
-palEnumerateVideoDrivers()
-palSetVideoDriver()
-palGetVideoDriver()
-PAL_GL_EXTENSION_SWAP_CONTROL_TEAR
-palGetScancodeName()
-palGetKeycodeName()
-palGetMouseButtonName()
-PAL_PLATFORM_TYPE_UNKNOWN
-
-#define PAL_VIDEO_DRIVER_TYPE_UNKNOWN 0
-#define PAL_VIDEO_DRIVER_TYPE_WIN32 1
-#define PAL_VIDEO_DRIVER_TYPE_WAYLAND 2
-#define PAL_VIDEO_DRIVER_TYPE_X11 3
-#define PAL_VIDEO_DRIVER_TYPE_COUNT 4
-
-PAL_HANDLE_TO_PTR
-PalNativeHandle
-PalNativeHandleType with values
-palGetNativeHandleCapabilities()
-palGetNativeHandle()
-
-PalShaderBindingInfo
-PalShaderVariable
-PalShaderReflectionInfo
-palHasBuiltinShaderReflector()
-palReflectShader()
-
-PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE
-PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE
-- Renamed `reserved` to `disableDriverValidation` in `PalGraphicsDebugger`.
-
-Source Breaking Changes:
-- Rename `PAL_DEFAULT_QUEUE_EVENT_COUNT` to `PAL_DEFAULT_QUEUE_CAPACITY`. The value is a capacity not a count of existing events.
-- Rename `PaTlsDestructorFn` to `PalTlsDestructorFn`.
-- Rename `PAL_PLATFORM_API_TYPE_ANDRIOD` to `PAL_PLATFORM_API_TYPE_ANDROID`.
-- Rename `PalPlatformInfo::totalMemory` to `PalPlatformInfo::totalDisk`.
-- Rename `PAL_IMAGE_USAGE_COLOR_ATTACHEMENT` to `PAL_IMAGE_USAGE_COLOR_ATTACHMENT`.
-- Rename `PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT` to `PAL_IMAGE_USAGE_DEPTH_ATTACHMENT`.
-- Rename `PalCompositeAplha` to `PalCompositeAlpha`.
-- Rename `PalRenderingInfo::colorAttachentCount` to `PalRenderingInfo::colorAttachmentCount`.
-- Rename `PalRenderingLayoutInfo::colorAttachentCount` to `PalRenderingLayoutInfo::colorAttachmentCount`.
-- Rename `PalGraphicsBackendVtable1::createAccelerationstructure` to `PalGraphicsBackendVtable1::createAccelerationStructure`.
-- Rename `PalGraphicsBackendVtable1::destroyAccelerationstructure` to `PalGraphicsBackendVtable1::destroyAccelerationStructure`.
-- Rename `PalDispatchIndirectData::groupCountXOrHeight` to `PalDispatchIndirectData::groupCountYOrHeight`.
-- Rename `PalDispatchIndirectData::groupCountXOrDepth` to `PalDispatchIndirectData::groupCountZOrDepth`.
-- Rename `PalBufferImageCopyInfo::ImageMipLevel` to `PalBufferImageCopyInfo::imageMipLevel`.
-- Rename `PalBufferImageCopyInfo::ImageStartArrayLayer` to `PalBufferImageCopyInfo::imageStartArrayLayer`.
-- Rename `PalBufferImageCopyInfo::ImageArrayLayerCount` to `PalBufferImageCopyInfo::imageArrayLayerCount`.
-- Rename `PalImageSubresourceRange::layerArrayCount` to `PalImageSubresourceRange::arrayLayerCount`.
 
 - Improved API documentation.
 - Fixed Thread safety documentation.
-- Improved Vulkan backend debugging.
-- Improved D3D12 backend debugging.
+
+#### Core
+
+- Added `palLoadLibrary()` to load shared libraries.
+- Added `palGetSymbol()` to get exported function from shared libraries.
+- Added `palGetGlobal()` to get global exported variables from shared libraries.
+- Added `palFreeLibrary()` to free shared libraries.
+- Added type `PalLibrary`.
+- Added `PAL_LOG_MSG_SIZE` constant.
+
+#### Video
+
 - [Wayland] Fixed a bug where invalid monitor handles were returned. (#8)
 - [X11] Fixed a bug where invalid monitor handles were returned. (#8)
 - [Win32] Fixed a bug where invalid monitor handles were returned. (#8)
+- Added `palEnumerateVideoDrivers()` to enumerate available video drivers.
+- Added `palSetVideoDriver()` to set preferred video driver.
+- Added `palGetVideoDriver()` to get active video driver.
+- Added `palGetScancodeName()` to get the name of a scancode.
+- Added `palGetKeycodeName()` to get the name of a keycode.
+- Added `palGetMouseButtonName()` to get the name of a mouse button.
+- Added struct `PalVideoDriver`.
+- Added type `PalVideoDriverType` with values:
+  - `PAL_VIDEO_DRIVER_TYPE_UNKNOWN`
+  - `PAL_VIDEO_DRIVER_TYPE_WIN32`
+  - `PAL_VIDEO_DRIVER_TYPE_WAYLAND`
+  - `PAL_VIDEO_DRIVER_TYPE_X11`
+  - `PAL_VIDEO_DRIVER_TYPE_COUNT`
+
+#### System
+
+- Added `PAL_PLATFORM_TYPE_UNKNOWN` value to type `PalPlatformType`.
+
+#### OpenGL
+
+- Added `PAL_GL_EXTENSION_SWAP_CONTROL_TEAR` value to type `PalGLExtensions`.
+
+#### Graphics
+
+- Added a graphics system debug layer and improved debugging for the `Vulkan` and `D3D12` backends.
+- Added `palGetNativeHandleCapabilities()` to check which PAL objects native handle can be retrieved.
+- Added `palGetNativeHandle()` to get the native handle of a PAL graphics object.
+- Added `palHasBuiltinShaderReflector()` to check the available built-in shader reflectors.
+- Added `palReflectShader()` to reflect shader code.
+- Added type `PalNativeHandle`.
+- Added struct `PalShaderBindingInfo`.
+- Added struct `PalShaderVariable`.
+- Added struct `PalShaderReflectionInfo`.
+- Added `PAL_ACCELERATION_STRUCTURE_BUILD_HINT_ALLOW_UPDATE` value to type `PalAccelerationStructureBuildHints`.
+- Added `PAL_IMAGE_USAGE_FRAGMENT_SHADING_RATE` value to type `PalImageUsages`.
+- Added type `PalNativeHandleType` with values:
+  - `PAL_NATIVE_HANDLE_TYPE_ADAPTER`
+  - `PAL_NATIVE_HANDLE_TYPE_DEVICE`
+  - `PAL_NATIVE_HANDLE_TYPE_QUEUE`
+  - `PAL_NATIVE_HANDLE_TYPE_COMMAND_POOL`
+  - `PAL_NATIVE_HANDLE_TYPE_COMMAND_BUFFER`
+  - `PAL_NATIVE_HANDLE_TYPE_BUFFER`
+  - `PAL_NATIVE_HANDLE_TYPE_IMAGE`
+  - `PAL_NATIVE_HANDLE_TYPE_IMAGE_VIEW`
+  - `PAL_NATIVE_HANDLE_TYPE_SAMPLER`
+  - `PAL_NATIVE_HANDLE_TYPE_PIPELINE`
+  - `PAL_NATIVE_HANDLE_TYPE_PIPELINE_LAYOUT`
+  - `PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET`
+  - `PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_POOL`
+  - `PAL_NATIVE_HANDLE_TYPE_DESCRIPTOR_SET_LAYOUT`
+  - `PAL_NATIVE_HANDLE_TYPE_FENCE`
+  - `PAL_NATIVE_HANDLE_TYPE_SEMAPHORE`
+  - `PAL_NATIVE_HANDLE_TYPE_SURFACE`
+  - `PAL_NATIVE_HANDLE_TYPE_SWAPCHAIN`
+  - `PAL_NATIVE_HANDLE_TYPE_SHADER`
+  - `PAL_NATIVE_HANDLE_TYPE_ACCELERATION_STRUCTURE`
+  - `PAL_NATIVE_HANDLE_TYPE_MEMORY`
+  - `PAL_NATIVE_HANDLE_TYPE_SHADER_BINDING_TABLE`
+  - `PAL_NATIVE_HANDLE_TYPE_COUNT`
+- Added `PAL_HANDLE_TO_PTR` constant to convert a integer handle to a pointer.
+
+### Changes 
+
+The following identifiers were renamed to fix typos or clarify intent. A project-wide find-and-replace should resolve these updates:
+
+| Old Identifier | New Identifier |
+| :--- | :--- |
+| `PalGraphicsDebugger::reserved` | `PalGraphicsDebugger::disableDriverValidation` |
+| `PAL_DEFAULT_QUEUE_EVENT_COUNT` | `PAL_DEFAULT_QUEUE_CAPACITY` |
+| `PaTlsDestructorFn` | `PalTlsDestructorFn` |
+| `PAL_PLATFORM_API_TYPE_ANDRIOD` | `PAL_PLATFORM_API_TYPE_ANDROID` |
+| `PalPlatformInfo::totalMemory` | `PalPlatformInfo::totalDisk` |
+| `PAL_IMAGE_USAGE_COLOR_ATTACHEMENT` | `PAL_IMAGE_USAGE_COLOR_ATTACHMENT` |
+| `PAL_IMAGE_USAGE_DEPTH_ATTACHEMENT` | `PAL_IMAGE_USAGE_DEPTH_ATTACHMENT` |
+| `PalCompositeAplha` | `PalCompositeAlpha` |
+| `PalRenderingInfo::colorAttachentCount` | `PalRenderingInfo::colorAttachmentCount` |
+| `PalRenderingLayoutInfo::colorAttachentCount` | `PalRenderingLayoutInfo::colorAttachmentCount` |
+| `PalGraphicsBackendVtable1::createAccelerationstructure` | `PalGraphicsBackendVtable1::createAccelerationStructure` |
+| `PalGraphicsBackendVtable1::destroyAccelerationstructure` | `PalGraphicsBackendVtable1::destroyAccelerationStructure` |
+| `PalDispatchIndirectData::groupCountXOrHeight` | `PalDispatchIndirectData::groupCountYOrHeight` |
+| `PalDispatchIndirectData::groupCountXOrDepth` | `PalDispatchIndirectData::groupCountZOrDepth` |
+| `PalBufferImageCopyInfo::ImageMipLevel` | `PalBufferImageCopyInfo::imageMipLevel` |
+| `PalBufferImageCopyInfo::ImageStartArrayLayer` | `PalBufferImageCopyInfo::imageStartArrayLayer` |
+| `PalBufferImageCopyInfo::ImageArrayLayerCount` | `PalBufferImageCopyInfo::imageArrayLayerCount` |
+| `PalImageSubresourceRange::layerArrayCount` | `PalImageSubresourceRange::arrayLayerCount` |
 
 <!-- ===========================================================-->
 <!-- PAL V2.1.0 -->
