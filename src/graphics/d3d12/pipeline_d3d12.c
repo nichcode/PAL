@@ -770,7 +770,7 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
         D3D12_ROOT_PARAMETER1* parameter = nullptr;
         uint32_t setResourceCount = tmp->bindingCount - tmp->samplerCount;
         uint32_t setSamplerCount = tmp->samplerCount;
-        
+
         uint32_t samplerIndex = samplerRangesOffset;
         uint32_t rangeIndex = rangesOffset;
         layoutDx->setRootIndices[i] = (uint8_t)parameterCount;
@@ -828,7 +828,7 @@ PalResult PAL_CALL createPipelineLayoutD3D12(
         if (errorBlob) {
             if (g_D3D12.debugLayer && g_D3D12.debugCallback) {
                 char buffer[512] = {0};
-                formatMsg(buffer, sizeof(buffer), (const char*)errorBlob->lpVtbl->GetBufferPointer(errorBlob));
+                formatMsg(buffer, sizeof(buffer), "%s", (const char*)errorBlob->lpVtbl->GetBufferPointer(errorBlob));
 
                 g_D3D12.debugCallback(
                     g_D3D12.debugUserData,

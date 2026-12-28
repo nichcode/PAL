@@ -306,7 +306,7 @@ PAL_API PalBool PAL_CALL palHasBuiltinShaderReflector(PalShaderFormats format);
  * - [SHADER_ENTRY_NAME_TOO_LONG] `entryName` length (including the NULL terminator) must not exceed @ref
  *   PAL_SHADER_ENTRY_NAME_SIZE.
  * - [SHADER_REFLECTION_NOT_SUPPORTED] The shader format of `code` must be supported by a built-in reflector, check with
- *   @ref palHasBuiltinShaderReflector() or or @ref PAL_ADAPTER_FEATURE_SHADER_REFLECTION
+ *   @ref palHasBuiltinShaderReflector() or @ref PAL_ADAPTER_FEATURE_SHADER_REFLECTION
  *   must be supported by `adapter`.
  *
  * @param[in] adapter Adapter to reflect the shader for.

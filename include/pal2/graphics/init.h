@@ -61,6 +61,10 @@ typedef uint32_t PalDebugMessageType;
 /**
  * @typedef PalDebugCallback
  * @brief Debug callback function.
+ * 
+ * Validation messages in `msg` are formatted as `[KEY] function: message`
+ * (eg. `[SHADER_REFLECTION_NOT_SUPPORTED] palCreateShader: ...`). Initialization
+ * messages do not include a `[KEY]` prefix.
  *
  * `msg` is only valid for the duration of the callback and must not be modified or freed by the callback;
  * the memory is owned by PAL.

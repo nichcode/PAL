@@ -1210,6 +1210,10 @@ StagingLayoutD3D12 getStagingLayoutD3D12(
 {
     StagingLayoutD3D12 layout = {0};
     layout.formatSize = getFormatSizeD3D12(format);
+    if (layout.formatSize == 0) {
+        ASSERT(PAL_FALSE, "Unsupported PalFormat");
+        return layout;
+    }
 
     uint32_t requestedTexels = copyInfo->bufferRowLength ? copyInfo->bufferRowLength : copyInfo->imageWidth;
     layout.rowPitch = (uint32_t)alignUp((uint64_t)requestedTexels * layout.formatSize, TEXTURE_PITCH);
