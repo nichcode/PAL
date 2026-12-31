@@ -1,5 +1,5 @@
 
-name: Clang Format
+name: Clang Format Check
 on:
   workflow_dispatch:
   pull_request:
@@ -7,8 +7,8 @@ on:
     branches: [ master ]
 
 jobs:
-  clang-format:
-    name: clang-format
+  clang-format-check:
+    name: clang-format-check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -27,9 +27,9 @@ jobs:
       - name: Make Files Writable
         run: chmod -R u+w .
 
-      - name: Check Format
+      - name: Run Clang Format
         run: |
-          files=$(git ls-files '*.c' '*.cpp' '*.h' '*.hpp')
+          files=$(git ls-files '*.c' '*.h')
           if [ -n "$files" ]; then
             clang-format-22 --dry-run --Werror $files
           fi

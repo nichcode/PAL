@@ -1,5 +1,5 @@
 
-name: Generate Documentation
+name: Website
 on:
   workflow_dispatch:
   pull_request:
@@ -7,8 +7,8 @@ on:
     branches: [ master ]
 
 jobs:
-  gen-docs:
-    name: gen-docs
+  website:
+    name: website
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -21,5 +21,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y doxygen
 
-      - name: Run Doxygen
-        run: scripts/gen-docs.py
+      - name: Generate XML
+        run: scripts/gen-xml.py
+
+      - name: Parser XML
+        run: scripts/xml-parser.py
+
+      - name: Run HTML Renderer
+        run: scripts/html-renderer.py
