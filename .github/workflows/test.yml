@@ -31,7 +31,7 @@ jobs:
         run: ./premake/premake5 gmake --override
 
       - name: Build Project
-        run: make -j config=release
+        run: make -C build/project -j config=release
 
       - name: Verify ABI
         run: ./bin/Release/abi-dump --quick
