@@ -24,8 +24,7 @@ jobs:
             libxcursor-dev \
             libwayland-dev \
             libxkbcommon-dev \
-            libvulkan-dev \ 
-            libxkbcommon-dev
+            libvulkan-dev
 
       - name: Generate Project
         run: ./premake/premake5 gmake --override
@@ -70,7 +69,7 @@ jobs:
 
       - name: Build Project
         shell: cmd
-        run: msbuild PALWorkspace.sln /m /p:Configuration=Release
+        run: msbuild build/project/PALWorkspace.sln /m /p:Configuration=Release
 
       - name: Verify ABI
         shell: cmd

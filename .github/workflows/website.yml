@@ -1,14 +1,22 @@
+name: Generate Website
 
-name: Website
 on:
   workflow_dispatch:
-  pull_request:
   push:
-    branches: [ master, "docs-fix" ]
+    branches: [ master ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  website:
-    name: website
+  build:
+    name: Build Website
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -29,3 +37,20 @@ jobs:
 
       - name: Run HTML Renderer
         run: scripts/html-renderer.py
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'build/website'
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
