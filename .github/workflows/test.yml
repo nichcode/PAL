@@ -39,7 +39,7 @@ jobs:
         run: ./scripts/gen-vuid.py check
 
       - name: Run Tests
-        run: ./scripts/run-test.py
+        run: ./scripts/run-test.py release
 
   tests-windows:
     name: tests-windows
@@ -79,4 +79,4 @@ jobs:
         run: python3.exe scripts/gen-vuid.py check
 
       - name: Run Tests
-        run: python3.exe scripts/run-test.py
+        run: python3.exe scripts/run-test.py release
