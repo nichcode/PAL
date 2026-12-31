@@ -33,7 +33,7 @@ jobs:
         run: make -C build/project -j config=release
 
       - name: Verify ABI
-        run: ./bin/Release/abi-dump --quick
+        run: ./bin/release/abi-dump --quick
 
       - name: Verify Debugger Vuid
         run: ./scripts/gen-vuid.py check
@@ -73,7 +73,7 @@ jobs:
 
       - name: Verify ABI
         shell: cmd
-        run: bin\Release\abi-dump.exe --quick
+        run: bin\release\abi-dump.exe --quick
 
       - name: Verify Debugger Vuid
         run: python3.exe scripts/gen-vuid.py check
