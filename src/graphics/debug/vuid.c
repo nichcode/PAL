@@ -24,6 +24,7 @@
 
 #include "vuid.h"
 
+// clang-format off
 static const char* s_VuidNames[DEBUG_VUID_COUNT] = {
     [DEBUG_VUID_ALLOCATE_COMMAND_BUFFER_COMMAND_POOL_CONCURRENT_ACCESS] = "COMMAND_POOL_CONCURRENT_ACCESS",
     [DEBUG_VUID_ALLOCATE_COMMAND_BUFFER_DEVICE_CONCURRENT_ACCESS] = "DEVICE_CONCURRENT_ACCESS",
@@ -767,3 +768,4 @@ const char* debugVuidMessage(DebugVuid vuid)
 
     return s_VuidMessages[vuid];
 }
+// clang-format on

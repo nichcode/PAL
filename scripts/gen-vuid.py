@@ -193,6 +193,7 @@ def generate_vuid_c(entries: list[VuidEntry]) -> str:
         "",
         '#include "vuid.h"',
         "",
+        "// clang-format off",
         "static const char* s_VuidNames[DEBUG_VUID_COUNT] = {",
     ]
 
@@ -232,6 +233,7 @@ def generate_vuid_c(entries: list[VuidEntry]) -> str:
             "",
             "    return s_VuidMessages[vuid];",
             "}",
+            "// clang-format on",
             "",
         ]
     )
