@@ -28,8 +28,4 @@ jobs:
         run: chmod -R u+w .
 
       - name: Run Clang Format
-        run: |
-          files=$(git ls-files '*.c' '*.h')
-          if [ -n "$files" ]; then
-            clang-format-22 --dry-run --Werror $files
-          fi
+        run: ./scripts/run-clang-format.py check
