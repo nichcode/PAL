@@ -18,6 +18,7 @@ get_filename_component(ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 # Build Options (synced from pal_config.lua)
 # ==============================================================================
 option(PAL_BUILD_STATIC          "Build PAL as a static library" %s)
+option(PAL_BUILD_TESTS           "Build PAL smoke test"          %s)
 option(PAL_BUILD_EVENT_MODULE    "Build event module"            %s)
 option(PAL_BUILD_SYSTEM_MODULE   "Build system module"           %s)
 option(PAL_BUILD_THREAD_MODULE   "Build thread module"           %s)
@@ -206,8 +207,27 @@ target_compile_definitions(PAL2
     PUBLIC  ${PAL_PUBLIC_DEFINES}
     PRIVATE ${PAL_PRIVATE_DEFINES}
 )
+
+# ==============================================================================
+# Smoke Test Target (only built when PAL2 is the top-level project)
+# ==============================================================================
+if(PAL_BUILD_TESTS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(BIN_DIR "${ROOT_DIR}/bin/$<LOWER_CASE:$<CONFIG>>")
+    set_target_properties(PAL2 PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BIN_DIR}"
+        LIBRARY_OUTPUT_DIRECTORY "${BIN_DIR}"
+        ARCHIVE_OUTPUT_DIRECTORY "${BIN_DIR}"
+    )
+
+    add_executable(test_smoke "${ROOT_DIR}/tests/test_smoke.c")
+    target_link_libraries(test_smoke PRIVATE PAL2)
+    set_target_properties(test_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BIN_DIR}"
+    )
+endif()
 ]],
         cmakeBool(PAL_BUILD_STATIC),
+        cmakeBool(PAL_BUILD_TESTS),
         cmakeBool(PAL_BUILD_EVENT_MODULE),
         cmakeBool(PAL_BUILD_SYSTEM_MODULE),
         cmakeBool(PAL_BUILD_THREAD_MODULE),
