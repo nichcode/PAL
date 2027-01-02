@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/backend_thread.h"
 #include "pal2/thread/condvar.h"
+#include "thread/backend_thread.h"
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -55,24 +55,14 @@ PalResult backendWaitCondVar(
     PalCondVar* condVar,
     PalMutex* mutex)
 {
-    BOOL ret = SleepConditionVariableCS(
-        &condVar->handle,
-        &mutex->handle,
-        INFINITE);
-
+    BOOL ret = SleepConditionVariableCS(&condVar->handle, &mutex->handle, INFINITE);
     if (!ret) {
         DWORD error = GetLastError();
         if (error == ERROR_TIMEOUT) {
-            return palMakeResult(
-                PAL_RESULT_CODE_TIMEOUT,
-                PAL_RESULT_SOURCE_WIN32,
-                error);
+            return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_WIN32, error);
         }
 
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_WIN32,
-            error);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, error);
     }
 
     return PAL_RESULT_SUCCESS;
@@ -85,24 +75,14 @@ PalResult backendWaitCondVarTimeout(
 {
     DWORD timeout = (milliseconds >= INFINITE) ? (INFINITE - 1) : (DWORD)milliseconds;
 
-    BOOL ret = SleepConditionVariableCS(
-        &condVar->handle,
-        &mutex->handle,
-        timeout);
-
+    BOOL ret = SleepConditionVariableCS(&condVar->handle, &mutex->handle, timeout);
     if (!ret) {
         DWORD error = GetLastError();
         if (error == ERROR_TIMEOUT) {
-            return palMakeResult(
-                PAL_RESULT_CODE_TIMEOUT,
-                PAL_RESULT_SOURCE_WIN32,
-                error);
+            return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_WIN32, error);
         }
 
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_WIN32,
-            error);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, error);
     }
 
     return PAL_RESULT_SUCCESS;

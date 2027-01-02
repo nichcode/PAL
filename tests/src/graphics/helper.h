@@ -51,9 +51,11 @@ typedef struct GraphicsTestEnv {
 static inline void spinLock(uint32_t* lock)
 {
 #if defined(_MSC_VER)
-    while (_InterlockedExchange((volatile long*)lock, 1) != 0) {}
+    while (_InterlockedExchange((volatile long*)lock, 1) != 0) {
+    }
 #else
-    while (__atomic_exchange_n(lock, 1, __ATOMIC_ACQUIRE) != 0) {}
+    while (__atomic_exchange_n(lock, 1, __ATOMIC_ACQUIRE) != 0) {
+    }
 #endif // _MSC_VER
 }
 

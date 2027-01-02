@@ -15,8 +15,7 @@ PalBool dumpStruct(const StructInfo* info)
     PalBool passed = PAL_TRUE;
     const char* result = s_PassedString;
 
-    if (info->expected.size != info->actual.size       ||
-        info->expected.align != info->actual.align     ||
+    if (info->expected.size != info->actual.size || info->expected.align != info->actual.align ||
         info->expected.padding != info->actual.padding) {
         passed = PAL_FALSE;
         result = s_FailedString;
@@ -72,8 +71,7 @@ PalBool dumpStruct(const StructInfo* info)
     for (uint32_t i = 0; i < info->fieldCount; i++) {
         const FieldInfo* field = &info->fields[i];
 
-        if (field->expected.offset != field->actual.offset ||
-            field->expected.size != field->actual.size) {
+        if (field->expected.offset != field->actual.offset || field->expected.size != field->actual.size) {
             passed = PAL_FALSE;
             result = s_FailedString;
         }

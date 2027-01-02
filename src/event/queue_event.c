@@ -24,15 +24,13 @@
 #include "pal2/event/queue.h"
 #include <string.h>
 
-typedef struct QueueData
-{
+typedef struct QueueData {
     uint32_t head;
     uint32_t tail;
     PalEvent data[PAL_DEFAULT_QUEUE_CAPACITY];
 } QueueData;
 
-typedef struct DefaultEventQueue
-{
+typedef struct DefaultEventQueue {
     PalEventQueue interface;
     QueueData data;
 } DefaultEventQueue;

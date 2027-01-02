@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "pal2/thread/thread.h"
+#include "helpers.h"
 
 static PalBool threadCreateInfoStruct(void)
 {
@@ -8,8 +8,7 @@ static PalBool threadCreateInfoStruct(void)
         {"stackSize", {0, 8}, FIELD(PalThreadCreateInfo, stackSize)},
         {"allocator", {8, 8}, FIELD(PalThreadCreateInfo, allocator)},
         {"entry", {16, 8}, FIELD(PalThreadCreateInfo, entry)},
-        {"arg", {24, 8}, FIELD(PalThreadCreateInfo, arg)}
-    };
+        {"arg", {24, 8}, FIELD(PalThreadCreateInfo, arg)},};
 
     StructInfo info = {0};
     info.name = "PalThreadCreateInfo";

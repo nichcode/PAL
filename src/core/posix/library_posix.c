@@ -29,8 +29,7 @@
 /** We use a union to avoid GCC and Clang warnings. This is needed since
  * we treat warnings as errors.
  */
-typedef union Symbol
-{
+typedef union Symbol {
     void* raw;
     PalLibrarySymbol symbol;
 } Symbol;
@@ -41,7 +40,7 @@ PalLibrary* backendLoadLibrary(const char* path)
 }
 
 PalLibrarySymbol backendGetSymbol(
-    PalLibrary* library, 
+    PalLibrary* library,
     const char* name)
 {
     Symbol sym;
@@ -49,7 +48,9 @@ PalLibrarySymbol backendGetSymbol(
     return sym.symbol;
 }
 
-void* backendGetGlobal(PalLibrary* library, const char* name)
+void* backendGetGlobal(
+    PalLibrary* library,
+    const char* name)
 {
     return dlsym((void*)library, name);
 }

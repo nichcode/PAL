@@ -1,14 +1,13 @@
 
-#include "helpers.h"
 #include "pal2/graphics/sbt.h"
+#include "helpers.h"
 
 PalBool shaderBindingTableRecordInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "localData", {0, 8}, FIELD(PalShaderBindingTableRecordInfo, localData) },
-        { "groupIndex", {8, 4}, FIELD(PalShaderBindingTableRecordInfo, groupIndex) },
-        { "localDataSize", {12, 4}, FIELD(PalShaderBindingTableRecordInfo, localDataSize) }
-    };
+        {"localData", {0, 8}, FIELD(PalShaderBindingTableRecordInfo, localData)},
+        {"groupIndex", {8, 4}, FIELD(PalShaderBindingTableRecordInfo, groupIndex)},
+        {"localDataSize", {12, 4}, FIELD(PalShaderBindingTableRecordInfo, localDataSize)},};
 
     StructInfo info = {0};
     info.name = "PalShaderBindingTableRecordInfo";
@@ -25,11 +24,10 @@ PalBool shaderBindingTableRecordInfoStruct(void)
 PalBool shaderBindingTableCreateInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "records", {0, 8}, FIELD(PalShaderBindingTableCreateInfo, records) },
-        { "rayTracingPipeline", {8, 8}, FIELD(PalShaderBindingTableCreateInfo, rayTracingPipeline) },
-        { "recordCount", {16, 4}, FIELD(PalShaderBindingTableCreateInfo, recordCount) },
-        { "reserved", {20, 4}, FIELD(PalShaderBindingTableCreateInfo, reserved) }
-    };
+        {"records", {0, 8}, FIELD(PalShaderBindingTableCreateInfo, records)},
+        {"rayTracingPipeline", {8, 8}, FIELD(PalShaderBindingTableCreateInfo, rayTracingPipeline)},
+        {"recordCount", {16, 4}, FIELD(PalShaderBindingTableCreateInfo, recordCount)},
+        {"reserved", {20, 4}, FIELD(PalShaderBindingTableCreateInfo, reserved)},};
 
     StructInfo info = {0};
     info.name = "PalShaderBindingTableCreateInfo";

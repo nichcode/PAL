@@ -7,7 +7,7 @@
 /**
  * We add a high level function that calls its system dump functions. This is
  * here to avoid bloating the main.c with dumps (eg. allocator dump, etc)
-*/
+ */
 PalBool coreStructs(void);
 
 #if PAL_HAS_EVENT_MODULE

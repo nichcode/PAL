@@ -22,8 +22,8 @@
 
 #if PAL_HAS_X11_BACKEND
 
-#include "x11_helper.h"
 #include "pal2/video/icon.h"
+#include "x11_helper.h"
 #include <X11/Xatom.h>
 
 PalResult x11CreateIcon(

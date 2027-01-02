@@ -20,40 +20,27 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/video/window.h"
 #include "backend_video.h"
+#include "pal2/video/window.h"
 
 PalResult PAL_CALL palCreateWindow(
     const PalWindowCreateInfo* info,
     PalWindow** window)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!info || !window) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!info->monitor && (!info->width || !info->height)) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
-    if (info->fbConfigBackend >= PAL_FBCONFIG_BACKEND_COUNT ||
-        info->state >= PAL_WINDOW_STATE_COUNT) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+    if (info->fbConfigBackend >= PAL_FBCONFIG_BACKEND_COUNT || info->state >= PAL_WINDOW_STATE_COUNT) {
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->createWindow(info, window);

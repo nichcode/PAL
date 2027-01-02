@@ -22,8 +22,8 @@
 
 #if PAL_HAS_WAYLAND_BACKEND
 
-#include "wayland_helper.h"
 #include "pal2/video/monitor.h"
+#include "wayland_helper.h"
 #include <string.h>
 
 PalResult wlEnumerateMonitors(

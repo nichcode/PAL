@@ -26,8 +26,8 @@
 
 #include "pal2/core/library.h"
 #include "pal2/video/init.h"
-#include "pal2/video/window.h"
 #include "pal2/video/monitor.h"
+#include "pal2/video/window.h"
 
 #include <wayland-client.h>
 #include <wayland-cursor.h>
@@ -45,7 +45,11 @@ typedef void (*wlDisplayDisconnectFn)(struct wl_display*);
 typedef int (*wlDisplayRoundtripFn)(struct wl_display*);
 typedef int (*wlDisplayDispatchFn)(struct wl_display*);
 typedef void (*wlProxyDestroyFn)(struct wl_proxy*);
-typedef int (*wlProxyAddListenerFn)(struct wl_proxy*, void (**)(void), void*);
+
+typedef int (*wlProxyAddListenerFn)(
+    struct wl_proxy*,
+    void (**)(void),
+    void*);
 
 typedef struct wl_proxy* (*wlProxyMarshalConstructorVFn)(
     struct wl_proxy*,
@@ -81,7 +85,10 @@ typedef void (*xkbStateUnrefFn)(struct xkb_state*);
 typedef void (*xkbContextUnrefFn)(struct xkb_context*);
 typedef struct xkb_context* (*xkbContextNewFn)(enum xkb_context_flags);
 typedef uint32_t (*xkbKeysymToUtf32Fn)(xkb_keysym_t);
-typedef xkb_keysym_t (*xkbStateKeyGetOneSymFn)(struct xkb_state*, xkb_keycode_t);
+
+typedef xkb_keysym_t (*xkbStateKeyGetOneSymFn)(
+    struct xkb_state*,
+    xkb_keycode_t);
 
 typedef struct xkb_keymap* (*xkbKeymapNewFromStringFn)(
     struct xkb_context*,
@@ -98,15 +105,24 @@ typedef enum xkb_state_component (*xkbStateUpdateMaskFn)(
     xkb_layout_index_t,
     xkb_layout_index_t);
 
-typedef int (*xkbKeymapKeyRepeatsFn)(struct xkb_keymap*, xkb_keycode_t);
+typedef int (*xkbKeymapKeyRepeatsFn)(
+    struct xkb_keymap*,
+    xkb_keycode_t);
 
 /* =========================================================================
  * wayland-cursor
  * ========================================================================= */
 
-typedef struct wl_cursor_theme* (*wlCursorThemeLoadFn)(const char*, int, struct wl_shm*);
+typedef struct wl_cursor_theme* (*wlCursorThemeLoadFn)(
+    const char*,
+    int,
+    struct wl_shm*);
+
 typedef void (*wlCursorThemeDestroyFn)(struct wl_cursor_theme*);
-typedef struct wl_cursor* (*wlCursorThemeGetCursorFn)(struct wl_cursor_theme*, const char*);
+
+typedef struct wl_cursor* (*wlCursorThemeGetCursorFn)(
+    struct wl_cursor_theme*,
+    const char*);
 typedef struct wl_buffer* (*wlCursorImageGetBufferFn)(struct wl_cursor_image*);
 
 /* =========================================================================
@@ -114,9 +130,19 @@ typedef struct wl_buffer* (*wlCursorImageGetBufferFn)(struct wl_cursor_image*);
  * ========================================================================= */
 
 struct wl_egl_window;
-typedef struct wl_egl_window* (*wlEglWindowCreateFn)(struct wl_surface*, int, int);
+typedef struct wl_egl_window* (*wlEglWindowCreateFn)(
+    struct wl_surface*,
+    int,
+    int);
+
 typedef void (*wlEglWindowDestroyFn)(struct wl_egl_window*);
-typedef void (*wlEglWindowResizeFn)(struct wl_egl_window*, int, int, int, int);
+
+typedef void (*wlEglWindowResizeFn)(
+    struct wl_egl_window*,
+    int,
+    int,
+    int,
+    int);
 
 typedef struct {
     struct wl_buffer* buffer;
@@ -309,8 +335,8 @@ void wlApplyWindowCursor(WindowData* data);
 
 /** Defined in window_wayland.c */
 PalBool wlResizeSurfaceBuffer(
-    WindowData* winData, 
-    uint32_t w, 
+    WindowData* winData,
+    uint32_t w,
     uint32_t h);
 
 #endif // PAL_HAS_WAYLAND_BACKEND

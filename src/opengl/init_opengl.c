@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/opengl/init.h"
 #include "backend_opengl.h"
+#include "pal2/opengl/init.h"
 #include <string.h>
 
 typedef union GLSymbol {

@@ -32,9 +32,21 @@
 #define GLX_FBCONFIG_ID 0x8012
 typedef struct __GLXFBConfigRec* GLXFBConfig;
 
-typedef GLXFBConfig* (*GLXGetFBConfigsFn)(Display*, int, int*);
-typedef int (*GLXGetFBConfigAttribFn)(Display*, GLXFBConfig, int, int*);
-typedef XVisualInfo* (*GLXGetVisualFromFBConfigFn)(Display*, GLXFBConfig);
+typedef GLXFBConfig* (*GLXGetFBConfigsFn)(
+    Display*,
+    int,
+    int*);
+
+typedef int (*GLXGetFBConfigAttribFn)(
+    Display*,
+    GLXFBConfig,
+    int,
+    int*);
+
+typedef XVisualInfo* (*GLXGetVisualFromFBConfigFn)(
+    Display*,
+    GLXFBConfig);
+    
 typedef void (*GLXProc)(void);
 
 typedef GLXProc (*GLXGetProcAddressFn)(const unsigned char*);

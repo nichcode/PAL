@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/core/memory.h"
 #include "backend_core.h"
+#include "pal2/core/memory.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>

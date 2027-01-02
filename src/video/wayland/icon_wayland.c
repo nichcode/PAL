@@ -22,8 +22,8 @@
 
 #if PAL_HAS_WAYLAND_BACKEND
 
-#include "wayland_helper.h"
 #include "pal2/video/icon.h"
+#include "wayland_helper.h"
 
 PalResult wlCreateIcon(
     const PalIconCreateInfo* info,

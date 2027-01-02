@@ -25,8 +25,8 @@
 #include "win32_helper.h"
 
 PalResult win32CreateBitmap(
-    uint32_t width, 
-    uint32_t height, 
+    uint32_t width,
+    uint32_t height,
     const uint8_t* pixels,
     HBITMAP* bitmap)
 {

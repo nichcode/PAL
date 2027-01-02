@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "pal2/event/driver.h"
+#include "helpers.h"
 
 PalBool eventDriverCreateInfoStruct(void)
 {

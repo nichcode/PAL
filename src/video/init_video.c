@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/video/init.h"
 #include "backend_video.h"
+#include "pal2/video/init.h"
 #include <string.h>
 
 const VideoBackend* g_VideoBackend = nullptr;
@@ -95,19 +95,13 @@ PalResult PAL_CALL palInitVideo(
     }
 
     if (allocator && (!allocator->allocate || !allocator->free)) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     uint32_t backendCount = 0;
     const VideoBackend* const* backends = videoGetBackends(&backendCount);
     if (backendCount == 0) {
-        return palMakeResult(
-            PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_FEATURE_NOT_SUPPORTED, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     uint32_t selectedIndex = 0;
@@ -136,12 +130,7 @@ PalResult PAL_CALL palInitVideo(
     void* selectedInstance = nullptr;
     const VideoBackend* selectedBackend = backends[selectedIndex];
 
-    PalResult result = selectedBackend->init(
-        allocator,
-        eventDriver,
-        preferredInstance,
-        &selectedInstance);
-
+    PalResult result = selectedBackend->init(allocator, eventDriver, preferredInstance, &selectedInstance);
     if (result != PAL_RESULT_SUCCESS) {
         for (uint32_t i = 0; i < backendCount; i++) {
             if (i == selectedIndex) {
@@ -149,12 +138,7 @@ PalResult PAL_CALL palInitVideo(
             }
 
             const VideoBackend* candidate = backends[i];
-            result = candidate->init(
-                allocator,
-                eventDriver,
-                preferredInstance,
-                &selectedInstance);
-
+            result = candidate->init(allocator, eventDriver, preferredInstance, &selectedInstance);
             if (result == PAL_RESULT_SUCCESS) {
                 selectedBackend = candidate;
                 selectedIndex = i;

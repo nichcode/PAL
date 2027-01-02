@@ -1,14 +1,13 @@
 
-#include "helpers.h"
 #include "pal2/graphics/swapchain.h"
+#include "helpers.h"
 
 PalBool swapchainNextImageInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "timeout", {0, 8}, FIELD(PalSwapchainNextImageInfo, timeout) },
-        { "signalSemaphore", {8, 8}, FIELD(PalSwapchainNextImageInfo, signalSemaphore) },
-        { "fence", {16, 8}, FIELD(PalSwapchainNextImageInfo, fence) }
-    };
+        {"timeout", {0, 8}, FIELD(PalSwapchainNextImageInfo, timeout)},
+        {"signalSemaphore", {8, 8}, FIELD(PalSwapchainNextImageInfo, signalSemaphore)},
+        {"fence", {16, 8}, FIELD(PalSwapchainNextImageInfo, fence)},};
 
     StructInfo info = {0};
     info.name = "PalSwapchainNextImageInfo";
@@ -25,15 +24,14 @@ PalBool swapchainNextImageInfoStruct(void)
 PalBool swapchainCreateInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "clipped", {0, 4}, FIELD(PalSwapchainCreateInfo, clipped) },
-        { "width", {4, 4}, FIELD(PalSwapchainCreateInfo, width) },
-        { "height", {8, 4}, FIELD(PalSwapchainCreateInfo, height) },
-        { "imageCount", {12, 4}, FIELD(PalSwapchainCreateInfo, imageCount) },
-        { "imageArrayLayerCount", {16, 4}, FIELD(PalSwapchainCreateInfo, imageArrayLayerCount) },
-        { "presentMode", {20, 4}, FIELD(PalSwapchainCreateInfo, presentMode) },
-        { "compositeAlpha", {24, 4}, FIELD(PalSwapchainCreateInfo, compositeAlpha) },
-        { "format", {28, 4}, FIELD(PalSwapchainCreateInfo, format) }
-    };
+        {"clipped", {0, 4}, FIELD(PalSwapchainCreateInfo, clipped)},
+        {"width", {4, 4}, FIELD(PalSwapchainCreateInfo, width)},
+        {"height", {8, 4}, FIELD(PalSwapchainCreateInfo, height)},
+        {"imageCount", {12, 4}, FIELD(PalSwapchainCreateInfo, imageCount)},
+        {"imageArrayLayerCount", {16, 4}, FIELD(PalSwapchainCreateInfo, imageArrayLayerCount)},
+        {"presentMode", {20, 4}, FIELD(PalSwapchainCreateInfo, presentMode)},
+        {"compositeAlpha", {24, 4}, FIELD(PalSwapchainCreateInfo, compositeAlpha)},
+        {"format", {28, 4}, FIELD(PalSwapchainCreateInfo, format)},};
 
     StructInfo info = {0};
     info.name = "PalSwapchainCreateInfo";

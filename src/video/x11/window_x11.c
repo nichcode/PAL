@@ -29,8 +29,8 @@
 
 #include "pal2/video/window.h"
 #include "video/egl_video.h"
-#include "x11_video_glx.h"
 #include "x11_helper.h"
+#include "x11_video_glx.h"
 
 #include <X11/Xatom.h>
 #include <math.h>

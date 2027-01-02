@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "system.h"
+#include "helpers.h"
 
 PalBool systemStructs(void)
 {

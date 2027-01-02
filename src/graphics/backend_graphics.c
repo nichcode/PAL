@@ -76,8 +76,9 @@ static inline uint32_t readMagicNumber(const uint8_t* ptr)
 }
 
 static PalBool isDxilContainer(
-    const uint8_t* bytes, 
-    uint64_t codeSize) {
+    const uint8_t* bytes,
+    uint64_t codeSize)
+{
     // DXBC container header:
     // [0..3]   FourCC ("DXBC")
     // [4..19]  16-byte MD5 digest

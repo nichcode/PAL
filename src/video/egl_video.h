@@ -31,9 +31,9 @@
 #define EGL_OPENGL_BIT 0x0008
 #define EGL_OPENGL_ES_BIT 0x0001
 #define EGL_OPENGL_ES_API 0x30A0
-#define EGL_NO_CONTEXT ((EGLContext)nullptr)
-#define EGL_NO_DISPLAY ((EGLDisplay)nullptr)
-#define EGL_NO_SURFACE ((EGLSurface)nullptr)
+#define EGL_NO_CONTEXT ((EGLContext) nullptr)
+#define EGL_NO_DISPLAY ((EGLDisplay) nullptr)
+#define EGL_NO_SURFACE ((EGLSurface) nullptr)
 #define EGL_NATIVE_VISUAL_ID 0x302E
 
 typedef void* EGLConfig;
@@ -46,15 +46,35 @@ typedef unsigned int EGLBoolean;
 typedef unsigned int EGLenum;
 
 typedef void* (*eglGetProcAddressFn)(const char*);
-typedef EGLBoolean (*eglInitializeFn)(EGLDisplay, EGLint*, EGLint*);
+typedef EGLBoolean (*eglInitializeFn)(
+    EGLDisplay,
+    EGLint*,
+    EGLint*);
+
 typedef EGLBoolean (*eglTerminateFn)(EGLDisplay);
 typedef EGLDisplay (*eglGetDisplayFn)(void*);
 
-typedef EGLBoolean (*eglChooseConfigFn)(EGLDisplay, const EGLint*, EGLConfig*, EGLint, EGLint*);
-typedef EGLBoolean (*eglGetConfigAttribFn)(EGLDisplay, EGLConfig, EGLint, EGLint*);
+typedef EGLBoolean (*eglChooseConfigFn)(
+    EGLDisplay,
+    const EGLint*,
+    EGLConfig*,
+    EGLint,
+    EGLint*);
+
+typedef EGLBoolean (*eglGetConfigAttribFn)(
+    EGLDisplay,
+    EGLConfig,
+    EGLint,
+    EGLint*);
+
 typedef EGLint (*eglGetErrorFn)(void);
 typedef EGLBoolean (*eglBindAPIFn)(EGLenum);
-typedef EGLBoolean (*eglGetConfigsFn)(EGLDisplay, EGLConfig*, EGLint, EGLint*);
+
+typedef EGLBoolean (*eglGetConfigsFn)(
+    EGLDisplay,
+    EGLConfig*,
+    EGLint,
+    EGLint*);
 
 typedef struct VideoEGL {
     PalLibrary* libegl;

@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "event.h"
+#include "helpers.h"
 #include "pal2/event/event.h"
 
 static PalBool eventStruct(void)
@@ -9,8 +9,7 @@ static PalBool eventStruct(void)
         {"data", {0, 8}, FIELD(PalEvent, data)},
         {"data2", {8, 8}, FIELD(PalEvent, data2)},
         {"userId", {16, 4}, FIELD(PalEvent, userId)},
-        {"type", {20, 4}, FIELD(PalEvent, type)}
-    };
+        {"type", {20, 4}, FIELD(PalEvent, type)},};
 
     StructInfo info = {0};
     info.name = "PalEvent";

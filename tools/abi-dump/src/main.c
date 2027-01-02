@@ -1,7 +1,7 @@
 
 #include "dumps.h"
-#include "pal2/core/version.h"
 #include "pal2/core/log.h"
+#include "pal2/core/version.h"
 #include <string.h>
 
 #define VERSION "1.0"
@@ -54,8 +54,10 @@ static PalBool checkPALVersion(void)
     return PAL_FALSE;
 }
 
+// clang-format off
 int main(int argc, char** argv)
 {
+    // clang-format on
     PalBool status = PAL_FALSE;
     PalBool dumpVersion = PAL_FALSE;
     PalBool dumpHelp = PAL_FALSE;

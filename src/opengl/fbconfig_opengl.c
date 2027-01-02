@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/opengl/fbconfig.h"
 #include "backend_opengl.h"
+#include "pal2/opengl/fbconfig.h"
 #include <stdlib.h>
 
 PalResult PAL_CALL palEnumerateGLFBConfigs(

@@ -1,7 +1,7 @@
 
 /**
  * @file vertex.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -129,11 +129,11 @@ typedef uint32_t PalIndexType;
  * @{
  */
 #define PAL_VERTEX_SEMANTIC_ID_POSITION 0 /**< Vertex position. */
-#define PAL_VERTEX_SEMANTIC_ID_COLOR 1 /**< Vertex color. */
+#define PAL_VERTEX_SEMANTIC_ID_COLOR 1    /**< Vertex color. */
 #define PAL_VERTEX_SEMANTIC_ID_TEXCOORD 2 /**< Texture coordinates. */
-#define PAL_VERTEX_SEMANTIC_ID_NORMAL 3 /**< Vertex normal. */
-#define PAL_VERTEX_SEMANTIC_ID_TANGENT 4 /**< Vertex tangent. */
-#define PAL_VERTEX_SEMANTIC_ID_COUNT 5 /**< Number of vertex semantic identifiers. */
+#define PAL_VERTEX_SEMANTIC_ID_NORMAL 3   /**< Vertex normal. */
+#define PAL_VERTEX_SEMANTIC_ID_TANGENT 4  /**< Vertex tangent. */
+#define PAL_VERTEX_SEMANTIC_ID_COUNT 5    /**< Number of vertex semantic identifiers. */
 /** @} */
 
 /**
@@ -141,9 +141,9 @@ typedef uint32_t PalIndexType;
  * @ingroup pal_graphics
  * @{
  */
-#define PAL_VERTEX_LAYOUT_TYPE_PER_VERTEX 0 /**< Attributes advance once per vertex. */
+#define PAL_VERTEX_LAYOUT_TYPE_PER_VERTEX 0   /**< Attributes advance once per vertex. */
 #define PAL_VERTEX_LAYOUT_TYPE_PER_INSTANCE 1 /**< Attributes advance once per instance. */
-#define PAL_VERTEX_LAYOUT_TYPE_COUNT 2 /**< Number of vertex layout types. */
+#define PAL_VERTEX_LAYOUT_TYPE_COUNT 2        /**< Number of vertex layout types. */
 /** @} */
 
 /**
@@ -153,7 +153,7 @@ typedef uint32_t PalIndexType;
  */
 #define PAL_INDEX_TYPE_UINT16 0 /**< 16-bit indices. */
 #define PAL_INDEX_TYPE_UINT32 1 /**< 32-bit indices. */
-#define PAL_INDEX_TYPE_COUNT 2 /**< Number of index types. */
+#define PAL_INDEX_TYPE_COUNT 2  /**< Number of index types. */
 /** @} */
 
 /**

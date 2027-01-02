@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/core/result.h"
 #include "backend_core.h"
+#include "pal2/core/result.h"
 #include <string.h>
 
 static const char* resultCodeToString(PalResult result)

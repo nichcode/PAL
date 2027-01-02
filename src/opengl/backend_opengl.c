@@ -41,8 +41,7 @@ static const GLBackend* backends[] = {
 #if PLATFORM_EGL
     &g_EglBackend,
 #endif // PAL_HAS_WAYLAND_BACKEND
-    nullptr
-};
+    nullptr,};
 
 const GLBackend* const* openglGetBackends(uint32_t* count)
 {

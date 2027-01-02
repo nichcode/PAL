@@ -210,7 +210,7 @@ PAL_API void PAL_CALL palDestroyQueue(PalQueue* queue);
 
 /**
  * @brief Checks whether a queue supports presentation to the provided surface.
- * 
+ *
  * Valid Usage:
  * - [NOT_MAIN_THREAD] Must be called from the main thread (the thread that called `palInitGraphics`).
  *

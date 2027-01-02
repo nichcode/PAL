@@ -22,9 +22,9 @@
 
 #if PAL_HAS_WAYLAND_BACKEND
 
-#include "wayland_client_protocol.h"
 #include "pal2/core/memory.h"
 #include "pal2/video/cursor.h"
+#include "wayland_client_protocol.h"
 #include "wayland_helper.h"
 #include <errno.h>
 

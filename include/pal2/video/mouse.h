@@ -1,6 +1,6 @@
 /**
  * @file mouse.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -47,12 +47,12 @@ typedef uint32_t PalMouseButton;
  * @{
  */
 #define PAL_MOUSE_BUTTON_UNKNOWN 0 /**< Unknown mouse button. */
-#define PAL_MOUSE_BUTTON_LEFT 1 /**< Left button. */
-#define PAL_MOUSE_BUTTON_RIGHT 2 /**< Right button. */
-#define PAL_MOUSE_BUTTON_MIDDLE 3 /**< Middle button. */
-#define PAL_MOUSE_BUTTON_X1 4 /**< First extra button. */
-#define PAL_MOUSE_BUTTON_X2 5 /**< Second extra button. */
-#define PAL_MOUSE_BUTTON_COUNT 6 /**< Number of mouse buttons. */
+#define PAL_MOUSE_BUTTON_LEFT 1    /**< Left button. */
+#define PAL_MOUSE_BUTTON_RIGHT 2   /**< Right button. */
+#define PAL_MOUSE_BUTTON_MIDDLE 3  /**< Middle button. */
+#define PAL_MOUSE_BUTTON_X1 4      /**< First extra button. */
+#define PAL_MOUSE_BUTTON_X2 5      /**< Second extra button. */
+#define PAL_MOUSE_BUTTON_COUNT 6   /**< Number of mouse buttons. */
 /** @} */
 
 /**
@@ -74,10 +74,10 @@ PAL_API const PalBool* PAL_CALL palGetMouseState(void);
 
 /**
  * @brief Gets the name of a mouse button.
- * 
+ *
  * This function returns the name of a mouse button. The returned string must not be
  * modified or freed by the user. The memory is owned by PAL.
- * 
+ *
  * @param [in] button The mouse button.
  * @return UTF-8 Mouse button name on success or "Unknown" on failure.
  *

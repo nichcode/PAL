@@ -150,12 +150,7 @@ PalResult PAL_CALL allocateCommandBufferVk(
         bufferAllocateInfo.allocationSize = memReq.size;
         bufferAllocateInfo.memoryTypeIndex = memoryIndex;
 
-        result = g_Vk.allocateMemory(
-            deviceVk->handle,
-            &bufferAllocateInfo,
-            nullptr,
-            &cmdBufferVk->bufferMemory);
-
+        result = g_Vk.allocateMemory(deviceVk->handle, &bufferAllocateInfo, nullptr, &cmdBufferVk->bufferMemory);
         if (result != VK_SUCCESS) {
             g_Vk.destroyBuffer(deviceVk->handle, cmdBufferVk->buffer, nullptr);
             g_Vk.freeCommandBuffer(deviceVk->handle, cmdPoolVk->handle, 1, &cmdBufferVk->handle);

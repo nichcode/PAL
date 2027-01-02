@@ -25,55 +25,166 @@
 #if PAL_HAS_X11_BACKEND
 
 PalVideoDriver* x11GetVideoDriver(void);
-PalResult x11InitVideo(const PalAllocator*, struct PalEventDriver*, const void*, void**);
+PalResult x11InitVideo(
+    const PalAllocator*,
+    struct PalEventDriver*,
+    const void*,
+    void**);
+
 void x11ShutdownVideo(void);
 void x11UpdateVideo(void);
-PalResult x11EnumerateMonitors(uint32_t*, PalMonitor**);
-void x11GetPrimaryMonitor(PalMonitor**);
-void x11GetMonitorInfo(PalMonitor*, PalMonitorInfo*);
-void x11EnumerateMonitorModes(PalMonitor*, uint32_t*, PalMonitorMode*);
-void x11GetCurrentMonitorMode(PalMonitor*, PalMonitorMode*);
-PalResult x11SetMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult x11ValidateMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult x11SetMonitorOrientation(PalMonitor*, PalOrientation);
 
-PalResult x11CreateWindow(const PalWindowCreateInfo*, PalWindow**);
+PalResult x11EnumerateMonitors(
+    uint32_t*,
+    PalMonitor**);
+
+void x11GetPrimaryMonitor(PalMonitor**);
+
+void x11GetMonitorInfo(
+    PalMonitor*,
+    PalMonitorInfo*);
+
+void x11EnumerateMonitorModes(
+    PalMonitor*,
+    uint32_t*,
+    PalMonitorMode*);
+
+void x11GetCurrentMonitorMode(
+    PalMonitor*,
+    PalMonitorMode*);
+
+PalResult x11SetMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult x11ValidateMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult x11SetMonitorOrientation(
+    PalMonitor*,
+    PalOrientation);
+
+PalResult x11CreateWindow(
+    const PalWindowCreateInfo*,
+    PalWindow**);
+
 void x11DestroyWindow(PalWindow*);
 void x11MaximizeWindow(PalWindow*);
 void x11MinimizeWindow(PalWindow*);
 void x11RestoreWindow(PalWindow*);
 void x11ShowWindow(PalWindow*);
 void x11HideWindow(PalWindow*);
-void x11FlashWindow(PalWindow*, const PalFlashInfo*);
-PalResult x11AttachWindow(void*, PalWindow**);
-PalResult x11DetachWindow(PalWindow*, void**);
-void x11GetWindowStyle(PalWindow*, PalWindowStyle*);
-void x11GetWindowMonitor(PalWindow*, PalMonitor**);
-void x11GetWindowTitle(PalWindow*, size_t, size_t*, char*);
-void x11GetWindowPos(PalWindow*, int32_t*, int32_t*);
-void x11GetWindowSize(PalWindow*, uint32_t*, uint32_t*);
-void x11GetWindowState(PalWindow*, PalWindowState*);
+
+void x11FlashWindow(
+    PalWindow*,
+    const PalFlashInfo*);
+    
+PalResult x11AttachWindow(
+    void*,
+    PalWindow**);
+
+PalResult x11DetachWindow(
+    PalWindow*,
+    void**);
+
+void x11GetWindowStyle(
+    PalWindow*,
+    PalWindowStyle*);
+
+void x11GetWindowMonitor(
+    PalWindow*,
+    PalMonitor**);
+
+void x11GetWindowTitle(
+    PalWindow*,
+    size_t,
+    size_t*,
+    char*);
+
+void x11GetWindowPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void x11GetWindowSize(
+    PalWindow*,
+    uint32_t*,
+    uint32_t*);
+
+void x11GetWindowState(
+    PalWindow*,
+    PalWindowState*);
+
 PalBool x11IsWindowVisible(PalWindow*);
 PalWindow* x11GetFocusWindow(void);
-void x11GetWindowHandleInfo(PalWindow*, PalWindowHandleInfo*);
-void x11SetWindowOpacity(PalWindow*, float);
-void x11SetWindowStyle(PalWindow*, PalWindowStyle);
-void x11SetWindowTitle(PalWindow*, const char*);
-void x11SetWindowPos(PalWindow*, int32_t, int32_t);
-void x11SetWindowSize(PalWindow*, uint32_t, uint32_t);
+
+void x11GetWindowHandleInfo(
+    PalWindow*,
+    PalWindowHandleInfo*);
+
+void x11SetWindowOpacity(
+    PalWindow*,
+    float);
+
+void x11SetWindowStyle(
+    PalWindow*,
+    PalWindowStyle);
+
+void x11SetWindowTitle(
+    PalWindow*,
+    const char*);
+
+void x11SetWindowPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void x11SetWindowSize(
+    PalWindow*,
+    uint32_t,
+    uint32_t);
+
 void x11SetFocusWindow(PalWindow*);
 
-PalResult x11CreateIcon(const PalIconCreateInfo*, PalIcon**);
+PalResult x11CreateIcon(
+    const PalIconCreateInfo*,
+    PalIcon**);
+
 void x11DestroyIcon(PalIcon*);
-void x11SetWindowIcon(PalWindow*, PalIcon*);
-PalResult x11CreateCursor(const PalCursorCreateInfo*, PalCursor**);
-PalResult x11CreateCursorFrom(PalCursorType, PalCursor**);
+
+void x11SetWindowIcon(
+    PalWindow*,
+    PalIcon*);
+
+PalResult x11CreateCursor(
+    const PalCursorCreateInfo*,
+    PalCursor**);
+
+PalResult x11CreateCursorFrom(
+    PalCursorType,
+    PalCursor**);
+
 void x11DestroyCursor(PalCursor*);
 void x11ShowCursor(PalBool);
-void x11ClipCursor(PalWindow*, PalBool);
-void x11GetCursorPos(PalWindow*, int32_t*, int32_t*);
-void x11SetCursorPos(PalWindow*, int32_t, int32_t);
-void x11SetWindowCursor(PalWindow*, PalCursor*);
+
+void x11ClipCursor(
+    PalWindow*,
+    PalBool);
+
+void x11GetCursorPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void x11SetCursorPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void x11SetWindowCursor(
+    PalWindow*,
+    PalCursor*);
 
 const VideoBackend g_X11Backend = {
     .getDriver = x11GetVideoDriver,
@@ -125,7 +236,6 @@ const VideoBackend g_X11Backend = {
     .clipCursor = x11ClipCursor,
     .getCursorPos = x11GetCursorPos,
     .setCursorPos = x11SetCursorPos,
-    .setWindowCursor = x11SetWindowCursor
-};
+    .setWindowCursor = x11SetWindowCursor,};
 
 #endif // PAL_HAS_X11_BACKEND

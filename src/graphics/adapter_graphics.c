@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/adapter.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/adapter.h"
 
 extern const GraphicsBackend g_DebugBackend;
 

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/queue.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/queue.h"
 
 PalResult PAL_CALL palCreateQueue(
     PalDevice* device,

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/backend_thread.h"
 #include "pal2/thread/mutex.h"
+#include "thread/backend_thread.h"
 
 #if PLATFORM_POSIX
 #include "thread_posix.h"
@@ -38,10 +38,7 @@ PalResult backendCreateMutex(
     int ret = pthread_mutex_init(&pmutex->handle, nullptr);
     if (ret != 0) {
         palFree(allocator, pmutex);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     pmutex->allocator = allocator;

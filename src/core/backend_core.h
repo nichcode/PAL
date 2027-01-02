@@ -23,10 +23,10 @@
 #ifndef BACKEND_CORE_H
 #define BACKEND_CORE_H
 
-#include "shared.h"
-#include "pal2/core/result.h"
 #include "pal2/core/library.h"
 #include "pal2/core/log.h"
+#include "pal2/core/result.h"
+#include "shared.h"
 
 /**
  * Backend contract for the core module.
@@ -43,20 +43,18 @@
  *   driver state, or platform limits.
  */
 
-
 /* =========================================================================
  * Logging
  * ========================================================================= */
 
-/** 
+/**
  * A sensible default for native code format buffer size. It can be increased.
  * A heap allocation must be avoided at all cost.
  */
 #define FORMAT_BUFFER_SIZE 256
 
 /** Contains Log TLS state. Every platform must use this exact data structure. */
-typedef struct LogTLSData
-{
+typedef struct LogTLSData {
     char tmp[PAL_LOG_MSG_SIZE];
     PalBool isLogging;
 } LogTLSData;
@@ -84,7 +82,6 @@ LogTLSData* backendGetLogTLSData(void);
  */
 PalBool backendSetLogTLSData(LogTLSData* data);
 
-
 /* =========================================================================
  * Result
  * ========================================================================= */
@@ -103,7 +100,6 @@ void backendFormatResult(
     PalResult result,
     size_t bufferSize,
     char* buffer);
-
 
 /* =========================================================================
  * Time
@@ -126,7 +122,6 @@ uint64_t backendGetPerformanceCounter(void);
  */
 uint64_t backendGetPerformanceFrequency(void);
 
-
 /* =========================================================================
  * Library
  * ========================================================================= */
@@ -135,10 +130,14 @@ uint64_t backendGetPerformanceFrequency(void);
 PalLibrary* backendLoadLibrary(const char* path);
 
 /** This function has the same semantics and rules as palGetSymbol(). */
-PalLibrarySymbol backendGetSymbol(PalLibrary* library, const char* name);
+PalLibrarySymbol backendGetSymbol(
+    PalLibrary* library,
+    const char* name);
 
 /** This function has the same semantics and rules as palGetGlobal(). */
-void* backendGetGlobal(PalLibrary* library, const char* name);
+void* backendGetGlobal(
+    PalLibrary* library,
+    const char* name);
 
 /** This function has the same semantics and rules as palFreeLibrary(). */
 void backendFreeLibrary(PalLibrary* library);

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/video/cursor.h"
 #include "backend_video.h"
+#include "pal2/video/cursor.h"
 
 PalResult PAL_CALL palCreateCursor(
     const PalCursorCreateInfo* info,

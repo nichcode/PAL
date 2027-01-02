@@ -347,14 +347,11 @@ static inline void wlRegionDestroy(struct wl_region* wl_region)
 }
 
 static inline int wlBufferAddListener(
-    struct wl_buffer *wl_buffer, 
-    const struct wl_buffer_listener *listener, 
-    void *data)
+    struct wl_buffer* wl_buffer,
+    const struct wl_buffer_listener* listener,
+    void* data)
 {
-	return g_Wl.proxyAddListener(
-        (struct wl_proxy *) wl_buffer,
-        (void (**)(void)) listener,
-        data);
+    return g_Wl.proxyAddListener((struct wl_proxy*)wl_buffer, (void (**)(void))listener, data);
 }
 
 #endif // PAL_HAS_WAYLAND_BACKEND

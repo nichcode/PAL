@@ -271,7 +271,7 @@ PAL_API void PAL_CALL palQueryMeshShaderCapabilities(
 
 /**
  * @brief Checks if PAL has a built-in shader reflector for the specified shader format.
- * 
+ *
  * Valid Usage:
  * - The graphics system must be initialized before this call.
  * - format must have a single bit set

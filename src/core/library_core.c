@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/core/library.h"
 #include "backend_core.h"
+#include "pal2/core/library.h"
 
 PalLibrary* PAL_CALL palLoadLibrary(const char* path)
 {

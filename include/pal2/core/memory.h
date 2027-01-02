@@ -143,7 +143,8 @@ PAL_API void* PAL_CALL palAllocate(
  * this function returns silently.
  *
  * Valid Usage:
- * - If `ptr` is not `nullptr`, `ptr` must be an active allocation returned by @ref palAllocate() that has not yet been freed.
+ * - If `ptr` is not `nullptr`, `ptr` must be an active allocation returned by @ref palAllocate() that has not yet been
+ *   freed.
  * - If `ptr` is not `nullptr`, `allocator` must be the same allocator used to allocate `ptr`.
  * - `allocator` and any state referenced by it must remain valid for the duration of this call.
  *

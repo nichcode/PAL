@@ -39,8 +39,7 @@ struct zxdg_toplevel_decoration_v1_listener {
 extern const struct wl_interface zxdg_decoration_manager_v1_interface;
 extern const struct wl_interface zxdg_toplevel_decoration_v1_interface;
 
-static inline void
-zxdgDecorationManagerV1Destroy(struct zxdg_decoration_manager_v1* zxdg_decoration_manager_v1)
+static inline void zxdgDecorationManagerV1Destroy(struct zxdg_decoration_manager_v1* zxdg_decoration_manager_v1)
 {
     g_Wl.proxyMarshalFlags(
         (struct wl_proxy*)zxdg_decoration_manager_v1,
@@ -72,14 +71,10 @@ static inline int zxdgToplevelDecorationV1AddListener(
     const struct zxdg_toplevel_decoration_v1_listener* listener,
     void* data)
 {
-    return g_Wl.proxyAddListener(
-        (struct wl_proxy*)zxdg_toplevel_decoration_v1,
-        (void (**)(void))listener,
-        data);
+    return g_Wl.proxyAddListener((struct wl_proxy*)zxdg_toplevel_decoration_v1, (void (**)(void))listener, data);
 }
 
-static inline void
-zxdgToplevelDecorationV1Destroy(struct zxdg_toplevel_decoration_v1* zxdg_toplevel_decoration_v1)
+static inline void zxdgToplevelDecorationV1Destroy(struct zxdg_toplevel_decoration_v1* zxdg_toplevel_decoration_v1)
 {
     g_Wl.proxyMarshalFlags(
         (struct wl_proxy*)zxdg_toplevel_decoration_v1,

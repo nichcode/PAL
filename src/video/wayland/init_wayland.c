@@ -32,9 +32,9 @@
 #include "pal2/video/init.h"
 #include "video/backend_video.h"
 
-#include "wayland_listeners.h"
 #include "video/egl_video.h"
 #include "wayland_helper.h"
+#include "wayland_listeners.h"
 
 #include <errno.h>
 #include <poll.h>

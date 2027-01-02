@@ -241,11 +241,8 @@ PalResult PAL_CALL presentSwapchainDebug(
     uint32_t imageIndex,
     PalSemaphore* waitSemaphore)
 {
-    CHECK_MAIN_THREAD(
-        DEBUG_VUID_PRESENT_SWAPCHAIN_NOT_MAIN_THREAD,
-        "\n  [swapchain=%p]",
-        (const void*)swapchain);
-        
+    CHECK_MAIN_THREAD(DEBUG_VUID_PRESENT_SWAPCHAIN_NOT_MAIN_THREAD, "\n  [swapchain=%p]", (const void*)swapchain);
+
     SwapchainDebug* swapchainDebug = (SwapchainDebug*)swapchain;
     PalSwapchain* inner = swapchainDebug->base.inner;
     PalSemaphore* semaphoreInner = nullptr;

@@ -26,12 +26,12 @@
 
 #include "pal2/core/library.h"
 #include "pal2/video/init.h"
-#include "pal2/video/window.h"
 #include "pal2/video/monitor.h"
+#include "pal2/video/window.h"
 
-#include <X11/extensions/Xrandr.h>
 #include <X11/Xcursor/Xcursor.h>
 #include <X11/Xresource.h>
+#include <X11/extensions/Xrandr.h>
 
 #define TO_PAL_HANDLE(type, val) ((type*)(uintptr_t)(val))
 #define FROM_PAL_HANDLE(type, handle) ((type)(uintptr_t)(handle))

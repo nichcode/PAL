@@ -25,55 +25,165 @@
 #ifdef _WIN32
 
 PalVideoDriver* win32GetVideoDriver(void);
-PalResult win32InitVideo(const PalAllocator*, struct PalEventDriver*, const void*, void**);
+PalResult win32InitVideo(
+    const PalAllocator*,
+    struct PalEventDriver*,
+    const void*,
+    void**);
+
 void win32ShutdownVideo(void);
 void win32UpdateVideo(void);
-PalResult win32EnumerateMonitors(uint32_t*, PalMonitor**);
-void win32GetPrimaryMonitor(PalMonitor**);
-void win32GetMonitorInfo(PalMonitor*, PalMonitorInfo*);
-void win32EnumerateMonitorModes(PalMonitor*, uint32_t*, PalMonitorMode*);
-void win32GetCurrentMonitorMode(PalMonitor*, PalMonitorMode*);
-PalResult win32SetMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult win32ValidateMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult win32SetMonitorOrientation(PalMonitor*, PalOrientation);
 
-PalResult win32CreateWindow(const PalWindowCreateInfo*, PalWindow**);
+PalResult win32EnumerateMonitors(
+    uint32_t*,
+    PalMonitor**);
+
+void win32GetPrimaryMonitor(PalMonitor**);
+void win32GetMonitorInfo(
+    PalMonitor*,
+    PalMonitorInfo*);
+
+void win32EnumerateMonitorModes(
+    PalMonitor*,
+    uint32_t*,
+    PalMonitorMode*);
+
+void win32GetCurrentMonitorMode(
+    PalMonitor*,
+    PalMonitorMode*);
+
+PalResult win32SetMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult win32ValidateMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult win32SetMonitorOrientation(
+    PalMonitor*,
+    PalOrientation);
+
+PalResult win32CreateWindow(
+    const PalWindowCreateInfo*,
+    PalWindow**);
+
 void win32DestroyWindow(PalWindow*);
 void win32MaximizeWindow(PalWindow*);
 void win32MinimizeWindow(PalWindow*);
 void win32RestoreWindow(PalWindow*);
 void win32ShowWindow(PalWindow*);
 void win32HideWindow(PalWindow*);
-void win32FlashWindow(PalWindow*, const PalFlashInfo*);
-PalResult win32AttachWindow(void*, PalWindow**);
-PalResult win32DetachWindow(PalWindow*, void**);
-void win32GetWindowStyle(PalWindow*, PalWindowStyle*);
-void win32GetWindowMonitor(PalWindow*, PalMonitor**);
-void win32GetWindowTitle(PalWindow*, size_t, size_t*, char*);
-void win32GetWindowPos(PalWindow*, int32_t*, int32_t*);
-void win32GetWindowSize(PalWindow*, uint32_t*, uint32_t*);
-void win32GetWindowState(PalWindow*, PalWindowState*);
+
+void win32FlashWindow(
+    PalWindow*,
+    const PalFlashInfo*);
+
+PalResult win32AttachWindow(
+    void*,
+    PalWindow**);
+
+PalResult win32DetachWindow(
+    PalWindow*,
+    void**);
+
+void win32GetWindowStyle(
+    PalWindow*,
+    PalWindowStyle*);
+
+void win32GetWindowMonitor(
+    PalWindow*,
+    PalMonitor**);
+
+void win32GetWindowTitle(
+    PalWindow*,
+    size_t,
+    size_t*,
+    char*);
+
+void win32GetWindowPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void win32GetWindowSize(
+    PalWindow*,
+    uint32_t*,
+    uint32_t*);
+
+void win32GetWindowState(
+    PalWindow*,
+    PalWindowState*);
+
 PalBool win32IsWindowVisible(PalWindow*);
 PalWindow* win32GetFocusWindow(void);
-void win32GetWindowHandleInfo(PalWindow*, PalWindowHandleInfo*);
-void win32SetWindowOpacity(PalWindow*, float);
-void win32SetWindowStyle(PalWindow*, PalWindowStyle);
-void win32SetWindowTitle(PalWindow*, const char*);
-void win32SetWindowPos(PalWindow*, int32_t, int32_t);
-void win32SetWindowSize(PalWindow*, uint32_t, uint32_t);
+
+void win32GetWindowHandleInfo(
+    PalWindow*,
+    PalWindowHandleInfo*);
+
+void win32SetWindowOpacity(
+    PalWindow*,
+    float);
+
+void win32SetWindowStyle(
+    PalWindow*,
+    PalWindowStyle);
+
+void win32SetWindowTitle(
+    PalWindow*,
+    const char*);
+
+void win32SetWindowPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void win32SetWindowSize(
+    PalWindow*,
+    uint32_t,
+    uint32_t);
+
 void win32SetFocusWindow(PalWindow*);
 
-PalResult win32CreateIcon(const PalIconCreateInfo*, PalIcon**);
+PalResult win32CreateIcon(
+    const PalIconCreateInfo*,
+    PalIcon**);
+
 void win32DestroyIcon(PalIcon*);
-void win32SetWindowIcon(PalWindow*, PalIcon*);
-PalResult win32CreateCursor(const PalCursorCreateInfo*, PalCursor**);
-PalResult win32CreateCursorFrom(PalCursorType, PalCursor**);
+
+void win32SetWindowIcon(
+    PalWindow*,
+    PalIcon*);
+
+PalResult win32CreateCursor(
+    const PalCursorCreateInfo*,
+    PalCursor**);
+
+PalResult win32CreateCursorFrom(
+    PalCursorType,
+    PalCursor**);
+
 void win32DestroyCursor(PalCursor*);
 void win32ShowCursor(PalBool);
-void win32ClipCursor(PalWindow*, PalBool);
-void win32GetCursorPos(PalWindow*, int32_t*, int32_t*);
-void win32SetCursorPos(PalWindow*, int32_t, int32_t);
-void win32SetWindowCursor(PalWindow*, PalCursor*);
+
+void win32ClipCursor(
+    PalWindow*,
+    PalBool);
+    
+void win32GetCursorPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void win32SetCursorPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void win32SetWindowCursor(
+    PalWindow*,
+    PalCursor*);
 
 const VideoBackend g_Win32Backend = {
     .getDriver = win32GetVideoDriver,
@@ -125,7 +235,6 @@ const VideoBackend g_Win32Backend = {
     .clipCursor = win32ClipCursor,
     .getCursorPos = win32GetCursorPos,
     .setCursorPos = win32SetCursorPos,
-    .setWindowCursor = win32SetWindowCursor
-};
+    .setWindowCursor = win32SetWindowCursor,};
 
 #endif // _WIN32

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "thread/backend_thread.h"
 #include "pal2/thread/tls.h"
+#include "thread/backend_thread.h"
 
 #if PLATFORM_POSIX
 #include <pthread.h>

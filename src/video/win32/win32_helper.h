@@ -39,8 +39,8 @@
 
 #include "pal2/core/library.h"
 #include "pal2/video/init.h"
-#include "pal2/video/window.h"
 #include "pal2/video/monitor.h"
+#include "pal2/video/window.h"
 
 #include <windows.h>
 
@@ -103,7 +103,7 @@ typedef struct Win32 {
     WindowData* windowData;
     const PalAllocator* allocator;
     struct PalEventDriver* eventDriver;
-    
+
     GetDpiForMonitorFn getDpiForMonitor;
     SetProcessAwarenessFn setProcessAwareness;
     CreateDIBSectionFn createDIBSection;
@@ -116,8 +116,8 @@ typedef struct Win32 {
 extern Win32 g_Win32;
 
 PalResult win32CreateBitmap(
-    uint32_t width, 
-    uint32_t height, 
+    uint32_t width,
+    uint32_t height,
     const uint8_t* pixels,
     HBITMAP* bitmap);
 

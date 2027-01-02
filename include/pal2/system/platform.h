@@ -103,7 +103,7 @@ typedef uint32_t PalPlatformApiType;
 typedef struct PalPlatformInfo {
     PalPlatformType type;              /**< Platform type. */
     PalPlatformApiType apiType;        /**< Platform API type. */
-    uint32_t totalDisk;              /**< Total disk size in GB. */
+    uint32_t totalDisk;                /**< Total disk size in GB. */
     uint32_t totalRAM;                 /**< Total system memory (RAM) in MB. */
     PalVersion version;                /**< Platform version. */
     char name[PAL_PLATFORM_NAME_SIZE]; /**< Platform name (NULL-terminated). */

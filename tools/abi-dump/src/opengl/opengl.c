@@ -12,8 +12,7 @@ static PalBool openglInfoStruct(void)
         {"api", {20, 4}, FIELD(PalGLInfo, api)},
         {"vendor", {24, 32}, FIELD(PalGLInfo, vendor)},
         {"graphicsCard", {56, 64}, FIELD(PalGLInfo, graphicsCard)},
-        {"version", {120, 64}, FIELD(PalGLInfo, version)}
-    };
+        {"version", {120, 64}, FIELD(PalGLInfo, version)},};
 
     StructInfo info = {0};
     info.name = "PalGLInfo";

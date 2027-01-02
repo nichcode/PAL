@@ -22,9 +22,9 @@
 
 #ifdef _WIN32
 
-#include "win32_helper.h"
 #include "pal2/core/memory.h"
 #include "pal2/video/cursor.h"
+#include "win32_helper.h"
 
 PalResult win32CreateCursor(
     const PalCursorCreateInfo* info,

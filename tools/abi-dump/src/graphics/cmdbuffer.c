@@ -1,19 +1,18 @@
 
-#include "helpers.h"
 #include "pal2/graphics/cmdbuffer.h"
+#include "helpers.h"
 
 PalBool commandBufferSubmitInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "waitValue", {0, 8}, FIELD(PalCommandBufferSubmitInfo, waitValue) },
-        { "signalValue", {8, 8}, FIELD(PalCommandBufferSubmitInfo, signalValue) },
-        { "cmdBuffer", {16, 8}, FIELD(PalCommandBufferSubmitInfo, cmdBuffer) },
-        { "waitSemaphore", {24, 8}, FIELD(PalCommandBufferSubmitInfo, waitSemaphore) },
-        { "signalSemaphore", {32, 8}, FIELD(PalCommandBufferSubmitInfo, signalSemaphore) },
-        { "fence", {40, 8}, FIELD(PalCommandBufferSubmitInfo, fence) },
-        { "waitStages", {48, 4}, FIELD(PalCommandBufferSubmitInfo, waitStages) },
-        { "signalStages", {52, 4}, FIELD(PalCommandBufferSubmitInfo, signalStages) }
-    };
+        {"waitValue", {0, 8}, FIELD(PalCommandBufferSubmitInfo, waitValue)},
+        {"signalValue", {8, 8}, FIELD(PalCommandBufferSubmitInfo, signalValue)},
+        {"cmdBuffer", {16, 8}, FIELD(PalCommandBufferSubmitInfo, cmdBuffer)},
+        {"waitSemaphore", {24, 8}, FIELD(PalCommandBufferSubmitInfo, waitSemaphore)},
+        {"signalSemaphore", {32, 8}, FIELD(PalCommandBufferSubmitInfo, signalSemaphore)},
+        {"fence", {40, 8}, FIELD(PalCommandBufferSubmitInfo, fence)},
+        {"waitStages", {48, 4}, FIELD(PalCommandBufferSubmitInfo, waitStages)},
+        {"signalStages", {52, 4}, FIELD(PalCommandBufferSubmitInfo, signalStages)},};
 
     StructInfo info = {0};
     info.name = "PalCommandBufferSubmitInfo";

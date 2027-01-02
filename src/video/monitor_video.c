@@ -70,7 +70,6 @@ static int compareModes(
     return 0;
 }
 
-
 /* =========================================================================
  * API
  * ========================================================================= */
@@ -80,17 +79,11 @@ PalResult PAL_CALL palEnumerateMonitors(
     PalMonitor** monitors)
 {
     if (!g_VideoInitialized) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_OPERATION,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_OPERATION, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     if (!count || (monitors && *count == 0)) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->enumerateMonitors(count, monitors);
@@ -147,10 +140,7 @@ PalResult PAL_CALL palSetMonitorMode(
     const PalMonitorMode* mode)
 {
     if (!monitor || !mode) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->setMonitorMode(monitor, mode);
@@ -161,10 +151,7 @@ PalResult PAL_CALL palValidateMonitorMode(
     const PalMonitorMode* mode)
 {
     if (!monitor || !mode) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->validateMonitorMode(monitor, mode);
@@ -175,10 +162,7 @@ PalResult PAL_CALL palSetMonitorOrientation(
     PalOrientation orientation)
 {
     if (!monitor || orientation >= PAL_ORIENTATION_COUNT) {
-        return palMakeResult(
-            PAL_RESULT_CODE_INVALID_ARGUMENT,
-            PAL_RESULT_SOURCE_NONE,
-            0);
+        return palMakeResult(PAL_RESULT_CODE_INVALID_ARGUMENT, PAL_RESULT_SOURCE_NONE, 0);
     }
 
     return g_VideoBackend->setMonitorOrientation(monitor, orientation);

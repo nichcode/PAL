@@ -29,17 +29,17 @@
 #include <stdlib.h>
 
 void handleAssert(
-    const char* file, 
-    uint32_t line, 
-    const char* expr, 
+    const char* file,
+    uint32_t line,
+    const char* expr,
     const char* msg)
 {
     palLog(
-        nullptr, 
+        nullptr,
         "ASSERTION:\n File:    %s\n Line:    %" PRIu32 "\n Expr:    %s\n Message: %s",
-        file ? file : "unknown", 
-        line, 
-        expr ? expr : "unknown", 
+        file ? file : "unknown",
+        line,
+        expr ? expr : "unknown",
         msg ? msg : "");
 
     abort();
@@ -48,7 +48,7 @@ void handleAssert(
 void formatMsgArgs(
     const char* fmt,
     va_list argsList,
-    char* buffer, 
+    char* buffer,
     size_t bufferSize)
 {
     if (!buffer || bufferSize == 0 || !fmt) {

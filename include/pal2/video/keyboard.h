@@ -1,6 +1,6 @@
 /**
  * @file keyboard.h
- * 
+ *
  * Copyright (C) 2025-2026 Nicholas Agbo <agbonicholas04@gmail.com>
  *
  * This software is provided 'as-is', without any express or implied
@@ -119,10 +119,10 @@ typedef uint32_t PalScancode;
 #define PAL_KEYCODE_SCROLLLOCK 56
 #define PAL_KEYCODE_LSHIFT 57 /**< Left Shift. */
 #define PAL_KEYCODE_RSHIFT 58 /**< Right Shift. */
-#define PAL_KEYCODE_LCTRL 59 /**< Left Control. */
-#define PAL_KEYCODE_RCTRL 60 /**< Right Control. */
-#define PAL_KEYCODE_LALT 61 /**< Left Alt. */
-#define PAL_KEYCODE_RALT 62 /**< Right Alt. */
+#define PAL_KEYCODE_LCTRL 59  /**< Left Control. */
+#define PAL_KEYCODE_RCTRL 60  /**< Right Control. */
+#define PAL_KEYCODE_LALT 61   /**< Left Alt. */
+#define PAL_KEYCODE_RALT 62   /**< Right Alt. */
 #define PAL_KEYCODE_LEFT 63
 #define PAL_KEYCODE_RIGHT 64
 #define PAL_KEYCODE_UP 65
@@ -152,21 +152,21 @@ typedef uint32_t PalScancode;
 #define PAL_KEYCODE_KP_EQUAL 89
 #define PAL_KEYCODE_PRINTSCREEN 90
 #define PAL_KEYCODE_PAUSE 91
-#define PAL_KEYCODE_MENU 92 /**< Menu or application key. */
-#define PAL_KEYCODE_APOSTROPHE 93 /**< Apostrophe ('). */
-#define PAL_KEYCODE_BACKSLASH 94 /**< Backslash. */
-#define PAL_KEYCODE_COMMA 95 /**< Comma (,). */
-#define PAL_KEYCODE_EQUAL 96 /**< Equals (=). */
+#define PAL_KEYCODE_MENU 92        /**< Menu or application key. */
+#define PAL_KEYCODE_APOSTROPHE 93  /**< Apostrophe ('). */
+#define PAL_KEYCODE_BACKSLASH 94   /**< Backslash. */
+#define PAL_KEYCODE_COMMA 95       /**< Comma (,). */
+#define PAL_KEYCODE_EQUAL 96       /**< Equals (=). */
 #define PAL_KEYCODE_GRAVEACCENT 97 /**< Grave accent. */
-#define PAL_KEYCODE_SUBTRACT 98 /**< Minus or hyphen (-). */
-#define PAL_KEYCODE_PERIOD 99 /**< Period (.). */
-#define PAL_KEYCODE_SEMICOLON 100 /**< Semicolon (;). */
-#define PAL_KEYCODE_SLASH 101 /**< Slash (/). */
-#define PAL_KEYCODE_LBRACKET 102 /**< Left bracket ([). */
-#define PAL_KEYCODE_RBRACKET 103 /**< Right bracket (]). */
-#define PAL_KEYCODE_LSUPER 104 /**< Left Super or Windows key. */
-#define PAL_KEYCODE_RSUPER 105 /**< Right Super or Windows key. */
-#define PAL_KEYCODE_COUNT 106 /**< Number of keycodes. */
+#define PAL_KEYCODE_SUBTRACT 98    /**< Minus or hyphen (-). */
+#define PAL_KEYCODE_PERIOD 99      /**< Period (.). */
+#define PAL_KEYCODE_SEMICOLON 100  /**< Semicolon (;). */
+#define PAL_KEYCODE_SLASH 101      /**< Slash (/). */
+#define PAL_KEYCODE_LBRACKET 102   /**< Left bracket ([). */
+#define PAL_KEYCODE_RBRACKET 103   /**< Right bracket (]). */
+#define PAL_KEYCODE_LSUPER 104     /**< Left Super or Windows key. */
+#define PAL_KEYCODE_RSUPER 105     /**< Right Super or Windows key. */
+#define PAL_KEYCODE_COUNT 106      /**< Number of keycodes. */
 /** @} */
 
 /**
@@ -233,10 +233,10 @@ typedef uint32_t PalScancode;
 #define PAL_SCANCODE_SCROLLLOCK 56
 #define PAL_SCANCODE_LSHIFT 57 /**< Left Shift. */
 #define PAL_SCANCODE_RSHIFT 58 /**< Right Shift. */
-#define PAL_SCANCODE_LCTRL 59 /**< Left Control. */
-#define PAL_SCANCODE_RCTRL 60 /**< Right Control. */
-#define PAL_SCANCODE_LALT 61 /**< Left Alt. */
-#define PAL_SCANCODE_RALT 62 /**< Right Alt. */
+#define PAL_SCANCODE_LCTRL 59  /**< Left Control. */
+#define PAL_SCANCODE_RCTRL 60  /**< Right Control. */
+#define PAL_SCANCODE_LALT 61   /**< Left Alt. */
+#define PAL_SCANCODE_RALT 62   /**< Right Alt. */
 #define PAL_SCANCODE_LEFT 63
 #define PAL_SCANCODE_RIGHT 64
 #define PAL_SCANCODE_UP 65
@@ -266,21 +266,21 @@ typedef uint32_t PalScancode;
 #define PAL_SCANCODE_KP_EQUAL 89
 #define PAL_SCANCODE_PRINTSCREEN 90
 #define PAL_SCANCODE_PAUSE 91
-#define PAL_SCANCODE_MENU 92 /**< Menu or application key. */
-#define PAL_SCANCODE_APOSTROPHE 93 /**< Apostrophe ('). */
-#define PAL_SCANCODE_BACKSLASH 94 /**< Backslash. */
-#define PAL_SCANCODE_COMMA 95 /**< Comma (,). */
-#define PAL_SCANCODE_EQUAL 96 /**< Equals (=). */
+#define PAL_SCANCODE_MENU 92        /**< Menu or application key. */
+#define PAL_SCANCODE_APOSTROPHE 93  /**< Apostrophe ('). */
+#define PAL_SCANCODE_BACKSLASH 94   /**< Backslash. */
+#define PAL_SCANCODE_COMMA 95       /**< Comma (,). */
+#define PAL_SCANCODE_EQUAL 96       /**< Equals (=). */
 #define PAL_SCANCODE_GRAVEACCENT 97 /**< Grave accent. */
-#define PAL_SCANCODE_SUBTRACT 98 /**< Minus or hyphen (-). */
-#define PAL_SCANCODE_PERIOD 99 /**< Period (.). */
-#define PAL_SCANCODE_SEMICOLON 100 /**< Semicolon (;). */
-#define PAL_SCANCODE_SLASH 101 /**< Slash (/). */
-#define PAL_SCANCODE_LBRACKET 102 /**< Left bracket ([). */
-#define PAL_SCANCODE_RBRACKET 103 /**< Right bracket (]). */
-#define PAL_SCANCODE_LSUPER 104 /**< Left Super or Windows key. */
-#define PAL_SCANCODE_RSUPER 105 /**< Right Super or Windows key. */
-#define PAL_SCANCODE_COUNT 106 /**< Number of scancodes. */
+#define PAL_SCANCODE_SUBTRACT 98    /**< Minus or hyphen (-). */
+#define PAL_SCANCODE_PERIOD 99      /**< Period (.). */
+#define PAL_SCANCODE_SEMICOLON 100  /**< Semicolon (;). */
+#define PAL_SCANCODE_SLASH 101      /**< Slash (/). */
+#define PAL_SCANCODE_LBRACKET 102   /**< Left bracket ([). */
+#define PAL_SCANCODE_RBRACKET 103   /**< Right bracket (]). */
+#define PAL_SCANCODE_LSUPER 104     /**< Left Super or Windows key. */
+#define PAL_SCANCODE_RSUPER 105     /**< Right Super or Windows key. */
+#define PAL_SCANCODE_COUNT 106      /**< Number of scancodes. */
 /** @} */
 
 /**
@@ -319,10 +319,10 @@ PAL_API const PalBool* PAL_CALL palGetScancodeState(void);
 
 /**
  * @brief Gets the name of a scancode.
- * 
+ *
  * This function returns the name of a scancode. The returned string must not be
  * modified or freed by the user. The memory is owned by PAL.
- * 
+ *
  * @param [in] scancode The scancode.
  * @return UTF-8 Scancode name on success or "Unknown" on failure.
  *
@@ -335,10 +335,10 @@ PAL_API const char* PAL_CALL palGetScancodeName(PalScancode scancode);
 
 /**
  * @brief Gets the name of a keycode.
- * 
+ *
  * This function returns the name of a keycode. The returned string must not be
  * modified or freed by the user. The memory is owned by PAL.
- * 
+ *
  * @param [in] keycode The keycode.
  * @return UTF-8 Keycode name on success or "Unknown" on failure.
  *

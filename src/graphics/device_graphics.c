@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/device.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/device.h"
 
 PalResult PAL_CALL palCreateDevice(
     PalAdapter* adapter,
@@ -40,7 +40,7 @@ PalResult PAL_CALL palCreateDevice(
 
     backendDevice->backend = adapter->backend;
     *device = backendDevice;
-    
+
     return PAL_RESULT_SUCCESS;
 }
 

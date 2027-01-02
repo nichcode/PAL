@@ -25,15 +25,15 @@
 #if PAL_HAS_VULKAN_BACKEND
 
 #include "pal2/core/library.h"
-#include "pal2/graphics/init.h"
-#include "pal2/graphics/shader.h"
 #include "pal2/graphics/image.h"
+#include "pal2/graphics/init.h"
 #include "pal2/graphics/queue.h"
+#include "pal2/graphics/shader.h"
 
 #include "graphics/backend_graphics.h"
-#include "pal2/graphics/pipeline.h"
-#include "pal2/graphics/descriptor.h"
 #include "linear_allocator.h"
+#include "pal2/graphics/descriptor.h"
+#include "pal2/graphics/pipeline.h"
 #include <vulkan/vulkan_core.h>
 
 typedef struct _XDisplay Display;

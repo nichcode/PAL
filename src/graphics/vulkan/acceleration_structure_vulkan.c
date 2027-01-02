@@ -87,12 +87,7 @@ PalResult PAL_CALL createAccelerationStructureVk(
                           ? VK_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL_KHR
                           : VK_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL_KHR;
 
-    VkResult result = deviceVk->createAccelerationStructure(
-        deviceVk->handle,
-        &createInfo,
-        nullptr,
-        &asVk->handle);
-
+    VkResult result = deviceVk->createAccelerationStructure(deviceVk->handle, &createInfo, nullptr, &asVk->handle);
     if (result != VK_SUCCESS) {
         palFree(g_Vk.allocator, asVk);
         return makeResultVk(result);

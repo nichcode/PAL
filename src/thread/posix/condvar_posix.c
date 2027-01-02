@@ -22,8 +22,8 @@
 
 #define _POSIX_C_SOURCE 200112L
 
-#include "thread/backend_thread.h"
 #include "pal2/thread/condvar.h"
+#include "thread/backend_thread.h"
 
 #if PLATFORM_POSIX
 #include "thread_posix.h"
@@ -43,30 +43,21 @@ PalResult backendCreateCondVar(
     int ret = pthread_condattr_init(&attr);
     if (ret != 0) {
         palFree(allocator, pcondVar);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     ret = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
     if (ret != 0) {
         pthread_condattr_destroy(&attr);
         palFree(allocator, pcondVar);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     ret = pthread_cond_init(&pcondVar->handle, &attr);
     pthread_condattr_destroy(&attr);
     if (ret != 0) {
         palFree(allocator, pcondVar);
-        return palMakeResult(
-            PAL_RESULT_CODE_PLATFORM_FAILURE,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
     pcondVar->allocator = allocator;
@@ -90,10 +81,7 @@ PalResult backendWaitCondVar(
         return PAL_RESULT_SUCCESS;
     }
 
-    return palMakeResult(
-        PAL_RESULT_CODE_PLATFORM_FAILURE,
-        PAL_RESULT_SOURCE_POSIX,
-        (uint32_t)ret);
+    return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
 }
 
 PalResult backendWaitCondVarTimeout(
@@ -117,16 +105,10 @@ PalResult backendWaitCondVarTimeout(
     }
 
     if (ret == ETIMEDOUT) {
-        return palMakeResult(
-            PAL_RESULT_CODE_TIMEOUT,
-            PAL_RESULT_SOURCE_POSIX,
-            (uint32_t)ret);
+        return palMakeResult(PAL_RESULT_CODE_TIMEOUT, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
     }
 
-    return palMakeResult(
-        PAL_RESULT_CODE_PLATFORM_FAILURE,
-        PAL_RESULT_SOURCE_POSIX,
-        (uint32_t)ret);
+    return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_POSIX, (uint32_t)ret);
 }
 
 void backendSignalCondVar(PalCondVar* condVar)

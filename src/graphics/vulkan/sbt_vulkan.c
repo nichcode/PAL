@@ -159,7 +159,7 @@ PalResult PAL_CALL createShaderBindingTableVk(
 
     uint32_t hitOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = hitOffset + hitRegionSize;
-    
+
     uint32_t callableOffset = (uint32_t)alignUp(offset, groupBaseAlignment);
     offset = callableOffset + callableRegionSize;
 
@@ -359,7 +359,7 @@ cleanup:
     }
 
     palFree(g_Vk.allocator, sbtVk);
-   return palResult;
+    return palResult;
 }
 
 void PAL_CALL destroyShaderBindingTableVk(PalShaderBindingTable* sbt)

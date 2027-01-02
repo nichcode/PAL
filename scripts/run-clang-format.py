@@ -8,6 +8,8 @@ import sys
 SOURCE_DIRS = [
     "src",
     "include",
+    "tests",
+    "tools/abi-dump"
 ]
 
 EXTENSIONS = ("*.c", "*.h")

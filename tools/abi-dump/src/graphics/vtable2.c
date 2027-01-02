@@ -1,16 +1,16 @@
 
-#include "helpers.h"
 #include "pal2/graphics/vtable2.h"
+#include "helpers.h"
 
 PalBool graphicsBackendVtable2Struct(void)
 {
     FieldInfo fields[] = {
-        { "vtable1", {0, 8}, FIELD(PalGraphicsBackendVtable2, vtable1) },
-        { "canQueueShareOwnership", {8, 8}, FIELD(PalGraphicsBackendVtable2, canQueueShareOwnership) },
-        { "canQueueUseUsageState", {16, 8}, FIELD(PalGraphicsBackendVtable2, canQueueUseUsageState) },
-        { "canQueueUsePipelineStages", {24, 8}, FIELD(PalGraphicsBackendVtable2, canQueueUsePipelineStages) },
-        { "cmdImageOwnershipTransfer", {32, 8}, FIELD(PalGraphicsBackendVtable2, cmdImageOwnershipTransfer) },
-        { "cmdBufferOwnershipTransfer", {40, 8}, FIELD(PalGraphicsBackendVtable2, cmdBufferOwnershipTransfer) },
+        {"vtable1", {0, 8}, FIELD(PalGraphicsBackendVtable2, vtable1)},
+        {"canQueueShareOwnership", {8, 8}, FIELD(PalGraphicsBackendVtable2, canQueueShareOwnership)},
+        {"canQueueUseUsageState", {16, 8}, FIELD(PalGraphicsBackendVtable2, canQueueUseUsageState)},
+        {"canQueueUsePipelineStages", {24, 8}, FIELD(PalGraphicsBackendVtable2, canQueueUsePipelineStages)},
+        {"cmdImageOwnershipTransfer", {32, 8}, FIELD(PalGraphicsBackendVtable2, cmdImageOwnershipTransfer)},
+        {"cmdBufferOwnershipTransfer", {40, 8}, FIELD(PalGraphicsBackendVtable2, cmdBufferOwnershipTransfer)},
     };
 
     StructInfo info = {0};

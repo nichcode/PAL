@@ -27,14 +27,12 @@
 #include "pal2/core/memory.h"
 #include <windows.h>
 
-struct PalCondVar 
-{
+struct PalCondVar {
     const PalAllocator* allocator;
     CONDITION_VARIABLE handle;
 };
 
-struct PalMutex 
-{
+struct PalMutex {
     const PalAllocator* allocator;
     CRITICAL_SECTION handle;
 };

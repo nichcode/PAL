@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "video.h"
+#include "helpers.h"
 #include "pal2/video/init.h"
 
 static PalBool videoDriverStruct(void)

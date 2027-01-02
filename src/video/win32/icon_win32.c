@@ -22,8 +22,8 @@
 
 #ifdef _WIN32
 
-#include "win32_helper.h"
 #include "pal2/video/icon.h"
+#include "win32_helper.h"
 
 PalResult win32CreateIcon(
     const PalIconCreateInfo* info,
@@ -43,7 +43,7 @@ PalResult win32CreateIcon(
     HICON _icon = CreateIconIndirect(&iconInfo);
     win32DestroyBitmap(bitmap);
 
-    if (!_icon) {    
+    if (!_icon) {
         return palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_WIN32, GetLastError());
     }
 

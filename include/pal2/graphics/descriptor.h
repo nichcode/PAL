@@ -330,7 +330,8 @@ PAL_API PalResult PAL_CALL palCreateDescriptorSetLayout(
  * @brief Destroys a descriptor set layout.
  *
  * Valid Usage:
- * - [DEVICE_CONCURRENT_ACCESS] The device used to create `layout` must not be accessed concurrently by multiple threads.
+ * - [DEVICE_CONCURRENT_ACCESS] The device used to create `layout` must not be accessed concurrently by multiple
+ *   threads.
  *
  * @param[in] layout Descriptor set layout to destroy.
  *

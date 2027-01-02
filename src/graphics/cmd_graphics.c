@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/cmd.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/cmd.h"
 
 #define DIV_CEIL(a, b) (((a) + (b) - 1) / (b))
 #define MIN_VAL(a, b) (((a) < (b)) ? (a) : (b))

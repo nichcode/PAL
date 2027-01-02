@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/format.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/format.h"
 
 void PAL_CALL palEnumerateFormats(
     PalAdapter* adapter,

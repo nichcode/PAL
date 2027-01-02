@@ -1,14 +1,13 @@
 
-#include "helpers.h"
 #include "pal2/video/window.h"
+#include "helpers.h"
 
 PalBool flashInfoStruct(void)
 {
     FieldInfo fields[] = {
         {"flags", {0, 4}, FIELD(PalFlashInfo, flags)},
         {"interval", {4, 4}, FIELD(PalFlashInfo, interval)},
-        {"count", {8, 4}, FIELD(PalFlashInfo, count)}
-    };
+        {"count", {8, 4}, FIELD(PalFlashInfo, count)},};
 
     StructInfo info = {0};
     info.name = "PalFlashInfo";
@@ -29,8 +28,7 @@ PalBool windowHandleInfoStruct(void)
         {"nativeWindow", {8, 8}, FIELD(PalWindowHandleInfo, nativeWindow)},
         {"nativeHandle1", {16, 8}, FIELD(PalWindowHandleInfo, nativeHandle1)},
         {"nativeHandle2", {24, 8}, FIELD(PalWindowHandleInfo, nativeHandle2)},
-        {"nativeHandle3", {32, 8}, FIELD(PalWindowHandleInfo, nativeHandle3)}
-    };
+        {"nativeHandle3", {32, 8}, FIELD(PalWindowHandleInfo, nativeHandle3)},};
 
     StructInfo info = {0};
     info.name = "PalWindowHandleInfo";
@@ -58,8 +56,7 @@ PalBool windowCreateInfoStruct(void)
         {"show", {48, 4}, FIELD(PalWindowCreateInfo, show)},
         {"style", {52, 4}, FIELD(PalWindowCreateInfo, style)},
         {"state", {56, 4}, FIELD(PalWindowCreateInfo, state)},
-        {"center", {60, 4}, FIELD(PalWindowCreateInfo, center)}
-    };
+        {"center", {60, 4}, FIELD(PalWindowCreateInfo, center)},};
 
     StructInfo info = {0};
     info.name = "PalWindowCreateInfo";

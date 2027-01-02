@@ -27,9 +27,9 @@
 #include "pal2/event/driver.h"
 #endif // PAL_HAS_EVENT_MODULE
 
-#include "wayland_client_protocol.h"
 #include "pal2/video/window.h"
 #include "video/egl_video.h"
+#include "wayland_client_protocol.h"
 #include "wayland_helper.h"
 #include "wayland_xdg_protocol.h"
 

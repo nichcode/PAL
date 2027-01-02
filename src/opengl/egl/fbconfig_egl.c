@@ -73,7 +73,7 @@ PalResult eglEnumerateGLFBConfigs(
             if (!(renderable & EGL_OPENGL_ES2_BIT) && !(renderable & EGL_OPENGL_ES3_BIT)) {
                 continue;
             }
-            
+
         } else if (g_Egl.apiTypeBit == EGL_OPENGL_ES2_BIT) {
             if (!(renderable & EGL_OPENGL_ES2_BIT)) {
                 continue;

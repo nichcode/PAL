@@ -40,43 +40,45 @@
 #include <stdint.h>
 
 #if defined(__cplusplus)
-    #define ATTR_NORETURN [[noreturn]]
+#define ATTR_NORETURN [[noreturn]]
 #elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-    #define ATTR_NORETURN _Noreturn
+#define ATTR_NORETURN _Noreturn
 #elif defined(_MSC_VER)
-    #define ATTR_NORETURN __declspec(noreturn)
+#define ATTR_NORETURN __declspec(noreturn)
 #elif defined(__GNUC__) || defined(__clang__)
-    #define ATTR_NORETURN __attribute__((noreturn))
+#define ATTR_NORETURN __attribute__((noreturn))
 #else
-    #define ATTR_NORETURN
+#define ATTR_NORETURN
 #endif
 
 #if defined(__GNUC__) || defined(__clang__)
-    #define ATTR_PRINTF(fmtIdx, argIdx) \
-        __attribute__((format(printf, fmtIdx, argIdx)))
+#define ATTR_PRINTF(fmtIdx, argIdx) __attribute__((format(printf, fmtIdx, argIdx)))
 #else
-    #define ATTR_PRINTF(fmtIdx, argIdx)
+#define ATTR_PRINTF(fmtIdx, argIdx)
 #endif
 
 ATTR_NORETURN void handleAssert(
-    const char* file, 
-    uint32_t line, 
-    const char* expr, 
+    const char* file,
+    uint32_t line,
+    const char* expr,
     const char* msg);
 
 #ifndef NDEBUG
-#define ASSERT(expr, msg) do { \
-    if (!(expr)) { \
-        handleAssert(__FILE__, __LINE__, #expr, msg); \
-    } \
-} while (0)
+#define ASSERT(expr, msg)                                                                                              \
+    do {                                                                                                               \
+        if (!(expr)) {                                                                                                 \
+            handleAssert(__FILE__, __LINE__, #expr, msg);                                                              \
+        }                                                                                                              \
+    } while (0)
 #else
 #define ASSERT(expr, msg) ((void)0)
 #endif // NDEBUG
 
 #define ARRAY_SIZE(array) (sizeof(array) / sizeof((array)[0]))
 
-static inline uintptr_t alignUp(uintptr_t value, uintptr_t alignment)
+static inline uintptr_t alignUp(
+    uintptr_t value,
+    uintptr_t alignment)
 {
     return (value + (alignment - 1)) & ~(alignment - 1);
 }

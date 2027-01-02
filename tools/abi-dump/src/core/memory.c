@@ -1,14 +1,13 @@
 
-#include "helpers.h"
 #include "pal2/core/memory.h"
+#include "helpers.h"
 
 PalBool allocatorStruct(void)
 {
     FieldInfo fields[] = {
         {"allocate", {0, 8}, FIELD(PalAllocator, allocate)},
         {"free", {8, 8}, FIELD(PalAllocator, free)},
-        {"userData", {16, 8}, FIELD(PalAllocator, userData)}
-    };
+        {"userData", {16, 8}, FIELD(PalAllocator, userData)},};
 
     StructInfo info = {0};
     info.name = "PalAllocator";

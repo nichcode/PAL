@@ -1,6 +1,6 @@
 
-#include "helpers.h"
 #include "pal2/video/monitor.h"
+#include "helpers.h"
 
 PalBool monitorInfoStruct(void)
 {
@@ -13,8 +13,7 @@ PalBool monitorInfoStruct(void)
         {"refreshRate", {20, 4}, FIELD(PalMonitorInfo, refreshRate)},
         {"orientation", {24, 4}, FIELD(PalMonitorInfo, orientation)},
         {"primary", {28, 4}, FIELD(PalMonitorInfo, primary)},
-        {"name", {32, 32}, FIELD(PalMonitorInfo, name)}
-    };
+        {"name", {32, 32}, FIELD(PalMonitorInfo, name)},};
 
     StructInfo info = {0};
     info.name = "PalMonitorInfo";
@@ -34,8 +33,7 @@ PalBool monitorModeStruct(void)
         {"bpp", {0, 4}, FIELD(PalMonitorMode, bpp)},
         {"refreshRate", {4, 4}, FIELD(PalMonitorMode, refreshRate)},
         {"width", {8, 4}, FIELD(PalMonitorMode, width)},
-        {"height", {12, 4}, FIELD(PalMonitorMode, height)}
-    };
+        {"height", {12, 4}, FIELD(PalMonitorMode, height)}};
 
     StructInfo info = {0};
     info.name = "PalMonitorMode";

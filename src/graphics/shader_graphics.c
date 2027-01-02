@@ -21,8 +21,8 @@
  */
 
 #include "backend_graphics.h"
-#include "pal2/graphics/shader.h"
 #include "pal2/core/library.h"
+#include "pal2/graphics/shader.h"
 
 #ifdef _WIN32
 #define DXIL_LIB_NAME "dxcompiler.dll"

@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/acceleration_structure.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/acceleration_structure.h"
 
 PalResult PAL_CALL palCreateAccelerationstructure(
     PalDevice* device,

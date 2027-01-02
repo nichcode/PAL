@@ -20,8 +20,8 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "pal2/graphics/init.h"
 #include "backend_graphics.h"
+#include "pal2/graphics/init.h"
 #include <string.h>
 
 #define MAX_BACKENDS (PAL_MAX_CUSTOM_BACKENDS + 2)

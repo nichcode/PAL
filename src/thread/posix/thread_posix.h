@@ -29,14 +29,12 @@
 #include "pal2/core/memory.h"
 #include <pthread.h>
 
-struct PalCondVar 
-{
+struct PalCondVar {
     const PalAllocator* allocator;
     pthread_cond_t handle;
 };
 
-struct PalMutex 
-{
+struct PalMutex {
     const PalAllocator* allocator;
     pthread_mutex_t handle;
 };

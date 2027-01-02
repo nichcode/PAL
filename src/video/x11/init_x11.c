@@ -33,8 +33,8 @@
 #include "pal2/video/init.h"
 #include "video/backend_video.h"
 #include "video/egl_video.h"
-#include "x11_video_glx.h"
 #include "x11_helper.h"
+#include "x11_video_glx.h"
 
 #include <X11/Xatom.h>
 #include <errno.h>
@@ -920,7 +920,7 @@ PalResult x11InitVideo(
         &dummyColor,
         0,
         0);
-        
+
     g_X11.freePixmap(g_X11.display, blankPixmap);
     if (g_X11.hiddenCursor == None) {
         result = palMakeResult(PAL_RESULT_CODE_PLATFORM_FAILURE, PAL_RESULT_SOURCE_NONE, 0);

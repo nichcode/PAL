@@ -39,7 +39,7 @@ PalResult PAL_CALL initGraphicsDebug(
 void PAL_CALL shutdownGraphicsDebug(void)
 {
     CHECK_MAIN_THREAD(DEBUG_VUID_SHUTDOWN_GRAPHICS_NOT_MAIN_THREAD, "");
-    
+
     uint32_t unfreedObjectCount = loadCounter(&g_Debug.unfreedObjectCount);
     if (unfreedObjectCount > 0) {
         DEBUG_LOG_ERROR(

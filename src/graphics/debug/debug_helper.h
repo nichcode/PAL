@@ -328,7 +328,7 @@ static inline PalBool isSameDebugThreadId(
 
 #define CHECK_MAIN_THREAD(...)                                                                                         \
     do {                                                                                                               \
-        if (!isSameDebugThreadId(getCurrentDebugThreadId(), g_Debug.mainThreadId)) {                                     \
+        if (!isSameDebugThreadId(getCurrentDebugThreadId(), g_Debug.mainThreadId)) {                                   \
             DEBUG_LOG_ERROR(__VA_ARGS__);                                                                              \
         }                                                                                                              \
     } while (0)

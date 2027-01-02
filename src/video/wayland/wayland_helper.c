@@ -24,8 +24,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "wayland_helper.h"
-#include "wayland_client_protocol.h"
 #include "pal2/core/memory.h"
+#include "wayland_client_protocol.h"
 
 #include <stdlib.h>
 #include <string.h>

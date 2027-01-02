@@ -20,12 +20,11 @@
  * 3. This notice may not be removed or altered from any source distribution.
  */
 
-#include "shared.h"
 #include "pal2/event/driver.h"
+#include "shared.h"
 #include <string.h>
 
-struct PalEventDriver 
-{
+struct PalEventDriver {
     PalBool freeQueue;
     PalEventQueue* queue;
     const PalAllocator* allocator;

@@ -40,8 +40,7 @@ RRMode x11FindMode(
         double rate = (double)info->dotClock / tmp;
 
         // compare with width, height and refresh rate
-        if (info->width == mode->width && info->height == mode->height &&
-            (uint32_t)(rate + 0.5) == mode->refreshRate) {
+        if (info->width == mode->width && info->height == mode->height && (uint32_t)(rate + 0.5) == mode->refreshRate) {
             return info->id;
         }
     }
@@ -75,12 +74,7 @@ void x11SendWMEvent(
     e.xclient.data.l[3] = c;
     e.xclient.data.l[4] = d;
 
-    g_X11.sendEvent(
-        g_X11.display,
-        g_X11.root,
-        False,
-        SubstructureNotifyMask | SubstructureRedirectMask,
-        &e);
+    g_X11.sendEvent(g_X11.display, g_X11.root, False, SubstructureNotifyMask | SubstructureRedirectMask, &e);
 }
 
 MonitorData* x11GetFreeMonitorData(void)

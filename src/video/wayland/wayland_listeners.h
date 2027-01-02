@@ -24,8 +24,8 @@
 #define WAYLAND_LISTENERS_H
 #if PAL_HAS_WAYLAND_BACKEND
 
-#include "wayland_helper.h"
 #include "wayland_client_protocol.h"
+#include "wayland_helper.h"
 #include "wayland_xdg_protocol.h"
 #include "wayland_zxdg_protocol.h"
 

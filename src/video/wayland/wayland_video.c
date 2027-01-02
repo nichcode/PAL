@@ -25,55 +25,164 @@
 #if PAL_HAS_WAYLAND_BACKEND
 
 PalVideoDriver* wlGetVideoDriver(void);
-PalResult wlInitVideo(const PalAllocator*, struct PalEventDriver*, const void*, void**);
+PalResult wlInitVideo(
+    const PalAllocator*,
+    struct PalEventDriver*,
+    const void*,
+    void**);
+
 void wlShutdownVideo(void);
 void wlUpdateVideo(void);
-PalResult wlEnumerateMonitors(uint32_t*, PalMonitor**);
-void wlGetPrimaryMonitor(PalMonitor**);
-void wlGetMonitorInfo(PalMonitor*, PalMonitorInfo*);
-void wlEnumerateMonitorModes(PalMonitor*, uint32_t*, PalMonitorMode*);
-void wlGetCurrentMonitorMode(PalMonitor*, PalMonitorMode*);
-PalResult wlSetMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult wlValidateMonitorMode(PalMonitor*, const PalMonitorMode*);
-PalResult wlSetMonitorOrientation(PalMonitor*, PalOrientation);
+PalResult wlEnumerateMonitors(
+    uint32_t*,
+    PalMonitor**);
 
-PalResult wlCreateWindow(const PalWindowCreateInfo*, PalWindow**);
+void wlGetPrimaryMonitor(PalMonitor**);
+
+void wlGetMonitorInfo(
+    PalMonitor*,
+    PalMonitorInfo*);
+
+void wlEnumerateMonitorModes(
+    PalMonitor*,
+    uint32_t*,
+    PalMonitorMode*);
+
+void wlGetCurrentMonitorMode(
+    PalMonitor*,
+    PalMonitorMode*);
+
+PalResult wlSetMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult wlValidateMonitorMode(
+    PalMonitor*,
+    const PalMonitorMode*);
+
+PalResult wlSetMonitorOrientation(
+    PalMonitor*,
+    PalOrientation);
+
+PalResult wlCreateWindow(
+    const PalWindowCreateInfo*,
+    PalWindow**);
+
 void wlDestroyWindow(PalWindow*);
 void wlMaximizeWindow(PalWindow*);
 void wlMinimizeWindow(PalWindow*);
 void wlRestoreWindow(PalWindow*);
 void wlShowWindow(PalWindow*);
 void wlHideWindow(PalWindow*);
-void wlFlashWindow(PalWindow*, const PalFlashInfo*);
-PalResult wlAttachWindow(void*, PalWindow**);
-PalResult wlDetachWindow(PalWindow*, void**);
-void wlGetWindowStyle(PalWindow*, PalWindowStyle*);
-void wlGetWindowMonitor(PalWindow*, PalMonitor**);
-void wlGetWindowTitle(PalWindow*, size_t, size_t*, char*);
-void wlGetWindowPos(PalWindow*, int32_t*, int32_t*);
-void wlGetWindowSize(PalWindow*, uint32_t*, uint32_t*);
-void wlGetWindowState(PalWindow*, PalWindowState*);
+
+void wlFlashWindow(
+    PalWindow*,
+    const PalFlashInfo*);
+
+PalResult wlAttachWindow(
+    void*,
+    PalWindow**);
+
+PalResult wlDetachWindow(
+    PalWindow*,
+    void**);
+
+void wlGetWindowStyle(
+    PalWindow*,
+    PalWindowStyle*);
+
+void wlGetWindowMonitor(
+    PalWindow*,
+    PalMonitor**);
+
+void wlGetWindowTitle(
+    PalWindow*,
+    size_t,
+    size_t*,
+    char*);
+
+void wlGetWindowPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void wlGetWindowSize(
+    PalWindow*,
+    uint32_t*,
+    uint32_t*);
+
+void wlGetWindowState(
+    PalWindow*,
+    PalWindowState*);
+
 PalBool wlIsWindowVisible(PalWindow*);
 PalWindow* wlGetFocusWindow(void);
-void wlGetWindowHandleInfo(PalWindow*, PalWindowHandleInfo*);
-void wlSetWindowOpacity(PalWindow*, float);
-void wlSetWindowStyle(PalWindow*, PalWindowStyle);
-void wlSetWindowTitle(PalWindow*, const char*);
-void wlSetWindowPos(PalWindow*, int32_t, int32_t);
-void wlSetWindowSize(PalWindow*, uint32_t, uint32_t);
+
+void wlGetWindowHandleInfo(
+    PalWindow*,
+    PalWindowHandleInfo*);
+
+void wlSetWindowOpacity(
+    PalWindow*,
+    float);
+
+void wlSetWindowStyle(
+    PalWindow*,
+    PalWindowStyle);
+
+void wlSetWindowTitle(
+    PalWindow*,
+    const char*);
+
+void wlSetWindowPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void wlSetWindowSize(
+    PalWindow*,
+    uint32_t,
+    uint32_t);
+
 void wlSetFocusWindow(PalWindow*);
 
-PalResult wlCreateIcon(const PalIconCreateInfo*, PalIcon**);
+PalResult wlCreateIcon(
+    const PalIconCreateInfo*,
+    PalIcon**);
+
 void wlDestroyIcon(PalIcon*);
-void wlSetWindowIcon(PalWindow*, PalIcon*);
-PalResult wlCreateCursor(const PalCursorCreateInfo*, PalCursor**);
-PalResult wlCreateCursorFrom(PalCursorType, PalCursor**);
+void wlSetWindowIcon(
+    PalWindow*,
+    PalIcon*);
+
+PalResult wlCreateCursor(
+    const PalCursorCreateInfo*,
+    PalCursor**);
+
+PalResult wlCreateCursorFrom(
+    PalCursorType,
+    PalCursor**);
+
 void wlDestroyCursor(PalCursor*);
 void wlShowCursor(PalBool);
-void wlClipCursor(PalWindow*, PalBool);
-void wlGetCursorPos(PalWindow*, int32_t*, int32_t*);
-void wlSetCursorPos(PalWindow*, int32_t, int32_t);
-void wlSetWindowCursor(PalWindow*, PalCursor*);
+
+void wlClipCursor(
+    PalWindow*,
+    PalBool);
+
+void wlGetCursorPos(
+    PalWindow*,
+    int32_t*,
+    int32_t*);
+
+void wlSetCursorPos(
+    PalWindow*,
+    int32_t,
+    int32_t);
+
+void wlSetWindowCursor(
+    PalWindow*,
+    PalCursor*);
 
 const VideoBackend g_WaylandBackend = {
     .getDriver = wlGetVideoDriver,
@@ -125,7 +234,6 @@ const VideoBackend g_WaylandBackend = {
     .clipCursor = wlClipCursor,
     .getCursorPos = wlGetCursorPos,
     .setCursorPos = wlSetCursorPos,
-    .setWindowCursor = wlSetWindowCursor
-};
+    .setWindowCursor = wlSetWindowCursor,};
 
 #endif // PAL_HAS_WAYLAND_BACKEND
