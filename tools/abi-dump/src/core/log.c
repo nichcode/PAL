@@ -1,13 +1,12 @@
 
-#include "helpers.h"
 #include "pal2/core/log.h"
+#include "helpers.h"
 
 PalBool loggerStruct(void)
 {
     FieldInfo fields[] = {
         {"callback", {0, 8}, FIELD(PalLogger, callback)},
-        {"userData", {8, 8}, FIELD(PalLogger, userData)}
-    };
+        {"userData", {8, 8}, FIELD(PalLogger, userData)}};
 
     StructInfo info = {0};
     info.name = "PalLogger";

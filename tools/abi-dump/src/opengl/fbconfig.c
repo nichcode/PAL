@@ -15,7 +15,8 @@ PalBool openglFBConfigStruct(void)
         {"alphaBits", {20, 2}, FIELD(PalGLFBConfig, alphaBits)},
         {"depthBits", {22, 2}, FIELD(PalGLFBConfig, depthBits)},
         {"stencilBits", {24, 2}, FIELD(PalGLFBConfig, stencilBits)},
-        {"samples", {26, 2}, FIELD(PalGLFBConfig, samples)},};
+        {"samples", {26, 2}, FIELD(PalGLFBConfig, samples)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGLFBConfig";

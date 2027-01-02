@@ -6,7 +6,8 @@ PalBool openglWindowStruct(void)
 {
     FieldInfo fields[] = {
         {"instance", {0, 8}, FIELD(PalGLWindow, instance)},
-        {"window", {8, 8}, FIELD(PalGLWindow, window)},};
+        {"window", {8, 8}, FIELD(PalGLWindow, window)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGLWindow";
@@ -33,7 +34,8 @@ PalBool contextCreateInfoStruct(void)
         {"noError", {40, 4}, FIELD(PalGLContextCreateInfo, noError)},
         {"debug", {44, 4}, FIELD(PalGLContextCreateInfo, debug)},
         {"major", {48, 4}, FIELD(PalGLContextCreateInfo, major)},
-        {"minor", {52, 4}, FIELD(PalGLContextCreateInfo, minor)},};
+        {"minor", {52, 4}, FIELD(PalGLContextCreateInfo, minor)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGLContextCreateInfo";

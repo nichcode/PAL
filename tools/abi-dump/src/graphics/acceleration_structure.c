@@ -10,7 +10,8 @@ PalBool accelerationStructureInstanceStruct(void)
         {"mask", {12, 4}, FIELD(PalAccelerationStructureInstance, mask)},
         {"instanceId", {16, 4}, FIELD(PalAccelerationStructureInstance, instanceId)},
         {"hitGroupOffset", {20, 4}, FIELD(PalAccelerationStructureInstance, hitGroupOffset)},
-        {"transform", {24, 48}, FIELD(PalAccelerationStructureInstance, transform)},};
+        {"transform", {24, 48}, FIELD(PalAccelerationStructureInstance, transform)},
+    };
 
     StructInfo info = {0};
     info.name = "PalAccelerationStructureInstance";
@@ -29,7 +30,8 @@ PalBool accelerationStructureBuildSizeStruct(void)
     FieldInfo fields[] = {
         {"accelerationStructureSize", {0, 8}, FIELD(PalAccelerationStructureBuildSize, accelerationStructureSize)},
         {"scratchBufferSize", {8, 8}, FIELD(PalAccelerationStructureBuildSize, scratchBufferSize)},
-        {"updateScratchBufferSize", {16, 8}, FIELD(PalAccelerationStructureBuildSize, updateScratchBufferSize)},};
+        {"updateScratchBufferSize", {16, 8}, FIELD(PalAccelerationStructureBuildSize, updateScratchBufferSize)},
+    };
 
     StructInfo info = {0};
     info.name = "PalAccelerationStructureBuildSize";
@@ -52,7 +54,8 @@ PalBool geometryDataTriangleStruct(void)
         {"vertexType", {24, 4}, FIELD(PalGeometryDataTriangle, vertexType)},
         {"indexType", {28, 4}, FIELD(PalGeometryDataTriangle, indexType)},
         {"vertexCount", {32, 4}, FIELD(PalGeometryDataTriangle, vertexCount)},
-        {"vertexStride", {36, 4}, FIELD(PalGeometryDataTriangle, vertexStride)},};
+        {"vertexStride", {36, 4}, FIELD(PalGeometryDataTriangle, vertexStride)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGeometryDataTriangle";
@@ -70,7 +73,8 @@ PalBool geometryDataAABBSStruct(void)
 {
     FieldInfo fields[] = {
         {"bufferAddress", {0, 8}, FIELD(PalGeometryDataAABBS, bufferAddress)},
-        {"stride", {8, 8}, FIELD(PalGeometryDataAABBS, stride)},};
+        {"stride", {8, 8}, FIELD(PalGeometryDataAABBS, stride)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGeometryDataAABBS";
@@ -90,7 +94,7 @@ PalBool geometryStruct(void)
         {"data", {0, 8}, FIELD(PalGeometry, data)},
         {"primitiveCount", {8, 8}, FIELD(PalGeometry, primitiveCount)},
         {"flags", {16, 4}, FIELD(PalGeometry, flags)},
-        {"type", {20, 4}, FIELD(PalGeometry, type),},
+        {"type", {20, 4}, FIELD(PalGeometry, type)},
     };
 
     StructInfo info = {0};
@@ -116,7 +120,7 @@ PalBool accelerationStructureBuildInfoStruct(void)
         {"buildHints", {40, 4}, FIELD(PalAccelerationStructureBuildInfo, buildHints)},
         {"type", {44, 4}, FIELD(PalAccelerationStructureBuildInfo, type)},
         {"buildMode", {48, 4}, FIELD(PalAccelerationStructureBuildInfo, buildMode)},
-        {"count", {52, 4}, FIELD(PalAccelerationStructureBuildInfo, count),},
+        {"count", {52, 4}, FIELD(PalAccelerationStructureBuildInfo, count)},
     };
 
     StructInfo info = {0};
@@ -138,7 +142,8 @@ PalBool accelerationStructureCreateInfoStruct(void)
         {"offset", {8, 8}, FIELD(PalAccelerationStructureCreateInfo, offset)},
         {"size", {16, 8}, FIELD(PalAccelerationStructureCreateInfo, size)},
         {"type", {24, 4}, FIELD(PalAccelerationStructureCreateInfo, type)},
-        {"reserved", {28, 4}, FIELD(PalAccelerationStructureCreateInfo, reserved)},};
+        {"reserved", {28, 4}, FIELD(PalAccelerationStructureCreateInfo, reserved)},
+    };
 
     StructInfo info = {0};
     info.name = "PalAccelerationStructureCreateInfo";

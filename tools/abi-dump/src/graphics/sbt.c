@@ -7,7 +7,8 @@ PalBool shaderBindingTableRecordInfoStruct(void)
     FieldInfo fields[] = {
         {"localData", {0, 8}, FIELD(PalShaderBindingTableRecordInfo, localData)},
         {"groupIndex", {8, 4}, FIELD(PalShaderBindingTableRecordInfo, groupIndex)},
-        {"localDataSize", {12, 4}, FIELD(PalShaderBindingTableRecordInfo, localDataSize)},};
+        {"localDataSize", {12, 4}, FIELD(PalShaderBindingTableRecordInfo, localDataSize)},
+    };
 
     StructInfo info = {0};
     info.name = "PalShaderBindingTableRecordInfo";
@@ -27,7 +28,8 @@ PalBool shaderBindingTableCreateInfoStruct(void)
         {"records", {0, 8}, FIELD(PalShaderBindingTableCreateInfo, records)},
         {"rayTracingPipeline", {8, 8}, FIELD(PalShaderBindingTableCreateInfo, rayTracingPipeline)},
         {"recordCount", {16, 4}, FIELD(PalShaderBindingTableCreateInfo, recordCount)},
-        {"reserved", {20, 4}, FIELD(PalShaderBindingTableCreateInfo, reserved)},};
+        {"reserved", {20, 4}, FIELD(PalShaderBindingTableCreateInfo, reserved)},
+    };
 
     StructInfo info = {0};
     info.name = "PalShaderBindingTableCreateInfo";

@@ -14,7 +14,8 @@ PalBool imageInfoStruct(void)
         {"sampleCount", {24, 4}, FIELD(PalImageInfo, sampleCount)},
         {"type", {28, 4}, FIELD(PalImageInfo, type)},
         {"format", {32, 4}, FIELD(PalImageInfo, format)},
-        {"belongsToSwapchain", {36, 4}, FIELD(PalImageInfo, belongsToSwapchain)},};
+        {"belongsToSwapchain", {36, 4}, FIELD(PalImageInfo, belongsToSwapchain)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageInfo";
@@ -35,7 +36,8 @@ PalBool imageSubresourceRangeStruct(void)
         {"startMipLevel", {4, 4}, FIELD(PalImageSubresourceRange, startMipLevel)},
         {"mipLevelCount", {8, 4}, FIELD(PalImageSubresourceRange, mipLevelCount)},
         {"startArrayLayer", {12, 4}, FIELD(PalImageSubresourceRange, startArrayLayer)},
-        {"arrayLayerCount", {16, 4}, FIELD(PalImageSubresourceRange, arrayLayerCount)},};
+        {"arrayLayerCount", {16, 4}, FIELD(PalImageSubresourceRange, arrayLayerCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageSubresourceRange";
@@ -64,7 +66,8 @@ PalBool bufferImageCopyInfoStruct(void)
         {"imageOffsetZ", {40, 4}, FIELD(PalBufferImageCopyInfo, imageOffsetZ)},
         {"imageWidth", {44, 4}, FIELD(PalBufferImageCopyInfo, imageWidth)},
         {"imageHeight", {48, 4}, FIELD(PalBufferImageCopyInfo, imageHeight)},
-        {"imageDepth", {52, 4}, FIELD(PalBufferImageCopyInfo, imageDepth)},};
+        {"imageDepth", {52, 4}, FIELD(PalBufferImageCopyInfo, imageDepth)},
+    };
 
     StructInfo info = {0};
     info.name = "PalBufferImageCopyInfo";
@@ -95,7 +98,8 @@ PalBool imageCopyInfoStruct(void)
         {"srcOffsetZ", {44, 4}, FIELD(PalImageCopyInfo, srcOffsetZ)},
         {"width", {48, 4}, FIELD(PalImageCopyInfo, width)},
         {"height", {52, 4}, FIELD(PalImageCopyInfo, height)},
-        {"depth", {56, 4}, FIELD(PalImageCopyInfo, depth)},};
+        {"depth", {56, 4}, FIELD(PalImageCopyInfo, depth)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageCopyInfo";
@@ -121,7 +125,8 @@ PalBool imageCreateInfoStruct(void)
         {"sampleCount", {24, 4}, FIELD(PalImageCreateInfo, sampleCount)},
         {"type", {28, 4}, FIELD(PalImageCreateInfo, type)},
         {"format", {32, 4}, FIELD(PalImageCreateInfo, format)},
-        {"memoryUsage", {36, 4}, FIELD(PalImageCreateInfo, memoryUsage)},};
+        {"memoryUsage", {36, 4}, FIELD(PalImageCreateInfo, memoryUsage)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageCreateInfo";
@@ -140,7 +145,8 @@ PalBool imageViewCreateInfoStruct(void)
     FieldInfo fields[] = {
         {"format", {0, 4}, FIELD(PalImageViewCreateInfo, format)},
         {"type", {4, 4}, FIELD(PalImageViewCreateInfo, type)},
-        {"subresourceRange", {8, 20}, FIELD(PalImageViewCreateInfo, subresourceRange)},};
+        {"subresourceRange", {8, 20}, FIELD(PalImageViewCreateInfo, subresourceRange)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageViewCreateInfo";
@@ -159,7 +165,8 @@ PalBool imageStagingRequirementsStruct(void)
     FieldInfo fields[] = {
         {"bufferSize", {0, 8}, FIELD(PalImageStagingRequirements, bufferSize)},
         {"bufferRowLength", {8, 4}, FIELD(PalImageStagingRequirements, bufferRowLength)},
-        {"bufferImageHeight", {12, 4}, FIELD(PalImageStagingRequirements, bufferImageHeight)},};
+        {"bufferImageHeight", {12, 4}, FIELD(PalImageStagingRequirements, bufferImageHeight)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageStagingRequirements";

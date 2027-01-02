@@ -7,7 +7,8 @@ PalBool versionStruct(void)
     FieldInfo fields[] = {
         {"major", {0, 4}, FIELD(PalVersion, major)},
         {"minor", {4, 4}, FIELD(PalVersion, minor)},
-        {"build", {8, 4}, FIELD(PalVersion, build)},};
+        {"build", {8, 4}, FIELD(PalVersion, build)},
+    };
 
     StructInfo info = {0};
     info.name = "PalVersion";

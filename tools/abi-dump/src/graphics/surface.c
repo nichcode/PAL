@@ -14,7 +14,8 @@ PalBool surfaceCapabilitiesStruct(void)
         {"minImageHeight", {24, 4}, FIELD(PalSurfaceCapabilities, minImageHeight)},
         {"maxImageWidth", {28, 4}, FIELD(PalSurfaceCapabilities, maxImageWidth)},
         {"maxImageHeight", {32, 4}, FIELD(PalSurfaceCapabilities, maxImageHeight)},
-        {"maxImageArrayLayers", {36, 4}, FIELD(PalSurfaceCapabilities, maxImageArrayLayers)},};
+        {"maxImageArrayLayers", {36, 4}, FIELD(PalSurfaceCapabilities, maxImageArrayLayers)},
+    };
 
     StructInfo info = {0};
     info.name = "PalSurfaceCapabilities";

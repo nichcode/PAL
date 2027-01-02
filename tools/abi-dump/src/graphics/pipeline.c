@@ -4,7 +4,9 @@
 
 PalBool multiViewCapabilitiesStruct(void)
 {
-    FieldInfo fields[] = {{"maxViewCount", {0, 4}, FIELD(PalMultiViewCapabilities, maxViewCount)},};
+    FieldInfo fields[] = {
+        {"maxViewCount", {0, 4}, FIELD(PalMultiViewCapabilities, maxViewCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalMultiViewCapabilities";
@@ -20,7 +22,9 @@ PalBool multiViewCapabilitiesStruct(void)
 
 PalBool multiViewportCapabilitiesStruct(void)
 {
-    FieldInfo fields[] = {{"maxCount", {0, 4}, FIELD(PalMultiViewportCapabilities, maxCount)},};
+    FieldInfo fields[] = {
+        {"maxCount", {0, 4}, FIELD(PalMultiViewportCapabilities, maxCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalMultiViewportCapabilities";
@@ -40,9 +44,8 @@ PalBool depthStencilCapabilitiesStruct(void)
         {"supportedDepthResolveModes", {0, 4}, FIELD(PalDepthStencilCapabilities, supportedDepthResolveModes)},
         {"supportedStencilResolveModes", {4, 4}, FIELD(PalDepthStencilCapabilities, supportedStencilResolveModes)},
         {"supportsIndependentResolve", {8, 4}, FIELD(PalDepthStencilCapabilities, supportsIndependentResolve)},
-        {"supportsIndependentResolveNone",
-         {12, 4},
-         FIELD(PalDepthStencilCapabilities, supportsIndependentResolveNone)},};
+        {"supportsIndependentResolveNone", {12, 4}, FIELD(PalDepthStencilCapabilities, supportsIndependentResolveNone)},
+    };
 
     StructInfo info = {0};
     info.name = "PalDepthStencilCapabilities";
@@ -64,7 +67,8 @@ PalBool fragmentShadingRateCapabilitiesStruct(void)
         {"minTexelWidth", {8, 4}, FIELD(PalFragmentShadingRateCapabilities, minTexelWidth)},
         {"minTexelHeight", {12, 4}, FIELD(PalFragmentShadingRateCapabilities, minTexelHeight)},
         {"maxTexelWidth", {16, 4}, FIELD(PalFragmentShadingRateCapabilities, maxTexelWidth)},
-        {"maxTexelHeight", {20, 4}, FIELD(PalFragmentShadingRateCapabilities, maxTexelHeight)},};
+        {"maxTexelHeight", {20, 4}, FIELD(PalFragmentShadingRateCapabilities, maxTexelHeight)},
+    };
 
     StructInfo info = {0};
     info.name = "PalFragmentShadingRateCapabilities";
@@ -87,7 +91,8 @@ PalBool rayTracingCapabilitiesStruct(void)
         {"maxPrimitiveCount", {12, 4}, FIELD(PalRayTracingCapabilities, maxPrimitiveCount)},
         {"maxGeometryCount", {16, 4}, FIELD(PalRayTracingCapabilities, maxGeometryCount)},
         {"maxPayloadSize", {20, 4}, FIELD(PalRayTracingCapabilities, maxPayloadSize)},
-        {"maxDispatchInvocations", {24, 4}, FIELD(PalRayTracingCapabilities, maxDispatchInvocations)},};
+        {"maxDispatchInvocations", {24, 4}, FIELD(PalRayTracingCapabilities, maxDispatchInvocations)},
+    };
 
     StructInfo info = {0};
     info.name = "PalRayTracingCapabilities";
@@ -111,7 +116,8 @@ PalBool rasterizerStateStruct(void)
         {"depthBiasClamp", {16, 4}, FIELD(PalRasterizerState, depthBiasClamp)},
         {"polygonMode", {20, 4}, FIELD(PalRasterizerState, polygonMode)},
         {"cullMode", {24, 4}, FIELD(PalRasterizerState, cullMode)},
-        {"frontFace", {28, 4}, FIELD(PalRasterizerState, frontFace)},};
+        {"frontFace", {28, 4}, FIELD(PalRasterizerState, frontFace)},
+    };
 
     StructInfo info = {0};
     info.name = "PalRasterizerState";
@@ -132,7 +138,8 @@ PalBool multisampleStateStruct(void)
         {"enableSampleShading", {8, 4}, FIELD(PalMultisampleState, enableSampleShading)},
         {"enableAlphaToCoverage", {12, 4}, FIELD(PalMultisampleState, enableAlphaToCoverage)},
         {"sampleCount", {16, 4}, FIELD(PalMultisampleState, sampleCount)},
-        {"minSampleShading", {20, 4}, FIELD(PalMultisampleState, minSampleShading)},};
+        {"minSampleShading", {20, 4}, FIELD(PalMultisampleState, minSampleShading)},
+    };
 
     StructInfo info = {0};
     info.name = "PalMultisampleState";
@@ -152,7 +159,8 @@ PalBool stencilOpStateStruct(void)
         {"failOp", {0, 4}, FIELD(PalStencilOpState, failOp)},
         {"passOp", {4, 4}, FIELD(PalStencilOpState, passOp)},
         {"depthFailOp", {8, 4}, FIELD(PalStencilOpState, depthFailOp)},
-        {"compareOp", {12, 4}, FIELD(PalStencilOpState, compareOp)},};
+        {"compareOp", {12, 4}, FIELD(PalStencilOpState, compareOp)},
+    };
 
     StructInfo info = {0};
     info.name = "PalStencilOpState";
@@ -199,7 +207,8 @@ PalBool colorBlendAttachmentStruct(void)
         {"colorBlendOp", {16, 4}, FIELD(PalColorBlendAttachment, colorBlendOp)},
         {"dstAlphaBlendFactor", {20, 4}, FIELD(PalColorBlendAttachment, dstAlphaBlendFactor)},
         {"srcAlphaBlendFactor", {24, 4}, FIELD(PalColorBlendAttachment, srcAlphaBlendFactor)},
-        {"alphaBlendOp", {28, 4}, FIELD(PalColorBlendAttachment, alphaBlendOp)},};
+        {"alphaBlendOp", {28, 4}, FIELD(PalColorBlendAttachment, alphaBlendOp)},
+    };
 
     StructInfo info = {0};
     info.name = "PalColorBlendAttachment";
@@ -217,7 +226,8 @@ PalBool fragmentShadingRateStateStruct(void)
 {
     FieldInfo fields[] = {
         {"rate", {0, 4}, FIELD(PalFragmentShadingRateState, rate)},
-        {"combinerOps", {4, 8}, FIELD(PalFragmentShadingRateState, combinerOps)},};
+        {"combinerOps", {4, 8}, FIELD(PalFragmentShadingRateState, combinerOps)},
+    };
 
     StructInfo info = {0};
     info.name = "PalFragmentShadingRateState";
@@ -235,7 +245,8 @@ PalBool pushConstantInfoStruct(void)
 {
     FieldInfo fields[] = {
         {"offset", {0, 4}, FIELD(PalPushConstantInfo, offset)},
-        {"size", {4, 4}, FIELD(PalPushConstantInfo, size)},};
+        {"size", {4, 4}, FIELD(PalPushConstantInfo, size)},
+    };
 
     StructInfo info = {0};
     info.name = "PalPushConstantInfo";
@@ -255,7 +266,8 @@ PalBool pipelineLayoutCreateInfoStruct(void)
         {"descriptorSetLayouts", {0, 8}, FIELD(PalPipelineLayoutCreateInfo, descriptorSetLayouts)},
         {"pushConstantInfo", {8, 8}, FIELD(PalPipelineLayoutCreateInfo, pushConstantInfo)},
         {"descriptorSetLayoutCount", {16, 4}, FIELD(PalPipelineLayoutCreateInfo, descriptorSetLayoutCount)},
-        {"usePushConstant", {20, 4}, FIELD(PalPipelineLayoutCreateInfo, usePushConstant)},};
+        {"usePushConstant", {20, 4}, FIELD(PalPipelineLayoutCreateInfo, usePushConstant)},
+    };
 
     StructInfo info = {0};
     info.name = "PalPipelineLayoutCreateInfo";
@@ -286,7 +298,8 @@ PalBool graphicsPipelineCreateInfoStruct(void)
         {"colorBlendAttachmentCount", {80, 4}, FIELD(PalGraphicsPipelineCreateInfo, colorBlendAttachmentCount)},
         {"shaderCount", {84, 4}, FIELD(PalGraphicsPipelineCreateInfo, shaderCount)},
         {"indexType", {88, 4}, FIELD(PalGraphicsPipelineCreateInfo, indexType)},
-        {"topology", {92, 4}, FIELD(PalGraphicsPipelineCreateInfo, topology)},};
+        {"topology", {92, 4}, FIELD(PalGraphicsPipelineCreateInfo, topology)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGraphicsPipelineCreateInfo";
@@ -304,7 +317,8 @@ PalBool computePipelineCreateInfoStruct(void)
 {
     FieldInfo fields[] = {
         {"pipelineLayout", {0, 8}, FIELD(PalComputePipelineCreateInfo, pipelineLayout)},
-        {"computeShader", {8, 8}, FIELD(PalComputePipelineCreateInfo, computeShader)},};
+        {"computeShader", {8, 8}, FIELD(PalComputePipelineCreateInfo, computeShader)},
+    };
 
     StructInfo info = {0};
     info.name = "PalComputePipelineCreateInfo";
@@ -329,10 +343,11 @@ PalBool rayTracingShaderGroupCreateInfoStruct(void)
         {"generalShaderIndex", {20, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, generalShaderIndex)},
         {"generalShaderEntryIndex", {24, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, generalShaderEntryIndex)},
         {"intersectionShaderIndex", {28, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, intersectionShaderIndex)},
-        {"intersectionShaderEntryIndex",
-         {32, 4},
-         FIELD(PalRayTracingShaderGroupCreateInfo, intersectionShaderEntryIndex)},
-        {"maxDataSize", {36, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, maxDataSize)},};
+        // clang-format off
+        {"intersectionShaderEntryIndex", {32, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, intersectionShaderEntryIndex)},
+        // clang-format on
+        {"maxDataSize", {36, 4}, FIELD(PalRayTracingShaderGroupCreateInfo, maxDataSize)},
+    };
 
     StructInfo info = {0};
     info.name = "PalRayTracingShaderGroupCreateInfo";
@@ -357,7 +372,8 @@ PalBool rayTracingPipelineCreateInfoStruct(void)
         {"maxRecursionDepth", {32, 4}, FIELD(PalRayTracingPipelineCreateInfo, maxRecursionDepth)},
         {"maxAttributeSize", {36, 4}, FIELD(PalRayTracingPipelineCreateInfo, maxAttributeSize)},
         {"maxPayloadSize", {40, 4}, FIELD(PalRayTracingPipelineCreateInfo, maxPayloadSize)},
-        {"reserved", {44, 4}, FIELD(PalRayTracingPipelineCreateInfo, reserved)},};
+        {"reserved", {44, 4}, FIELD(PalRayTracingPipelineCreateInfo, reserved)},
+    };
 
     StructInfo info = {0};
     info.name = "PalRayTracingPipelineCreateInfo";
@@ -380,9 +396,10 @@ PalBool renderingLayoutInfoStruct(void)
         {"sampleCount", {16, 4}, FIELD(PalRenderingLayoutInfo, sampleCount)},
         {"flags", {20, 4}, FIELD(PalRenderingLayoutInfo, flags)},
         {"depthStencilAttachmentFormat", {24, 4}, FIELD(PalRenderingLayoutInfo, depthStencilAttachmentFormat)},
-        {"fragmentShadingRateAttachmentFormat",
-         {28, 4},
-         FIELD(PalRenderingLayoutInfo, fragmentShadingRateAttachmentFormat)},};
+        // clang-format off
+        {"fragmentShadingRateAttachmentFormat", {28, 4}, FIELD(PalRenderingLayoutInfo, fragmentShadingRateAttachmentFormat)},
+        // clang-format on
+    };
 
     StructInfo info = {0};
     info.name = "PalRenderingLayoutInfo";

@@ -12,7 +12,8 @@ PalBool commandBufferSubmitInfoStruct(void)
         {"signalSemaphore", {32, 8}, FIELD(PalCommandBufferSubmitInfo, signalSemaphore)},
         {"fence", {40, 8}, FIELD(PalCommandBufferSubmitInfo, fence)},
         {"waitStages", {48, 4}, FIELD(PalCommandBufferSubmitInfo, waitStages)},
-        {"signalStages", {52, 4}, FIELD(PalCommandBufferSubmitInfo, signalStages)},};
+        {"signalStages", {52, 4}, FIELD(PalCommandBufferSubmitInfo, signalStages)},
+    };
 
     StructInfo info = {0};
     info.name = "PalCommandBufferSubmitInfo";

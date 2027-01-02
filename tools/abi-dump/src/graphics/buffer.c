@@ -7,7 +7,8 @@ PalBool bufferCopyInfoStruct(void)
     FieldInfo fields[] = {
         {"size", {0, 8}, FIELD(PalBufferCopyInfo, size)},
         {"dstOffset", {8, 8}, FIELD(PalBufferCopyInfo, dstOffset)},
-        {"srcOffset", {16, 8}, FIELD(PalBufferCopyInfo, srcOffset)},};
+        {"srcOffset", {16, 8}, FIELD(PalBufferCopyInfo, srcOffset)},
+    };
 
     StructInfo info = {0};
     info.name = "PalBufferCopyInfo";
@@ -26,7 +27,8 @@ PalBool bufferCreateInfoStruct(void)
     FieldInfo fields[] = {
         {"size", {0, 8}, FIELD(PalBufferCreateInfo, size)},
         {"usages", {8, 4}, FIELD(PalBufferCreateInfo, usages)},
-        {"memoryUsage", {12, 4}, FIELD(PalBufferCreateInfo, memoryUsage)},};
+        {"memoryUsage", {12, 4}, FIELD(PalBufferCreateInfo, memoryUsage)},
+    };
 
     StructInfo info = {0};
     info.name = "PalBufferCreateInfo";

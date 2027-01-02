@@ -8,7 +8,8 @@ PalBool drawIndirectDataStruct(void)
         {"vertexCount", {0, 4}, FIELD(PalDrawIndirectData, vertexCount)},
         {"instanceCount", {4, 4}, FIELD(PalDrawIndirectData, instanceCount)},
         {"firstVertex", {8, 4}, FIELD(PalDrawIndirectData, firstVertex)},
-        {"firstInstance", {12, 4}, FIELD(PalDrawIndirectData, firstInstance)},};
+        {"firstInstance", {12, 4}, FIELD(PalDrawIndirectData, firstInstance)},
+    };
 
     StructInfo info = {0};
     info.name = "PalDrawIndirectData";
@@ -29,7 +30,8 @@ PalBool drawIndexedIndirectDataStruct(void)
         {"instanceCount", {4, 4}, FIELD(PalDrawIndexedIndirectData, instanceCount)},
         {"firstIndex", {8, 4}, FIELD(PalDrawIndexedIndirectData, firstIndex)},
         {"vertexOffset", {12, 4}, FIELD(PalDrawIndexedIndirectData, vertexOffset)},
-        {"firstInstance", {16, 4}, FIELD(PalDrawIndexedIndirectData, firstInstance)},};
+        {"firstInstance", {16, 4}, FIELD(PalDrawIndexedIndirectData, firstInstance)},
+    };
 
     StructInfo info = {0};
     info.name = "PalDrawIndexedIndirectData";
@@ -48,7 +50,8 @@ PalBool dispatchIndirectDataStruct(void)
     FieldInfo fields[] = {
         {"groupCountXOrWidth", {0, 4}, FIELD(PalDispatchIndirectData, groupCountXOrWidth)},
         {"groupCountYOrHeight", {4, 4}, FIELD(PalDispatchIndirectData, groupCountYOrHeight)},
-        {"groupCountZOrDepth", {8, 4}, FIELD(PalDispatchIndirectData, groupCountZOrDepth)},};
+        {"groupCountZOrDepth", {8, 4}, FIELD(PalDispatchIndirectData, groupCountZOrDepth)},
+    };
 
     StructInfo info = {0};
     info.name = "PalDispatchIndirectData";
@@ -67,7 +70,8 @@ PalBool clearValueStruct(void)
     FieldInfo fields[] = {
         {"color", {0, 16}, FIELD(PalClearValue, color)},
         {"depth", {16, 4}, FIELD(PalClearValue, depth)},
-        {"stencil", {20, 4}, FIELD(PalClearValue, stencil)},};
+        {"stencil", {20, 4}, FIELD(PalClearValue, stencil)},
+    };
 
     StructInfo info = {0};
     info.name = "PalClearValue";
@@ -115,7 +119,8 @@ PalBool viewportStruct(void)
         {"width", {8, 4}, FIELD(PalViewport, width)},
         {"height", {12, 4}, FIELD(PalViewport, height)},
         {"minDepth", {16, 4}, FIELD(PalViewport, minDepth)},
-        {"maxDepth", {20, 4}, FIELD(PalViewport, maxDepth)},};
+        {"maxDepth", {20, 4}, FIELD(PalViewport, maxDepth)},
+    };
 
     StructInfo info = {0};
     info.name = "PalViewport";
@@ -162,7 +167,8 @@ PalBool renderingInfoStruct(void)
         {"fragmentShadingRateTexelHeight", {48, 4}, FIELD(PalRenderingInfo, fragmentShadingRateTexelHeight)},
         {"viewCount", {52, 4}, FIELD(PalRenderingInfo, viewCount)},
         {"arrayLayerCount", {56, 4}, FIELD(PalRenderingInfo, arrayLayerCount)},
-        {"colorAttachmentCount", {60, 4}, FIELD(PalRenderingInfo, colorAttachmentCount)},};
+        {"colorAttachmentCount", {60, 4}, FIELD(PalRenderingInfo, colorAttachmentCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalRenderingInfo";
@@ -181,7 +187,8 @@ PalBool workGroupBuildDataStruct(void)
     FieldInfo fields[] = {
         {"workCount", {0, 12}, FIELD(PalWorkGroupBuildData, workCount)},
         {"workGroupSize", {12, 12}, FIELD(PalWorkGroupBuildData, workGroupSize)},
-        {"workGroupCount", {24, 12}, FIELD(PalWorkGroupBuildData, workGroupCount)},};
+        {"workGroupCount", {24, 12}, FIELD(PalWorkGroupBuildData, workGroupCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalWorkGroupBuildData";
@@ -199,7 +206,8 @@ PalBool workGroupInfoStruct(void)
 {
     FieldInfo fields[] = {
         {"workGroupBase", {0, 12}, FIELD(PalWorkGroupInfo, workGroupBase)},
-        {"workGroupCount", {12, 12}, FIELD(PalWorkGroupInfo, workGroupCount)},};
+        {"workGroupCount", {12, 12}, FIELD(PalWorkGroupInfo, workGroupCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalWorkGroupInfo";
@@ -219,7 +227,8 @@ PalBool barrierInfoStruct(void)
         {"oldState", {0, 4}, FIELD(PalBarrierInfo, oldState)},
         {"newState", {4, 4}, FIELD(PalBarrierInfo, newState)},
         {"srcStages", {8, 4}, FIELD(PalBarrierInfo, srcStages)},
-        {"dstStages", {12, 4}, FIELD(PalBarrierInfo, dstStages)},};
+        {"dstStages", {12, 4}, FIELD(PalBarrierInfo, dstStages)},
+    };
 
     StructInfo info = {0};
     info.name = "PalBarrierInfo";

@@ -170,7 +170,7 @@ void win32ShowCursor(PalBool);
 void win32ClipCursor(
     PalWindow*,
     PalBool);
-    
+
 void win32GetCursorPos(
     PalWindow*,
     int32_t*,
@@ -235,6 +235,7 @@ const VideoBackend g_Win32Backend = {
     .clipCursor = win32ClipCursor,
     .getCursorPos = win32GetCursorPos,
     .setCursorPos = win32SetCursorPos,
-    .setWindowCursor = win32SetWindowCursor,};
+    .setWindowCursor = win32SetWindowCursor,
+};
 
 #endif // _WIN32

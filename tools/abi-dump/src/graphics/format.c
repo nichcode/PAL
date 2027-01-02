@@ -7,7 +7,8 @@ PalBool formatInfoStruct(void)
     FieldInfo fields[] = {
         {"usages", {0, 4}, FIELD(PalFormatInfo, usages)},
         {"format", {4, 4}, FIELD(PalFormatInfo, format)},
-        {"sampleCount", {8, 4}, FIELD(PalFormatInfo, sampleCount)},};
+        {"sampleCount", {8, 4}, FIELD(PalFormatInfo, sampleCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalFormatInfo";

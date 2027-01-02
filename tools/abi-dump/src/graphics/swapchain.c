@@ -7,7 +7,8 @@ PalBool swapchainNextImageInfoStruct(void)
     FieldInfo fields[] = {
         {"timeout", {0, 8}, FIELD(PalSwapchainNextImageInfo, timeout)},
         {"signalSemaphore", {8, 8}, FIELD(PalSwapchainNextImageInfo, signalSemaphore)},
-        {"fence", {16, 8}, FIELD(PalSwapchainNextImageInfo, fence)},};
+        {"fence", {16, 8}, FIELD(PalSwapchainNextImageInfo, fence)},
+    };
 
     StructInfo info = {0};
     info.name = "PalSwapchainNextImageInfo";
@@ -31,7 +32,8 @@ PalBool swapchainCreateInfoStruct(void)
         {"imageArrayLayerCount", {16, 4}, FIELD(PalSwapchainCreateInfo, imageArrayLayerCount)},
         {"presentMode", {20, 4}, FIELD(PalSwapchainCreateInfo, presentMode)},
         {"compositeAlpha", {24, 4}, FIELD(PalSwapchainCreateInfo, compositeAlpha)},
-        {"format", {28, 4}, FIELD(PalSwapchainCreateInfo, format)},};
+        {"format", {28, 4}, FIELD(PalSwapchainCreateInfo, format)},
+    };
 
     StructInfo info = {0};
     info.name = "PalSwapchainCreateInfo";

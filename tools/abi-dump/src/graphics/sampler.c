@@ -4,7 +4,9 @@
 
 PalBool samplerAnisotropyCapabilitiesStruct(void)
 {
-    FieldInfo fields[] = {{"maxAnisotropy", {0, 4}, FIELD(PalSamplerAnisotropyCapabilities, maxAnisotropy)},};
+    FieldInfo fields[] = {
+        {"maxAnisotropy", {0, 4}, FIELD(PalSamplerAnisotropyCapabilities, maxAnisotropy)},
+    };
 
     StructInfo info = {0};
     info.name = "PalSamplerAnisotropyCapabilities";

@@ -15,7 +15,8 @@ PalBool adapterInfoStruct(void)
         {"apiType", {40, 4}, FIELD(PalAdapterInfo, apiType)},
         {"name", {44, 128}, FIELD(PalAdapterInfo, name)},
         {"backendName", {172, 32}, FIELD(PalAdapterInfo, backendName)},
-        {"vtableVersion", {204, 4}, FIELD(PalAdapterInfo, vtableVersion)},};
+        {"vtableVersion", {204, 4}, FIELD(PalAdapterInfo, vtableVersion)},
+    };
 
     StructInfo info = {0};
     info.name = "PalAdapterInfo";
@@ -36,7 +37,8 @@ PalBool imageCapabilitiesStruct(void)
         {"maxHeight", {4, 4}, FIELD(PalImageCapabilities, maxHeight)},
         {"maxDepth", {8, 4}, FIELD(PalImageCapabilities, maxDepth)},
         {"maxArrayLayers", {12, 4}, FIELD(PalImageCapabilities, maxArrayLayers)},
-        {"maxMipLevels", {16, 4}, FIELD(PalImageCapabilities, maxMipLevels)},};
+        {"maxMipLevels", {16, 4}, FIELD(PalImageCapabilities, maxMipLevels)},
+    };
 
     StructInfo info = {0};
     info.name = "PalImageCapabilities";
@@ -85,7 +87,8 @@ PalBool computeCapabilitiesStruct(void)
     FieldInfo fields[] = {
         {"maxWorkGroupInvocations", {0, 4}, FIELD(PalComputeCapabilities, maxWorkGroupInvocations)},
         {"maxWorkGroupCount", {4, 12}, FIELD(PalComputeCapabilities, maxWorkGroupCount)},
-        {"maxWorkGroupSize", {16, 12}, FIELD(PalComputeCapabilities, maxWorkGroupSize)},};
+        {"maxWorkGroupSize", {16, 12}, FIELD(PalComputeCapabilities, maxWorkGroupSize)},
+    };
 
     StructInfo info = {0};
     info.name = "PalComputeCapabilities";
@@ -105,7 +108,8 @@ PalBool viewportCapabilitiesStruct(void)
         {"maxWidth", {0, 4}, FIELD(PalViewportCapabilities, maxWidth)},
         {"maxHeight", {4, 4}, FIELD(PalViewportCapabilities, maxHeight)},
         {"minBoundsRange", {8, 4}, FIELD(PalViewportCapabilities, minBoundsRange)},
-        {"maxBoundsRange", {12, 4}, FIELD(PalViewportCapabilities, maxBoundsRange)},};
+        {"maxBoundsRange", {12, 4}, FIELD(PalViewportCapabilities, maxBoundsRange)},
+    };
 
     StructInfo info = {0};
     info.name = "PalViewportCapabilities";
@@ -135,7 +139,8 @@ PalBool adapterCapabilitiesStruct(void)
         {"viewportCaps", {40, 16}, FIELD(PalAdapterCapabilities, viewportCaps)},
         {"imageCaps", {56, 20}, FIELD(PalAdapterCapabilities, imageCaps)},
         {"resourceCaps", {76, 52}, FIELD(PalAdapterCapabilities, resourceCaps)},
-        {"computeCaps", {128, 28}, FIELD(PalAdapterCapabilities, computeCaps)},};
+        {"computeCaps", {128, 28}, FIELD(PalAdapterCapabilities, computeCaps)},
+    };
 
     StructInfo info = {0};
     info.name = "PalAdapterCapabilities";

@@ -234,6 +234,7 @@ const VideoBackend g_WaylandBackend = {
     .clipCursor = wlClipCursor,
     .getCursorPos = wlGetCursorPos,
     .setCursorPos = wlSetCursorPos,
-    .setWindowCursor = wlSetWindowCursor,};
+    .setWindowCursor = wlSetWindowCursor,
+};
 
 #endif // PAL_HAS_WAYLAND_BACKEND

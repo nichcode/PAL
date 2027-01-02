@@ -7,7 +7,8 @@ PalBool eventQueueStruct(void)
     FieldInfo fields[] = {
         {"push", {0, 8}, FIELD(PalEventQueue, push)},
         {"poll", {8, 8}, FIELD(PalEventQueue, poll)},
-        {"userData", {16, 8}, FIELD(PalEventQueue, userData)},};
+        {"userData", {16, 8}, FIELD(PalEventQueue, userData)},
+    };
 
     StructInfo info = {0};
     info.name = "PalEventQueue";

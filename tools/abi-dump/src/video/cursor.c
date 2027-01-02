@@ -9,7 +9,8 @@ PalBool cursorCreateInfoStruct(void)
         {"width", {8, 4}, FIELD(PalCursorCreateInfo, width)},
         {"height", {12, 4}, FIELD(PalCursorCreateInfo, height)},
         {"xHotspot", {16, 4}, FIELD(PalCursorCreateInfo, xHotspot)},
-        {"yHotspot", {20, 4}, FIELD(PalCursorCreateInfo, yHotspot)},};
+        {"yHotspot", {20, 4}, FIELD(PalCursorCreateInfo, yHotspot)},
+    };
 
     StructInfo info = {0};
     info.name = "PalCursorCreateInfo";

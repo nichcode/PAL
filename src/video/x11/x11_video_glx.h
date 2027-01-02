@@ -46,7 +46,7 @@ typedef int (*GLXGetFBConfigAttribFn)(
 typedef XVisualInfo* (*GLXGetVisualFromFBConfigFn)(
     Display*,
     GLXFBConfig);
-    
+
 typedef void (*GLXProc)(void);
 
 typedef GLXProc (*GLXGetProcAddressFn)(const unsigned char*);

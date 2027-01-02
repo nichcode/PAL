@@ -79,7 +79,7 @@ void x11HideWindow(PalWindow*);
 void x11FlashWindow(
     PalWindow*,
     const PalFlashInfo*);
-    
+
 PalResult x11AttachWindow(
     void*,
     PalWindow**);
@@ -236,6 +236,7 @@ const VideoBackend g_X11Backend = {
     .clipCursor = x11ClipCursor,
     .getCursorPos = x11GetCursorPos,
     .setCursorPos = x11SetCursorPos,
-    .setWindowCursor = x11SetWindowCursor,};
+    .setWindowCursor = x11SetWindowCursor,
+};
 
 #endif // PAL_HAS_X11_BACKEND

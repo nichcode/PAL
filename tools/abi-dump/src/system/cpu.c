@@ -13,7 +13,8 @@ PalBool cpuInfoStruct(void)
         {"cacheL3", {24, 4}, FIELD(PalCPUInfo, cacheL3)},
         {"numLogicalProcessors", {28, 4}, FIELD(PalCPUInfo, numLogicalProcessors)},
         {"vendor", {32, 16}, FIELD(PalCPUInfo, vendor)},
-        {"model", {48, 64}, FIELD(PalCPUInfo, model)},};
+        {"model", {48, 64}, FIELD(PalCPUInfo, model)},
+    };
 
     StructInfo info = {0};
     info.name = "PalCPUInfo";

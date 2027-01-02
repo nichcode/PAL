@@ -42,7 +42,8 @@ static const VideoBackend* backends[] = {
 #if PAL_HAS_X11_BACKEND
     &g_X11Backend,
 #endif // PAL_HAS_X11_BACKEND
-    nullptr,};
+    nullptr,
+};
 
 const VideoBackend* const* videoGetBackends(uint32_t* count)
 {

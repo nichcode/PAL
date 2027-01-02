@@ -14,7 +14,8 @@ PalBool graphicsDebuggerStruct(void)
         {"denyInfoSeverity", {32, 4}, FIELD(PalGraphicsDebugger, denyInfoSeverity)},
         {"denyWarningSeverity", {36, 4}, FIELD(PalGraphicsDebugger, denyWarningSeverity)},
         {"denyErrorSeverity", {40, 4}, FIELD(PalGraphicsDebugger, denyErrorSeverity)},
-        {"disableDriverValidation", {44, 4}, FIELD(PalGraphicsDebugger, disableDriverValidation)},};
+        {"disableDriverValidation", {44, 4}, FIELD(PalGraphicsDebugger, disableDriverValidation)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGraphicsDebugger";
@@ -33,7 +34,8 @@ PalBool graphicsBackendInfoStruct(void)
     FieldInfo fields[] = {
         {"vtable", {0, 8}, FIELD(PalGraphicsBackendInfo, vtable)},
         {"version", {8, 4}, FIELD(PalGraphicsBackendInfo, version)},
-        {"reserved", {12, 4}, FIELD(PalGraphicsBackendInfo, reserved)},};
+        {"reserved", {12, 4}, FIELD(PalGraphicsBackendInfo, reserved)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGraphicsBackendInfo";

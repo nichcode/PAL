@@ -149,7 +149,8 @@ PalBool graphicsBackendVtable1Struct(void)
         {"destroyPipeline", {1032, 8}, FIELD(PalGraphicsBackendVtable1, destroyPipeline)},
         {"createShaderBindingTable", {1040, 8}, FIELD(PalGraphicsBackendVtable1, createShaderBindingTable)},
         {"destroyShaderBindingTable", {1048, 8}, FIELD(PalGraphicsBackendVtable1, destroyShaderBindingTable)},
-        {"updateShaderBindingTable", {1056, 8}, FIELD(PalGraphicsBackendVtable1, updateShaderBindingTable)},};
+        {"updateShaderBindingTable", {1056, 8}, FIELD(PalGraphicsBackendVtable1, updateShaderBindingTable)},
+    };
 
     StructInfo info = {0};
     info.name = "PalGraphicsBackendVtable1";

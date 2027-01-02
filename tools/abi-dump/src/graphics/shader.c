@@ -10,7 +10,8 @@ PalBool meshCapabilitiesStruct(void)
         {"maxWorkGroupInvocations", {8, 4}, FIELD(PalMeshShaderCapabilities, maxWorkGroupInvocations)},
         {"maxTaskWorkGroupInvocations", {12, 4}, FIELD(PalMeshShaderCapabilities, maxTaskWorkGroupInvocations)},
         {"maxWorkGroupCount", {16, 12}, FIELD(PalMeshShaderCapabilities, maxWorkGroupCount)},
-        {"maxTaskWorkGroupCount", {28, 12}, FIELD(PalMeshShaderCapabilities, maxTaskWorkGroupCount)},};
+        {"maxTaskWorkGroupCount", {28, 12}, FIELD(PalMeshShaderCapabilities, maxTaskWorkGroupCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalMeshShaderCapabilities";
@@ -29,7 +30,8 @@ PalBool shaderEntryInfoStruct(void)
     FieldInfo fields[] = {
         {"entryName", {0, 8}, FIELD(PalShaderEntryInfo, entryName)},
         {"stage", {8, 4}, FIELD(PalShaderEntryInfo, stage)},
-        {"patchControlPoints", {12, 4}, FIELD(PalShaderEntryInfo, patchControlPoints)},};
+        {"patchControlPoints", {12, 4}, FIELD(PalShaderEntryInfo, patchControlPoints)},
+    };
 
     StructInfo info = {0};
     info.name = "PalShaderEntryInfo";
@@ -49,7 +51,8 @@ PalBool shaderCreateInfoStruct(void)
         {"bcode", {0, 8}, FIELD(PalShaderCreateInfo, code)},
         {"entries", {8, 8}, FIELD(PalShaderCreateInfo, entries)},
         {"codeSize", {16, 4}, FIELD(PalShaderCreateInfo, codeSize)},
-        {"entryCount", {20, 4}, FIELD(PalShaderCreateInfo, entryCount)},};
+        {"entryCount", {20, 4}, FIELD(PalShaderCreateInfo, entryCount)},
+    };
 
     StructInfo info = {0};
     info.name = "PalShaderCreateInfo";

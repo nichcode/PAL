@@ -1,23 +1,25 @@
 
-#include "helpers.h"
 #include "pal2/graphics/descriptor.h"
+#include "helpers.h"
 
 PalBool descriptorIndexingCapabilitiesStruct(void)
 {
     FieldInfo fields[] = {
-        { "flags", {0, 4}, FIELD(PalDescriptorIndexingCapabilities, flags) },
-        { "maxPerStageSampledImages", {4, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageSampledImages) },
-        { "maxPerSetSampledImages", {8, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetSampledImages) },
-        { "maxPerStageStorageImages", {12, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageStorageImages) },
-        { "maxPerSetStorageImages", {16, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetStorageImages) },
-        { "maxPerStageSamplers", {20, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageSamplers) },
-        { "maxPerSetSamplers", {24, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetSamplers) },
-        { "maxPerStageStorageBuffers", {28, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageStorageBuffers) },
-        { "maxPerSetStorageBuffers", {32, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetStorageBuffers) },
-        { "maxPerStageUniformBuffers", {36, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageUniformBuffers) },
-        { "maxPerSetUniformBuffers", {40, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetUniformBuffers) },
-        { "maxPerStageAccelerationStructure", {44, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageAccelerationStructure) },
-        { "maxPerSetAccelerationStructure", {48, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetAccelerationStructure) }
+        {"flags", {0, 4}, FIELD(PalDescriptorIndexingCapabilities, flags)},
+        {"maxPerStageSampledImages", {4, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageSampledImages)},
+        {"maxPerSetSampledImages", {8, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetSampledImages)},
+        {"maxPerStageStorageImages", {12, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageStorageImages)},
+        {"maxPerSetStorageImages", {16, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetStorageImages)},
+        {"maxPerStageSamplers", {20, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageSamplers)},
+        {"maxPerSetSamplers", {24, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetSamplers)},
+        {"maxPerStageStorageBuffers", {28, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageStorageBuffers)},
+        {"maxPerSetStorageBuffers", {32, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetStorageBuffers)},
+        {"maxPerStageUniformBuffers", {36, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageUniformBuffers)},
+        {"maxPerSetUniformBuffers", {40, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetUniformBuffers)},
+        // clang-format off
+        {"maxPerStageAccelerationStructure", {44, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerStageAccelerationStructure)},
+        {"maxPerSetAccelerationStructure", {48, 4}, FIELD(PalDescriptorIndexingCapabilities, maxPerSetAccelerationStructure)},
+        // clang-format on
     };
 
     StructInfo info = {0};
@@ -35,8 +37,8 @@ PalBool descriptorIndexingCapabilitiesStruct(void)
 PalBool descriptorSetLayoutBindingStruct(void)
 {
     FieldInfo fields[] = {
-        { "descriptorCount", {0, 4}, FIELD(PalDescriptorSetLayoutBinding, descriptorCount) },
-        { "descriptorType", {4, 4}, FIELD(PalDescriptorSetLayoutBinding, descriptorType) }
+        {"descriptorCount", {0, 4}, FIELD(PalDescriptorSetLayoutBinding, descriptorCount)},
+        {"descriptorType", {4, 4}, FIELD(PalDescriptorSetLayoutBinding, descriptorType)},
     };
 
     StructInfo info = {0};
@@ -54,8 +56,8 @@ PalBool descriptorSetLayoutBindingStruct(void)
 PalBool descriptorPoolBindingSizeStruct(void)
 {
     FieldInfo fields[] = {
-        { "bindingCount", {0, 4}, FIELD(PalDescriptorPoolBindingSize, bindingCount) },
-        { "descriptorType", {4, 4}, FIELD(PalDescriptorPoolBindingSize, descriptorType) }
+        {"bindingCount", {0, 4}, FIELD(PalDescriptorPoolBindingSize, bindingCount)},
+        {"descriptorType", {4, 4}, FIELD(PalDescriptorPoolBindingSize, descriptorType)},
     };
 
     StructInfo info = {0};
@@ -73,10 +75,10 @@ PalBool descriptorPoolBindingSizeStruct(void)
 PalBool descriptorBufferInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "buffer", {0, 8}, FIELD(PalDescriptorBufferInfo, buffer) },
-        { "offset", {8, 8}, FIELD(PalDescriptorBufferInfo, offset) },
-        { "size", {16, 8}, FIELD(PalDescriptorBufferInfo, size) },
-        { "stride", {24, 8}, FIELD(PalDescriptorBufferInfo, stride) }
+        {"buffer", {0, 8}, FIELD(PalDescriptorBufferInfo, buffer)},
+        {"offset", {8, 8}, FIELD(PalDescriptorBufferInfo, offset)},
+        {"size", {16, 8}, FIELD(PalDescriptorBufferInfo, size)},
+        {"stride", {24, 8}, FIELD(PalDescriptorBufferInfo, stride)},
     };
 
     StructInfo info = {0};
@@ -94,7 +96,7 @@ PalBool descriptorBufferInfoStruct(void)
 PalBool descriptorImageViewInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "imageView", {0, 8}, FIELD(PalDescriptorImageViewInfo, imageView) }
+        {"imageView", {0, 8}, FIELD(PalDescriptorImageViewInfo, imageView)},
     };
 
     StructInfo info = {0};
@@ -112,7 +114,7 @@ PalBool descriptorImageViewInfoStruct(void)
 PalBool descriptorSamplerInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "sampler", {0, 8}, FIELD(PalDescriptorSamplerInfo, sampler) }
+        {"sampler", {0, 8}, FIELD(PalDescriptorSamplerInfo, sampler)},
     };
 
     StructInfo info = {0};
@@ -130,7 +132,7 @@ PalBool descriptorSamplerInfoStruct(void)
 PalBool descriptorTLASInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "sampler", {0, 8}, FIELD(PalDescriptorSamplerInfo, sampler) }
+        {"sampler", {0, 8}, FIELD(PalDescriptorSamplerInfo, sampler)},
     };
 
     StructInfo info = {0};
@@ -148,15 +150,15 @@ PalBool descriptorTLASInfoStruct(void)
 PalBool descriptorSetWriteInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "descriptorSet", {0, 8}, FIELD(PalDescriptorSetWriteInfo, descriptorSet) },
-        { "bufferInfos", {8, 8}, FIELD(PalDescriptorSetWriteInfo, bufferInfos) },
-        { "imageViewInfos", {16, 8}, FIELD(PalDescriptorSetWriteInfo, imageViewInfos) },
-        { "samplerInfos", {24, 8}, FIELD(PalDescriptorSetWriteInfo, samplerInfos) },
-        { "tlasInfos", {32, 8}, FIELD(PalDescriptorSetWriteInfo, tlasInfos) },
-        { "descriptorType", {40, 4}, FIELD(PalDescriptorSetWriteInfo, descriptorType) },
-        { "layoutBindingIndex", {44, 4}, FIELD(PalDescriptorSetWriteInfo, layoutBindingIndex) },
-        { "arrayElement", {48, 4}, FIELD(PalDescriptorSetWriteInfo, arrayElement) },
-        { "descriptorCount", {52, 4}, FIELD(PalDescriptorSetWriteInfo, descriptorCount) }
+        {"descriptorSet", {0, 8}, FIELD(PalDescriptorSetWriteInfo, descriptorSet)},
+        {"bufferInfos", {8, 8}, FIELD(PalDescriptorSetWriteInfo, bufferInfos)},
+        {"imageViewInfos", {16, 8}, FIELD(PalDescriptorSetWriteInfo, imageViewInfos)},
+        {"samplerInfos", {24, 8}, FIELD(PalDescriptorSetWriteInfo, samplerInfos)},
+        {"tlasInfos", {32, 8}, FIELD(PalDescriptorSetWriteInfo, tlasInfos)},
+        {"descriptorType", {40, 4}, FIELD(PalDescriptorSetWriteInfo, descriptorType)},
+        {"layoutBindingIndex", {44, 4}, FIELD(PalDescriptorSetWriteInfo, layoutBindingIndex)},
+        {"arrayElement", {48, 4}, FIELD(PalDescriptorSetWriteInfo, arrayElement)},
+        {"descriptorCount", {52, 4}, FIELD(PalDescriptorSetWriteInfo, descriptorCount)},
     };
 
     StructInfo info = {0};
@@ -174,9 +176,9 @@ PalBool descriptorSetWriteInfoStruct(void)
 PalBool descriptorSetLayoutCreateInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "bindings", {0, 8}, FIELD(PalDescriptorSetLayoutCreateInfo, bindings) },
-        { "flags", {8, 4}, FIELD(PalDescriptorSetLayoutCreateInfo, flags) },
-        { "bindingCount", {12, 4}, FIELD(PalDescriptorSetLayoutCreateInfo, bindingCount) }
+        {"bindings", {0, 8}, FIELD(PalDescriptorSetLayoutCreateInfo, bindings)},
+        {"flags", {8, 4}, FIELD(PalDescriptorSetLayoutCreateInfo, flags)},
+        {"bindingCount", {12, 4}, FIELD(PalDescriptorSetLayoutCreateInfo, bindingCount)},
     };
 
     StructInfo info = {0};
@@ -194,11 +196,11 @@ PalBool descriptorSetLayoutCreateInfoStruct(void)
 PalBool descriptorPoolCreateInfoStruct(void)
 {
     FieldInfo fields[] = {
-        { "bindingSizes", {0, 8}, FIELD(PalDescriptorPoolCreateInfo, bindingSizes) },
-        { "bindingSizeCount", {8, 4}, FIELD(PalDescriptorPoolCreateInfo, bindingSizeCount) },
-        { "maxDescriptorSets", {12, 4}, FIELD(PalDescriptorPoolCreateInfo, maxDescriptorSets) },
-        { "flags", {16, 4}, FIELD(PalDescriptorPoolCreateInfo, flags) },
-        { "reserved", {20, 4}, FIELD(PalDescriptorPoolCreateInfo, reserved) }
+        {"bindingSizes", {0, 8}, FIELD(PalDescriptorPoolCreateInfo, bindingSizes)},
+        {"bindingSizeCount", {8, 4}, FIELD(PalDescriptorPoolCreateInfo, bindingSizeCount)},
+        {"maxDescriptorSets", {12, 4}, FIELD(PalDescriptorPoolCreateInfo, maxDescriptorSets)},
+        {"flags", {16, 4}, FIELD(PalDescriptorPoolCreateInfo, flags)},
+        {"reserved", {20, 4}, FIELD(PalDescriptorPoolCreateInfo, reserved)},
     };
 
     StructInfo info = {0};

@@ -7,7 +7,8 @@ PalBool iconCreateInfoStruct(void)
     FieldInfo fields[] = {
         {"pixels", {0, 8}, FIELD(PalIconCreateInfo, pixels)},
         {"width", {8, 4}, FIELD(PalIconCreateInfo, width)},
-        {"height", {12, 4}, FIELD(PalIconCreateInfo, height)},};
+        {"height", {12, 4}, FIELD(PalIconCreateInfo, height)},
+    };
 
     StructInfo info = {0};
     info.name = "PalIconCreateInfo";
