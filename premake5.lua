@@ -18,16 +18,29 @@ newoption {
     description = "Override the build options with the default"
 }
 
-targetDir   = _MAIN_SCRIPT_DIR .. "/bin/%{cfg.buildcfg}"
-objDir      = _MAIN_SCRIPT_DIR .. "/build"
-genLocation = _MAIN_SCRIPT_DIR .. "/build/project"
+if _OPTIONS["override"] then
+    PAL_BUILD_STATIC = false
+    PAL_BUILD_TESTS = true
+    PAL_GENERATE_COMPILE_COMMANDS = true
+    PAL_BUILD_ABI_DUMP = true
+    PAL_BUILD_EVENT_MODULE = true
+    PAL_BUILD_SYSTEM_MODULE = true
+    PAL_BUILD_THREAD_MODULE = true
+    PAL_BUILD_VIDEO_MODULE = true
+    PAL_BUILD_OPENGL_MODULE = true
+    PAL_BUILD_GRAPHICS_MODULE = true
+end
 
-workspaceName = "PALWorkspace"
-compilerPath = ""
+-- Shared path constants (consumed by subprojects)
+targetDir    = _MAIN_SCRIPT_DIR .. "/bin/%{cfg.buildcfg}"
+objDir       = _MAIN_SCRIPT_DIR .. "/build/obj/%{prj.name}/%{cfg.buildcfg}"
+genLocation  = _MAIN_SCRIPT_DIR .. "/build/project"
+
+workspaceName    = "PALWorkspace"
+compilerPath     = ""
 intellisenseMode = ""
-mingwFlags = {}
-
-local gccBasePath = ""
+mingwFlags       = {}
+gccBasePath      = ""
 
 -- Windows binaries can be installed in custom locations on a user's system.
 local function getCommandOutput(cmd)
@@ -41,17 +54,12 @@ local function getCommandOutput(cmd)
     return nil
 end
 
-if _OPTIONS["override"] then
-    PAL_BUILD_STATIC = false
-    PAL_BUILD_TESTS = true
-    PAL_GENERATE_COMPILE_COMMANDS = true
-    PAL_BUILD_ABI_DUMP = true
-    PAL_BUILD_EVENT_MODULE = true
-    PAL_BUILD_SYSTEM_MODULE = true
-    PAL_BUILD_THREAD_MODULE = true
-    PAL_BUILD_VIDEO_MODULE = true
-    PAL_BUILD_OPENGL_MODULE = true
-    PAL_BUILD_GRAPHICS_MODULE = true
+if _ACTION == "gmake" and os.target() == "windows" then
+    local gccPath = getCommandOutput("where gcc.exe 2>nul")
+    if gccPath then
+        local gccBinPath = path.getdirectory(gccPath)
+        gccBasePath = path.getdirectory(gccBinPath)
+    end
 end
 
 premake.override(premake.action, "call", function(base, action)
@@ -75,34 +83,29 @@ workspace(workspaceName)
     cdialect "C99"
     architecture "x64"
     language "C"
+    visibility "Hidden"
 
     location(genLocation)
     configurations { "debug", "release" }
 
-    filter { "system:windows", "configurations:*" }
+    filter { "system:windows" }
         systemversion "latest"
 
     filter "configurations:debug"
-        symbols "on"
+        symbols "On"
         runtime "Debug"
         defines { "DEBUG" }
 
     filter "configurations:release"
-        symbols "off"
+        symbols "Off"
         runtime "Release"
-        optimize "full"
+        optimize "Full"
         defines { "NDEBUG" }
 
     filter {}
 
     if _ACTION == "gmake" then
         if os.target() == "windows" then
-            local gccPath = getCommandOutput("where gcc.exe 2>nul")
-            if gccPath then
-                local gccBinPath = path.getdirectory(gccPath)
-                gccBasePath = path.getdirectory(gccBinPath)
-            end
-
             if _OPTIONS["compiler"] == "clang" then
                 toolset("clang")
 
@@ -127,34 +130,33 @@ workspace(workspaceName)
                 compilerPath = getCommandOutput("where clang.exe 2>nul") or ""
             else
                 intellisenseMode = "gcc-x64"
-                compilerPath = gccPath or ""
+                compilerPath = gccBasePath ~= "" and (gccBasePath .. "/bin/gcc.exe") or ""
             end
         else
             -- Linux
             if _OPTIONS["compiler"] == "clang" then
                 toolset("clang")
                 intellisenseMode = "linux-clang-x64"
-                compilerPath = "/usr/bin/clang"
+                compilerPath = getCommandOutput("which clang") or "/usr/bin/clang"
             else
                 intellisenseMode = "linux-gcc-x64"
-                compilerPath = "/usr/bin/gcc"
+                compilerPath = getCommandOutput("which gcc") or "/usr/bin/gcc"
             end
         end
 
         buildoptions {
-            "-Wno-switch",
-            "-Wno-switch-enum",
             "-Wall",
             "-Wextra",
             "-Wpedantic",
             "-Wconversion",
             "-Wsign-conversion",
             "-Werror",
+            "-Wno-switch",
+            "-Wno-switch-enum",
             "-Wno-cast-function-type"
         }
 
         filter "configurations:release"
-            buildoptions { "-fvisibility=hidden" }
             if _OPTIONS["compiler"] == "clang" then
                 buildoptions { "-flto" }
                 linkoptions { "-flto" }
@@ -163,9 +165,8 @@ workspace(workspaceName)
                 linkoptions { "-flto=auto" }
             end
         filter {}
-    end
 
-    if _ACTION == "vs2022" or _ACTION == "vs2026" then
+    elseif _ACTION == "vs2022" or _ACTION == "vs2026" then
         if _OPTIONS["compiler"] == "clang" then
             toolset("clang")
         end
@@ -189,9 +190,9 @@ workspace(workspaceName)
         filter {}
     end
 
-    filter {}
-    staticruntime(PAL_BUILD_STATIC and "on" or "off")
+    staticruntime(PAL_BUILD_STATIC and "On" or "Off")
 
+    -- Module flags to all internal workspace targets (tests, abi-dump, etc.).
     defines {
         "PAL_HAS_EVENT_MODULE=" .. (PAL_BUILD_EVENT_MODULE and "1" or "0"),
         "PAL_HAS_SYSTEM_MODULE=" .. (PAL_BUILD_SYSTEM_MODULE and "1" or "0"),

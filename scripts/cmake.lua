@@ -12,6 +12,8 @@ project(PAL2 LANGUAGES C)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+get_filename_component(ROOT_DIR "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+
 # ==============================================================================
 # Build Options (synced from pal_config.lua)
 # ==============================================================================
@@ -27,8 +29,8 @@ option(PAL_BUILD_GRAPHICS_MODULE "Build graphics module"         %s)
 # Core Sources
 # ==============================================================================
 file(GLOB PAL_SOURCES
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c"
+    "${ROOT_DIR}/src/*.c"
+    "${ROOT_DIR}/src/core/*.c"
 )
 
 set(PAL_PRIVATE_DEFINES "")
@@ -40,10 +42,10 @@ if(MSVC)
 endif()
 
 if(WIN32)
-    file(GLOB PAL_CORE_WIN32 "${CMAKE_CURRENT_SOURCE_DIR}/src/core/win32/*.c")
+    file(GLOB PAL_CORE_WIN32 "${ROOT_DIR}/src/core/win32/*.c")
     list(APPEND PAL_SOURCES ${PAL_CORE_WIN32})
 elseif(UNIX AND NOT APPLE)
-    file(GLOB PAL_CORE_POSIX "${CMAKE_CURRENT_SOURCE_DIR}/src/core/posix/*.c")
+    file(GLOB PAL_CORE_POSIX "${ROOT_DIR}/src/core/posix/*.c")
     list(APPEND PAL_SOURCES ${PAL_CORE_POSIX})
 endif()
 
@@ -51,7 +53,7 @@ endif()
 # Optional Modules
 # ==============================================================================
 if(PAL_BUILD_EVENT_MODULE)
-    file(GLOB PAL_EVENT_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/event/*.c")
+    file(GLOB PAL_EVENT_SOURCES "${ROOT_DIR}/src/event/*.c")
     list(APPEND PAL_SOURCES ${PAL_EVENT_SOURCES})
     list(APPEND PAL_PUBLIC_DEFINES PAL_HAS_EVENT_MODULE=1)
 else()
@@ -59,14 +61,14 @@ else()
 endif()
 
 if(PAL_BUILD_SYSTEM_MODULE)
-    file(GLOB PAL_SYSTEM_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/system/*.c")
+    file(GLOB PAL_SYSTEM_SOURCES "${ROOT_DIR}/src/system/*.c")
     list(APPEND PAL_SOURCES ${PAL_SYSTEM_SOURCES})
 
     if(WIN32)
-        file(GLOB PAL_SYSTEM_WIN32 "${CMAKE_CURRENT_SOURCE_DIR}/src/system/win32/*.c")
+        file(GLOB PAL_SYSTEM_WIN32 "${ROOT_DIR}/src/system/win32/*.c")
         list(APPEND PAL_SOURCES ${PAL_SYSTEM_WIN32})
     elseif(UNIX AND NOT APPLE)
-        file(GLOB PAL_SYSTEM_LINUX "${CMAKE_CURRENT_SOURCE_DIR}/src/system/linux/*.c")
+        file(GLOB PAL_SYSTEM_LINUX "${ROOT_DIR}/src/system/linux/*.c")
         list(APPEND PAL_SOURCES ${PAL_SYSTEM_LINUX})
     endif()
 
@@ -76,14 +78,14 @@ else()
 endif()
 
 if(PAL_BUILD_THREAD_MODULE)
-    file(GLOB PAL_THREAD_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/thread/*.c")
+    file(GLOB PAL_THREAD_SOURCES "${ROOT_DIR}/src/thread/*.c")
     list(APPEND PAL_SOURCES ${PAL_THREAD_SOURCES})
 
     if(WIN32)
-        file(GLOB PAL_THREAD_WIN32 "${CMAKE_CURRENT_SOURCE_DIR}/src/thread/win32/*.c")
+        file(GLOB PAL_THREAD_WIN32 "${ROOT_DIR}/src/thread/win32/*.c")
         list(APPEND PAL_SOURCES ${PAL_THREAD_WIN32})
     elseif(UNIX AND NOT APPLE)
-        file(GLOB PAL_THREAD_POSIX "${CMAKE_CURRENT_SOURCE_DIR}/src/thread/posix/*.c")
+        file(GLOB PAL_THREAD_POSIX "${ROOT_DIR}/src/thread/posix/*.c")
         list(APPEND PAL_SOURCES ${PAL_THREAD_POSIX})
     endif()
 
@@ -93,18 +95,18 @@ else()
 endif()
 
 if(PAL_BUILD_VIDEO_MODULE)
-    file(GLOB PAL_VIDEO_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/video/*.c")
+    file(GLOB PAL_VIDEO_SOURCES "${ROOT_DIR}/src/video/*.c")
     list(APPEND PAL_SOURCES ${PAL_VIDEO_SOURCES})
 
     if(WIN32)
-        file(GLOB PAL_VIDEO_WIN32 "${CMAKE_CURRENT_SOURCE_DIR}/src/video/win32/*.c")
+        file(GLOB PAL_VIDEO_WIN32 "${ROOT_DIR}/src/video/win32/*.c")
         list(APPEND PAL_SOURCES ${PAL_VIDEO_WIN32})
     elseif(UNIX AND NOT APPLE)
         include(CheckIncludeFile)
 
         check_include_file("wayland-client.h" PAL_FOUND_WAYLAND)
         if(PAL_FOUND_WAYLAND)
-            file(GLOB PAL_VIDEO_WAYLAND "${CMAKE_CURRENT_SOURCE_DIR}/src/video/wayland/*.c")
+            file(GLOB PAL_VIDEO_WAYLAND "${ROOT_DIR}/src/video/wayland/*.c")
             list(APPEND PAL_SOURCES ${PAL_VIDEO_WAYLAND})
             list(APPEND PAL_PRIVATE_DEFINES PAL_HAS_WAYLAND_BACKEND=1)
         else()
@@ -113,7 +115,7 @@ if(PAL_BUILD_VIDEO_MODULE)
 
         check_include_file("X11/Xlib.h" PAL_FOUND_X11)
         if(PAL_FOUND_X11)
-            file(GLOB PAL_VIDEO_X11 "${CMAKE_CURRENT_SOURCE_DIR}/src/video/x11/*.c")
+            file(GLOB PAL_VIDEO_X11 "${ROOT_DIR}/src/video/x11/*.c")
             list(APPEND PAL_SOURCES ${PAL_VIDEO_X11})
             list(APPEND PAL_PRIVATE_DEFINES PAL_HAS_X11_BACKEND=1)
         else()
@@ -127,14 +129,14 @@ else()
 endif()
 
 if(PAL_BUILD_OPENGL_MODULE)
-    file(GLOB PAL_OPENGL_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/opengl/*.c")
+    file(GLOB PAL_OPENGL_SOURCES "${ROOT_DIR}/src/opengl/*.c")
     list(APPEND PAL_SOURCES ${PAL_OPENGL_SOURCES})
 
     if(WIN32)
-        file(GLOB PAL_OPENGL_WGL "${CMAKE_CURRENT_SOURCE_DIR}/src/opengl/wgl/*.c")
+        file(GLOB PAL_OPENGL_WGL "${ROOT_DIR}/src/opengl/wgl/*.c")
         list(APPEND PAL_SOURCES ${PAL_OPENGL_WGL})
     elseif(UNIX AND NOT APPLE)
-        file(GLOB PAL_OPENGL_EGL "${CMAKE_CURRENT_SOURCE_DIR}/src/opengl/egl/*.c")
+        file(GLOB PAL_OPENGL_EGL "${ROOT_DIR}/src/opengl/egl/*.c")
         list(APPEND PAL_SOURCES ${PAL_OPENGL_EGL})
     endif()
 
@@ -144,17 +146,20 @@ else()
 endif()
 
 if(PAL_BUILD_GRAPHICS_MODULE)
-    file(GLOB PAL_GRAPHICS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/*.c")
+    file(GLOB PAL_GRAPHICS_SOURCES
+        "${ROOT_DIR}/src/graphics/*.c"
+        "${ROOT_DIR}/src/graphics/debug/*.c"
+    )
     list(APPEND PAL_SOURCES ${PAL_GRAPHICS_SOURCES})
 
     find_package(Vulkan QUIET)
     if(Vulkan_FOUND)
-        file(GLOB PAL_GRAPHICS_VULKAN "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/vulkan/*.c")
+        file(GLOB PAL_GRAPHICS_VULKAN "${ROOT_DIR}/src/graphics/vulkan/*.c")
         list(APPEND PAL_SOURCES ${PAL_GRAPHICS_VULKAN})
         list(APPEND PAL_PRIVATE_INCLUDES ${Vulkan_INCLUDE_DIRS})
         list(APPEND PAL_PRIVATE_DEFINES PAL_HAS_VULKAN_BACKEND=1)
     elseif(DEFINED ENV{VULKAN_SDK} AND EXISTS "$ENV{VULKAN_SDK}/include/vulkan/vulkan.h")
-        file(GLOB PAL_GRAPHICS_VULKAN "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/vulkan/*.c")
+        file(GLOB PAL_GRAPHICS_VULKAN "${ROOT_DIR}/src/graphics/vulkan/*.c")
         list(APPEND PAL_SOURCES ${PAL_GRAPHICS_VULKAN})
         list(APPEND PAL_PRIVATE_INCLUDES "$ENV{VULKAN_SDK}/include")
         list(APPEND PAL_PRIVATE_DEFINES PAL_HAS_VULKAN_BACKEND=1)
@@ -165,7 +170,7 @@ if(PAL_BUILD_GRAPHICS_MODULE)
     include(CheckIncludeFile)
     check_include_file("d3d12.h" PAL_FOUND_D3D12)
     if(PAL_FOUND_D3D12)
-        file(GLOB PAL_GRAPHICS_D3D12 "${CMAKE_CURRENT_SOURCE_DIR}/src/graphics/d3d12/*.c")
+        file(GLOB PAL_GRAPHICS_D3D12 "${ROOT_DIR}/src/graphics/d3d12/*.c")
         list(APPEND PAL_SOURCES ${PAL_GRAPHICS_D3D12})
         list(APPEND PAL_PRIVATE_DEFINES PAL_HAS_D3D12_BACKEND=1)
     else()
@@ -193,8 +198,8 @@ set_target_properties(PAL2 PROPERTIES
 )
 
 target_include_directories(PAL2
-    PUBLIC  "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" ${PAL_PRIVATE_INCLUDES}
+    PUBLIC  "${ROOT_DIR}/include"
+    PRIVATE "${ROOT_DIR}/src" ${PAL_PRIVATE_INCLUDES}
 )
 
 target_compile_definitions(PAL2
@@ -213,18 +218,19 @@ target_compile_definitions(PAL2
 
 local function generateCMakeLists()
     print("\n=======================================================")
-    print("Generating CMakeLists.txt")
+    print("Generating build/project/CMakeLists.txt")
 
     os.mkdir("build")
-    local file = io.open("build/CMakeLists.txt", "w")
+    os.mkdir("build/project")
+    local file = io.open("build/project/CMakeLists.txt", "w")
     if not file then
-        print("Failed to write to CMakeLists.txt")
+        print("Failed to write to build/project/CMakeLists.txt")
         return
     end
 
     file:write(content)
     file:close()
-    print("Successfully generated CMakeLists.txt")
+    print("Successfully generated build/project/CMakeLists.txt")
 end
 
 newaction {

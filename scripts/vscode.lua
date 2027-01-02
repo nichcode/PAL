@@ -42,12 +42,13 @@ local function flush(filepath, lines)
 end
 
 local function getConfiguredBackends()
-    local backends = { "", "PAL Vulkan" }
+    local backends = { "PAL Vulkan" }
     if os.target() == "windows" then
         table.insert(backends, "PAL D3D12")
     end
 
-    local file = io.open("../custom_backends/backends.txt", "r")
+    local backendsPath = path.join(_MAIN_SCRIPT_DIR, "custom_backends/backends.txt")
+    local file = io.open(backendsPath, "r")
     if file then
         for rawLine in file:lines() do
             local line = rawLine:match("^([^#]*)"):match("^%s*(.-)%s*$")
@@ -58,16 +59,20 @@ local function getConfiguredBackends()
         file:close()
     end
 
-    return backends
+    return removeDuplicates(backends)
 end
 
 local function generateProperties()
     print("\n=======================================================")
     print("Generating .vscode/c_cpp_properties.json")
 
+    local workspace = premake.global.getWorkspace(workspaceName)
     local prjDefines = {}
     local prjIncludes = {}
-    local workspace = premake.global.getWorkspace(workspaceName)
+
+    for _, define in ipairs(workspace.defines or {}) do
+        table.insert(prjDefines, define)
+    end
 
     for prj in premake.workspace.eachproject(workspace) do
         for _, dir in ipairs(prj.includedirs or {}) do
@@ -149,13 +154,10 @@ local function generateTasks()
     write(lines, '            "type": "shell",')
     write(lines, '            "label": "%s",', workspaceName)
     write(lines, '            "command": "make -C build/project -j ${input:action}",')
-    
     write(lines, '            "problemMatcher": {')
     write(lines, '                "base": "$gcc",')
     write(lines, '                "fileLocation": ["relative", "${workspaceFolder}/build/project"]')
     write(lines, '            },')
-
-
     write(lines, '            "group": {')
     write(lines, '                "kind": "build",')
     write(lines, '                "isDefault": true')
@@ -168,9 +170,6 @@ local function generateTasks()
 end
 
 local function generateLaunch()
-    print("\n=======================================================")
-    print("Generating .vscode/launch.json")
-
     local projects = {}
     local workspace = premake.global.getWorkspace(workspaceName)
     for prj in premake.workspace.eachproject(workspace) do
@@ -178,6 +177,13 @@ local function generateLaunch()
             table.insert(projects, prj)
         end
     end
+
+    if #projects == 0 then
+        return
+    end
+
+    print("\n=======================================================")
+    print("Generating .vscode/launch.json")
 
     local extension = ""
     local gdbPath = "/usr/bin/gdb"
@@ -268,11 +274,15 @@ local function generateGdbFormatter()
     print("Generating GDB formatter")
 
     local nullDev = os.ishost("windows") and "NUL" or "/dev/null"
-    local candidates = {"python", "python3", "py -3"}
+    local candidates = os.ishost("windows")
+        and { "python", "py -3", "python3" }
+        or  { "python3", "python" }
 
     for _, py in ipairs(candidates) do
-        local cmd = string.format('%s scripts/gen-formatdb.py >%s 2>&1 && %s scripts/gen-format.py gdb >%s 2>&1', py,
-            nullDev, py, nullDev)
+        local cmd = string.format(
+            '%s scripts/gen-formatdb.py >%s 2>&1 && %s scripts/gen-format.py gdb >%s 2>&1',
+            py, nullDev, py, nullDev
+        )
 
         if os.execute(cmd) then
             return

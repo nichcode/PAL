@@ -19,6 +19,18 @@ function generateCompileCommands()
     for prj in premake.workspace.eachproject(workspace) do
         local flags = {}
 
+        -- Merge workspace and project defines so subprojects (tests, abi-dump) get module flags
+        local allDefines = {}
+        local seenDefines = {}
+        for _, list in ipairs({ workspace.defines or {}, prj.defines or {} }) do
+            for _, d in ipairs(list) do
+                if not seenDefines[d] then
+                    seenDefines[d] = true
+                    table.insert(allDefines, d)
+                end
+            end
+        end
+
         if _ACTION == "gmake" then
             if _OPTIONS["compiler"] == "clang" then
                 table.insert(flags, os.target() == "windows" and "clang.exe" or "clang")
@@ -29,7 +41,7 @@ function generateCompileCommands()
                 table.insert(flags, os.target() == "windows" and "gcc.exe" or "gcc")
             end
 
-            table.insert(flags, " -g -m64 -std=c99 -Wno-switch -Wno-switch-enum")
+            table.insert(flags, " -c -g -m64 -std=c99 -Wno-switch -Wno-switch-enum")
             table.insert(flags, " -Wall -Wextra -Wpedantic -Wconversion")
             table.insert(flags, " -Wsign-conversion -Werror")
 
@@ -40,31 +52,31 @@ function generateCompileCommands()
             end
 
             for _, dir in ipairs(prj.includedirs or {}) do
-                table.insert(flags, string.format(' -I "%s"', dir))
+                table.insert(flags, string.format(' -I"%s"', dir))
             end
 
-            for _, define in ipairs(prj.defines or {}) do
-                table.insert(flags, " -D " .. define)
+            for _, define in ipairs(allDefines) do
+                table.insert(flags, " -D" .. define)
             end
 
         elseif _ACTION == "vs2022" or _ACTION == "vs2026" then
             table.insert(flags, "clang-cl.exe")
-            table.insert(flags, " /Zi /std:c11 /W4 /WX /wd6387")
+            table.insert(flags, " /c /Zi -std=c99 /W4 /WX /wd6387")
             table.insert(flags, " /wd4018 /wd4133 /wd4101")
 
             for _, dir in ipairs(prj.includedirs or {}) do
-                table.insert(flags, string.format(' /I "%s"', dir))
+                table.insert(flags, string.format(' /I"%s"', dir))
             end
 
-            for _, define in ipairs(prj.defines or {}) do
-                table.insert(flags, " /D " .. define)
+            for _, define in ipairs(allDefines) do
+                table.insert(flags, " /D" .. define)
             end
         end
 
         local cmdBase = table.concat(flags, "")
         for _, f in ipairs(prj.files) do
             if f:match("%.c$") then
-                local command = string.format('%s %s', cmdBase, f)
+                local command = string.format('%s "%s"', cmdBase, f)
                 local entry = table.concat({
                     '    {',
                     string.format('        "directory": "%s",', escape(_MAIN_SCRIPT_DIR)),
